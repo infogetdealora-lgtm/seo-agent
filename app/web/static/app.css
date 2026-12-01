@@ -44,3 +44,15 @@ svg.chart { width: 100%; height: 120px; background: #f8fafc; border-radius: 8px;
 .ok { color: #16a34a; }
 .table-wrap { overflow-x: auto; }
 .hint { color: #666; font-size: .85rem; }
+
+/* Admin table: cards on small screens */
+@media (max-width: 720px) {
+  .table-wrap table, .table-wrap thead, .table-wrap tbody,
+  .table-wrap tr, .table-wrap td { display: block; width: 100%; }
+  .table-wrap tr:first-child { display: none; } /* header row */
+  .table-wrap tr { border: 1px solid #ddd; border-radius: 10px;
+    margin-bottom: 1rem; padding: .6rem .8rem; background: #fff; }
+  .table-wrap td { border: none; padding: .35rem 0; }
+  .table-wrap td::before { content: attr(data-label); display: block;
+    font-size: .78rem; color: #777; margin-bottom: .1rem; }
+}

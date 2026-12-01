@@ -28,8 +28,8 @@
   {% for r in rows %}
   {% set u = r.user %}
   <tr>
-    <td><bdi>{{ u.email }}</bdi>{% if u.id == admin_id %} {{ t('admin.you') }}{% endif %}</td>
-    <td>
+    <td data-label="{{ t('admin.col.email') }}"><bdi>{{ u.email }}</bdi>{% if u.id == admin_id %} {{ t('admin.you') }}{% endif %}</td>
+    <td data-label="{{ t('admin.col.plan') }}">
       {% if u.id == admin_id %}
       {{ t(plans[u.plan].name_key) if u.plan in plans else u.plan }}
       {% else %}
@@ -44,11 +44,11 @@
       </form>
       {% endif %}
     </td>
-    <td>{{ r.projects }}</td>
-    <td>{{ fmt_dt(u.created_at) }}</td>
-    <td>{{ fmt_dt(u.last_login_at) if u.last_login_at else t('admin.never') }}</td>
-    <td>{{ t('admin.active') if u.is_active else t('admin.disabled') }}</td>
-    <td>
+    <td data-label="{{ t('admin.col.projects') }}">{{ r.projects }}</td>
+    <td data-label="{{ t('admin.col.joined') }}">{{ fmt_dt(u.created_at) }}</td>
+    <td data-label="{{ t('admin.col.last_login') }}">{{ fmt_dt(u.last_login_at) if u.last_login_at else t('admin.never') }}</td>
+    <td data-label="{{ t('admin.col.status') }}">{{ t('admin.active') if u.is_active else t('admin.disabled') }}</td>
+    <td data-label="{{ t('admin.col.actions') }}">
       {% if u.id != admin_id %}
       <form method="post" action="/admin/users/{{ u.id }}/toggle" style="display:inline"
             onsubmit='return confirm("{{ t('admin.confirm_disable') if u.is_active else t('admin.confirm_enable') }}")'>
