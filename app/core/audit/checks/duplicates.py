@@ -37,8 +37,8 @@ def run(ctx):
 
 
 register(Check("duplicate_content", "high", "محتوى مكرر بالكامل", "Duplicate content",
-               "صفحات بنص متطابق 100%.", "Pages with 100% identical text.",
-               "وحّدها بـ canonical أو redirect أو فرّق المحتوى.", "Consolidate with canonical/redirect or differentiate.", run))
+               "صفحات بنص متطابق تمامًا.", "Pages with 100% identical text.",
+               "وحّدها باستخدام canonical أو إعادة توجيه، أو فرّق بين محتواها.", "Consolidate with canonical/redirect or differentiate.", run))
 register(Check("near_duplicate", "medium", "محتوى شبه مكرر", "Near-duplicate content",
-               "صفحات متشابهة جداً في النص.", "Pages with very similar text.",
-               "فرّق المحتوى أو ادمج الصفحات.", "Differentiate or merge the pages.", run))
+               "صفحات متشابهة جدًا في النص.", "Pages with very similar text.",
+               "فرّق بين المحتوى أو ادمج الصفحات.", "Differentiate or merge the pages.", run))

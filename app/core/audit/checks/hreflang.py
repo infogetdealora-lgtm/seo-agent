@@ -24,8 +24,8 @@ def run(ctx):
 
 
 register(Check("hreflang_duplicate", "medium", "hreflang مكرر", "Duplicate hreflang",
-               "نفس كود اللغة متكرر في hreflang.", "The same hreflang code appears twice.",
-               "خلي كل لغة مرة واحدة.", "Declare each language once.", run))
+               "كود اللغة نفسه متكرر في hreflang.", "The same hreflang code appears twice.",
+               "أعلن كل لغة مرة واحدة.", "Declare each language once.", run))
 register(Check("hreflang_not_reciprocal", "medium", "hreflang غير متبادل", "Non-reciprocal hreflang",
-               "الصفحة الهدف مش بترجع الإشارة للصفحة دي.", "The target page does not link back.",
-               "أضف الإشارة العكسية في الصفحة الهدف.", "Add the return tag on the target page.", run))
+               "صفحة الهدف لا تعيد الإشارة إلى هذه الصفحة.", "The target page does not link back.",
+               "أضف الإشارة العكسية في صفحة الهدف.", "Add the return tag on the target page.", run))

@@ -13,5 +13,5 @@ def run(ctx):
 
 
 register(Check("schema_invalid", "medium", "بيانات منظمة غير صالحة", "Invalid structured data",
-               "فيه JSON-LD مش بيتقرا (خطأ في الصيغة).", "A JSON-LD block fails to parse.",
-               "راجع صيغة الـ JSON-LD واختبرها بأداة جوجل.", "Fix the JSON-LD and test with Google's tool.", run))
+               "تعذّرت قراءة JSON-LD (خطأ في الصيغة).", "A JSON-LD block fails to parse.",
+               "راجع صيغة JSON-LD واختبرها بأداة جوجل.", "Fix the JSON-LD and test with Google's tool.", run))

@@ -8,6 +8,6 @@ def run(ctx):
 
 
 register(Check("mixed_content", "high", "محتوى مختلط HTTP/HTTPS", "Mixed content",
-               "الصفحة HTTPS لكن بتحمّل موارد HTTP غير آمنة.",
+               "الصفحة تعمل عبر HTTPS لكنها تحمّل موارد HTTP غير آمنة.",
                "An HTTPS page loads insecure HTTP resources.",
-               "حوّل كل روابط الموارد لـ HTTPS.", "Serve all resources over HTTPS.", run))
+               "حوّل جميع روابط الموارد إلى HTTPS.", "Serve all resources over HTTPS.", run))

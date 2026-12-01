@@ -11,5 +11,5 @@ def run(ctx):
 
 
 register(Check("thin_page", "low", "محتوى ضعيف", "Thin content",
-               "الصفحة فيها كلمات قليلة جداً.", "The page has very few words.",
+               "تحتوي الصفحة على كلمات قليلة جدًا.", "The page has very few words.",
                "وسّع المحتوى أو ادمجه في صفحة أقوى.", "Expand it or merge into a stronger page.", run))

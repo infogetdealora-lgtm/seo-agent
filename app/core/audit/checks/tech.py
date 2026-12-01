@@ -10,5 +10,5 @@ def run(ctx):
 
 
 register(Check("slow_page", "medium", "صفحة بطيئة", "Slow page",
-               "زمن التحميل عدّى 3 ثواني.", "Load time exceeded 3 seconds.",
-               "حسّن الصور والكاش والاستضافة.", "Optimize images, caching and hosting.", run))
+               "زمن التحميل تجاوز 3 ثوانٍ.", "Load time exceeded 3 seconds.",
+               "حسّن الصور والتخزين المؤقت والاستضافة.", "Optimize images, caching and hosting.", run))

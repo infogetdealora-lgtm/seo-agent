@@ -14,8 +14,8 @@ def run(ctx):
 
 
 register(Check("h1_missing", "medium", "H1 مفقود", "Missing H1",
-               "الصفحة من غير عنوان رئيسي H1.", "The page has no main H1 heading.",
-               "أضف H1 واحد بيوصف الصفحة.", "Add one descriptive H1.", run))
-register(Check("h1_multiple", "low", "أكتر من H1", "Multiple H1",
-               "فيه أكتر من H1 في الصفحة.", "The page has more than one H1.",
-               "خلي H1 واحد والباقي H2/H3.", "Keep one H1; use H2/H3 for the rest.", run))
+               "الصفحة بلا عنوان رئيسي H1.", "The page has no main H1 heading.",
+               "أضف H1 واحدًا يصف الصفحة.", "Add one descriptive H1.", run))
+register(Check("h1_multiple", "low", "أكثر من H1", "Multiple H1",
+               "فيه أكثر من H1 في الصفحة.", "The page has more than one H1.",
+               "اجعل H1 واحدًا والباقي H2/H3.", "Keep one H1; use H2/H3 for the rest.", run))

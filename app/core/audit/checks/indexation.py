@@ -21,10 +21,10 @@ def run(ctx):
     return out
 
 
-register(Check("noindex_in_sitemap", "high", "صفحة noindex في الـ sitemap", "Noindex page in sitemap",
-               "صفحة معلمة noindex لكنها موجودة في الـ sitemap — إشارات متضاربة لجوجل.",
+register(Check("noindex_in_sitemap", "high", "صفحة noindex في خريطة الموقع", "Noindex page in sitemap",
+               "صفحة معلَّمة noindex لكنها موجودة في خريطة الموقع — إشارات متضاربة لجوجل.",
                "A noindex page is listed in the sitemap; conflicting signals.",
-               "شيلها من الـ sitemap أو شيل الـ noindex حسب نيتك.", "Remove it from the sitemap or drop noindex.", run))
+               "أزلها من خريطة الموقع أو أزل وسم noindex حسب الغرض.", "Remove it from the sitemap or drop noindex.", run))
 register(Check("orphan_page", "medium", "صفحة يتيمة", "Orphan page",
-               "مفيش أي رابط داخلي بيوصل للصفحة دي.", "No internal link reaches this page.",
+               "لا يصل إلى هذه الصفحة أي رابط داخلي.", "No internal link reaches this page.",
                "اربطها من صفحات مناسبة (تصنيف/مقال).", "Link to it from relevant pages.", run))

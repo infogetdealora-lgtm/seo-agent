@@ -186,11 +186,14 @@
   "upgrade.title": "The full version is in the paid plans",
   "upgrade.body": "Your free account includes a limited sample analysis: a crawl of up to 25 pages and a short checklist. Upgrading unlocks the weekly action plan, the full report, PDF export and more projects.",
   "upgrade.soon": "Paid checkout is coming soon — plans are currently managed from accounts admin.",
-  "upgrade.project_limit": "The free plan allows one project only. Upgrade to add more projects.",
+  "upgrade.project_limit": "You have reached your current plan's project limit. Upgrade to add more projects.",
   "upgrade.pdf": "PDF export is available in the paid plans only.",
   "upgrade.tasks": "The full weekly action plan is available in the paid plans. Free shows the sample analysis only.",
   "upgrade.queries": "The free plan shows the top 5 queries only — the full list is in the paid plans.",
   "crawl.cap.note": "The free crawl covers up to {cap} pages per run.",
   "report.limited.title": "Short report (free plan)",
-  "report.limited.body": "Showing the top {shown} of {total} issues. The full report and PDF export are in the paid plans."
+  "report.limited.body": "Showing the top {shown} of {total} issues. The full report and PDF export are in the paid plans.",
+  "issues.limited": "Showing the top {shown} of {total} issues. The full list and report are in the paid plans.",
+  "issues.col.severity": "Severity",
+  "projects.limit_reached": "You have reached your current plan's project limit. Upgrade to add more projects."
 }

@@ -9,6 +9,6 @@ def run(ctx):
 
 
 register(Check("images_without_alt", "medium", "صور بدون نص بديل", "Images without alt text",
-               "صور من غير alt بتضيع فرصة ظهور وبتضر بذوي الاحتياجات.",
+               "صور بلا نص بديل (alt) تُضيّع فرصة ظهور وتضر بذوي الاحتياجات الخاصة.",
                "Images without alt miss image search and hurt accessibility.",
-               "أضف alt وصفي لكل صورة.", "Add descriptive alt text to every image.", run))
+               "أضف نصًا بديلًا وصفيًا لكل صورة.", "Add descriptive alt text to every image.", run))

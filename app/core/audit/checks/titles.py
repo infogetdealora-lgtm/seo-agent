@@ -30,14 +30,14 @@ def run(ctx):
 
 
 register(Check("title_missing", "high", "عنوان مفقود", "Missing title",
-               "الصفحة بدون وسم عنوان، جوجل هيعرض عنوان من عنده.", "Page has no <title>; Google will invent one.",
-               "أضف عنوان فريد ووصفي لكل صفحة.", "Add a unique, descriptive <title> to each page.", run))
+               "الصفحة بلا وسم عنوان؛ ستعرض جوجل عنوانًا من عندها.", "Page has no <title>; Google will invent one.",
+               "أضف عنوانًا فريدًا ووصفيًا لكل صفحة.", "Add a unique, descriptive <title> to each page.", run))
 register(Check("title_duplicate", "high", "عنوان مكرر", "Duplicate title",
-               "أكتر من صفحة بنفس العنوان بيضعف ظهورهم.", "Several pages share one title, weakening both.",
-               "خلي لكل صفحة عنوان مختلف بيعكس محتواها.", "Give each page a distinct title.", run))
+               "أكثر من صفحة بالعنوان نفسه يُضعف ظهورها.", "Several pages share one title, weakening both.",
+               "اجعل لكل صفحة عنوانًا مختلفًا يعكس محتواها.", "Give each page a distinct title.", run))
 register(Check("title_too_long", "medium", "عنوان أطول من اللازم", "Title too long",
-               "العنوان هيتقطع في نتائج البحث.", "The title will be truncated in search results.",
-               "قصّر العنوان لحد ~580 بكسل (حوالي 50-60 حرف).", "Shorten to ~580px (about 50-60 chars).", run))
-register(Check("title_too_short", "low", "عنوان قصير جداً", "Title too short",
-               "عنوان قصير جداً مش بيستغل مساحة النتايج.", "Very short titles waste snippet space.",
+               "سيُقطع العنوان في نتائج البحث.", "The title will be truncated in search results.",
+               "قصّر العنوان إلى ~580 بكسل (نحو 50-60 حرفًا).", "Shorten to ~580px (about 50-60 chars).", run))
+register(Check("title_too_short", "low", "عنوان قصير جدًا", "Title too short",
+               "عنوان قصير جدًا لا يستغل مساحة النتائج.", "Very short titles waste snippet space.",
                "وسّع العنوان بكلمات وصفية.", "Expand with descriptive words.", run))

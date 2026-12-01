@@ -31,14 +31,14 @@ def run(ctx):
 
 
 register(Check("meta_missing", "medium", "وصف ميتا مفقود", "Missing meta description",
-               "مفيش وصف، جوجل هيقتطع نص عشوائي.", "No description; Google shows random text.",
-               "اكتب وصف جذاب 120-155 حرف لكل صفحة.", "Write a 120-155 char description per page.", run))
+               "لا يوجد وصف؛ ستقتطع جوجل نصًا عشوائيًا.", "No description; Google shows random text.",
+               "اكتب وصفًا جذابًا من 120-155 حرفًا لكل صفحة.", "Write a 120-155 char description per page.", run))
 register(Check("meta_duplicate", "medium", "وصف ميتا مكرر", "Duplicate meta description",
-               "نفس الوصف على أكتر من صفحة.", "Same description on several pages.",
+               "الوصف نفسه على أكثر من صفحة.", "Same description on several pages.",
                "خصص وصف لكل صفحة.", "Write a unique description per page.", run))
 register(Check("meta_too_long", "low", "وصف ميتا طويل", "Meta description too long",
-               "الوصف هيتقطع في النتايج.", "The description will be truncated.",
-               "قصّره لحد ~920 بكسل.", "Shorten to ~920px.", run))
+               "سيُقطع الوصف في النتائج.", "The description will be truncated.",
+               "قصّره إلى ~920 بكسل.", "Shorten to ~920px.", run))
 register(Check("meta_too_short", "low", "وصف ميتا قصير", "Meta description too short",
-               "وصف قصير جداً مش مقنع للزائر.", "Too short to convince a searcher.",
-               "وسّعه لـ 120-155 حرف.", "Expand to 120-155 chars.", run))
+               "وصف قصير جدًا غير مقنع للزائر.", "Too short to convince a searcher.",
+               "وسّعه إلى 120-155 حرفًا.", "Expand to 120-155 chars.", run))

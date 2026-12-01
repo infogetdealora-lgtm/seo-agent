@@ -21,8 +21,8 @@ def run(ctx):
 
 
 register(Check("canonical_missing", "low", "Canonical مفقود", "Missing canonical",
-               "مفيش رابط canonical معلن.", "No canonical link declared.",
+               "لا يوجد رابط canonical معلن.", "No canonical link declared.",
                "أضف canonical ذاتي على الأقل.", "Add at least a self-referencing canonical.", run))
 register(Check("canonical_conflict", "high", "تعارض Canonical", "Canonical conflict",
-               "الصفحة بتشير لـ canonical والهدف بيشير لحتة تانية.", "Page points to a canonical that points elsewhere.",
+               "الصفحة تشير إلى canonical بينما يشير الهدف إلى موضع آخر.", "Page points to a canonical that points elsewhere.",
                "وحّد إشارات الـ canonical.", "Make canonical signals consistent.", run))

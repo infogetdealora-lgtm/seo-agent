@@ -160,10 +160,13 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
         return templates.TemplateResponse(request, "landing.html", ctx(request))
     projects = (db.query(Project).filter_by(user_id=user.id)
                 .order_by(Project.id.desc()).all())
+    can_add = (user.email_confirmed
+               and len(projects) < plan_limits(user)["projects"])
     return templates.TemplateResponse(
         request, "projects.html",
         ctx(request, db, projects=projects,
             notice=request.query_params.get("notice"),
+            can_add=can_add,
             needs_confirm=not user.email_confirmed,
             dev_confirm_link=(f"/confirm/{user.confirm_token}"
                               if (not user.email_confirmed and user.confirm_token
@@ -340,14 +343,26 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
         db.commit()
     issues = []
     diff = {"new": [], "fixed": []}
+    issues_total = 0
     if run:
+        from app.core.reports.report import SEVERITY_ORDER
         rows = (db.query(Issue, Page).outerjoin(Page, Issue.page_id == Page.id)
                 .filter(Issue.crawl_run_id == run.id).all())
-        issues = rows
+        rows.sort(key=lambda r: (SEVERITY_ORDER.index(r[0].severity)
+                                 if r[0].severity in SEVERITY_ORDER else 99))
+        issues_total = len(rows)
+        cap = plan_limits(user)["report_issues"]
+        issues = rows[:cap] if cap else rows
         diff = diff_with_previous(db, run)
+    from app.core.audit.base import REGISTRY
+    lang = lang_of(request)
+    issue_titles = {cid: (c.title_ar if lang == "ar" else c.title_en)
+                    for cid, c in REGISTRY.items()}
     return templates.TemplateResponse(request, "project.html",
                                       ctx(request, db, project=project, run=run,
-                                          issues=issues, diff=diff))
+                                          issues=issues, diff=diff,
+                                          issues_total=issues_total,
+                                          issue_titles=issue_titles))
 
 
 @router.post("/projects/{pid}/crawl")

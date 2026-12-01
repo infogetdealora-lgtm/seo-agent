@@ -35,19 +35,27 @@
 <p>{% if diff.new %}🆕 {{ t('issues.diff.new') }}: {{ diff.new|length }} {% endif %}
    {% if diff.fixed %}✅ {{ t('issues.diff.fixed') }}: {{ diff.fixed|length }}{% endif %}</p>
 {% endif %}
-<h2>{{ t('issues.title') }} ({{ issues|length }})</h2>
+<h2>{{ t('issues.title') }} ({{ issues_total }})</h2>
 {% if not issues %}<p>{{ t('issues.empty') }}</p>{% endif %}
 {% if issues %}
+<div class="table-wrap">
 <table>
   <tr><th></th><th>{{ t('issues.title') }}</th><th>{{ t('issues.col.url') }}</th></tr>
   {% for issue, page in issues %}
   <tr>
-    <td><span class="sev sev-{{ issue.severity }}">{{ t('issues.severity.' + issue.severity) }}</span></td>
-    <td>{{ issue.check_id }}</td>
-    <td><bdi>{{ (issue.details or {}).get('url') or (page.url if page) or '' }}</bdi></td>
+    <td data-label="{{ t('issues.col.severity') }}"><span class="sev sev-{{ issue.severity }}">{{ t('issues.severity.' + issue.severity) }}</span></td>
+    <td data-label="{{ t('issues.title') }}">{{ issue_titles.get(issue.check_id, issue.check_id) }}</td>
+    <td data-label="{{ t('issues.col.url') }}" class="url-cell"><bdi>{{ (issue.details or {}).get('url') or (page.url if page) or '' }}</bdi></td>
   </tr>
   {% endfor %}
 </table>
+</div>
+{% if issues_total > issues|length %}
+<div class="card upgrade-card">
+  <p><b>{{ t('upgrade.title') }}</b> {{ t('issues.limited', shown=issues|length, total=issues_total) }}</p>
+  <p class="hint">{{ t('upgrade.soon') }}</p>
+</div>
+{% endif %}
 {% endif %}
 {% else %}
 <p class="muted">{{ t('issues.pending') }}</p>
