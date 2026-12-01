@@ -155,9 +155,22 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
     conn = _gsc_connection(db, pid)
     tasks = (db.query(Task).filter_by(project_id=pid, week=iso_week())
              .order_by(Task.impact.desc(), Task.effort).all())
+    top_queries = []
+    if not tasks:
+        from sqlalchemy import func
+        from app.db.models import GscQuery
+        top_queries = (db.query(GscQuery.query,
+                                func.sum(GscQuery.impressions).label("impressions"),
+                                func.sum(GscQuery.clicks).label("clicks"),
+                                func.avg(GscQuery.position).label("pos"))
+                       .filter(GscQuery.project_id == pid)
+                       .group_by(GscQuery.query)
+                       .order_by(func.sum(GscQuery.impressions).desc())
+                       .limit(10).all())
     return templates.TemplateResponse(
         request, "dashboard.html",
         ctx(request, project=project, connection=conn, tasks=tasks,
+            top_queries=top_queries,
             health=health_score(db, pid), series=daily_series(db, pid)))
 
 

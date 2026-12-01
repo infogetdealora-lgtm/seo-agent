@@ -118,6 +118,7 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                     db.add(Page(crawl_run_id=run.id, url=url, status_code=result["status"],
                                 redirect_chain=result["redirect_chain"]))
                 if len(seen) % 25 == 0:
+                    run.pages_count = db.query(Page).filter_by(crawl_run_id=run.id).count()
                     db.commit()
         run.status = "done"
     except Exception as e:  # never lose the run

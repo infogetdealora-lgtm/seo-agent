@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>{{ t('projects.title') }}</h1>
+{% if notice == 'not_found' %}<p class="err">{{ t('projects.not_found') }}</p>{% endif %}
+{% if notice == 'deleted' %}<p class="muted">{{ t('project.deleted') }}</p>{% endif %}
 {% if not projects %}<p>{{ t('projects.empty') }}</p>{% endif %}
 <ul class="cards">
 {% for p in projects %}

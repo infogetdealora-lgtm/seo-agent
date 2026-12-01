@@ -45,10 +45,20 @@
 
 <h2>{{ t('dash.tasks') }} ({{ tasks|length }})</h2>
 {% if not tasks %}
-<p>{{ t('dash.no_tasks') }}</p>
-<form method="post" action="/projects/{{ project.id }}/gsc/sync">
-  <button type="submit">{{ t('dash.generate') }}</button>
-</form>
+{% if top_queries %}
+<p class="muted">{{ t('dash.lowdata.note') }}</p>
+<h3>{{ t('dash.lowdata.title') }}</h3>
+<table>
+  <tr><th>{{ t('dash.col.query') }}</th><th>{{ t('dash.col.impressions') }}</th>
+      <th>{{ t('dash.col.clicks') }}</th><th>{{ t('dash.col.position') }}</th></tr>
+  {% for q in top_queries %}
+  <tr><td><bdi>{{ q.query }}</bdi></td><td>{{ q.impressions }}</td>
+      <td>{{ q.clicks }}</td><td>{{ q.pos | round(1) }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>{{ t('dash.no_tasks') }} — {{ t('dash.sync_hint') }}</p>
+{% endif %}
 {% endif %}
 {% for task in tasks %}
 <div class="card task {{ 'done' if task.status == 'done' }}">

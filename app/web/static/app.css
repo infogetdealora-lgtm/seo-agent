@@ -16,7 +16,12 @@ input, select { display: block; width: 100%; padding: .5rem; margin-block-start:
                 border: 1px solid #ccd; border-radius: 6px; }
 button, .btn { background: #4361ee; color: #fff; border: 0; border-radius: 6px;
                padding: .55rem 1.4rem; cursor: pointer; text-decoration: none;
-               display: inline-block; margin-inline-end: .5rem; }
+               display: inline-block; margin-inline-end: .5rem;
+               font: inherit; font-size: 1rem; line-height: 1.5; }
+button[disabled], .btn[disabled] { opacity: .55; cursor: default; }
+.btn-danger { background: #d00000; }
+details.settings summary { cursor: pointer; font-weight: 600; }
+details.settings form { margin-block-start: .8rem; }
 .muted { color: #667; font-size: .9rem; }
 .err { color: #d00000; }
 table { width: 100%; border-collapse: collapse; background: #fff; }

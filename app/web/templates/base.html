@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ t('app.name') }}</title>
 <link rel="stylesheet" href="/static/app.css">
+{% block head %}{% endblock %}
 </head>
 <body>
 <nav>
   <span class="brand">{{ t('app.name') }}</span>
   {% if user %}
   <a href="/">{{ t('nav.projects') }}</a>
-  <a href="/lang/{{ 'en' if rtl else 'ar' }}">{{ t('lang.switch') }}</a>
   <a href="/logout">{{ t('nav.logout') }}</a>
   {% endif %}
+  <a href="/lang/{{ 'en' if rtl else 'ar' }}">{{ t('lang.switch') }}</a>
 </nav>
 <main>{% block content %}{% endblock %}</main>
 </body>
