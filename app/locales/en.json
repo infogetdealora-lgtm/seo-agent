@@ -66,5 +66,18 @@
   "dash.mark_done": "Done ✅",
   "connect.pick": "Pick the Search Console property to connect",
   "connect.save": "Connect",
-  "project.dashboard": "Dashboard"
+  "project.dashboard": "Dashboard",
+  "conn.title": "Search engine connections",
+  "conn.subtitle": "Connect the project's webmaster accounts so the app can pull its search data.",
+  "conn.connected": "Connected",
+  "conn.connect": "Connect",
+  "conn.oauth_pending": "Google connect is being set up on our side — coming soon.",
+  "conn.bing_key": "API key from Bing Webmaster Tools",
+  "conn.bing_hint": "Inside Bing Webmaster Tools: Settings → API Access → API Key.",
+  "conn.yandex_token": "OAuth token from Yandex Webmaster",
+  "conn.yandex_hint": "Access token from the client's Yandex Webmaster account.",
+  "conn.sync_note": "Data sync is live for Google now; Bing and Yandex sync lands in the next phase.",
+  "conn.error.bing": "The Bing API key did not work — check it and try again.",
+  "conn.error.yandex": "The Yandex token did not work — check it and try again.",
+  "project.connections": "Connections"
 }

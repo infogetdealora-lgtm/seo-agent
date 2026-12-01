@@ -66,5 +66,18 @@
   "dash.mark_done": "تمت ✅",
   "connect.pick": "اختار موقع Search Console اللي هتربطه",
   "connect.save": "ربط",
-  "project.dashboard": "لوحة المتابعة"
+  "project.dashboard": "لوحة المتابعة",
+  "conn.title": "الربط بخدمات محركات البحث",
+  "conn.subtitle": "اربط حسابات أدوات مشرفي المواقع عشان التطبيق يسحب بيانات البحث لكل مشروع.",
+  "conn.connected": "مربوط",
+  "conn.connect": "ربط",
+  "conn.oauth_pending": "ربط جوجل قيد التجهيز من طرفنا — هيتفعّل قريب.",
+  "conn.bing_key": "مفتاح API من Bing Webmaster Tools",
+  "conn.bing_hint": "من داخل Bing Webmaster Tools: الإعدادات ← API Access ← API Key.",
+  "conn.yandex_token": "رمز OAuth من Yandex Webmaster",
+  "conn.yandex_hint": "رمز الوصول من حساب Yandex Webmaster الخاص بالعميل.",
+  "conn.sync_note": "مزامنة البيانات شغالة لجوجل حاليًا؛ مزامنة Bing وYandex بتتضاف في المرحلة الجاية.",
+  "conn.error.bing": "مفتاح Bing مش شغال — اتأكد منه وحاول تاني.",
+  "conn.error.yandex": "رمز Yandex مش شغال — اتأكد منه وحاول تاني.",
+  "project.connections": "الربط"
 }

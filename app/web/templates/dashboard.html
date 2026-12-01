@@ -6,7 +6,7 @@
 {% if not connection or connection.status != 'active' %}
 <div class="card">
   <p>{{ t('dash.not_connected') }}</p>
-  <a class="btn" href="/projects/{{ project.id }}/connect/google">{{ t('dash.connect') }}</a>
+  <a class="btn" href="/projects/{{ project.id }}/connections">{{ t('dash.connect') }}</a>
 </div>
 {% else %}
 <form method="post" action="/projects/{{ project.id }}/gsc/sync" style="display:inline">

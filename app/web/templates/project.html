@@ -6,6 +6,7 @@
   <button type="submit">{{ t('project.crawl') }}</button>
 </form>
 <a class="btn" href="/projects/{{ project.id }}/dashboard">{{ t('project.dashboard') }}</a>
+<a class="btn" href="/projects/{{ project.id }}/connections">{{ t('project.connections') }}</a>
 {% if run and run.status == 'done' %}
 <a class="btn" href="/projects/{{ project.id }}/report">{{ t('project.report') }}</a>
 <a class="btn" href="/projects/{{ project.id }}/report.pdf">{{ t('project.download_pdf') }}</a>

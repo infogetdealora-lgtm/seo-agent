@@ -170,3 +170,62 @@ def task_done(request: Request, pid: int, tid: int, db: Session = Depends(get_db
         task.status = "done"
         db.commit()
     return RedirectResponse(f"/projects/{pid}/dashboard", status_code=303)
+
+
+# ---- Multi-service connections screen (Ahmed, 1 Dec 23:00) ----
+from app.core.connectors.webmasters import test_bing_api_key, test_yandex_token
+from app.core.crypto import encrypt_secret
+import json as _json
+
+SERVICES = [
+    {"type": "gsc", "name": "Google Search Console", "kind": "oauth"},
+    {"type": "bing", "name": "Bing Webmaster Tools", "kind": "api_key"},
+    {"type": "yandex", "name": "Yandex Webmaster", "kind": "token"},
+]
+
+
+@router.get("/projects/{pid}/connections", response_class=HTMLResponse)
+def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    from app.main import templates
+    project = db.get(Project, pid)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    conns = {c.type: c for c in db.query(Connection).filter_by(project_id=pid).all()}
+    cards = []
+    for s in SERVICES:
+        c = conns.get(s["type"])
+        card = dict(s)
+        card["connected"] = bool(c and c.status == "active")
+        card["oauth_ready"] = g.configured() if s["kind"] == "oauth" else True
+        cards.append(card)
+    return templates.TemplateResponse(request, "connections.html",
+                                      ctx(request, project=project, cards=cards,
+                                          error=request.query_params.get("err")))
+
+
+@router.post("/projects/{pid}/connections/{stype}")
+def save_service_key(request: Request, pid: int, stype: str,
+                     api_key: str = Form(""), token: str = Form(""),
+                     db: Session = Depends(get_db)):
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    if not db.get(Project, pid) or stype not in ("bing", "yandex"):
+        return RedirectResponse("/", status_code=303)
+    if stype == "bing":
+        ok, err = test_bing_api_key(api_key)
+        payload = {"api_key": api_key}
+    else:
+        ok, err = test_yandex_token(token)
+        payload = {"oauth_token": token}
+    if not ok:
+        return RedirectResponse(f"/projects/{pid}/connections?err={stype}", status_code=303)
+    conn = (db.query(Connection).filter_by(project_id=pid, type=stype).first()
+            or Connection(project_id=pid, type=stype))
+    conn.encrypted_credentials = encrypt_secret(_json.dumps(payload))
+    conn.status = "active"
+    db.add(conn)
+    db.commit()
+    return RedirectResponse(f"/projects/{pid}/connections", status_code=303)

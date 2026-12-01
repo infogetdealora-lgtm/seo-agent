@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h1><bdi>{{ project.name }}</bdi> — {{ t('conn.title') }}</h1>
+<p class="muted">{{ t('conn.subtitle') }}</p>
+{% if error %}<p class="sev sev-high">{{ t('conn.error.' + error) }}</p>{% endif %}
+
+{% for card in cards %}
+<div class="card">
+  <h3>{{ card.name }}
+    {% if card.connected %}<span class="sev sev-low">✅ {{ t('conn.connected') }}</span>{% endif %}
+  </h3>
+  {% if card.type == 'gsc' %}
+    {% if card.oauth_ready %}
+      <a class="btn" href="/projects/{{ project.id }}/connect/google">{{ t('conn.connect') }}</a>
+    {% elif not card.connected %}
+      <p class="muted">{{ t('conn.oauth_pending') }}</p>
+    {% endif %}
+  {% elif card.type == 'bing' and not card.connected %}
+    <form method="post" action="/projects/{{ project.id }}/connections/bing">
+      <label>{{ t('conn.bing_key') }} <input type="password" name="api_key" required></label>
+      <button type="submit">{{ t('conn.connect') }}</button>
+    </form>
+    <p class="muted">{{ t('conn.bing_hint') }}</p>
+  {% elif card.type == 'yandex' and not card.connected %}
+    <form method="post" action="/projects/{{ project.id }}/connections/yandex">
+      <label>{{ t('conn.yandex_token') }} <input type="password" name="token" required></label>
+      <button type="submit">{{ t('conn.connect') }}</button>
+    </form>
+    <p class="muted">{{ t('conn.yandex_hint') }}</p>
+  {% endif %}
+</div>
+{% endfor %}
+<p class="muted">{{ t('conn.sync_note') }}</p>
+{% endblock %}
