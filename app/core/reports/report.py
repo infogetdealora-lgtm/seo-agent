@@ -29,7 +29,8 @@ def health_score(issues_by_sev: dict[str, int]) -> int:
     return max(0, score)
 
 
-def build_report(project, run, issues, diff, lang: str = "ar") -> str:
+def build_report(project, run, issues, diff, lang: str = "ar",
+                 max_pages: int | None = None) -> str:
     by_sev = {s: 0 for s in SEVERITY_ORDER}
     grouped: dict[str, list] = {}
     for issue, page in issues:
@@ -65,7 +66,8 @@ def build_report(project, run, issues, diff, lang: str = "ar") -> str:
                       .astimezone(ZoneInfo("Africa/Cairo"))
                       .strftime("%Y-%m-%d %H:%M") + (" (بتوقيت القاهرة)" if lang == "ar" else " (Cairo time)")),
         pages_count=pages_count,
-        max_pages=get_settings().max_crawl_pages)
+        max_pages=(max_pages if max_pages is not None
+                   else get_settings().max_crawl_pages))
 
 
 def html_to_pdf(html: str, out_path: str) -> bool:

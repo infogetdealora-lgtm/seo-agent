@@ -400,7 +400,8 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
     limits = plan_limits(user)
     total = len(issues)
     shown = issues[:limits["report_issues"]] if limits["report_issues"] else issues
-    html = build_report(project, run, shown, diff, lang=lang)
+    html = build_report(project, run, shown, diff, lang=lang,
+                        max_pages=limits["crawl_cap"])
     if total > len(shown):
         banner = ('<div style="max-width:900px;margin:1rem auto;padding:1rem;'
                   'border:2px solid #7c3aed;border-radius:12px;background:#f5f3ff;'
@@ -430,7 +431,8 @@ def report_pdf(request: Request, pid: int, db: Session = Depends(get_db)):
     issues = (db.query(Issue, Page).outerjoin(Page, Issue.page_id == Page.id)
               .filter(Issue.crawl_run_id == run.id).all())
     html = build_report(project, run, issues, diff_with_previous(db, run),
-                        lang=lang_of(request))
+                        lang=lang_of(request),
+                        max_pages=plan_limits(user)["crawl_cap"])
     out = f"/tmp/seo-agent-report-{pid}-{run.id}.pdf"
     if html_to_pdf(html, out):
         return FileResponse(out, media_type="application/pdf",
