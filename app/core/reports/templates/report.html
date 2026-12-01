@@ -26,6 +26,7 @@
          vertical-align: middle; }
   .pages { font-size: .85rem; color: #444; max-height: 160px; overflow: auto; }
   .pages li { word-break: break-all; }
+  .pages.notes li { word-break: normal; overflow-wrap: break-word; }
   .fix { background: #eef7ee; border-inline-start: 4px solid #43aa8b; padding: .5rem 1rem;
          border-radius: 6px; }
   .diff { font-size: .9rem; margin: .5rem 0; }
@@ -73,7 +74,7 @@
 {% endif %}
 <section class="issue">
   <h3>{{ 'ملاحظات' if rtl else 'Notes' }}</h3>
-  <ul class="pages" style="max-height:none">
+  <ul class="pages notes" style="max-height:none">
     <li>{{ 'يغطي كل فحص حتى' if rtl else 'Each crawl covers up to' }} {{ max_pages }} {{ 'صفحة كحد أقصى. الصفحات التي تتجاوز هذا الحد لا تدخل في هذا التقرير.' if rtl else 'pages. Pages beyond this limit are not included in this report.' }}</li>
     <li>{{ 'الفحص يعتمد على robots.txt وخريطة الموقع والروابط الداخلية المكتشفة.' if rtl else 'The crawl follows robots.txt, the sitemap, and discovered internal links.' }}</li>
     <li>{{ 'هذا التقرير يصف المشاكل التقنية للصفحات المفحوصة فقط، ولا يقيس ترتيب البحث — لذلك راجع «صحة البحث» في لوحة المتابعة.' if rtl else 'This report covers technical issues on crawled pages only and does not measure search ranking — see Search health on the dashboard.' }}</li>
