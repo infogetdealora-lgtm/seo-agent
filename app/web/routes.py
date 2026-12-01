@@ -190,7 +190,7 @@ def do_signup(request: Request, response: Response,
     if "@" not in email or "." not in email.split("@")[-1]:
         return RedirectResponse("/signup?err=invalid", status_code=303)
     domain = email.split("@")[-1]
-    if domain not in ("gmail.com", "googlemail.com"):
+    if domain != "gmail.com":
         return RedirectResponse("/signup?err=nongoogle", status_code=303)
     if (len(password) < 8 or not any(c.isalpha() for c in password)
             or not any(c.isdigit() for c in password)):
