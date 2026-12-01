@@ -219,17 +219,11 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
 
 <script>
 (function(){
-  var html=document.documentElement;
-  function setLang(l){
-    html.lang=l; html.dir=(l==='ar'?'rtl':'ltr');
-    try{localStorage.setItem('sa_landing_lang',l);}catch(e){}
-    document.cookie='sa_lang='+l+';path=/;max-age=31536000';
-  }
-  var saved=null;
-  try{saved=localStorage.getItem('sa_landing_lang');}catch(e){}
-  if(saved && saved!==html.lang){ setLang(saved); }
+  // Single source of truth: the sa_lang cookie, switched server-side so the
+  // landing page and the app always show the same language.
   document.getElementById('langBtn').addEventListener('click',function(){
-    setLang(html.lang==='ar'?'en':'ar');
+    var l=document.documentElement.lang==='ar'?'en':'ar';
+    document.location='/lang/'+l;
   });
 })();
 </script>
