@@ -5,9 +5,11 @@
 <form method="post" action="/projects/{{ project.id }}/crawl" style="display:inline">
   <button type="submit">{{ t('project.crawl') }}</button>
 </form>
+<a class="btn" href="/projects/{{ project.id }}/dashboard">{{ t('project.dashboard') }}</a>
 {% if run and run.status == 'done' %}
 <a class="btn" href="/projects/{{ project.id }}/report">{{ t('project.report') }}</a>
 <a class="btn" href="/projects/{{ project.id }}/report.pdf">{{ t('project.download_pdf') }}</a>
+<a class="btn" href="/projects/{{ project.id }}/dashboard">{{ t('project.dashboard') }}</a>
 {% endif %}
 {% if run %}
 <p>{{ t('project.last_crawl') }}: {{ run.started_at }} — {{ run.status }} — {{ run.pages_count }} {{ t('project.pages') }}</p>

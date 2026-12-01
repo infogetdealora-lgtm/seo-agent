@@ -5,11 +5,48 @@ from fastapi.templating import Jinja2Templates
 from app.db.session import Base, engine
 from app.db import models  # noqa: F401 (register tables)
 from app.web.routes import router
+from app.web.routes_gsc import router as gsc_router
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="SEO Agent", docs_url=None, redoc_url=None)
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "web" / "templates"))
+import json as _json
+templates.env.filters.setdefault("tojson", lambda v, indent=None: _json.dumps(v, ensure_ascii=False, indent=indent, default=str))
 app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "web" / "static")),
           name="static")
 app.include_router(router)
+app.include_router(gsc_router)
+
+
+@app.on_event("startup")
+def start_daily_sync():
+    """Daily 06:00 sync of every active GSC connection (Phase 2)."""
+    from apscheduler.schedulers.background import BackgroundScheduler
+
+    def sync_all():
+        from app.db.session import SessionLocal
+        from app.db.models import Connection
+        from app.core.gsc.sync import sync_project
+        from app.core.opportunities.finders import collect
+        from app.core.planner.weekly import generate_weekly_tasks
+        from app.db.models import Project
+        session = SessionLocal()
+        try:
+            for conn in session.query(Connection).filter_by(type="gsc", status="active"):
+                project = session.get(Project, conn.project_id)
+                if not project:
+                    continue
+                try:
+                    sync_project(session, project, conn)
+                    collect(session, project.id)
+                    generate_weekly_tasks(session, project.id)
+                except Exception:
+                    session.rollback()
+        finally:
+            session.close()
+
+    sched = BackgroundScheduler()
+    sched.add_job(sync_all, "cron", hour=6, minute=0, id="daily-gsc-sync",
+                  replace_existing=True)
+    sched.start()

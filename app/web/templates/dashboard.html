@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<h1><bdi>{{ project.name }}</bdi> — {{ t('dash.title') }}</h1>
+<p class="muted"><bdi>{{ project.base_url }}</bdi></p>
+
+{% if not connection or connection.status != 'active' %}
+<div class="card">
+  <p>{{ t('dash.not_connected') }}</p>
+  <a class="btn" href="/projects/{{ project.id }}/connect/google">{{ t('dash.connect') }}</a>
+</div>
+{% else %}
+<form method="post" action="/projects/{{ project.id }}/gsc/sync" style="display:inline">
+  <button type="submit">{{ t('dash.sync_now') }}</button>
+</form>
+
+{% if health %}
+<div class="card health">
+  <div class="score">{{ health.total }}<span>/100</span></div>
+  <div class="muted">{{ t('dash.health') }}</div>
+  <div class="health-parts">
+    <span>{{ t('dash.health.visibility') }}: {{ health.visibility }}</span>
+    <span>{{ t('dash.health.ctr') }}: {{ health.ctr_health }}</span>
+    <span>{{ t('dash.health.trend') }}: {{ health.trend }}</span>
+  </div>
+  <p class="muted">{{ t('dash.health.note') }}</p>
+</div>
+
+<h2>{{ t('dash.trends') }}</h2>
+{% if series %}
+{% set maxv = (series | map(attribute='impressions') | max) or 1 %}
+<svg class="chart" viewBox="0 0 600 120" preserveAspectRatio="none" role="img">
+  {% set n = series|length %}
+  <polyline fill="none" stroke="#2563eb" stroke-width="2"
+    points="{% for d in series %}{{ (loop.index0 * 600 / (n-1 if n>1 else 1)) | round(1) }},{{ 110 - (100 * d.impressions / maxv) | round(1) }}{% if not loop.last %} {% endif %}{% endfor %}" />
+  {% set maxc = (series | map(attribute='clicks') | max) or 1 %}
+  <polyline fill="none" stroke="#16a34a" stroke-width="2"
+    points="{% for d in series %}{{ (loop.index0 * 600 / (n-1 if n>1 else 1)) | round(1) }},{{ 110 - (100 * d.clicks / maxc) | round(1) }}{% if not loop.last %} {% endif %}{% endfor %}" />
+</svg>
+<p class="muted"><span style="color:#2563eb">—</span> {{ t('dash.impressions') }} ·
+   <span style="color:#16a34a">—</span> {{ t('dash.clicks') }} ·
+   {{ series[0].date }} ← {{ series[-1].date }}</p>
+{% else %}
+<p class="muted">{{ t('dash.no_data') }}</p>
+{% endif %}
+
+<h2>{{ t('dash.tasks') }} ({{ tasks|length }})</h2>
+{% if not tasks %}
+<p>{{ t('dash.no_tasks') }}</p>
+<form method="post" action="/projects/{{ project.id }}/gsc/sync">
+  <button type="submit">{{ t('dash.generate') }}</button>
+</form>
+{% endif %}
+{% for task in tasks %}
+<div class="card task {{ 'done' if task.status == 'done' }}">
+  <h3>{{ task.title_ar if lang == 'ar' else task.title_en }}</h3>
+  {% set meta = task.linked_changes or {} %}
+  <p>{{ meta.get('reason_' + lang) }}</p>
+  <p class="muted">{{ t('dash.effect') }}: {{ meta.get('effect_' + lang) }}</p>
+  <details>
+    <summary>{{ t('dash.evidence') }}</summary>
+    <pre>{{ meta.get('evidence') | tojson(indent=2) }}</pre>
+  </details>
+  {% if task.status != 'done' %}
+  <form method="post" action="/projects/{{ project.id }}/tasks/{{ task.id }}/done">
+    <button type="submit" class="btn secondary">{{ t('dash.mark_done') }}</button>
+  </form>
+  {% else %}<p>✅</p>{% endif %}
+</div>
+{% endfor %}
+{% else %}
+<p class="muted">{{ t('dash.no_data') }} — {{ t('dash.sync_hint') }}</p>
+{% endif %}
+{% endif %}
+{% endblock %}
