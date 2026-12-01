@@ -179,5 +179,18 @@
   "mail.confirm_subject": "Confirm your SEO Agent email",
   "mail.confirm_body": "Hi,\n\nOpen this link to confirm your email:\n{link}\n\nIf you did not create an account, ignore this message.",
   "mail.reset_subject": "SEO Agent password reset",
-  "mail.reset_body": "Hi,\n\nOpen this link within one hour to set a new password:\n{link}\n\nIf you did not ask for a reset, ignore this message."
+  "mail.reset_body": "Hi,\n\nOpen this link within one hour to set a new password:\n{link}\n\nIf you did not ask for a reset, ignore this message.",
+  "signup.error.nongoogle": "Sign-up is currently available with a Google (Gmail) account only.",
+  "confirm.required": "Confirm your email with the link we sent before you can create your first project.",
+  "confirm.dev_fallback": "Temporary trial mode (before email is connected): your confirmation link",
+  "upgrade.title": "The full version is in the paid plans",
+  "upgrade.body": "Your free account includes a limited sample analysis: a crawl of up to 25 pages and a short checklist. Upgrading unlocks the weekly action plan, the full report, PDF export and more projects.",
+  "upgrade.soon": "Paid checkout is coming soon — plans are currently managed from accounts admin.",
+  "upgrade.project_limit": "The free plan allows one project only. Upgrade to add more projects.",
+  "upgrade.pdf": "PDF export is available in the paid plans only.",
+  "upgrade.tasks": "The full weekly action plan is available in the paid plans. Free shows the sample analysis only.",
+  "upgrade.queries": "The free plan shows the top 5 queries only — the full list is in the paid plans.",
+  "crawl.cap.note": "The free crawl covers up to {cap} pages per run.",
+  "report.limited.title": "Short report (free plan)",
+  "report.limited.body": "Showing the top {shown} of {total} issues. The full report and PDF export are in the paid plans."
 }

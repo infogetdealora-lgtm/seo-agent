@@ -5,6 +5,11 @@
 {% block content %}
 <h1><bdi>{{ project.name }}</bdi></h1>
 <p class="muted"><bdi>{{ project.base_url }}</bdi> · {{ platform_name(project.platform) }}</p>
+{% if request.query_params.get('notice') == 'upgrade_pdf' %}
+<div class="card upgrade-card"><p><b>{{ t('upgrade.title') }}</b> {{ t('upgrade.pdf') }}</p>
+<p class="hint">{{ t('upgrade.soon') }}</p></div>
+{% endif %}
+{% if is_free %}<p class="hint">{{ t('crawl.cap.note', cap=limits.crawl_cap) }}</p>{% endif %}
 <form method="post" action="/projects/{{ project.id }}/crawl" style="display:inline">
   <button type="submit" class="btn" {% if run and run.status == 'running' %}disabled{% endif %}>
     {{ t('project.crawl_running') if run and run.status == 'running' else t('project.crawl') }}</button>
@@ -13,7 +18,8 @@
 <a class="btn" href="/projects/{{ project.id }}/connections">{{ t('project.connections') }}</a>
 {% if run and run.status == 'done' %}
 <a class="btn" href="/projects/{{ project.id }}/report">{{ t('project.report') }}</a>
-<a class="btn" href="/projects/{{ project.id }}/report.pdf">{{ t('project.download_pdf') }}</a>
+{% if limits.pdf %}<a class="btn" href="/projects/{{ project.id }}/report.pdf">{{ t('project.download_pdf') }}</a>
+{% else %}<a class="btn" href="/projects/{{ project.id }}/report.pdf" title="{{ t('upgrade.pdf') }}">🔒 {{ t('project.download_pdf') }}</a>{% endif %}
 {% endif %}
 
 {% if run %}

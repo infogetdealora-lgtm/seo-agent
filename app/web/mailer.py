@@ -12,6 +12,10 @@ if not log.handlers:
     log.setLevel(logging.INFO)
 
 
+def smtp_configured() -> bool:
+    return bool(os.environ.get("SMTP_HOST"))
+
+
 def send_email(to: str, subject: str, body: str) -> bool:
     host = os.environ.get("SMTP_HOST")
     if not host:

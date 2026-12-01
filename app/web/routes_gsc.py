@@ -13,7 +13,7 @@ from app.core.opportunities.finders import collect as collect_opportunities
 from app.core.planner.weekly import generate_weekly_tasks, iso_week
 from app.core.planner.dashboard import health_score, daily_series
 from . import auth
-from .routes import ctx, require_user, owned_project
+from .routes import ctx, require_user, owned_project, plan_limits, is_free_user
 
 router = APIRouter()
 
@@ -160,8 +160,13 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
     if not project:
         return RedirectResponse("/", status_code=303)
     conn = _gsc_connection(db, pid)
-    tasks = (db.query(Task).filter_by(project_id=pid, week=iso_week())
-             .order_by(Task.impact.desc(), Task.effort).all())
+    from .routes import auth as _a
+    user = _a.current_user_obj(request, db)
+    limits = plan_limits(user)
+    tasks = []
+    if limits["tasks"]:
+        tasks = (db.query(Task).filter_by(project_id=pid, week=iso_week())
+                 .order_by(Task.impact.desc(), Task.effort).all())
     top_queries = []
     if not tasks:
         from sqlalchemy import func
@@ -173,11 +178,11 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
                        .filter(GscQuery.project_id == pid)
                        .group_by(GscQuery.query)
                        .order_by(func.sum(GscQuery.impressions).desc())
-                       .limit(10).all())
+                       .limit(limits["queries"] or 10).all())
     return templates.TemplateResponse(
         request, "dashboard.html",
         ctx(request, db, project=project, connection=conn, tasks=tasks,
-            top_queries=top_queries,
+            top_queries=top_queries, locked_tasks=not limits["tasks"],
             health=health_score(db, pid), series=daily_series(db, pid)))
 
 
@@ -185,8 +190,11 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
 def task_done(request: Request, pid: int, tid: int, db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
+    from .routes import auth as _a
+    user = _a.current_user_obj(request, db)
     task = db.get(Task, tid)
-    if task and task.project_id == pid and owned_project(db, pid, request):
+    if (task and task.project_id == pid and owned_project(db, pid, request)
+            and plan_limits(user)["tasks"]):
         task.status = "done"
         db.commit()
     return RedirectResponse(f"/projects/{pid}/dashboard", status_code=303)

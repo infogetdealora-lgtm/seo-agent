@@ -54,6 +54,8 @@ def ctx(request: Request, db=None, **kw):
             "user": (user_obj.email if user_obj else auth.current_user(request)),
             "is_admin": bool(user_obj and user_obj.is_admin),
             "user_plan": (user_obj.plan if user_obj else None),
+            "limits": plan_limits(user_obj),
+            "is_free": is_free_user(user_obj),
             "page_title": None}
     base.update(kw)
     return base
@@ -88,6 +90,28 @@ PLANS = {
     "pro": {"order": 1, "name_key": "plan.pro"},
     "business": {"order": 2, "name_key": "plan.business"},
 }
+
+# Feature gates per plan (Ahmed, 2 Dec): free = short sample analysis only,
+# no action plan, no export. Enforced server-side everywhere.
+PLAN_LIMITS = {
+    "free": {"projects": 1, "crawl_cap": 25, "report_issues": 5,
+             "queries": 5, "tasks": False, "pdf": False},
+    "pro": {"projects": 5, "crawl_cap": 500, "report_issues": 50,
+            "queries": 20, "tasks": True, "pdf": True},
+    "business": {"projects": 50, "crawl_cap": 1000, "report_issues": None,
+                 "queries": None, "tasks": True, "pdf": True},
+}
+
+
+def plan_limits(user) -> dict:
+    if user and user.is_admin:
+        return PLAN_LIMITS["business"]  # the owner previews everything
+    plan = user.plan if user and user.plan in PLANS else "free"
+    return PLAN_LIMITS[plan]
+
+
+def is_free_user(user) -> bool:
+    return bool(user) and not user.is_admin and user.plan == "free"
 
 
 @router.get("/lang/{lang}")
@@ -141,6 +165,9 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
         ctx(request, db, projects=projects,
             notice=request.query_params.get("notice"),
             needs_confirm=not user.email_confirmed,
+            dev_confirm_link=(f"/confirm/{user.confirm_token}"
+                              if (not user.email_confirmed and user.confirm_token
+                                  and not mailer.smtp_configured()) else None),
             page_title=i18n.t("nav.projects", lang_of(request))))
 
 
@@ -162,6 +189,9 @@ def do_signup(request: Request, response: Response,
     email = email.strip().lower()
     if "@" not in email or "." not in email.split("@")[-1]:
         return RedirectResponse("/signup?err=invalid", status_code=303)
+    domain = email.split("@")[-1]
+    if domain not in ("gmail.com", "googlemail.com"):
+        return RedirectResponse("/signup?err=nongoogle", status_code=303)
     if (len(password) < 8 or not any(c.isalpha() for c in password)
             or not any(c.isdigit() for c in password)):
         return RedirectResponse("/signup?err=weak", status_code=303)
@@ -275,11 +305,16 @@ def create_project(request: Request, db: Session = Depends(get_db),
     user = auth.current_user_obj(request, db)
     if not user:
         return RedirectResponse("/login", status_code=303)
+    if not user.email_confirmed:
+        return RedirectResponse("/?notice=confirm_first", status_code=303)
     if platform == "auto":
         try:
             platform = detect_platform(base_url)
         except Exception:
             platform = "generic"
+    count = db.query(Project).filter_by(user_id=user.id).count()
+    if count >= plan_limits(user)["projects"]:
+        return RedirectResponse("/?notice=project_limit", status_code=303)
     p = Project(name=name, base_url=base_url.rstrip("/"), platform=platform,
                 default_language=language, country=country, user_id=user.id)
     db.add(p)
@@ -296,6 +331,7 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
+    user = auth.current_user_obj(request, db)
     run = (db.query(CrawlRun).filter_by(project_id=pid)
            .order_by(CrawlRun.id.desc()).first())
     if run and run.status == "running" and run.started_at and             dt.datetime.utcnow() - run.started_at > dt.timedelta(minutes=STALE_RUNNING_MINUTES):
@@ -327,13 +363,15 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
     if running and running.started_at and             dt.datetime.utcnow() - running.started_at < dt.timedelta(minutes=STALE_RUNNING_MINUTES):
         return RedirectResponse(f"/projects/{pid}", status_code=303)
     s = get_settings()
+    user = auth.current_user_obj(request, db)
+    cap = min(s.max_crawl_pages, plan_limits(user)["crawl_cap"])
 
     def job():
         from app.db.session import SessionLocal
         session = SessionLocal()
         try:
             proj = session.get(Project, pid)
-            run = run_crawl(session, proj, max_pages=s.max_crawl_pages,
+            run = run_crawl(session, proj, max_pages=cap,
                             rps=s.crawl_rate_limit_rps)
             if run.status == "done":
                 run_audit(session, run, proj.base_url)
@@ -357,7 +395,22 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
     issues = (db.query(Issue, Page).outerjoin(Page, Issue.page_id == Page.id)
               .filter(Issue.crawl_run_id == run.id).all())
     diff = diff_with_previous(db, run)
-    return HTMLResponse(build_report(project, run, issues, diff, lang=lang_of(request)))
+    lang = lang_of(request)
+    user = auth.current_user_obj(request, db)
+    limits = plan_limits(user)
+    total = len(issues)
+    shown = issues[:limits["report_issues"]] if limits["report_issues"] else issues
+    html = build_report(project, run, shown, diff, lang=lang)
+    if total > len(shown):
+        banner = ('<div style="max-width:900px;margin:1rem auto;padding:1rem;'
+                  'border:2px solid #7c3aed;border-radius:12px;background:#f5f3ff;'
+                  'font-family:inherit">'
+                  f"<b>{i18n.t('report.limited.title', lang)}</b> "
+                  + i18n.t("report.limited.body", lang,
+                           shown=len(shown), total=total)
+                  + "</div>")
+        html = html.replace("</body>", banner + "</body>")
+    return HTMLResponse(html)
 
 
 @router.get("/projects/{pid}/report.pdf")
@@ -370,6 +423,10 @@ def report_pdf(request: Request, pid: int, db: Session = Depends(get_db)):
            .order_by(CrawlRun.id.desc()).first())
     if not project or not run:
         return RedirectResponse(f"/projects/{pid}", status_code=303)
+    user = auth.current_user_obj(request, db)
+    if not plan_limits(user)["pdf"]:
+        return RedirectResponse(f"/projects/{pid}?notice=upgrade_pdf",
+                                status_code=303)
     issues = (db.query(Issue, Page).outerjoin(Page, Issue.page_id == Page.id)
               .filter(Issue.crawl_run_id == run.id).all())
     html = build_report(project, run, issues, diff_with_previous(db, run),
