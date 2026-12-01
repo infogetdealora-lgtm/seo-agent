@@ -11,7 +11,7 @@ from app.core.crypto import encrypt_secret, decrypt_secret
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 SITES_URL = "https://www.googleapis.com/webmasters/v3/sites"
-SEARCH_ANALYTICS_URL = "https://searchconsole.googleapis.com/v1/sites/{site}/searchAnalytics/query"
+SEARCH_ANALYTICS_URL = "https://www.googleapis.com/webmasters/v3/sites/{site}/searchAnalytics/query"
 SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
 
 
