@@ -1,0 +1,28 @@
+/* RTL/LTR safe: logical properties only, no hardcoded left/right. */
+* { box-sizing: border-box; }
+body { font-family: "Noto Sans Arabic", "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+       margin: 0; background: #f7f8fc; color: #1a1a2e; line-height: 1.7; }
+nav { display: flex; gap: 1.2rem; align-items: center; background: #1a1a2e;
+      color: #fff; padding: .8rem 1.4rem; }
+nav .brand { font-weight: 700; margin-inline-end: 1rem; }
+nav a { color: #cdd6ff; text-decoration: none; }
+nav a:hover { color: #fff; }
+main { max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem; }
+.card { background: #fff; border: 1px solid #e4e7f0; border-radius: 10px;
+        padding: 1rem 1.2rem; margin: .6rem 0; }
+.cards { list-style: none; padding: 0; }
+label { display: block; margin: .6rem 0; }
+input, select { display: block; width: 100%; padding: .5rem; margin-block-start: .25rem;
+                border: 1px solid #ccd; border-radius: 6px; }
+button, .btn { background: #4361ee; color: #fff; border: 0; border-radius: 6px;
+               padding: .55rem 1.4rem; cursor: pointer; text-decoration: none;
+               display: inline-block; margin-inline-end: .5rem; }
+.muted { color: #667; font-size: .9rem; }
+.err { color: #d00000; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+td, th { padding: .45rem .6rem; border-bottom: 1px solid #eee; text-align: start;
+         font-size: .9rem; }
+.sev { padding: .1rem .6rem; border-radius: 999px; font-size: .78rem; color: #fff; }
+.sev-critical { background: #d00000; } .sev-high { background: #e85d04; }
+.sev-medium { background: #f4a261; color: #333; }
+.sev-low { background: #90be6d; color: #333; } .sev-info { background: #6c757d; }

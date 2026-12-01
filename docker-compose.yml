@@ -1,0 +1,11 @@
+services:
+  web:
+    build: .
+    ports: ["8000:8000"]
+    env_file: .env
+    volumes:
+      - seo-agent-data:/srv/seo-agent/data
+    environment:
+      DATABASE_URL: sqlite:////srv/seo-agent/data/seo_agent.db
+volumes:
+  seo-agent-data:

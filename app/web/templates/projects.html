@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('projects.title') }}</h1>
+{% if not projects %}<p>{{ t('projects.empty') }}</p>{% endif %}
+<ul class="cards">
+{% for p in projects %}
+  <li class="card"><a href="/projects/{{ p.id }}"><bdi>{{ p.name }}</bdi></a>
+    <div class="muted"><bdi>{{ p.base_url }}</bdi> · {{ p.platform }}</div></li>
+{% endfor %}
+</ul>
+<h2>{{ t('projects.add') }}</h2>
+<form method="post" action="/projects" class="card">
+  <label>{{ t('projects.name') }} <input name="name" required></label>
+  <label>{{ t('projects.base_url') }} <input name="base_url" type="url" required dir="ltr"></label>
+  <label>{{ t('projects.platform') }}
+    <select name="platform">
+      <option value="auto">{{ t('projects.platform.auto') }}</option>
+      <option value="wordpress">WordPress</option><option value="woocommerce">WooCommerce</option>
+      <option value="salla">Salla</option><option value="zid">Zid</option>
+      <option value="shopify">Shopify</option><option value="generic">Generic</option>
+    </select></label>
+  <label>{{ t('projects.language') }}
+    <select name="language"><option value="ar">العربية</option><option value="en">English</option></select></label>
+  <label>{{ t('projects.country') }} <input name="country" value="EG" maxlength="2"></label>
+  <button type="submit">{{ t('projects.create') }}</button>
+</form>
+{% endblock %}

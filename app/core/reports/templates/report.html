@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
+<head>
+<meta charset="utf-8">
+<title>{{ 'تقرير الفحص التقني' if rtl else 'Technical Audit Report' }} — {{ project.name }}</title>
+<style>
+  body { font-family: "Noto Sans Arabic", "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+         margin: 2rem auto; max-width: 900px; padding: 0 1rem; color: #1a1a2e;
+         line-height: 1.8; }
+  header { border-bottom: 3px solid #4361ee; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  h1 { font-size: 1.6rem; margin: 0 0 .3rem; }
+  .meta { color: #666; font-size: .9rem; }
+  .score { display: flex; gap: 2rem; align-items: center; background: #f4f6ff;
+           border-radius: 12px; padding: 1rem 1.5rem; margin: 1rem 0; }
+  .score .num { font-size: 2.6rem; font-weight: 700; color: #4361ee; }
+  .badges span { display: inline-block; padding: .2rem .8rem; border-radius: 999px;
+                 margin-inline-end: .4rem; font-size: .85rem; color: #fff; }
+  .sev-critical { background: #d00000; } .sev-high { background: #e85d04; }
+  .sev-medium { background: #f4a261; color: #333 !important; }
+  .sev-low { background: #90be6d; color: #333 !important; } .sev-info { background: #6c757d; }
+  section.issue { border: 1px solid #e2e2e2; border-radius: 10px; padding: 1rem 1.2rem;
+                  margin: .8rem 0; break-inside: avoid; }
+  section.issue h3 { margin: 0 0 .3rem; font-size: 1.1rem; }
+  .tag { font-size: .75rem; padding: .1rem .6rem; border-radius: 999px; color: #fff;
+         vertical-align: middle; }
+  .pages { font-size: .85rem; color: #444; max-height: 160px; overflow: auto; }
+  .pages li { word-break: break-all; }
+  .fix { background: #eef7ee; border-inline-start: 4px solid #43aa8b; padding: .5rem 1rem;
+         border-radius: 6px; }
+  .diff { font-size: .9rem; margin: .5rem 0; }
+  footer { margin-top: 2rem; font-size: .8rem; color: #888; border-top: 1px solid #ddd;
+           padding-top: 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ 'تقرير الفحص التقني' if rtl else 'Technical Audit Report' }}</h1>
+  <div class="meta">
+    <bdi>{{ project.name }}</bdi> — <bdi>{{ project.base_url }}</bdi><br>
+    {{ 'تاريخ التقرير' if rtl else 'Report date' }}: {{ generated_at }}
+  </div>
+</header>
+
+<div class="score">
+  <div class="num">{{ score }}<small style="font-size:1rem">/100</small></div>
+  <div>
+    <div><b>{{ 'صحة الموقع' if rtl else 'Site health' }}</b></div>
+    <div class="badges">
+      {% for sev in ['critical','high','medium','low','info'] if by_sev[sev] %}
+      <span class="sev-{{ sev }}">{{ sev_labels[sev] }}: {{ by_sev[sev] }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% if diff.new or diff.fixed %}
+<div class="diff">
+  {% if diff.new %}<div>🆕 {{ 'مشاكل جديدة منذ الفحص السابق' if rtl else 'New since previous crawl' }}: {{ diff.new|length }}</div>{% endif %}
+  {% if diff.fixed %}<div>✅ {{ 'اتصلحت منذ الفحص السابق' if rtl else 'Fixed since previous crawl' }}: {{ diff.fixed|length }}</div>{% endif %}
+</div>
+{% endif %}
+
+{% for s in sections %}
+<section class="issue">
+  <h3>{{ s.title }} <span class="tag sev-{{ s.severity }}">{{ sev_labels[s.severity] }}</span>
+      <span class="meta">({{ s.rows|length }})</span></h3>
+  <p>{{ s.explain }}</p>
+  <div class="fix"><b>{{ 'طريقة الإصلاح' if rtl else 'How to fix' }}:</b> {{ s.fix }}</div>
+  <ul class="pages">
+    {% for issue, page in s.rows[:50] %}
+    <li><bdi>{{ (issue.details or {}).get('url') or (page.url if page) }}</bdi></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+
+<footer>
+  {{ 'ملاحظة: هذا التقرير يصف مشاكل تقنية فقط ولا يعد بترتيب معين في نتائج البحث.' if rtl else 'Note: this report describes technical issues only and does not promise any search ranking.' }}
+</footer>
+</body>
+</html>

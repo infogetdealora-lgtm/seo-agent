@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1><bdi>{{ project.name }}</bdi></h1>
+<p class="muted"><bdi>{{ project.base_url }}</bdi> · {{ project.platform }}</p>
+<form method="post" action="/projects/{{ project.id }}/crawl" style="display:inline">
+  <button type="submit">{{ t('project.crawl') }}</button>
+</form>
+{% if run and run.status == 'done' %}
+<a class="btn" href="/projects/{{ project.id }}/report">{{ t('project.report') }}</a>
+<a class="btn" href="/projects/{{ project.id }}/report.pdf">{{ t('project.download_pdf') }}</a>
+{% endif %}
+{% if run %}
+<p>{{ t('project.last_crawl') }}: {{ run.started_at }} — {{ run.status }} — {{ run.pages_count }} {{ t('project.pages') }}</p>
+{% if diff.new or diff.fixed %}
+<p>{% if diff.new %}🆕 {{ t('issues.diff.new') }}: {{ diff.new|length }} {% endif %}
+   {% if diff.fixed %}✅ {{ t('issues.diff.fixed') }}: {{ diff.fixed|length }}{% endif %}</p>
+{% endif %}
+<h2>{{ t('issues.title') }} ({{ issues|length }})</h2>
+{% if not issues %}<p>{{ t('issues.empty') }}</p>{% endif %}
+<table>
+  <tr><th></th><th>{{ t('issues.title') }}</th><th>URL</th></tr>
+  {% for issue, page in issues %}
+  <tr>
+    <td><span class="sev sev-{{ issue.severity }}">{{ t('issues.severity.' + issue.severity) }}</span></td>
+    <td>{{ issue.check_id }}</td>
+    <td><bdi>{{ (issue.details or {}).get('url') or (page.url if page) or '' }}</bdi></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

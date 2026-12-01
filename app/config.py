@@ -1,0 +1,35 @@
+from functools import lru_cache
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    secret_key: str = "dev-secret"
+    encryption_key: str = ""
+    database_url: str = "sqlite:///./seo_agent.db"
+    admin_email: str = "admin@example.com"
+    admin_password: str = "admin"
+    llm_provider: str = "none"
+    llm_api_key: str = ""
+    llm_model: str = ""
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    pagespeed_api_key: str = ""
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    salla_client_id: str = ""
+    salla_client_secret: str = ""
+    zid_client_id: str = ""
+    zid_client_secret: str = ""
+    max_crawl_pages: int = 500
+    crawl_rate_limit_rps: float = 2.0
+    monthly_token_budget_default: int = 1_000_000
+    app_default_lang: str = "ar"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

@@ -1,0 +1,78 @@
+"""Arabic-first audit report (RTL HTML; PDF via Playwright print when available)."""
+import datetime as dt
+from pathlib import Path
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from app.core.audit.base import REGISTRY
+from app.core.audit import checks  # noqa: F401
+
+SEVERITY_ORDER = ["critical", "high", "medium", "low", "info"]
+SEVERITY_AR = {"critical": "حرجة", "high": "عالية", "medium": "متوسطة",
+               "low": "منخفضة", "info": "معلومة"}
+SEVERITY_EN = {"critical": "Critical", "high": "High", "medium": "Medium",
+               "low": "Low", "info": "Info"}
+
+_env = Environment(loader=FileSystemLoader(str(Path(__file__).parent / "templates")),
+                   autoescape=select_autoescape(["html"]))
+
+
+def health_score(issues_by_sev: dict[str, int]) -> int:
+    """Documented formula: start at 100, weighted deductions, floor 0.
+    critical -10, high -5, medium -2, low -1, info 0 (per issue, capped
+    per severity at 40/30/20/10)."""
+    weights = {"critical": 10, "high": 5, "medium": 2, "low": 1, "info": 0}
+    caps = {"critical": 40, "high": 30, "medium": 20, "low": 10, "info": 0}
+    score = 100
+    for sev, n in issues_by_sev.items():
+        score -= min(n * weights[sev], caps[sev])
+    return max(0, score)
+
+
+def build_report(project, run, issues, diff, lang: str = "ar") -> str:
+    by_sev = {s: 0 for s in SEVERITY_ORDER}
+    grouped: dict[str, list] = {}
+    for issue, page in issues:
+        by_sev[issue.severity] = by_sev.get(issue.severity, 0) + 1
+        grouped.setdefault(issue.check_id, []).append((issue, page))
+    sections = []
+    for check_id, rows in sorted(grouped.items(),
+                                 key=lambda kv: SEVERITY_ORDER.index(REGISTRY[kv[0]].severity)
+                                 if kv[0] in REGISTRY else 99):
+        check = REGISTRY.get(check_id)
+        if check:
+            title = check.title_ar if lang == "ar" else check.title_en
+            explain = check.explain_ar if lang == "ar" else check.explain_en
+            fix = check.fix_ar if lang == "ar" else check.fix_en
+            severity = check.severity
+        else:
+            title, explain, fix = check_id, "", ""
+            severity = rows[0][0].severity
+        sections.append({"check_id": check_id, "title": title, "explain": explain,
+                         "fix": fix, "severity": severity, "rows": rows})
+    sev_labels = SEVERITY_AR if lang == "ar" else SEVERITY_EN
+    tpl = _env.get_template("report.html")
+    return tpl.render(
+        lang=lang, rtl=(lang == "ar"), project=project, run=run,
+        score=health_score(by_sev), by_sev=by_sev, sections=sections,
+        sev_labels=sev_labels, diff=diff,
+        generated_at=dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
+
+
+def html_to_pdf(html: str, out_path: str) -> bool:
+    """PDF via Playwright print-to-PDF (correct Arabic shaping/bidi).
+    Returns False when Playwright is unavailable."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return False
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
+            page = browser.new_page()
+            page.set_content(html, wait_until="load")
+            page.pdf(path=out_path, format="A4", print_background=True,
+                     margin={"top": "15mm", "bottom": "15mm",
+                             "left": "12mm", "right": "12mm"})
+            browser.close()
+        return True
+    except Exception:
+        return False

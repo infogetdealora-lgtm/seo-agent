@@ -1,0 +1,127 @@
+from types import SimpleNamespace as NS
+from app.core.audit.base import Ctx, REGISTRY
+from app.core.audit import checks  # noqa
+
+
+def page(id=1, url="https://example.com/", **kw):
+    base = dict(id=id, url=url, final_url=url, status_code=200, title="عنوان الصفحة",
+                meta_description="وصف ميتا طويل كفاية عشان يعدي الفحص " * 2,
+                h1="H1", h1_count=1, canonical=url, robots_meta="index",
+                word_count=400, lang="ar", load_ms=500,
+                schema_json={"items": [], "valid": True, "hreflangs": [],
+                             "mixed_content": False},
+                internal_links=[], images_without_alt=0, content_hash=f"h{id}",
+                shingles=[f"s{id}{i}" for i in range(10)], from_sitemap=False,
+                redirect_chain=[], js_rendered=False)
+    base.update(kw)
+    return NS(**base)
+
+
+def ctx_for(pages):
+    allp = pages
+    return Ctx(pages=[p for p in allp if p.status_code == 200], all_pages=allp,
+               base_url="https://example.com", settings=None)
+
+
+def run(cid, ctx):
+    return REGISTRY[cid].issues(ctx)
+
+
+def test_title_missing_and_duplicate():
+    c = ctx_for([page(1, title=None), page(2, url="https://example.com/a"),
+                 page(3, url="https://example.com/b")])
+    assert len(run("title_missing", c)) == 1
+    assert len(run("title_duplicate", c)) == 2
+
+
+def test_title_too_long():
+    c = ctx_for([page(1, title="عنوان طويل جداً " * 30)])
+    assert len(run("title_too_long", c)) == 1
+
+
+def test_meta_missing_and_duplicate():
+    md = "نفس الوصف بالظبط على صفحتين مختلفتين تماماً"
+    c = ctx_for([page(1, meta_description=None),
+                 page(2, url="https://example.com/a", meta_description=md),
+                 page(3, url="https://example.com/b", meta_description=md)])
+    assert len(run("meta_missing", c)) == 1
+    assert len(run("meta_duplicate", c)) == 2
+
+
+def test_h1():
+    c = ctx_for([page(1, h1=None, h1_count=0),
+                 page(2, url="https://example.com/a", h1_count=3)])
+    assert len(run("h1_missing", c)) == 1
+    assert len(run("h1_multiple", c)) == 1
+
+
+def test_canonical_missing():
+    c = ctx_for([page(1, canonical=None)])
+    assert len(run("canonical_missing", c)) == 1
+
+
+def test_noindex_in_sitemap():
+    c = ctx_for([page(1, robots_meta="noindex", from_sitemap=True)])
+    assert len(run("noindex_in_sitemap", c)) == 1
+
+
+def test_orphan():
+    p1 = page(1, internal_links=[])
+    p2 = page(2, url="https://example.com/orphan", internal_links=[])
+    c = ctx_for([p1, p2])
+    assert any(i["details"]["url"].endswith("orphan") for i in run("orphan_page", c))
+
+
+def test_duplicates_and_near():
+    sh = [f"x{i}" for i in range(20)]
+    p1 = page(1, content_hash="same", shingles=sh)
+    p2 = page(2, url="https://example.com/dup", content_hash="same", shingles=sh)
+    p3 = page(3, url="https://example.com/near", content_hash="diff", shingles=sh)
+    c = ctx_for([p1, p2, p3])
+    assert len(run("duplicate_content", c)) == 2
+    near = run("near_duplicate", c)
+    assert any(i["details"]["url"].endswith("near") for i in near)
+
+
+def test_images_alt():
+    c = ctx_for([page(1, images_without_alt=4)])
+    assert run("images_without_alt", c)[0]["details"]["count"] == 4
+
+
+def test_schema_invalid():
+    c = ctx_for([page(1, schema_json={"items": [{"__invalid__": "{"}], "valid": False,
+                                      "hreflangs": [], "mixed_content": False})])
+    assert len(run("schema_invalid", c)) == 1
+
+
+def test_hreflang_reciprocal():
+    p1 = page(1, schema_json={"items": [], "valid": True,
+                              "hreflangs": [{"hreflang": "en",
+                                             "href": "https://example.com/en"}],
+                              "mixed_content": False})
+    p2 = page(2, url="https://example.com/en")
+    c = ctx_for([p1, p2])
+    assert len(run("hreflang_not_reciprocal", c)) == 1
+
+
+def test_mixed_content():
+    c = ctx_for([page(1, schema_json={"items": [], "valid": True, "hreflangs": [],
+                                      "mixed_content": True})])
+    assert len(run("mixed_content", c)) == 1
+
+
+def test_slow_and_thin():
+    c = ctx_for([page(1, load_ms=5200, word_count=40)])
+    assert len(run("slow_page", c)) == 1
+    assert len(run("thin_page", c)) == 1
+
+
+def test_check_count():
+    assert len(REGISTRY) >= 15
+
+
+def test_canonical_conflict():
+    p1 = page(1, canonical="https://example.com/a")
+    p2 = page(2, url="https://example.com/a", canonical="https://example.com/b")
+    c = ctx_for([p1, p2])
+    assert len(run("canonical_conflict", c)) == 1

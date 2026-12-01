@@ -1,0 +1,83 @@
+"""HTML field extraction (selectolax) + helpers shared by checks."""
+import hashlib
+import json
+import re
+from urllib.parse import urljoin, urlparse, urldefrag
+from selectolax.lexbor import LexborHTMLParser as HTMLParser
+
+_WORD_RE = re.compile(r"\S+")
+
+
+def normalize_url(url: str) -> str:
+    url, _frag = urldefrag(url)
+    return url
+
+
+def same_host(url: str, base_url: str) -> bool:
+    return urlparse(url).netloc.lower() == urlparse(base_url).netloc.lower()
+
+
+def extract_page(html: str, url: str, base_url: str) -> dict:
+    tree = HTMLParser(html)
+    title_node = tree.css_first("title")
+    meta_desc = tree.css_first('meta[name="description"]')
+    robots_meta = tree.css_first('meta[name="robots"]')
+    canonical = tree.css_first('link[rel="canonical"]')
+    html_node = tree.css_first("html")
+    h1s = [h.text(strip=True) for h in tree.css("h1")]
+    links = []
+    for a in tree.css("a[href]"):
+        href = a.attributes.get("href", "").strip()
+        if not href or href.startswith(("javascript:", "mailto:", "tel:")):
+            continue
+        absu = normalize_url(urljoin(url, href))
+        if absu.startswith("http"):
+            links.append(absu)
+    images_without_alt = 0
+    for img in tree.css("img"):
+        alt = img.attributes.get("alt")
+        if alt is None or alt.strip() == "":
+            images_without_alt += 1
+    schema_json = []
+    schema_valid = True
+    for s in tree.css('script[type="application/ld+json"]'):
+        raw = s.text() or ""
+        try:
+            schema_json.append(json.loads(raw))
+        except (json.JSONDecodeError, ValueError):
+            schema_valid = False
+            schema_json.append({"__invalid__": raw[:200]})
+    hreflangs = []
+    for l in tree.css('link[rel="alternate"][hreflang]'):
+        hreflangs.append({"hreflang": l.attributes.get("hreflang", ""),
+                          "href": urljoin(url, l.attributes.get("href", ""))})
+    body = tree.css_first("body")
+    text = body.text(separator=" ", strip=True) if body else ""
+    words = _WORD_RE.findall(text)
+    mixed = False
+    for tag in tree.css("img[src], script[src], link[href], video[src], audio[src], iframe[src]"):
+        for attr in ("src", "href"):
+            v = tag.attributes.get(attr)
+            if v and v.startswith("http://") and url.startswith("https://"):
+                mixed = True
+    return {
+        "title": title_node.text(strip=True) if title_node else None,
+        "meta_description": meta_desc.attributes.get("content", "").strip() if meta_desc else None,
+        "h1": h1s[0] if h1s else None,
+        "h1_count": len(h1s),
+        "canonical": urljoin(url, canonical.attributes["href"]) if canonical and canonical.attributes.get("href") else None,
+        "robots_meta": robots_meta.attributes.get("content", "").lower() if robots_meta else "",
+        "lang": (html_node.attributes.get("lang", "") if html_node else "") or None,
+        "word_count": len(words),
+        "links": sorted(set(links)),
+        "internal_links": sorted({l for l in links if same_host(l, base_url)}),
+        "images_without_alt": images_without_alt,
+        "schema_json": schema_json,
+        "schema_valid": schema_valid,
+        "hreflangs": hreflangs,
+        "mixed_content": mixed,
+        "text": text,
+        "content_hash": hashlib.sha256(re.sub(r"\s+", " ", text).encode()).hexdigest(),
+        "shingles": sorted({hashlib.md5(" ".join(words[i:i+5]).encode()).hexdigest()[:12]
+                            for i in range(0, max(0, len(words) - 4), 3)}),
+    }

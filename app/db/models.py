@@ -1,0 +1,155 @@
+"""Core data model. Full set from the spec; Phase 1 actively uses
+projects, crawl_runs, pages, issues, links, redirects. Later-phase tables
+are created now so migrations stay additive."""
+import datetime as dt
+from sqlalchemy import (Column, Integer, String, Text, DateTime, ForeignKey,
+                        Float, Boolean, JSON, UniqueConstraint)
+from app.db.session import Base
+
+
+def utcnow():
+    return dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+
+
+class Project(Base):
+    __tablename__ = "projects"
+    id = Column(Integer, primary_key=True)
+    name = Column(String(200), nullable=False)
+    base_url = Column(String(500), nullable=False)
+    platform = Column(String(50), default="auto")  # wordpress|woocommerce|salla|zid|shopify|generic
+    default_language = Column(String(10), default="ar")
+    country = Column(String(10), default="EG")
+    autonomy_level = Column(String(4), default="L1")  # L0-L3, per addendum A
+    created_at = Column(DateTime, default=utcnow)
+
+
+class Connection(Base):
+    __tablename__ = "connections"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    type = Column(String(50))  # wordpress, gsc, ga4, salla, zid
+    encrypted_credentials = Column(Text)  # Fernet-encrypted JSON, never logged
+    scopes = Column(String(500), default="")
+    status = Column(String(20), default="pending")
+
+
+class CrawlRun(Base):
+    __tablename__ = "crawl_runs"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    started_at = Column(DateTime, default=utcnow)
+    finished_at = Column(DateTime)
+    status = Column(String(20), default="running")  # running|done|failed
+    pages_count = Column(Integer, default=0)
+    error = Column(Text)
+
+
+class Page(Base):
+    __tablename__ = "pages"
+    id = Column(Integer, primary_key=True)
+    crawl_run_id = Column(Integer, ForeignKey("crawl_runs.id"), nullable=False)
+    url = Column(String(1000), nullable=False)
+    final_url = Column(String(1000))
+    status_code = Column(Integer)
+    title = Column(Text)
+    meta_description = Column(Text)
+    h1 = Column(Text)
+    h1_count = Column(Integer, default=0)
+    canonical = Column(String(1000))
+    robots_meta = Column(String(200))
+    word_count = Column(Integer, default=0)
+    lang = Column(String(20))
+    load_ms = Column(Integer)
+    schema_json = Column(JSON)
+    internal_links = Column(JSON)   # list of absolute URLs found on the page
+    images_without_alt = Column(Integer, default=0)
+    content_hash = Column(String(64))
+    shingles = Column(JSON)         # for near-duplicate detection
+    from_sitemap = Column(Boolean, default=False)
+    redirect_chain = Column(JSON)   # list of (url, status) hops
+    js_rendered = Column(Boolean, default=False)
+
+
+class Issue(Base):
+    __tablename__ = "issues"
+    id = Column(Integer, primary_key=True)
+    crawl_run_id = Column(Integer, ForeignKey("crawl_runs.id"), nullable=False)
+    page_id = Column(Integer, ForeignKey("pages.id"), nullable=True)
+    check_id = Column(String(60), nullable=False)
+    severity = Column(String(10), nullable=False)  # critical|high|medium|low|info
+    details = Column(JSON)
+
+
+class GscQuery(Base):
+    __tablename__ = "gsc_queries"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    date = Column(DateTime)
+    query = Column(String(500))
+    page = Column(String(1000))
+    clicks = Column(Integer, default=0)
+    impressions = Column(Integer, default=0)
+    ctr = Column(Float, default=0)
+    position = Column(Float, default=0)
+
+
+class Opportunity(Base):
+    __tablename__ = "opportunities"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    type = Column(String(50))
+    target = Column(String(1000))
+    score = Column(Float, default=0)
+    evidence = Column(JSON)
+    status = Column(String(20), default="open")
+
+
+class Task(Base):
+    __tablename__ = "tasks"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    week = Column(String(10))
+    title_ar = Column(Text)
+    title_en = Column(Text)
+    impact = Column(Integer, default=0)
+    effort = Column(Integer, default=0)
+    status = Column(String(20), default="open")
+    linked_changes = Column(JSON)
+
+
+class Change(Base):
+    __tablename__ = "changes"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    entity_type = Column(String(50))
+    entity_id = Column(String(100))
+    field = Column(String(100))
+    before = Column(Text)
+    after = Column(Text)
+    reason_ar = Column(Text)
+    status = Column(String(20), default="proposed")  # proposed|approved|applied|verified|rolled_back|rejected
+    approved_by = Column(String(200))
+    applied_at = Column(DateTime)
+    verified_at = Column(DateTime)
+    created_at = Column(DateTime, default=utcnow)
+
+
+class Alert(Base):
+    __tablename__ = "alerts"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    type = Column(String(50))
+    payload = Column(JSON)
+    created_at = Column(DateTime, default=utcnow)
+    seen = Column(Boolean, default=False)
+
+
+class LlmUsage(Base):
+    __tablename__ = "llm_usage"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    task = Column(String(100))
+    tokens_in = Column(Integer, default=0)
+    tokens_out = Column(Integer, default=0)
+    cost_estimate = Column(Float, default=0)
+    created_at = Column(DateTime, default=utcnow)

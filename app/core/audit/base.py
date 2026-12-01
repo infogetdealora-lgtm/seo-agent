@@ -1,0 +1,39 @@
+"""Check registry. Each check lives in its own file and registers itself.
+A check receives the crawl context and yields Issue dicts."""
+from dataclasses import dataclass, field
+
+REGISTRY: dict[str, "Check"] = {}
+
+
+@dataclass
+class Check:
+    check_id: str
+    severity: str
+    title_ar: str
+    title_en: str
+    explain_ar: str
+    explain_en: str
+    fix_ar: str
+    fix_en: str
+    run: object = field(default=None, compare=False)  # fn(ctx) -> list[dict]
+
+    def issues(self, ctx) -> list[dict]:
+        # a shared run() may emit several check ids; keep only this check's
+        return [i for i in self.run(ctx) if i.get("check_id", self.check_id) == self.check_id]
+
+
+def register(check: Check):
+    REGISTRY[check.check_id] = check
+    return check
+
+
+@dataclass
+class Ctx:
+    pages: list           # Page rows of this crawl run (status 200 mostly)
+    all_pages: list       # all Page rows including errors
+    base_url: str
+    settings: object
+
+    @property
+    def ok_pages(self):
+        return [p for p in self.all_pages if p.status_code == 200]
