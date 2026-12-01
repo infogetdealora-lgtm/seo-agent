@@ -35,7 +35,7 @@ register(Check("meta_missing", "medium", "وصف ميتا مفقود", "Missing 
                "اكتب وصفًا جذابًا من 120-155 حرفًا لكل صفحة.", "Write a 120-155 char description per page.", run))
 register(Check("meta_duplicate", "medium", "وصف ميتا مكرر", "Duplicate meta description",
                "الوصف نفسه على أكثر من صفحة.", "Same description on several pages.",
-               "خصص وصف لكل صفحة.", "Write a unique description per page.", run))
+               "خصّص وصفًا لكل صفحة.", "Write a unique description per page.", run))
 register(Check("meta_too_long", "low", "وصف ميتا طويل", "Meta description too long",
                "سيُقطع الوصف في النتائج.", "The description will be truncated.",
                "قصّره إلى ~920 بكسل.", "Shorten to ~920px.", run))
