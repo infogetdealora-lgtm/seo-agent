@@ -219,6 +219,19 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
                                           error=request.query_params.get("err")))
 
 
+@router.post("/projects/{pid}/connections/gsc/disconnect")
+def disconnect_gsc(request: Request, pid: int, db: Session = Depends(get_db)):
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    if not db.get(Project, pid):
+        return RedirectResponse("/", status_code=303)
+    conn = _gsc_connection(db, pid)
+    if conn:
+        conn.status = "disconnected"
+        db.commit()
+    return RedirectResponse(f"/projects/{pid}/connections?disconnected=1", status_code=303)
+
+
 @router.post("/projects/{pid}/connections/{stype}")
 def save_service_key(request: Request, pid: int, stype: str,
                      api_key: str = Form(""), token: str = Form(""),

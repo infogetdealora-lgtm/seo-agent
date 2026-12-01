@@ -1,9 +1,11 @@
 """Arabic-first audit report (RTL HTML; PDF via Playwright print when available)."""
 import datetime as dt
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from app.core.audit.base import REGISTRY
 from app.core.audit import checks  # noqa: F401
+from app.config import get_settings
 
 SEVERITY_ORDER = ["critical", "high", "medium", "low", "info"]
 SEVERITY_AR = {"critical": "حرجة", "high": "عالية", "medium": "متوسطة",
@@ -48,13 +50,22 @@ def build_report(project, run, issues, diff, lang: str = "ar") -> str:
             severity = rows[0][0].severity
         sections.append({"check_id": check_id, "title": title, "explain": explain,
                          "fix": fix, "severity": severity, "rows": rows})
+    run_started = getattr(run, "started_at", None)
+    pages_count = getattr(run, "pages_count", 0) or 0
     sev_labels = SEVERITY_AR if lang == "ar" else SEVERITY_EN
     tpl = _env.get_template("report.html")
     return tpl.render(
         lang=lang, rtl=(lang == "ar"), project=project, run=run,
         score=health_score(by_sev), by_sev=by_sev, sections=sections,
         sev_labels=sev_labels, diff=diff,
-        generated_at=dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
+        crawl_at=((run_started.replace(tzinfo=dt.timezone.utc) if run_started and run_started.tzinfo is None else run_started)
+                  .astimezone(ZoneInfo("Africa/Cairo")).strftime("%Y-%m-%d %H:%M")
+                  + (" (بتوقيت القاهرة)" if lang == "ar" else " (Cairo time)")) if run_started else "",
+        generated_at=(dt.datetime.now(dt.timezone.utc)
+                      .astimezone(ZoneInfo("Africa/Cairo"))
+                      .strftime("%Y-%m-%d %H:%M") + (" (بتوقيت القاهرة)" if lang == "ar" else " (Cairo time)")),
+        pages_count=pages_count,
+        max_pages=get_settings().max_crawl_pages)
 
 
 def html_to_pdf(html: str, out_path: str) -> bool:

@@ -18,27 +18,36 @@
   <div class="score">{{ health.total }}<span>/100</span></div>
   <div class="muted">{{ t('dash.health') }}</div>
   <div class="health-parts">
-    <span>{{ t('dash.health.visibility') }}: {{ health.visibility }}</span>
-    <span>{{ t('dash.health.ctr') }}: {{ health.ctr_health }}</span>
-    <span>{{ t('dash.health.trend') }}: {{ health.trend }}</span>
+    <span title="{{ t('dash.health.visibility.explain') }}">{{ t('dash.health.visibility') }}: {{ health.visibility }}</span>
+    <span title="{{ t('dash.health.ctr.explain') }}">{{ t('dash.health.ctr') }}: {{ health.ctr_health }}</span>
+    <span title="{{ t('dash.health.trend.explain') }}">{{ t('dash.health.trend') }}: {{ health.trend }}</span>
   </div>
+  <p class="muted">{{ t('dash.health.visibility.explain') }} · {{ t('dash.health.ctr.explain') }} · {{ t('dash.health.trend.explain') }}</p>
   <p class="muted">{{ t('dash.health.note') }}</p>
 </div>
 
 <h2>{{ t('dash.trends') }}</h2>
 {% if series %}
 {% set maxv = (series | map(attribute='impressions') | max) or 1 %}
-<svg class="chart" viewBox="0 0 600 120" preserveAspectRatio="none" role="img">
-  {% set n = series|length %}
+{% set maxc = (series | map(attribute='clicks') | max) or 1 %}
+{% set n = series|length %}
+<svg class="chart" viewBox="0 0 600 140" preserveAspectRatio="none" role="img" style="overflow:visible">
+  <line x1="0" y1="10" x2="600" y2="10" stroke="#ddd" stroke-width="0.5" stroke-dasharray="3 3" />
+  <line x1="0" y1="60" x2="600" y2="60" stroke="#ddd" stroke-width="0.5" stroke-dasharray="3 3" />
+  <line x1="0" y1="110" x2="600" y2="110" stroke="#999" stroke-width="0.75" />
+  <text x="2" y="9" font-size="9" fill="#666">{{ t('dash.chart.max') }}: {{ maxv }}</text>
+  <text x="2" y="59" font-size="9" fill="#666">{{ (maxv / 2) | round | int }}</text>
+  <text x="2" y="120" font-size="9" fill="#666">0</text>
   <polyline fill="none" stroke="#2563eb" stroke-width="2"
     points="{% for d in series %}{{ (loop.index0 * 600 / (n-1 if n>1 else 1)) | round(1) }},{{ 110 - (100 * d.impressions / maxv) | round(1) }}{% if not loop.last %} {% endif %}{% endfor %}" />
-  {% set maxc = (series | map(attribute='clicks') | max) or 1 %}
   <polyline fill="none" stroke="#16a34a" stroke-width="2"
     points="{% for d in series %}{{ (loop.index0 * 600 / (n-1 if n>1 else 1)) | round(1) }},{{ 110 - (100 * d.clicks / maxc) | round(1) }}{% if not loop.last %} {% endif %}{% endfor %}" />
+  <text x="0" y="136" font-size="9" fill="#666">{{ series[0].date }}</text>
+  <text x="600" y="136" font-size="9" fill="#666" text-anchor="end">{{ series[-1].date }}</text>
 </svg>
-<p class="muted"><span style="color:#2563eb">—</span> {{ t('dash.impressions') }} ·
-   <span style="color:#16a34a">—</span> {{ t('dash.clicks') }} ·
-   {{ series[0].date }} ← {{ series[-1].date }}</p>
+<p class="muted"><span style="color:#2563eb">—</span> {{ t('dash.impressions') }} ({{ t('dash.chart.max') }}: {{ maxv }}) ·
+   <span style="color:#16a34a">—</span> {{ t('dash.clicks') }} ({{ t('dash.chart.max') }}: {{ maxc }}) ·
+   {% if rtl %}{{ series[0].date }} ← {{ series[-1].date }}{% else %}{{ series[0].date }} → {{ series[-1].date }}{% endif %}</p>
 {% else %}
 <p class="muted">{{ t('dash.no_data') }}</p>
 {% endif %}

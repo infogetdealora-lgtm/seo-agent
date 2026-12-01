@@ -37,14 +37,18 @@
   <h1>{{ 'تقرير الفحص التقني' if rtl else 'Technical Audit Report' }}</h1>
   <div class="meta">
     <bdi>{{ project.name }}</bdi> — <bdi>{{ project.base_url }}</bdi><br>
-    {{ 'تاريخ التقرير' if rtl else 'Report date' }}: {{ generated_at }}
+    {{ 'تاريخ الفحص' if rtl else 'Crawl date' }}: {{ crawl_at }}<br>
+    {{ 'تاريخ التقرير' if rtl else 'Report date' }}: {{ generated_at }}<br>
+    {{ 'الصفحات المفحوصة' if rtl else 'Pages crawled' }}: {{ pages_count }}
+    {% if pages_count >= max_pages %}({{ 'وصل الفحص للحد الأقصى' if rtl else 'crawl reached the limit' }}: {{ max_pages }}){% else %}({{ 'الحد الأقصى لكل فحص' if rtl else 'per-crawl limit' }}: {{ max_pages }}){% endif %}
   </div>
 </header>
 
 <div class="score">
   <div class="num">{{ score }}<small style="font-size:1rem">/100</small></div>
   <div>
-    <div><b>{{ 'صحة الموقع' if rtl else 'Site health' }}</b></div>
+    <div><b>{{ 'الصحة التقنية' if rtl else 'Technical health' }}</b></div>
+    <div class="meta">{{ 'درجة من 100 تقيس المشاكل التقنية المكتشفة في فحص الصفحات فقط. تختلف عن «صحة البحث» في لوحة المتابعة التي تقيس بيانات Google (الظهور والضغط والاتجاه).' if rtl else 'A score out of 100 measuring technical issues found by the page crawl only. It differs from the dashboard\'s Search health, which measures Google data (visibility, CTR, trend).' }}</div>
     <div class="badges">
       {% for sev in ['critical','high','medium','low','info'] if by_sev[sev] %}
       <span class="sev-{{ sev }}">{{ sev_labels[sev] }}: {{ by_sev[sev] }}</span>
@@ -59,6 +63,21 @@
   {% if diff.fixed %}<div>✅ {{ 'اتصلحت منذ الفحص السابق' if rtl else 'Fixed since previous crawl' }}: {{ diff.fixed|length }}</div>{% endif %}
 </div>
 {% endif %}
+
+{% if not sections %}
+<section class="issue">
+  <h3>{{ 'لم يتم اكتشاف مشاكل تقنية' if rtl else 'No technical issues found' }}</h3>
+  <p>{{ 'فحص الزاحف' if rtl else 'The crawler checked' }} {{ pages_count }} {{ 'صفحة ولم يجد مشاكل ضمن الفحوصات الحالية.' if rtl else 'pages and found no issues under the current checks.' }}</p>
+</section>
+{% endif %}
+<section class="issue">
+  <h3>{{ 'ملاحظات' if rtl else 'Notes' }}</h3>
+  <ul class="pages" style="max-height:none">
+    <li>{{ 'يغطي كل فحص حتى' if rtl else 'Each crawl covers up to' }} {{ max_pages }} {{ 'صفحة كحد أقصى. الصفحات التي تتجاوز هذا الحد لا تدخل في هذا التقرير.' if rtl else 'pages. Pages beyond this limit are not included in this report.' }}</li>
+    <li>{{ 'الفحص يعتمد على robots.txt وخريطة الموقع والروابط الداخلية المكتشفة.' if rtl else 'The crawl follows robots.txt, the sitemap, and discovered internal links.' }}</li>
+    <li>{{ 'هذا التقرير يصف المشاكل التقنية للصفحات المفحوصة فقط، ولا يقيس ترتيب البحث — لذلك راجع «صحة البحث» في لوحة المتابعة.' if rtl else 'This report covers technical issues on crawled pages only and does not measure search ranking — see Search health on the dashboard.' }}</li>
+  </ul>
+</section>
 
 {% for s in sections %}
 <section class="issue">

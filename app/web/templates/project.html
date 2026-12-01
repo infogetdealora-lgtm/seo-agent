@@ -17,7 +17,7 @@
 {% endif %}
 
 {% if run %}
-<p>{{ t('project.last_crawl') }}: {{ fmt_dt(run.started_at) }} — {{ run.status }} — {{ run.pages_count }} {{ t('project.pages') }}</p>
+<p>{{ t('project.last_crawl') }}: {{ fmt_dt(run.started_at) }} — {{ t('project.status.' + run.status) }} — {{ run.pages_count }} {{ t('project.pages') }}</p>
 {% if run.status == 'running' %}
 <p class="muted">⏳ {{ t('project.crawl_progress') }} {{ run.pages_count }} {{ t('project.pages') }}</p>
 {% elif run.status == 'failed' %}
@@ -31,8 +31,9 @@
 {% endif %}
 <h2>{{ t('issues.title') }} ({{ issues|length }})</h2>
 {% if not issues %}<p>{{ t('issues.empty') }}</p>{% endif %}
+{% if issues %}
 <table>
-  <tr><th></th><th>{{ t('issues.title') }}</th><th>URL</th></tr>
+  <tr><th></th><th>{{ t('issues.title') }}</th><th>{{ t('issues.col.url') }}</th></tr>
   {% for issue, page in issues %}
   <tr>
     <td><span class="sev sev-{{ issue.severity }}">{{ t('issues.severity.' + issue.severity) }}</span></td>
@@ -41,6 +42,7 @@
   </tr>
   {% endfor %}
 </table>
+{% endif %}
 {% else %}
 <p class="muted">{{ t('issues.pending') }}</p>
 {% endif %}
@@ -48,6 +50,7 @@
 
 <details class="card settings">
   <summary>{{ t('project.settings') }}</summary>
+  <p class="muted">{{ t('project.edit_intro') }}</p>
   <form method="post" action="/projects/{{ project.id }}/edit">
     <label>{{ t('project.edit_name') }} <input name="name" value="{{ project.name }}" required></label>
     <label>{{ t('project.edit_url') }} <input name="base_url" type="url" value="{{ project.base_url }}" required dir="ltr"></label>
