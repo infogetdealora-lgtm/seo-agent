@@ -45,12 +45,15 @@ def lang_of(request: Request) -> str:
     return lang if lang in i18n.SUPPORTED else i18n.DEFAULT
 
 
-def ctx(request: Request, **kw):
+def ctx(request: Request, db=None, **kw):
     lang = lang_of(request)
+    user_obj = auth.current_user_obj(request, db) if db is not None else None
     base = {"request": request, "lang": lang, "rtl": i18n.is_rtl(lang),
             "t": lambda k, **a: i18n.t(k, lang, **a),
             "fmt_dt": make_fmt_dt(lang), "platform_name": platform_name,
-            "user": auth.current_user(request)}
+            "user": (user_obj.email if user_obj else auth.current_user(request)),
+            "is_admin": bool(user_obj and user_obj.is_admin),
+            "user_plan": (user_obj.plan if user_obj else None)}
     base.update(kw)
     return base
 
@@ -59,6 +62,31 @@ def require_user(request: Request):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
     return None
+
+
+def owned_project(db, pid: int, request: Request):
+    """The project only if it belongs to the signed-in user; else None."""
+    user = auth.current_user_obj(request, db)
+    if not user:
+        return None
+    p = db.get(Project, pid)
+    return p if p and p.user_id == user.id else None
+
+
+def require_admin(request: Request, db):
+    user = auth.current_user_obj(request, db)
+    if not user or not user.is_admin:
+        return RedirectResponse("/", status_code=303), None
+    return None, user
+
+
+# Subscription structure (no billing yet): plans defined here, stored on the user,
+# managed from the admin dashboard.
+PLANS = {
+    "free": {"order": 0, "name_key": "plan.free"},
+    "pro": {"order": 1, "name_key": "plan.pro"},
+    "business": {"order": 2, "name_key": "plan.business"},
+}
 
 
 @router.get("/lang/{lang}")
@@ -81,10 +109,14 @@ def login_page(request: Request):
 
 @router.post("/login")
 def do_login(request: Request, response: Response,
-             email: str = Form(...), password: str = Form(...)):
-    if auth.check_credentials(email, password):
+             email: str = Form(...), password: str = Form(...),
+             db: Session = Depends(get_db)):
+    user = auth.check_credentials(db, email.strip().lower(), password)
+    if user:
+        user.last_login_at = dt.datetime.utcnow()
+        db.commit()
         resp = RedirectResponse("/", status_code=303)
-        auth.login(resp, email)
+        auth.login(resp, user.email)
         return resp
     return RedirectResponse("/login?err=1&email=" + quote(email), status_code=303)
 
@@ -98,14 +130,43 @@ def do_logout(response: Response):
 
 @router.get("/", response_class=HTMLResponse)
 def projects_page(request: Request, db: Session = Depends(get_db)):
-    redir = require_user(request)
-    if redir:
-        return redir
     from app.main import templates
-    projects = db.query(Project).order_by(Project.id.desc()).all()
+    user = auth.current_user_obj(request, db)
+    if not user:
+        return templates.TemplateResponse(request, "landing.html", ctx(request))
+    projects = (db.query(Project).filter_by(user_id=user.id)
+                .order_by(Project.id.desc()).all())
     return templates.TemplateResponse(request, "projects.html",
-                                      ctx(request, projects=projects,
+                                      ctx(request, db, projects=projects,
                                           notice=request.query_params.get("notice")))
+
+
+@router.get("/signup", response_class=HTMLResponse)
+def signup_page(request: Request, db: Session = Depends(get_db)):
+    if auth.current_user_obj(request, db):
+        return RedirectResponse("/", status_code=303)
+    from app.main import templates
+    return templates.TemplateResponse(request, "signup.html", ctx(request))
+
+
+@router.post("/signup")
+def do_signup(request: Request, response: Response,
+              email: str = Form(...), password: str = Form(...),
+              password2: str = Form(...), db: Session = Depends(get_db)):
+    from app.db.models import User
+    email = email.strip().lower()
+    if "@" not in email or "." not in email.split("@")[-1]:
+        return RedirectResponse("/signup?err=invalid&email=" + quote(email), status_code=303)
+    if len(password) < 8:
+        return RedirectResponse("/signup?err=weak&email=" + quote(email), status_code=303)
+    if password != password2:
+        return RedirectResponse("/signup?err=mismatch&email=" + quote(email), status_code=303)
+    if db.query(User).filter_by(email=email).first():
+        return RedirectResponse("/signup?err=exists&email=" + quote(email), status_code=303)
+    auth.create_user(db, email, password)
+    resp = RedirectResponse("/", status_code=303)
+    auth.login(resp, email)
+    return resp
 
 
 @router.post("/projects")
@@ -113,7 +174,8 @@ def create_project(request: Request, db: Session = Depends(get_db),
                    name: str = Form(...), base_url: str = Form(...),
                    platform: str = Form("auto"), language: str = Form("ar"),
                    country: str = Form("EG")):
-    if not auth.current_user(request):
+    user = auth.current_user_obj(request, db)
+    if not user:
         return RedirectResponse("/login", status_code=303)
     if platform == "auto":
         try:
@@ -121,7 +183,7 @@ def create_project(request: Request, db: Session = Depends(get_db),
         except Exception:
             platform = "generic"
     p = Project(name=name, base_url=base_url.rstrip("/"), platform=platform,
-                default_language=language, country=country)
+                default_language=language, country=country, user_id=user.id)
     db.add(p)
     db.commit()
     return RedirectResponse(f"/projects/{p.id}", status_code=303)
@@ -133,7 +195,7 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
     if redir:
         return redir
     from app.main import templates
-    project = db.get(Project, pid)
+    project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
     run = (db.query(CrawlRun).filter_by(project_id=pid)
@@ -150,7 +212,7 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
         issues = rows
         diff = diff_with_previous(db, run)
     return templates.TemplateResponse(request, "project.html",
-                                      ctx(request, project=project, run=run,
+                                      ctx(request, db, project=project, run=run,
                                           issues=issues, diff=diff))
 
 
@@ -158,7 +220,7 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
 def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    project = db.get(Project, pid)
+    project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
     running = (db.query(CrawlRun)
@@ -189,7 +251,7 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
     redir = require_user(request)
     if redir:
         return redir
-    project = db.get(Project, pid)
+    project = owned_project(db, pid, request)
     run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
            .order_by(CrawlRun.id.desc()).first())
     if not project or not run:
@@ -205,7 +267,7 @@ def report_pdf(request: Request, pid: int, db: Session = Depends(get_db)):
     redir = require_user(request)
     if redir:
         return redir
-    project = db.get(Project, pid)
+    project = owned_project(db, pid, request)
     run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
            .order_by(CrawlRun.id.desc()).first())
     if not project or not run:
@@ -227,7 +289,7 @@ def edit_project(request: Request, pid: int, db: Session = Depends(get_db),
                  language: str = Form("ar"), country: str = Form("EG")):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    project = db.get(Project, pid)
+    project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
     project.name = name.strip() or project.name
@@ -242,7 +304,7 @@ def edit_project(request: Request, pid: int, db: Session = Depends(get_db),
 def delete_project(request: Request, pid: int, db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    project = db.get(Project, pid)
+    project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
     from app.db.models import Connection, Task, Opportunity, GscQuery
@@ -256,3 +318,53 @@ def delete_project(request: Request, pid: int, db: Session = Depends(get_db)):
     db.delete(project)
     db.commit()
     return RedirectResponse("/?notice=deleted", status_code=303)
+
+
+# ---- Admin: accounts dashboard (Ahmed, 2 Dec) ----
+from app.db.models import User
+
+
+@router.get("/admin", response_class=HTMLResponse)
+def admin_page(request: Request, db: Session = Depends(get_db)):
+    redir, admin = require_admin(request, db)
+    if redir:
+        return redir
+    from app.main import templates
+    from sqlalchemy import func
+    users = db.query(User).order_by(User.id.desc()).all()
+    counts = dict(db.query(Project.user_id, func.count(Project.id))
+                  .group_by(Project.user_id).all())
+    rows = [{"user": u, "projects": counts.get(u.id, 0)} for u in users]
+    plan_counts = {k: 0 for k in PLANS}
+    for u in users:
+        plan_counts[u.plan if u.plan in PLANS else "free"] += 1
+    return templates.TemplateResponse(
+        request, "admin.html",
+        ctx(request, db, rows=rows, plans=PLANS, plan_counts=plan_counts,
+            admin_id=admin.id,
+            saved=request.query_params.get("saved")))
+
+
+@router.post("/admin/users/{uid}/plan")
+def admin_set_plan(request: Request, uid: int, plan: str = Form(...),
+                   db: Session = Depends(get_db)):
+    redir, admin = require_admin(request, db)
+    if redir:
+        return redir
+    user = db.get(User, uid)
+    if user and plan in PLANS:
+        user.plan = plan
+        db.commit()
+    return RedirectResponse("/admin?saved=1", status_code=303)
+
+
+@router.post("/admin/users/{uid}/toggle")
+def admin_toggle_user(request: Request, uid: int, db: Session = Depends(get_db)):
+    redir, admin = require_admin(request, db)
+    if redir:
+        return redir
+    user = db.get(User, uid)
+    if user and user.id != admin.id:
+        user.is_active = not user.is_active
+        db.commit()
+    return RedirectResponse("/admin?saved=1", status_code=303)

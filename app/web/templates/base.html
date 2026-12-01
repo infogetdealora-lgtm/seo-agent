@@ -12,6 +12,7 @@
   <span class="brand">{{ t('app.name') }}</span>
   {% if user %}
   <a href="/">{{ t('nav.projects') }}</a>
+  {% if is_admin %}<a href="/admin">{{ t('nav.admin') }}</a>{% endif %}
   <a href="/logout">{{ t('nav.logout') }}</a>
   {% endif %}
   <a href="/lang/{{ 'en' if rtl else 'ar' }}">{{ t('lang.switch') }}</a>

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('admin.title') }}</h1>
+{% if saved %}<p class="muted">✅</p>{% endif %}
+
+<h2>{{ t('admin.plans_title') }}</h2>
+<p class="muted">{{ t('admin.plans_note') }}</p>
+<div class="health-parts" style="margin-bottom:1rem">
+  {% for key, plan in plans.items() | sort(attribute='1.order') %}
+  <span class="card" style="padding:.6rem 1.2rem">{{ t(plan.name_key) }}: <b>{{ plan_counts[key] }}</b> {{ t('admin.users_count') }}</span>
+  {% endfor %}
+</div>
+
+<h2>{{ t('admin.users_title') }} ({{ rows|length }})</h2>
+<table>
+  <tr>
+    <th>{{ t('admin.col.email') }}</th>
+    <th>{{ t('admin.col.plan') }}</th>
+    <th>{{ t('admin.col.projects') }}</th>
+    <th>{{ t('admin.col.joined') }}</th>
+    <th>{{ t('admin.col.last_login') }}</th>
+    <th>{{ t('admin.col.status') }}</th>
+    <th>{{ t('admin.col.actions') }}</th>
+  </tr>
+  {% for r in rows %}
+  {% set u = r.user %}
+  <tr>
+    <td><bdi>{{ u.email }}</bdi>{% if u.id == admin_id %} {{ t('admin.you') }}{% endif %}</td>
+    <td>
+      <form method="post" action="/admin/users/{{ u.id }}/plan" style="display:inline">
+        <select name="plan">
+          {% for key, plan in plans.items() | sort(attribute='1.order') %}
+          <option value="{{ key }}" {% if u.plan == key %}selected{% endif %}>{{ t(plan.name_key) }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn secondary">{{ t('admin.save') }}</button>
+      </form>
+    </td>
+    <td>{{ r.projects }}</td>
+    <td>{{ fmt_dt(u.created_at) }}</td>
+    <td>{{ fmt_dt(u.last_login_at) if u.last_login_at else t('admin.never') }}</td>
+    <td>{{ t('admin.active') if u.is_active else t('admin.disabled') }}</td>
+    <td>
+      {% if u.id != admin_id %}
+      <form method="post" action="/admin/users/{{ u.id }}/toggle" style="display:inline">
+        <button type="submit" class="btn {{ 'btn-danger' if u.is_active else 'secondary' }}">
+          {{ t('admin.disable') if u.is_active else t('admin.enable') }}</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -13,7 +13,7 @@ from app.core.opportunities.finders import collect as collect_opportunities
 from app.core.planner.weekly import generate_weekly_tasks, iso_week
 from app.core.planner.dashboard import health_score, daily_series
 from . import auth
-from .routes import ctx, require_user
+from .routes import ctx, require_user, owned_project
 
 router = APIRouter()
 
@@ -40,7 +40,7 @@ def connect_google(request: Request, pid: int, db: Session = Depends(get_db)):
     if not g.configured():
         return HTMLResponse("Google OAuth is not configured (GOOGLE_CLIENT_ID/SECRET).",
                             status_code=500)
-    if not db.get(Project, pid):
+    if not owned_project(db, pid, request):
         return RedirectResponse("/", status_code=303)
     state = _state_signer().dumps({"pid": pid})
     return RedirectResponse(g.auth_url(_redirect_uri(request), state), status_code=303)
@@ -58,6 +58,8 @@ def google_callback(request: Request, code: str = "", state: str = "",
         pid = _state_signer().loads(state)["pid"]
     except BadSignature:
         return RedirectResponse("/?gsc=badstate", status_code=303)
+    if not owned_project(db, pid, request):
+        return RedirectResponse("/", status_code=303)
     tokens = g.exchange_code(code, _redirect_uri(request))
     sites = g.list_sites(tokens["access_token"])
     if not sites:
@@ -82,8 +84,11 @@ def pick_property(request: Request, pid: int, db: Session = Depends(get_db)):
     pending = _read_pending(request)
     if not pending or pending["pid"] != pid:
         return RedirectResponse(f"/projects/{pid}", status_code=303)
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
     return templates.TemplateResponse(request, "connect_property.html",
-                                      ctx(request, project=db.get(Project, pid),
+                                      ctx(request, db, project=project,
                                           sites=pending["sites"]))
 
 
@@ -95,6 +100,8 @@ def save_property(request: Request, pid: int, site: str = Form(...),
     pending = _read_pending(request)
     if not pending or pending["pid"] != pid or site not in pending["sites"]:
         return RedirectResponse(f"/projects/{pid}", status_code=303)
+    if not owned_project(db, pid, request):
+        return RedirectResponse("/", status_code=303)
     resp = _save_connection(db, pid, pending["tokens"], site)
     resp.delete_cookie("gsc_pending")
     return resp
@@ -124,7 +131,7 @@ def _save_connection(db: Session, pid: int, tokens: dict, site: str):
 def sync_now(request: Request, pid: int, db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not db.get(Project, pid):
+    if not owned_project(db, pid, request):
         return RedirectResponse("/", status_code=303)
 
     def job():
@@ -149,7 +156,7 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
     if redir:
         return redir
     from app.main import templates
-    project = db.get(Project, pid)
+    project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/", status_code=303)
     conn = _gsc_connection(db, pid)
@@ -169,7 +176,7 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
                        .limit(10).all())
     return templates.TemplateResponse(
         request, "dashboard.html",
-        ctx(request, project=project, connection=conn, tasks=tasks,
+        ctx(request, db, project=project, connection=conn, tasks=tasks,
             top_queries=top_queries,
             health=health_score(db, pid), series=daily_series(db, pid)))
 
@@ -179,7 +186,7 @@ def task_done(request: Request, pid: int, tid: int, db: Session = Depends(get_db
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
     task = db.get(Task, tid)
-    if task and task.project_id == pid:
+    if task and task.project_id == pid and owned_project(db, pid, request):
         task.status = "done"
         db.commit()
     return RedirectResponse(f"/projects/{pid}/dashboard", status_code=303)
@@ -203,7 +210,7 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
     if redir:
         return redir
     from app.main import templates
-    project = db.get(Project, pid)
+    project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/", status_code=303)
     conns = {c.type: c for c in db.query(Connection).filter_by(project_id=pid).all()}
@@ -215,7 +222,7 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
         card["oauth_ready"] = g.configured() if s["kind"] == "oauth" else True
         cards.append(card)
     return templates.TemplateResponse(request, "connections.html",
-                                      ctx(request, project=project, cards=cards,
+                                      ctx(request, db, project=project, cards=cards,
                                           error=request.query_params.get("err")))
 
 
@@ -223,7 +230,7 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
 def disconnect_gsc(request: Request, pid: int, db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not db.get(Project, pid):
+    if not owned_project(db, pid, request):
         return RedirectResponse("/", status_code=303)
     conn = _gsc_connection(db, pid)
     if conn:
@@ -238,7 +245,7 @@ def save_service_key(request: Request, pid: int, stype: str,
                      db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not db.get(Project, pid) or stype not in ("bing", "yandex"):
+    if not owned_project(db, pid, request) or stype not in ("bing", "yandex"):
         return RedirectResponse("/", status_code=303)
     if stype == "bing":
         ok, err = test_bing_api_key(api_key)

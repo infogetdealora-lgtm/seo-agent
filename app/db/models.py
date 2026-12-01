@@ -11,6 +11,19 @@ def utcnow():
     return dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
 
 
+class User(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True)
+    email = Column(String(320), unique=True, nullable=False)
+    password_hash = Column(String(200), nullable=False)
+    is_admin = Column(Boolean, default=False)
+    is_active = Column(Boolean, default=True)
+    plan = Column(String(20), default="free")  # free|pro|business
+    plan_status = Column(String(20), default="active")  # active|trialing|canceled (no billing yet)
+    created_at = Column(DateTime, default=utcnow)
+    last_login_at = Column(DateTime)
+
+
 class Project(Base):
     __tablename__ = "projects"
     id = Column(Integer, primary_key=True)
@@ -19,6 +32,7 @@ class Project(Base):
     platform = Column(String(50), default="auto")  # wordpress|woocommerce|salla|zid|shopify|generic
     default_language = Column(String(10), default="ar")
     country = Column(String(10), default="EG")
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     autonomy_level = Column(String(4), default="L1")  # L0-L3, per addendum A
     created_at = Column(DateTime, default=utcnow)
 

@@ -9,6 +9,25 @@ from app.web.routes_gsc import router as gsc_router
 
 Base.metadata.create_all(bind=engine)
 
+
+def _migrate_accounts():
+    """Additive migration: projects.user_id column + admin seed."""
+    from sqlalchemy import text, inspect
+    from app.db.session import SessionLocal
+    from app.web import auth
+    insp = inspect(engine)
+    if "user_id" not in [c["name"] for c in insp.get_columns("projects")]:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE projects ADD COLUMN user_id INTEGER"))
+    session = SessionLocal()
+    try:
+        auth.seed_admin(session)
+    finally:
+        session.close()
+
+
+_migrate_accounts()
+
 app = FastAPI(title="SEO Agent", docs_url=None, redoc_url=None)
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "web" / "templates"))
 import json as _json

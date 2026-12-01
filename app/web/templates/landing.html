@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO Agent — <span class="ar">مساعد السيو الذكي لموقعك</span><span class="en">Your site's smart SEO assistant</span></title>
+<style>
+:root{
+  --p1:#6d28d9; --p2:#7c3aed; --p3:#a855f7; --p4:#c084fc; --p5:#e9d5ff;
+  --bg:#150826; --bg2:#1e0b36;
+  --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.10);
+  --stroke:rgba(255,255,255,.16); --txt:#f3eefe; --mut:#c9b8e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+  background:radial-gradient(1100px 600px at 85% -10%,rgba(168,85,247,.35),transparent 60%),
+             radial-gradient(900px 500px at -10% 30%,rgba(124,58,237,.30),transparent 60%),
+             radial-gradient(700px 500px at 50% 110%,rgba(109,40,217,.25),transparent 60%),
+             linear-gradient(180deg,var(--bg),var(--bg2));
+  color:var(--txt);min-height:100vh;line-height:1.7;
+}
+.en{display:none}
+html[lang="en"] .en{display:inline}
+html[lang="en"] .ar{display:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+/* header */
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(21,8,38,.55);border-bottom:1px solid var(--stroke)}
+.hd{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;color:var(--txt);text-decoration:none}
+.logo .dot{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--p2),var(--p3));
+  display:flex;align-items:center;justify-content:center;font-size:1.05rem;box-shadow:0 4px 18px rgba(168,85,247,.5)}
+.hd .acts{display:flex;gap:10px;align-items:center}
+.btn{display:inline-block;border:1px solid var(--stroke);background:var(--glass);color:var(--txt);
+  padding:9px 18px;border-radius:12px;text-decoration:none;font-size:.95rem;cursor:pointer;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:.2s;font-family:inherit}
+.btn:hover{background:var(--glass2);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--p2),var(--p3));border:none;font-weight:700;
+  box-shadow:0 6px 24px rgba(139,92,246,.45)}
+.btn.primary:hover{box-shadow:0 8px 30px rgba(139,92,246,.65)}
+.btn.big{padding:14px 30px;font-size:1.05rem;border-radius:14px}
+/* hero */
+.hero{padding:88px 0 60px;text-align:center}
+.badge{display:inline-block;padding:6px 16px;border-radius:999px;background:var(--glass);
+  border:1px solid var(--stroke);color:var(--p5);font-size:.85rem;backdrop-filter:blur(8px);margin-bottom:22px}
+h1{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.25;font-weight:800;margin-bottom:18px}
+.grad{background:linear-gradient(90deg,var(--p4),var(--p3),var(--p4));-webkit-background-clip:text;
+  background-clip:text;color:transparent}
+.hero p{max-width:640px;margin:0 auto 32px;color:var(--mut);font-size:1.1rem}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:52px}
+.stat{background:var(--glass);border:1px solid var(--stroke);border-radius:16px;padding:16px 26px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-width:150px}
+.stat b{display:block;font-size:1.4rem;color:var(--p4)}
+.stat span{color:var(--mut);font-size:.88rem}
+/* sections */
+section{padding:64px 0}
+h2{font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:800;text-align:center;margin-bottom:10px}
+.sub{text-align:center;color:var(--mut);max-width:620px;margin:0 auto 44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.card{background:var(--glass);border:1px solid var(--stroke);border-radius:20px;padding:26px;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:.25s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-4px);background:var(--glass2);border-color:rgba(192,132,252,.4)}
+.card .ic{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,rgba(124,58,237,.5),rgba(168,85,247,.35));
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:16px;
+  border:1px solid var(--stroke)}
+.card h3{font-size:1.12rem;margin-bottom:8px}
+.card p{color:var(--mut);font-size:.95rem}
+/* steps */
+.steps{display:flex;flex-direction:column;gap:22px;max-width:760px;margin:0 auto}
+.step{display:flex;gap:20px;background:var(--glass);border:1px solid var(--stroke);border-radius:20px;
+  padding:24px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.step .n{flex:0 0 46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--p2),var(--p3));
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.15rem;
+  box-shadow:0 4px 16px rgba(139,92,246,.5)}
+.step h3{font-size:1.08rem;margin-bottom:6px}
+.step p{color:var(--mut);font-size:.95rem}
+/* mock */
+.mock{max-width:760px;margin:50px auto 0;background:rgba(21,8,38,.6);border:1px solid var(--stroke);
+  border-radius:22px;padding:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.mock .bar{display:flex;gap:6px;margin-bottom:18px}
+.mock .bar i{width:11px;height:11px;border-radius:50%;background:var(--glass2);border:1px solid var(--stroke)}
+.task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--glass);
+  border:1px solid var(--stroke);border-radius:14px;padding:14px 18px;margin-bottom:12px}
+.task .pr{font-size:.72rem;padding:3px 12px;border-radius:999px;white-space:nowrap}
+.pr.high{background:rgba(168,85,247,.25);color:var(--p4);border:1px solid rgba(192,132,252,.5)}
+.pr.mid{background:rgba(255,255,255,.08);color:var(--mut);border:1px solid var(--stroke)}
+.task small{display:block;color:var(--mut);font-size:.8rem}
+/* footer */
+.foot-cta{text-align:center;padding:70px 20px 60px}
+footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color:var(--mut);font-size:.88rem}
+@media(max-width:640px){
+  .hero{padding:60px 0 44px}
+  .step{flex-direction:column;gap:14px}
+  .stats{gap:10px}.stat{min-width:46%;padding:14px}
+  section{padding:46px 0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hd">
+    <a class="logo" href="/"><span class="dot">⚡</span> SEO Agent</a>
+    <div class="acts">
+      <button class="btn" id="langBtn" type="button"><span class="ar">English</span><span class="en">العربية</span></button>
+      <a class="btn primary" href="/login"><span class="ar">تسجيل الدخول</span><span class="en">Sign in</span></a>
+    </div>
+  </div>
+</header>
+
+<section class="hero wrap">
+  <span class="badge"><span class="ar">مدعوم ببيانات Google Search Console الحقيقية</span><span class="en">Powered by real Google Search Console data</span></span>
+  <h1><span class="ar">مساعد السيو الذكي<br>اللي <span class="grad">يكتشف ويخطط ويتابع</span> معاك</span>
+      <span class="en">The smart SEO agent that<br><span class="grad">discovers, plans and tracks</span> with you</span></h1>
+  <p><span class="ar">اربط موقعك، وخلي SEO Agent يسحب بيانات البحث الفعلية، يفحص كل صفحة، ويطلعلك مهام أسبوعية واضحة مرتبة بالأولوية والتأثير المتوقع — من غير تخمين.</span>
+     <span class="en">Connect your site and let SEO Agent pull your real search data, crawl every page, and give you clear weekly tasks ranked by priority and expected impact — no guesswork.</span></p>
+  <div class="cta">
+    <a class="btn primary big" href="/signup"><span class="ar">ابدأ الآن</span><span class="en">Get started</span></a>
+    <a class="btn big" href="#how"><span class="ar">شوف طريقة الاستخدام</span><span class="en">See how it works</span></a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>500+</b><span><span class="ar">صفحة بيفحصها في الجولة الواحدة</span><span class="en">pages crawled per run</span></span></div>
+    <div class="stat"><b><span class="ar">أسبوعيًا</span><span class="en">Weekly</span></b><span><span class="ar">مهام ذكية مرتبة بالأولوية</span><span class="en">smart prioritized tasks</span></span></div>
+    <div class="stat"><b>PDF</b><span><span class="ar">تقارير جاهزة للتحميل والمشاركة</span><span class="en">reports ready to download</span></span></div>
+    <div class="stat"><b>AR + EN</b><span><span class="ar">واجهة كاملة باللغتين</span><span class="en">full interface in both</span></span></div>
+  </div>
+</section>
+
+<section id="services" class="wrap">
+  <h2><span class="ar">الخدمات اللي بيقدمها التطبيق</span><span class="en">What the app does for you</span></h2>
+  <p class="sub"><span class="ar">كل ما تحتاجه لتعرف موقع موقعك في نتائج البحث وما يجب فعله هذا الأسبوع.</span>
+     <span class="en">Everything you need to know where your site stands in search, and what to do this week.</span></p>
+  <div class="grid">
+    <div class="card"><div class="ic">🔗</div>
+      <h3><span class="ar">ربط Google Search Console</span><span class="en">Google Search Console connect</span></h3>
+      <p><span class="ar">ربط آمن بحساب جوجل، والتطبيق يسحب الظهور والضغطات والكلمات ومتوسط الترتيب — أرقام حقيقية من جوجل مش تخمين.</span>
+         <span class="en">Secure Google sign-in, then the app pulls impressions, clicks, queries and average position — real numbers from Google, not guesses.</span></p></div>
+    <div class="card"><div class="ic">🧭</div>
+      <h3><span class="ar">فحص شامل للموقع</span><span class="en">Full site crawl</span></h3>
+      <p><span class="ar">يفحص مئات الصفحات ويكتشف مشاكل العناوين والوصف والسرعة والروابط، مع متابعة تقدم الفحص لحظة بلحظة.</span>
+         <span class="en">Crawls hundreds of pages and finds title, description, speed and link issues, with live progress while it works.</span></p></div>
+    <div class="card"><div class="ic">✅</div>
+      <h3><span class="ar">مهام أسبوعية ذكية</span><span class="en">Smart weekly tasks</span></h3>
+      <p><span class="ar">مهام جاهزة مرتبة بالأولوية والتأثير المتوقع: كلمات قريبة من الصفحة الأولى، صفحات محتاجة تحسين، ومشاكل لازم تتصلح.</span>
+         <span class="en">Ready tasks ranked by priority and expected impact: keywords near page one, pages to improve, and issues to fix.</span></p></div>
+    <div class="card"><div class="ic">📊</div>
+      <h3><span class="ar">لوحة متابعة وصحة الموقع</span><span class="en">Dashboard and site health</span></h3>
+      <p><span class="ar">نتيجة صحة من 100 محسوبة من بياناتك الفعلية، مع رسم بياني لتطور الظهور والضغطات فترة بفترة.</span>
+         <span class="en">A health score out of 100 computed from your real data, with a chart of impressions and clicks over time.</span></p></div>
+    <div class="card"><div class="ic">📄</div>
+      <h3><span class="ar">تقارير PDF</span><span class="en">PDF reports</span></h3>
+      <p><span class="ar">تقرير منظم بكل اللي اتفحص والمشاكل والتوصيات، جاهز للتحميل أو المشاركة مع فريقك.</span>
+         <span class="en">A structured report of everything crawled, issues and recommendations, ready to download or share.</span></p></div>
+    <div class="card"><div class="ic">🌍</div>
+      <h3><span class="ar">عربي وإنجليزي + منصات متعددة</span><span class="en">Arabic and English, multi-platform</span></h3>
+      <p><span class="ar">واجهة كاملة بالعربي والإنجليزي، ودعم لـ WordPress وWooCommerce وSalla وZid وShopify مع اكتشاف تلقائي للمنصة.</span>
+         <span class="en">A full Arabic and English interface, with WordPress, WooCommerce, Salla, Zid and Shopify support plus auto-detection.</span></p></div>
+  </div>
+</section>
+
+<section id="how" class="wrap">
+  <h2><span class="ar">طريقة الاستخدام خطوة بخطوة</span><span class="en">How to use it, step by step</span></h2>
+  <p class="sub"><span class="ar">من أول تسجيل الدخول لحد أول تقرير — أقل من 10 دقايق.</span>
+     <span class="en">From sign-in to your first report — under 10 minutes.</span></p>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div>
+      <h3><span class="ar">سجل دخولك وأضف مشروعك</span><span class="en">Sign in and add your project</span></h3>
+      <p><span class="ar">من صفحة المشاريع اضغط «إضافة مشروع» واكتب اسم المشروع ورابط الموقع والدولة المستهدفة. تُكتشف المنصة تلقائيًا.</span>
+         <span class="en">On the projects page hit "Add project": enter the project name, site URL and target country. The platform is auto-detected.</span></p></div></div>
+    <div class="step"><div class="n">2</div><div>
+      <h3><span class="ar">اربط Google Search Console</span><span class="en">Connect Google Search Console</span></h3>
+      <p><span class="ar">من صفحة «الربط» اضغط ربط جوجل واختر حسابك، وافق على الصلاحية، واختر عقار موقعك. الربط آمن ويتم عبر جوجل نفسها.</span>
+         <span class="en">On the "Connections" page hit Google connect, pick your account, approve the permission, and choose your site's property. It's secure and done through Google itself.</span></p></div></div>
+    <div class="step"><div class="n">3</div><div>
+      <h3><span class="ar">حدّث البيانات وابدأ الفحص</span><span class="en">Sync data and start a crawl</span></h3>
+      <p><span class="ar">من لوحة المتابعة اضغط «تحديث البيانات الآن» لسحب آخر بيانات البحث، ومن صفحة المشروع اضغط «بدء فحص جديد» وتابع التقدم مباشرة.</span>
+         <span class="en">On the dashboard hit "Refresh data now" to pull the latest search data, and on the project page hit "Start new crawl" and watch the progress live.</span></p></div></div>
+    <div class="step"><div class="n">4</div><div>
+      <h3><span class="ar">راجع صحة موقعك والمهام</span><span class="en">Review your site health and tasks</span></h3>
+      <p><span class="ar">تعرض لوحة التحكم نتيجة الصحة والرسم البياني ومهام الأسبوع مرتبة بالأولوية. إذا كانت بياناتك ما تزال قليلة سترى أهم كلماتك الحالية حتى تجهز المهام الذكية.</span>
+         <span class="en">The dashboard shows your health score, chart, and this week's tasks by priority. If your data is still small, you'll see your current top keywords until smart tasks are ready.</span></p></div></div>
+    <div class="step"><div class="n">5</div><div>
+      <h3><span class="ar">نفّذ المهام واحدة واحدة</span><span class="en">Work through the tasks</span></h3>
+      <p><span class="ar">كل مهمة فيها المطلوب بالظبط والتأثير المتوقع: حسّن عنوان صفحة، استهدف كلمة قريبة من الصفحة الأولى، أو صلّح مشكلة تقنية.</span>
+         <span class="en">Each task says exactly what to do and its expected impact: improve a page title, target a keyword near page one, or fix a technical issue.</span></p></div></div>
+    <div class="step"><div class="n">6</div><div>
+      <h3><span class="ar">حمّل التقرير وشاركه</span><span class="en">Download and share the report</span></h3>
+      <p><span class="ar">بعد أي فحص مكتمل، افتح «التقرير» أو حمّل نسخة PDF جاهزة للعرض على فريقك أو عميلك.</span>
+         <span class="en">After any completed crawl, open the "Report" or download a PDF version ready to show your team or client.</span></p></div></div>
+  </div>
+
+  <div class="mock">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="task"><div><b><span class="ar">حسّن عنوان صفحة «كود خصم أجمل»</span><span class="en">Improve the "promo code" page title</span></b>
+      <small><span class="ar">الكلمة بتجيب 73 ظهور ومتوسط ترتيب 48 — قريبة من الصفحات الأولى</span><span class="en">73 impressions, average position 48 — close to the top pages</span></small></div>
+      <span class="pr high"><span class="ar">أولوية عالية</span><span class="en">High priority</span></span></div>
+    <div class="task"><div><b><span class="ar">ضيف وصف ميتا لـ 12 صفحة</span><span class="en">Add meta descriptions to 12 pages</span></b>
+      <small><span class="ar">صفحات بدون وصف بتخسر ضغطات من نتايج البحث</span><span class="en">Pages without descriptions lose clicks in search results</span></small></div>
+      <span class="pr mid"><span class="ar">أولوية متوسطة</span><span class="en">Medium priority</span></span></div>
+    <div class="task" style="margin-bottom:0"><div><b><span class="ar">راجع سرعة تحميل الصفحة الرئيسية</span><span class="en">Review homepage load speed</span></b>
+      <small><span class="ar">تحسين السرعة يرفع الترتيب وتجربة الزائر</span><span class="en">Faster pages rank better and convert more</span></small></div>
+      <span class="pr mid"><span class="ar">أولوية متوسطة</span><span class="en">Medium priority</span></span></div>
+  </div>
+</section>
+
+<section class="foot-cta wrap">
+  <h2><span class="ar">جاهز تشوف موقعك بعين جوجل؟</span><span class="en">Ready to see your site through Google's eyes?</span></h2>
+  <p class="sub"><span class="ar">سجل دخولك واربط أول مشروع في دقايق.</span><span class="en">Sign in and connect your first project in minutes.</span></p>
+  <a class="btn primary big" href="/signup"><span class="ar">ابدأ الآن</span><span class="en">Get started</span></a>
+</section>
+
+<footer>
+  <div class="wrap">SEO Agent © 2026 · <span class="ar">مساعد السيو الذكي</span><span class="en">Your smart SEO assistant</span></div>
+</footer>
+
+<script>
+(function(){
+  var html=document.documentElement;
+  function setLang(l){
+    html.lang=l; html.dir=(l==='ar'?'rtl':'ltr');
+    try{localStorage.setItem('sa_landing_lang',l);}catch(e){}
+    document.cookie='sa_lang='+l+';path=/;max-age=31536000';
+  }
+  var saved=null;
+  try{saved=localStorage.getItem('sa_landing_lang');}catch(e){}
+  if(saved && saved!==html.lang){ setLang(saved); }
+  document.getElementById('langBtn').addEventListener('click',function(){
+    setLang(html.lang==='ar'?'en':'ar');
+  });
+})();
+</script>
+</body>
+</html>
