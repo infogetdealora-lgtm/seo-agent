@@ -2,10 +2,14 @@
 {% block content %}
 <h1>{{ t('login.title') }}</h1>
 {% if request.query_params.get('err') %}<p class="err">{{ t('login.error') }}</p>{% endif %}
+{% if request.query_params.get('confirmed') %}<p class="ok">{{ t('login.confirmed_ok') }}</p>{% endif %}
+{% if request.query_params.get('reset') %}<p class="ok">{{ t('login.reset_ok') }}</p>{% endif %}
 <form method="post" action="/login" class="card">
-  <label>{{ t('login.email') }} <input type="email" name="email" value="{{ request.query_params.get('email', '') }}" required></label>
-  <label>{{ t('login.password') }} <input type="password" name="password" required></label>
+  <label>{{ t('login.email') }} <input type="email" name="email" autocomplete="email" required></label>
+  <label>{{ t('login.password') }} <input type="password" name="password" autocomplete="current-password" required></label>
   <button type="submit">{{ t('login.submit') }}</button>
 </form>
+<p class="muted"><a href="/forgot">{{ t('login.forgot') }}</a></p>
 <p class="muted"><a href="/signup">{{ t('login.create_account') }}</a></p>
+<p class="muted"><a href="/">{{ t('misc.back_home') }}</a></p>
 {% endblock %}

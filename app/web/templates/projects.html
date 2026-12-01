@@ -2,6 +2,8 @@
 {% block content %}
 <h1>{{ t('projects.title') }}</h1>
 {% if notice == 'not_found' %}<p class="err">{{ t('projects.not_found') }}</p>{% endif %}
+{% if notice == 'confirm_sent' %}<p class="ok">{{ t('confirm.sent') }}</p>{% endif %}
+{% if needs_confirm %}<p class="err">{{ t('confirm.banner') }} <a href="/resend-confirm">{{ t('confirm.resend') }}</a></p>{% endif %}
 {% if notice == 'deleted' %}<p class="muted">{{ t('project.deleted') }}</p>{% endif %}
 {% if not projects %}<p>{{ t('projects.empty') }}</p>{% endif %}
 <ul class="cards">

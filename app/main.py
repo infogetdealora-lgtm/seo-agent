@@ -19,6 +19,14 @@ def _migrate_accounts():
     if "user_id" not in [c["name"] for c in insp.get_columns("projects")]:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE projects ADD COLUMN user_id INTEGER"))
+    ucols = [c["name"] for c in insp.get_columns("users")]
+    adds = [("email_confirmed", "BOOLEAN"), ("confirm_token", "VARCHAR(80)"),
+            ("reset_token", "VARCHAR(80)"), ("reset_expires", "TIMESTAMP")]
+    with engine.begin() as conn:
+        for name, typ in adds:
+            if name not in ucols:
+                conn.execute(text(f"ALTER TABLE users ADD COLUMN {name} {typ}"))
+        conn.execute(text("UPDATE users SET email_confirmed = TRUE WHERE email_confirmed IS NULL"))
     session = SessionLocal()
     try:
         auth.seed_admin(session)
@@ -29,6 +37,13 @@ def _migrate_accounts():
 _migrate_accounts()
 
 app = FastAPI(title="SEO Agent", docs_url=None, redoc_url=None)
+
+
+@app.exception_handler(404)
+async def not_found(request, exc):
+    from app.web.routes import ctx
+    return templates.TemplateResponse(request, "404.html", ctx(request), status_code=404)
+
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "web" / "templates"))
 import json as _json
 templates.env.filters.setdefault("tojson", lambda v, indent=None: _json.dumps(v, ensure_ascii=False, indent=indent, default=str))

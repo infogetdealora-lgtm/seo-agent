@@ -13,7 +13,7 @@ from app.core.audit.runner import run_audit, diff_with_previous
 from app.core.reports.report import build_report, html_to_pdf
 from app.config import get_settings
 from app import i18n
-from . import auth
+from . import auth, mailer
 
 router = APIRouter()
 
@@ -53,7 +53,8 @@ def ctx(request: Request, db=None, **kw):
             "fmt_dt": make_fmt_dt(lang), "platform_name": platform_name,
             "user": (user_obj.email if user_obj else auth.current_user(request)),
             "is_admin": bool(user_obj and user_obj.is_admin),
-            "user_plan": (user_obj.plan if user_obj else None)}
+            "user_plan": (user_obj.plan if user_obj else None),
+            "page_title": None}
     base.update(kw)
     return base
 
@@ -90,21 +91,20 @@ PLANS = {
 
 
 @router.get("/lang/{lang}")
-def set_lang(lang: str, response: Response):
-    resp = RedirectResponse(request_referrer_or_root(), status_code=303)
+def set_lang(lang: str, request: Request):
+    target = request.headers.get("referer") or "/"
+    resp = RedirectResponse(target, status_code=303)
     if lang in i18n.SUPPORTED:
         resp.set_cookie("sa_lang", lang, max_age=365 * 86400)
     return resp
 
 
-def request_referrer_or_root():
-    return "/"
-
-
 @router.get("/login", response_class=HTMLResponse)
 def login_page(request: Request):
     from app.main import templates
-    return templates.TemplateResponse(request, "login.html", ctx(request))
+    return templates.TemplateResponse(
+        request, "login.html",
+        ctx(request, page_title=i18n.t("login.title", lang_of(request))))
 
 
 @router.post("/login")
@@ -118,7 +118,7 @@ def do_login(request: Request, response: Response,
         resp = RedirectResponse("/", status_code=303)
         auth.login(resp, user.email)
         return resp
-    return RedirectResponse("/login?err=1&email=" + quote(email), status_code=303)
+    return RedirectResponse("/login?err=1", status_code=303)
 
 
 @router.get("/logout")
@@ -136,9 +136,12 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
         return templates.TemplateResponse(request, "landing.html", ctx(request))
     projects = (db.query(Project).filter_by(user_id=user.id)
                 .order_by(Project.id.desc()).all())
-    return templates.TemplateResponse(request, "projects.html",
-                                      ctx(request, db, projects=projects,
-                                          notice=request.query_params.get("notice")))
+    return templates.TemplateResponse(
+        request, "projects.html",
+        ctx(request, db, projects=projects,
+            notice=request.query_params.get("notice"),
+            needs_confirm=not user.email_confirmed,
+            page_title=i18n.t("nav.projects", lang_of(request))))
 
 
 @router.get("/signup", response_class=HTMLResponse)
@@ -146,7 +149,9 @@ def signup_page(request: Request, db: Session = Depends(get_db)):
     if auth.current_user_obj(request, db):
         return RedirectResponse("/", status_code=303)
     from app.main import templates
-    return templates.TemplateResponse(request, "signup.html", ctx(request))
+    return templates.TemplateResponse(
+        request, "signup.html",
+        ctx(request, page_title=i18n.t("signup.title", lang_of(request))))
 
 
 @router.post("/signup")
@@ -156,17 +161,110 @@ def do_signup(request: Request, response: Response,
     from app.db.models import User
     email = email.strip().lower()
     if "@" not in email or "." not in email.split("@")[-1]:
-        return RedirectResponse("/signup?err=invalid&email=" + quote(email), status_code=303)
-    if len(password) < 8:
-        return RedirectResponse("/signup?err=weak&email=" + quote(email), status_code=303)
+        return RedirectResponse("/signup?err=invalid", status_code=303)
+    if (len(password) < 8 or not any(c.isalpha() for c in password)
+            or not any(c.isdigit() for c in password)):
+        return RedirectResponse("/signup?err=weak", status_code=303)
     if password != password2:
-        return RedirectResponse("/signup?err=mismatch&email=" + quote(email), status_code=303)
+        return RedirectResponse("/signup?err=mismatch", status_code=303)
     if db.query(User).filter_by(email=email).first():
-        return RedirectResponse("/signup?err=exists&email=" + quote(email), status_code=303)
-    auth.create_user(db, email, password)
+        return RedirectResponse("/signup?err=exists", status_code=303)
+    user = auth.create_user(db, email, password)
+    user.last_login_at = dt.datetime.utcnow()
+    db.commit()
+    base = str(request.base_url).rstrip("/")
+    lang = lang_of(request)
+    mailer.send_email(
+        email, i18n.t("mail.confirm_subject", lang),
+        i18n.t("mail.confirm_body", lang, link=f"{base}/confirm/{user.confirm_token}"))
     resp = RedirectResponse("/", status_code=303)
     auth.login(resp, email)
     return resp
+
+
+@router.get("/confirm/{token}")
+def confirm_email(token: str, db: Session = Depends(get_db)):
+    user = db.query(User).filter_by(confirm_token=token).first()
+    if user:
+        user.email_confirmed = True
+        user.confirm_token = None
+        db.commit()
+        return RedirectResponse("/login?confirmed=1", status_code=303)
+    return RedirectResponse("/login?err=1", status_code=303)
+
+
+@router.get("/resend-confirm")
+def resend_confirm(request: Request, db: Session = Depends(get_db)):
+    user = auth.current_user_obj(request, db)
+    if user and not user.email_confirmed:
+        import secrets as _secrets
+        user.confirm_token = _secrets.token_urlsafe(24)
+        db.commit()
+        base = str(request.base_url).rstrip("/")
+        lang = lang_of(request)
+        mailer.send_email(
+            user.email, i18n.t("mail.confirm_subject", lang),
+            i18n.t("mail.confirm_body", lang,
+                   link=f"{base}/confirm/{user.confirm_token}"))
+    return RedirectResponse("/?notice=confirm_sent", status_code=303)
+
+
+@router.get("/forgot", response_class=HTMLResponse)
+def forgot_page(request: Request):
+    from app.main import templates
+    return templates.TemplateResponse(
+        request, "forgot.html",
+        ctx(request, page_title=i18n.t("forgot.title", lang_of(request)),
+            sent=request.query_params.get("sent")))
+
+
+@router.post("/forgot")
+def do_forgot(request: Request, email: str = Form(...),
+              db: Session = Depends(get_db)):
+    import secrets as _secrets
+    user = db.query(User).filter_by(email=email.strip().lower()).first()
+    if user:
+        user.reset_token = _secrets.token_urlsafe(24)
+        user.reset_expires = dt.datetime.utcnow() + dt.timedelta(hours=1)
+        db.commit()
+        base = str(request.base_url).rstrip("/")
+        lang = lang_of(request)
+        mailer.send_email(
+            user.email, i18n.t("mail.reset_subject", lang),
+            i18n.t("mail.reset_body", lang, link=f"{base}/reset/{user.reset_token}"))
+    return RedirectResponse("/forgot?sent=1", status_code=303)
+
+
+@router.get("/reset/{token}", response_class=HTMLResponse)
+def reset_page(request: Request, token: str, db: Session = Depends(get_db)):
+    from app.main import templates
+    user = db.query(User).filter_by(reset_token=token).first()
+    valid = bool(user and user.reset_expires
+                 and user.reset_expires > dt.datetime.utcnow())
+    return templates.TemplateResponse(
+        request, "reset.html",
+        ctx(request, page_title=i18n.t("reset.title", lang_of(request)),
+            valid=valid, token=token,
+            err=request.query_params.get("err")))
+
+
+@router.post("/reset/{token}")
+def do_reset(request: Request, token: str, password: str = Form(...),
+             password2: str = Form(...), db: Session = Depends(get_db)):
+    user = db.query(User).filter_by(reset_token=token).first()
+    if not (user and user.reset_expires
+            and user.reset_expires > dt.datetime.utcnow()):
+        return RedirectResponse(f"/reset/{token}", status_code=303)
+    if (len(password) < 8 or not any(c.isalpha() for c in password)
+            or not any(c.isdigit() for c in password)):
+        return RedirectResponse(f"/reset/{token}?err=weak", status_code=303)
+    if password != password2:
+        return RedirectResponse(f"/reset/{token}?err=mismatch", status_code=303)
+    user.password_hash = auth.hash_password(password)
+    user.reset_token = None
+    user.reset_expires = None
+    db.commit()
+    return RedirectResponse("/login?reset=1", status_code=303)
 
 
 @router.post("/projects")
@@ -338,10 +436,26 @@ def admin_page(request: Request, db: Session = Depends(get_db)):
     plan_counts = {k: 0 for k in PLANS}
     for u in users:
         plan_counts[u.plan if u.plan in PLANS else "free"] += 1
+    lang = lang_of(request)
+
+    def count_label(n: int) -> str:
+        if lang == "ar":
+            if n == 1:
+                return i18n.t("admin.count.one", lang)
+            if n == 2:
+                return i18n.t("admin.count.two", lang)
+            if 3 <= n <= 10:
+                return f"{n} " + i18n.t("admin.count.few", lang)
+            return f"{n} " + i18n.t("admin.count.many", lang)
+        return f"{n} " + i18n.t("admin.count.one" if n == 1
+                                else "admin.count.many", lang)
+    count_labels = {k: count_label(v) for k, v in plan_counts.items()}
     return templates.TemplateResponse(
         request, "admin.html",
         ctx(request, db, rows=rows, plans=PLANS, plan_counts=plan_counts,
+            count_labels=count_labels,
             admin_id=admin.id,
+            page_title=i18n.t("admin.title", lang_of(request)),
             saved=request.query_params.get("saved")))
 
 
@@ -351,6 +465,8 @@ def admin_set_plan(request: Request, uid: int, plan: str = Form(...),
     redir, admin = require_admin(request, db)
     if redir:
         return redir
+    if uid == admin.id:
+        return RedirectResponse("/admin?saved=self", status_code=303)
     user = db.get(User, uid)
     if user and plan in PLANS:
         user.plan = plan
@@ -368,3 +484,32 @@ def admin_toggle_user(request: Request, uid: int, db: Session = Depends(get_db))
         user.is_active = not user.is_active
         db.commit()
     return RedirectResponse("/admin?saved=1", status_code=303)
+
+
+@router.post("/admin/users/{uid}/delete")
+def admin_delete_user(request: Request, uid: int, db: Session = Depends(get_db)):
+    redir, admin = require_admin(request, db)
+    if redir:
+        return redir
+    if uid == admin.id:
+        return RedirectResponse("/admin?saved=self", status_code=303)
+    user = db.get(User, uid)
+    if user:
+        from app.db.models import Connection, Task, Opportunity, GscQuery
+        for proj in db.query(Project).filter_by(user_id=uid).all():
+            run_ids = [r.id for r in db.query(CrawlRun)
+                       .filter_by(project_id=proj.id).all()]
+            for model, col in ((Issue, Issue.crawl_run_id),
+                               (Page, Page.crawl_run_id)):
+                if run_ids:
+                    db.query(model).filter(col.in_(run_ids)) \
+                        .delete(synchronize_session=False)
+            db.query(CrawlRun).filter_by(project_id=proj.id) \
+                .delete(synchronize_session=False)
+            for model in (Connection, Task, Opportunity, GscQuery):
+                db.query(model).filter_by(project_id=proj.id) \
+                    .delete(synchronize_session=False)
+            db.delete(proj)
+        db.delete(user)
+        db.commit()
+    return RedirectResponse("/admin?saved=deleted", status_code=303)

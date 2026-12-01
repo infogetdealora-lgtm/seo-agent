@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('reset.title') }}</h1>
+{% if not valid %}
+<p class="err">{{ t('reset.invalid') }}</p>
+<p class="muted"><a href="/forgot">{{ t('forgot.title') }}</a></p>
+{% else %}
+{% if err %}<p class="err">{{ t('signup.error.' + err) }}</p>{% endif %}
+<form method="post" action="/reset/{{ token }}" class="card">
+  <label>{{ t('login.password') }} <input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+  <label>{{ t('signup.confirm') }} <input type="password" name="password2" autocomplete="new-password" minlength="8" required></label>
+  <p class="hint">{{ t('signup.strength_hint') }}</p>
+  <button type="submit">{{ t('reset.submit') }}</button>
+</form>
+{% endif %}
+{% endblock %}

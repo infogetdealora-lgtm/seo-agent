@@ -22,6 +22,10 @@ class User(Base):
     plan_status = Column(String(20), default="active")  # active|trialing|canceled (no billing yet)
     created_at = Column(DateTime, default=utcnow)
     last_login_at = Column(DateTime)
+    email_confirmed = Column(Boolean, default=False)
+    confirm_token = Column(String(80))
+    reset_token = Column(String(80))
+    reset_expires = Column(DateTime)
 
 
 class Project(Base):

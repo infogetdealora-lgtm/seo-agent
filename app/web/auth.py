@@ -3,6 +3,7 @@ hashed with PBKDF2-HMAC-SHA256 (stdlib). Admin is seeded from env."""
 import hashlib
 import hmac
 import os
+import secrets
 from fastapi import Request, Response
 from itsdangerous import URLSafeSerializer, BadSignature
 from sqlalchemy.orm import Session
@@ -74,7 +75,8 @@ def check_credentials(db: Session, email: str, password: str) -> User | None:
 def create_user(db: Session, email: str, password: str,
                 is_admin: bool = False) -> User:
     user = User(email=email.strip().lower(), password_hash=hash_password(password),
-                is_admin=is_admin)
+                is_admin=is_admin, email_confirmed=is_admin,
+                confirm_token=None if is_admin else secrets.token_urlsafe(24))
     db.add(user)
     db.commit()
     db.refresh(user)
@@ -89,7 +91,7 @@ def seed_admin(db: Session) -> User:
     admin = db.query(User).filter_by(email=email).first()
     if not admin:
         admin = User(email=email, password_hash=hash_password(s.admin_password),
-                     is_admin=True)
+                     is_admin=True, email_confirmed=True)
         db.add(admin)
         db.commit()
         db.refresh(admin)

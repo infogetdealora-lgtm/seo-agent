@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SEO Agent — مساعد السيو الذكي لموقعك</title>
+<title>{% if lang == 'ar' %}SEO Agent — مساعد السيو الذكي لموقعك{% else %}SEO Agent — Your site's smart SEO assistant{% endif %}</title>
 <style>
 :root{
   --p1:#6d28d9; --p2:#7c3aed; --p3:#a855f7; --p4:#c084fc; --p5:#e9d5ff;
@@ -97,6 +97,7 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
   .stats{gap:10px}.stat{min-width:46%;padding:14px}
   section{padding:46px 0}
 }
+.mock-label{text-align:center;color:#a78bfa;font-size:.85rem;margin:0 0 .8rem;opacity:.85}
 </style>
 </head>
 <body>
@@ -130,7 +131,7 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
 
 <section id="services" class="wrap">
   <h2><span class="ar">الخدمات التي يقدمها التطبيق</span><span class="en">What the app does for you</span></h2>
-  <p class="sub"><span class="ar">كل ما تحتاجه لتعرف موقع موقعك في نتائج البحث وما يجب فعله هذا الأسبوع.</span>
+  <p class="sub"><span class="ar">كل ما تحتاجه لمعرفة ترتيب موقعك في نتائج البحث وما يجب فعله هذا الأسبوع.</span>
      <span class="en">Everything you need to know where your site stands in search, and what to do this week.</span></p>
   <div class="grid">
     <div class="card"><div class="ic">🔗</div>
@@ -162,7 +163,7 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
 
 <section id="how" class="wrap">
   <h2><span class="ar">طريقة الاستخدام خطوة بخطوة</span><span class="en">How to use it, step by step</span></h2>
-  <p class="sub"><span class="ar">من أول تسجيل الدخول لحد أول تقرير — أقل من 10 دقايق.</span>
+  <p class="sub"><span class="ar">من أول تسجيل دخول حتى أول تقرير، في أقل من 10 دقائق.</span>
      <span class="en">From sign-in to your first report — under 10 minutes.</span></p>
   <div class="steps">
     <div class="step"><div class="n">1</div><div>
@@ -171,12 +172,12 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
          <span class="en">On the projects page hit "Add project": enter the project name, site URL and target country. The platform is auto-detected.</span></p></div></div>
     <div class="step"><div class="n">2</div><div>
       <h3><span class="ar">اربط Google Search Console</span><span class="en">Connect Google Search Console</span></h3>
-      <p><span class="ar">من صفحة «الربط» اضغط ربط جوجل واختر حسابك، وافق على الصلاحية، واختر عقار موقعك. الربط آمن ويتم عبر جوجل نفسها.</span>
+      <p><span class="ar">من صفحة «الربط» اضغط ربط جوجل واختر حسابك، وافق على الصلاحية، واختر ملكية موقعك. الربط آمن ويتم عبر جوجل نفسها.</span>
          <span class="en">On the "Connections" page hit Google connect, pick your account, approve the permission, and choose your site's property. It's secure and done through Google itself.</span></p></div></div>
     <div class="step"><div class="n">3</div><div>
       <h3><span class="ar">حدّث البيانات وابدأ الفحص</span><span class="en">Sync data and start a crawl</span></h3>
       <p><span class="ar">من لوحة المتابعة اضغط «تحديث البيانات الآن» لسحب آخر بيانات البحث، ومن صفحة المشروع اضغط «بدء فحص جديد» وتابع التقدم مباشرة.</span>
-         <span class="en">On the dashboard hit "Refresh data now" to pull the latest search data, and on the project page hit "Start new crawl" and watch the progress live.</span></p></div></div>
+         <span class="en">On the dashboard hit "Sync now" to pull the latest search data, and on the project page hit "Start new crawl" and watch the progress live.</span></p></div></div>
     <div class="step"><div class="n">4</div><div>
       <h3><span class="ar">راجع صحة موقعك والمهام</span><span class="en">Review your site health and tasks</span></h3>
       <p><span class="ar">تعرض لوحة التحكم نتيجة الصحة والرسم البياني ومهام الأسبوع مرتبة بالأولوية. إذا كانت بياناتك ما تزال قليلة سترى أهم كلماتك الحالية حتى تجهز المهام الذكية.</span>
@@ -191,13 +192,14 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
          <span class="en">After any completed crawl, open the "Report" or download a PDF version ready to show your team or client.</span></p></div></div>
   </div>
 
+  <p class="mock-label"><span class="ar">مثال توضيحي من داخل التطبيق</span><span class="en">Illustrative example from inside the app</span></p>
   <div class="mock">
     <div class="bar"><i></i><i></i><i></i></div>
     <div class="task"><div><b><span class="ar">حسّن عنوان صفحة «كود خصم أجمل»</span><span class="en">Improve the "promo code" page title</span></b>
-      <small><span class="ar">الكلمة بتجيب 73 ظهور ومتوسط ترتيب 48 — قريبة من الصفحات الأولى</span><span class="en">73 impressions, average position 48 — close to the top pages</span></small></div>
+      <small><span class="ar">الكلمة تجلب 73 ظهورًا ومتوسط ترتيبها 48، قريبة من الصفحة الأولى</span><span class="en">73 impressions, average position 48 — close to the top pages</span></small></div>
       <span class="pr high"><span class="ar">أولوية عالية</span><span class="en">High priority</span></span></div>
-    <div class="task"><div><b><span class="ar">ضيف وصف ميتا لـ 12 صفحة</span><span class="en">Add meta descriptions to 12 pages</span></b>
-      <small><span class="ar">صفحات بدون وصف بتخسر ضغطات من نتايج البحث</span><span class="en">Pages without descriptions lose clicks in search results</span></small></div>
+    <div class="task"><div><b><span class="ar">أضف وصف ميتا لـ 12 صفحة</span><span class="en">Add meta descriptions to 12 pages</span></b>
+      <small><span class="ar">الصفحات بدون وصف تخسر نقرات من نتائج البحث</span><span class="en">Pages without descriptions lose clicks in search results</span></small></div>
       <span class="pr mid"><span class="ar">أولوية متوسطة</span><span class="en">Medium priority</span></span></div>
     <div class="task" style="margin-bottom:0"><div><b><span class="ar">راجع سرعة تحميل الصفحة الرئيسية</span><span class="en">Review homepage load speed</span></b>
       <small><span class="ar">تحسين السرعة يرفع الترتيب وتجربة الزائر</span><span class="en">Faster pages rank better and convert more</span></small></div>
@@ -207,7 +209,7 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
 
 <section class="foot-cta wrap">
   <h2><span class="ar">هل أنت جاهز لرؤية موقعك بعين جوجل؟</span><span class="en">Ready to see your site through Google's eyes?</span></h2>
-  <p class="sub"><span class="ar">سجل دخولك واربط أول مشروع في دقايق.</span><span class="en">Sign in and connect your first project in minutes.</span></p>
+  <p class="sub"><span class="ar">سجل دخولك واربط أول مشروع في دقائق.</span><span class="en">Sign in and connect your first project in minutes.</span></p>
   <a class="btn primary big" href="/signup"><span class="ar">ابدأ الآن</span><span class="en">Get started</span></a>
 </section>
 
