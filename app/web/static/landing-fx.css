@@ -70,3 +70,7 @@ bdi{unicode-bidi:isolate}
   .card .ic{animation:none}
   #services .grid>.card:nth-child(3n+2){translate:none}
 }
+
+/* 5) Anchors and in-page jumps land below the sticky header (all sections) */
+section[id],.hero-scan{scroll-margin-top:88px}
+@media(max-width:640px){section[id],.hero-scan{scroll-margin-top:80px}}
