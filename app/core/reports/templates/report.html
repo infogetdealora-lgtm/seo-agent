@@ -1,175 +1,222 @@
 <!DOCTYPE html>
-<html lang="{{ lang }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
+<html lang="{{ lang }}" dir="{{ 'rtl' if rtl else 'ltr' }}" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ 'تقرير الفحص التقني' if rtl else 'Technical Audit Report' }} — {{ project.name }}</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("z-theme")||"dark"}catch(e){}</script>
 <style>
   :root {
-    --p2: #7c3aed; --p3: #a855f7; --p4: #c084fc; --p5: #e9d5ff;
-    --bg: #150826; --bg2: #1e0b36;
-    --glass: rgba(255,255,255,.07); --glass2: rgba(255,255,255,.10);
-    --stroke: rgba(255,255,255,.16); --stroke-soft: rgba(255,255,255,.09);
-    --txt: #f3eefe; --mut: #c9b8e8;
+    --p2:#7c3aed; --p3:#a855f7; --p4:#c084fc;
+    --bg:#150826; --bg2:#1e0b36;
+    --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.10);
+    --stroke:rgba(255,255,255,.16); --stroke-soft:rgba(255,255,255,.09);
+    --txt:#f3eefe; --mut:#c9b8e8; --mut2:#a08cc4;
+    --navbg:rgba(21,8,38,.6);
+    --crit:#fb7185; --high:#fb923c; --med:#fbbf24; --low:#a3e635; --info:#c084fc; --ok:#34d399;
   }
-  * { box-sizing: border-box; }
+  [data-theme="light"] {
+    --bg:#f6f3fc; --bg2:#eee8fa;
+    --glass:#ffffff; --glass2:#ffffff;
+    --stroke:#ddd2f2; --stroke-soft:#e8e0f6;
+    --txt:#221340; --mut:#5b4a86; --mut2:#7c6aa3;
+    --navbg:rgba(255,255,255,.75);
+    --crit:#e11d48; --high:#ea580c; --med:#b45309; --low:#4d7c0f; --info:#7c3aed; --ok:#059669;
+  }
+  * { box-sizing:border-box; }
   body {
-    font-family: var(--font-body,'IBM Plex Sans Arabic',system-ui,sans-serif);
-    margin: 0; color: var(--txt); line-height: 1.8;
+    font-family:var(--font-body,'IBM Plex Sans Arabic',system-ui,sans-serif);
+    margin:0; color:var(--txt); line-height:1.8;
     background:
-      radial-gradient(1100px 600px at 85% -10%, rgba(168,85,247,.35), transparent 60%),
-      radial-gradient(900px 500px at -10% 30%, rgba(124,58,237,.30), transparent 60%),
+      radial-gradient(1100px 600px at 85% -10%, rgba(168,85,247,.30), transparent 60%),
+      radial-gradient(900px 500px at -10% 30%, rgba(124,58,237,.26), transparent 60%),
       linear-gradient(180deg, var(--bg), var(--bg2));
-    background-attachment: fixed;
+    background-attachment:fixed; min-height:100vh;
   }
-  .wrap { max-width: 900px; margin: 0 auto; padding: 0 1rem 3rem; }
-  .brandbar {
-    position: sticky; top: 0; z-index: 10;
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    background: rgba(21,8,38,.55); border-bottom: 1px solid var(--stroke);
-    padding: .7rem 0; margin-bottom: 1.6rem;
+  a { color:var(--p4); }
+  .wrap { max-width:940px; margin:0 auto; padding:0 1rem 3rem; }
+  /* pill navbar, TEYO style */
+  .nav { position:sticky; top:12px; z-index:10; margin:12px auto 0; max-width:940px; padding:0 1rem; }
+  .nav .pill {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--navbg); border:1px solid var(--stroke); border-radius:999px;
+    padding:.5rem 1.1rem; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
   }
-  .brandbar .wrap { padding-bottom: 0; display: flex; align-items: center; gap: 10px; }
-  .brandbar .dot {
-    width: 30px; height: 30px; border-radius: 9px;
-    background: linear-gradient(135deg, var(--p2), var(--p3));
-    display: inline-flex; align-items: center; justify-content: center; font-size: .95rem;
-  }
-  .brandbar b { font-size: 1.05rem; }
-  header.rp { border-bottom: 2px solid var(--p2); padding-bottom: 1rem; margin-bottom: 1.4rem; }
-  h1 { font-size: 1.6rem; margin: 0 0 .3rem; }
-  h1 .grad { background: linear-gradient(90deg, var(--p4), var(--p3));
-    -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .meta { color: var(--mut); font-size: .9rem; }
-  .score {
-    display: flex; gap: 2rem; align-items: center;
-    background: var(--glass); border: 1px solid var(--stroke); border-radius: 18px;
-    padding: 1.1rem 1.5rem; margin: 1rem 0;
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  }
-  .score .num {
-    font-size: 2.8rem; font-weight: 800;
-    background: linear-gradient(90deg, var(--p4), var(--p3));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .score .num small { font-size: 1rem; -webkit-text-fill-color: var(--mut); }
-  .badges span { display: inline-block; padding: .2rem .8rem; border-radius: 999px;
-                 margin-inline-end: .4rem; font-size: .85rem; color: #fff; }
-  .sev-critical { background: #e11d48; } .sev-high { background: #ea580c; }
-  .sev-medium { background: #d97706; } .sev-low { background: #65a30d; }
-  .sev-info { background: #7c3aed; }
-  section.issue {
-    background: var(--glass); border: 1px solid var(--stroke); border-radius: 16px;
-    padding: 1rem 1.2rem; margin: .9rem 0; break-inside: avoid;
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  }
-  section.issue h3 { margin: 0 0 .3rem; font-size: 1.1rem; }
-  .tag { font-size: .75rem; padding: .1rem .6rem; border-radius: 999px; color: #fff;
-         vertical-align: middle; }
-  .pages { font-size: .85rem; color: var(--mut); max-height: 160px; overflow: auto; }
-  .pages li { word-break: break-all; }
-  .pages.notes li { word-break: normal; overflow-wrap: break-word; }
-  .fix {
-    background: rgba(52,211,153,.12); border-inline-start: 4px solid #34d399;
-    padding: .5rem 1rem; border-radius: 8px;
-  }
-  .pfix { background: rgba(168,85,247,.10); border-inline-start-color: #a855f7; }
-  .locked-fix { background: rgba(124,58,237,.15); border-inline-start-color: #c084fc; }
-  .diff { font-size: .9rem; margin: .5rem 0; }
-  footer { margin-top: 2rem; font-size: .8rem; color: var(--mut);
-           border-top: 1px solid var(--stroke-soft); padding-top: 1rem; }
-
-  /* Print / PDF: light, ink-friendly theme */
+  .brand { display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:1.05rem; text-decoration:none; color:var(--txt); }
+  .brand .dot { width:30px; height:30px; border-radius:9px; background:linear-gradient(135deg,var(--p2),var(--p3));
+    display:inline-flex; align-items:center; justify-content:center; font-size:.95rem; }
+  .nav .links { display:flex; align-items:center; gap:6px; font-size:.88rem; flex-wrap:wrap; }
+  .nav .links a { color:var(--mut); text-decoration:none; padding:.3rem .8rem; border-radius:999px; }
+  .nav .links a:hover { color:var(--txt); background:var(--glass); }
+  .tgl { width:34px; height:34px; border-radius:999px; border:1px solid var(--stroke); background:var(--glass);
+    cursor:pointer; color:var(--txt); font-size:.95rem; display:inline-flex; align-items:center; justify-content:center; }
+  /* hero */
+  .hero { text-align:center; padding:3rem 0 1.4rem; }
+  .hero .chip { display:inline-block; padding:.3rem 1rem; border-radius:999px; background:var(--glass);
+    border:1px solid var(--stroke); color:var(--mut); font-size:.85rem; margin-bottom:1rem; }
+  h1 { font-size:2.1rem; margin:.2rem 0 .5rem; line-height:1.35; }
+  h1 .grad { background:linear-gradient(90deg,var(--p4),var(--p3)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero .sub { color:var(--mut); font-size:.95rem; }
+  .meta-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:1.4rem 0; }
+  .meta-grid .cell { background:var(--glass); border:1px solid var(--stroke); border-radius:14px; padding:.7rem .9rem;
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+  .meta-grid .cell b { display:block; font-size:.95rem; }
+  .meta-grid .cell span { color:var(--mut2); font-size:.78rem; }
+  /* score card */
+  .score { display:flex; gap:1.8rem; align-items:center; background:var(--glass); border:1px solid var(--stroke);
+    border-radius:20px; padding:1.4rem 1.6rem; margin:1rem 0;
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+  .ring { width:110px; height:110px; border-radius:50%; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+    background:conic-gradient(var(--p3) calc(var(--pct)*1%), var(--stroke-soft) 0); }
+  .ring .in { width:88px; height:88px; border-radius:50%; background:var(--bg2); display:flex; align-items:center; justify-content:center;
+    font-size:1.9rem; font-weight:800; }
+  [data-theme="light"] .ring .in { background:#fff; }
+  .score .lbl b { font-size:1.1rem; }
+  .score .lbl .verdict { color:var(--mut); font-size:.9rem; margin:.2rem 0 .6rem; }
+  .sev-row { display:flex; flex-wrap:wrap; gap:8px; }
+  .sev-chip { display:inline-flex; align-items:center; gap:6px; background:var(--glass2); border:1px solid var(--stroke-soft);
+    border-radius:999px; padding:.15rem .8rem; font-size:.82rem; }
+  .sev-chip i { width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .c-crit i{background:var(--crit)} .c-high i{background:var(--high)} .c-med i{background:var(--med)}
+  .c-low i{background:var(--low)} .c-info i{background:var(--info)}
+  /* diff chips */
+  .diff { display:flex; gap:10px; flex-wrap:wrap; margin:.6rem 0; }
+  .diff .dchip { background:var(--glass); border:1px solid var(--stroke); border-radius:12px; padding:.4rem 1rem; font-size:.88rem; }
+  /* issue cards */
+  section.issue { background:var(--glass); border:1px solid var(--stroke); border-radius:18px;
+    padding:1.1rem 1.3rem; margin:1rem 0; break-inside:avoid;
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+  section.issue .head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:.3rem; }
+  section.issue h3 { margin:0; font-size:1.08rem; }
+  .tag { font-size:.72rem; padding:.12rem .7rem; border-radius:999px; color:#fff; font-weight:600; }
+  .sev-critical{background:var(--crit);color:#3d0713} .sev-high{background:var(--high);color:#3d1c02}
+  .sev-medium{background:var(--med);color:#3d2a02} .sev-low{background:var(--low);color:#1c2e04}
+  .sev-info{background:var(--info);color:#2a0a4a}
+  .cnt { font-size:.78rem; color:var(--mut2); background:var(--glass2); border:1px solid var(--stroke-soft);
+    border-radius:999px; padding:.1rem .7rem; }
+  .fix { background:rgba(52,211,153,.12); border-inline-start:4px solid var(--ok); padding:.55rem 1rem; border-radius:10px; margin-top:.5rem; }
+  .pfix { background:rgba(168,85,247,.10); border-inline-start:4px solid var(--p3); padding:.55rem 1rem; border-radius:10px; margin-top:.5rem; }
+  .locked-fix { background:rgba(124,58,237,.15); border-inline-start:4px solid var(--p4); padding:.55rem 1rem; border-radius:10px; margin-top:.5rem; }
+  details.pages { margin-top:.6rem; }
+  details.pages summary { cursor:pointer; color:var(--mut); font-size:.86rem; }
+  ul.plist { font-size:.85rem; color:var(--mut); max-height:220px; overflow:auto; margin:.4rem 0 0; padding-inline-start:1.2rem; }
+  ul.plist li { word-break:break-all; }
+  .notes ul { margin:.3rem 0 0; padding-inline-start:1.2rem; color:var(--mut); font-size:.88rem; }
+  footer { margin-top:2.2rem; font-size:.8rem; color:var(--mut2); border-top:1px solid var(--stroke-soft);
+    padding-top:1rem; text-align:center; }
   @media print {
-    body { background: #fff !important; color: #1a1a2e; }
-    .brandbar { position: static; background: #fff; border-bottom: 2px solid #7c3aed;
-      backdrop-filter: none; -webkit-backdrop-filter: none; }
-    .brandbar .dot { box-shadow: none; }
-    h1 .grad, .score .num { background: none; color: #7c3aed;
-      -webkit-text-fill-color: #7c3aed; }
-    .meta, .pages, footer { color: #555; }
-    .score, section.issue {
-      background: #f6f4fc; border: 1px solid #ddd6f3;
-      backdrop-filter: none; -webkit-backdrop-filter: none;
-    }
-    .fix { background: #eef7ee; }
-    .score .num small { -webkit-text-fill-color: #555; }
+    body { background:#fff !important; color:#1a1a2e; }
+    .nav { position:static; } .tgl { display:none; }
+    .nav .pill { background:#fff; border:1px solid #ddd6f3; backdrop-filter:none; -webkit-backdrop-filter:none; }
+    .brand, .nav .links a { color:#221340; }
+    h1 .grad { background:none; color:#7c3aed; -webkit-text-fill-color:#7c3aed; }
+    .hero .chip, .meta-grid .cell, .score, section.issue, .diff .dchip, .sev-chip {
+      background:#f6f4fc; border:1px solid #ddd6f3; backdrop-filter:none; -webkit-backdrop-filter:none; }
+    .hero .sub, .meta-grid .cell span, ul.plist, .notes ul, footer, details.pages summary { color:#555; }
+    .ring .in { background:#fff; }
+    .fix { background:#eef7ee; }
   }
 </style>
-<link rel="stylesheet" href="/static/fonts.css">
+{% if fonts_css %}<style>{{ fonts_css }}</style>{% else %}<link rel="stylesheet" href="/static/fonts.css">{% endif %}
 </head>
 <body>
-<div class="brandbar"><div class="wrap" style="display:flex;justify-content:space-between;align-items:center">
-  <span><span class="dot">🔍</span> <b>{{ 'ظهور' if rtl else 'Zuhoor' }}</b></span>
-  <nav style="display:flex;gap:14px;font-size:.9rem">
-    {% if project.id %}<a href="/" style="color:#e9d5ff;text-decoration:none">{{ 'المشاريع' if rtl else 'Projects' }}</a>{% endif %}
-    <a href="/lang/{{ 'en' if rtl else 'ar' }}" style="color:#e9d5ff;text-decoration:none">{{ 'English' if rtl else 'العربية' }}</a>
-    {% if project.id %}<a href="/logout" style="color:#e9d5ff;text-decoration:none">{{ 'تسجيل الخروج' if rtl else 'Sign out' }}</a>{% endif %}
+<div class="nav"><div class="pill">
+  <a class="brand" href="/landing"><span class="dot">🔍</span> {{ 'ظهور' if rtl else 'Zuhoor' }}</a>
+  <nav class="links">
+    <a href="/landing">{{ 'الرئيسية' if rtl else 'Home' }}</a>
+    {% if project.id %}<a href="/">{{ 'المشاريع' if rtl else 'Projects' }}</a>{% endif %}
+    <a href="/lang/{{ 'en' if rtl else 'ar' }}">{{ 'English' if rtl else 'العربية' }}</a>
+    {% if project.id %}<a href="/logout">{{ 'خروج' if rtl else 'Sign out' }}</a>{% endif %}
+    <button class="tgl" type="button" aria-label="theme" onclick="try{var t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('z-theme',t)}catch(e){}">{{ '☀️' if rtl else '🌙' }}</button>
   </nav>
 </div></div>
+
 <div class="wrap">
-<header class="rp">
-  <h1><span class="grad">{{ 'تقرير الفحص التقني' if rtl else 'Technical Audit Report' }}</span></h1>
-  <div class="meta">
-    <bdi>{{ project.name }}</bdi> — <bdi>{{ project.base_url }}</bdi><br>
-    {{ 'تاريخ الفحص' if rtl else 'Crawl date' }}: {{ crawl_at }}<br>
-    {{ 'تاريخ التقرير' if rtl else 'Report date' }}: {{ generated_at }}<br>
-    {{ 'الصفحات المفحوصة' if rtl else 'Pages crawled' }}: {{ pages_count }}
-    {% if pages_count >= max_pages %}({{ 'وصل الفحص للحد الأقصى' if rtl else 'crawl reached the limit' }}: {{ max_pages }}){% else %}({{ 'الحد الأقصى لكل فحص' if rtl else 'per-crawl limit' }}: {{ max_pages }}){% endif %}
-  </div>
-</header>
+<div class="hero">
+  <span class="chip"><bdi>{{ project.base_url }}</bdi></span>
+  <h1><span class="grad">{{ 'تقرير الفحص التقني' if rtl else 'Technical Audit Report' }}</span><br><bdi>{{ project.name }}</bdi></h1>
+  <div class="sub">{{ 'كل ما وجده الزاحف في صفحات موقعك، مرتبًا بالأهمية، مع خطوات الإصلاح' if rtl else 'Everything the crawler found on your pages, ranked by impact, with fix steps' }}</div>
+</div>
+
+<div class="meta-grid">
+  <div class="cell"><b>{{ crawl_at }}</b><span>{{ 'تاريخ الفحص' if rtl else 'Crawl date' }}</span></div>
+  <div class="cell"><b>{{ pages_count }}</b><span>{{ 'الصفحات المفحوصة (الحد' if rtl else 'Pages crawled (limit' }} {{ max_pages }})</span></div>
+  <div class="cell"><b>{{ generated_at }}</b><span>{{ 'تاريخ التقرير' if rtl else 'Report date' }}</span></div>
+  {% if platform_label %}<div class="cell"><b>{{ platform_label }}</b><span>{{ 'المنصة المكتشفة' if rtl else 'Detected platform' }}</span></div>{% endif %}
+</div>
 
 <div class="score">
-  <div class="num">{{ score }}<small>/100</small></div>
-  <div>
-    <div><b>{{ 'الصحة التقنية' if rtl else 'Technical health' }}</b></div>
-    <div class="meta">{{ 'درجة من 100 تقيس المشاكل التقنية المكتشفة في فحص الصفحات فقط. تختلف عن «صحة البحث» في لوحة المتابعة التي تقيس بيانات Google (الظهور والضغط والاتجاه).' if rtl else 'A score out of 100 measuring technical issues found by the page crawl only. It differs from the dashboard\'s Search health, which measures Google data (visibility, CTR, trend).' }}</div>
-    <div class="badges">
+  <div class="ring" style="--pct:{{ score }}"><div class="in">{{ score }}</div></div>
+  <div class="lbl">
+    <b>{{ 'الصحة التقنية' if rtl else 'Technical health' }}: {{ score }}/100</b>
+    <div class="verdict">
+      {% if score >= 90 %}{{ 'ممتازة — موقعك سليم تقنيًا.' if rtl else 'Excellent — your site is technically sound.' }}
+      {% elif score >= 70 %}{{ 'جيدة — بعض التحسينات سترفعها أكثر.' if rtl else 'Good — a few fixes will push it higher.' }}
+      {% elif score >= 50 %}{{ 'تحتاج عمل — مشاكل مؤثرة يجب إصلاحها.' if rtl else 'Needs work — impactful issues to fix.' }}
+      {% else %}{{ 'حرجة — أولوية قصوى للإصلاح.' if rtl else 'Critical — fix with top priority.' }}{% endif %}
+    </div>
+    <div class="sev-row">
       {% for sev in ['critical','high','medium','low','info'] if by_sev[sev] %}
-      <span class="sev-{{ sev }}">{{ sev_labels[sev] }}: {{ by_sev[sev] }}</span>
+      <span class="sev-chip c-{{ 'med' if sev=='medium' else ('crit' if sev=='critical' else sev) }}"><i></i>{{ sev_labels[sev] }}: {{ by_sev[sev] }}</span>
       {% endfor %}
     </div>
+    <div class="verdict" style="margin:.5rem 0 0;font-size:.8rem">{{ 'تقيس المشاكل التقنية في فحص الصفحات فقط، وتختلف عن «صحة البحث» في لوحة المتابعة.' if rtl else 'Measures technical crawl issues only; differs from dashboard Search health.' }}</div>
   </div>
 </div>
 
 {% if diff.new or diff.fixed %}
 <div class="diff">
-  {% if diff.new %}<div>🆕 {{ 'مشاكل جديدة منذ الفحص السابق' if rtl else 'New since previous crawl' }}: {{ diff.new|length }}</div>{% endif %}
-  {% if diff.fixed %}<div>✅ {{ 'اتصلحت منذ الفحص السابق' if rtl else 'Fixed since previous crawl' }}: {{ diff.fixed|length }}</div>{% endif %}
+  {% if diff.new %}<span class="dchip">🆕 {{ 'مشاكل جديدة منذ الفحص السابق' if rtl else 'New since previous crawl' }}: {{ diff.new|length }}</span>{% endif %}
+  {% if diff.fixed %}<span class="dchip">✅ {{ 'اتصلحت منذ الفحص السابق' if rtl else 'Fixed since previous crawl' }}: {{ diff.fixed|length }}</span>{% endif %}
 </div>
 {% endif %}
 
 {% if not sections %}
 <section class="issue">
-  <h3>{{ 'لم يتم اكتشاف مشاكل تقنية' if rtl else 'No technical issues found' }}</h3>
+  <div class="head"><h3>{{ 'لم يتم اكتشاف مشاكل تقنية' if rtl else 'No technical issues found' }}</h3></div>
   <p>{{ 'فحص الزاحف' if rtl else 'The crawler checked' }} {{ pages_count }} {{ 'صفحة ولم يجد مشاكل ضمن الفحوصات الحالية.' if rtl else 'pages and found no issues under the current checks.' }}</p>
 </section>
 {% endif %}
-<section class="issue">
-  <h3>{{ 'ملاحظات' if rtl else 'Notes' }}</h3>
-  <ul class="pages notes" style="max-height:none">
-    <li>{{ 'يغطي كل فحص حتى' if rtl else 'Each crawl covers up to' }} {{ max_pages }} {{ 'صفحة كحد أقصى. الصفحات التي تتجاوز هذا الحد لا تدخل في هذا التقرير.' if rtl else 'pages. Pages beyond this limit are not included in this report.' }}</li>
-    <li>{{ 'الفحص يعتمد على robots.txt وخريطة الموقع والروابط الداخلية المكتشفة.' if rtl else 'The crawl follows robots.txt, the sitemap, and discovered internal links.' }}</li>
-    <li>{{ 'هذا التقرير يصف المشاكل التقنية للصفحات المفحوصة فقط، ولا يقيس ترتيب البحث — لذلك راجع «صحة البحث» في لوحة المتابعة.' if rtl else 'This report covers technical issues on crawled pages only and does not measure search ranking — see Search health on the dashboard.' }}</li>
-  </ul>
-</section>
 
 {% for s in sections %}
 <section class="issue">
-  <h3>{{ s.title }} <span class="tag sev-{{ s.severity }}">{{ sev_labels[s.severity] }}</span>
-      <span class="meta">({{ s.rows|length }})</span></h3>
+  <div class="head">
+    <span class="tag sev-{{ s.severity }}">{{ sev_labels[s.severity] }}</span>
+    <h3>{{ s.title }}</h3>
+    <span class="cnt">{{ s.rows|length }} {{ 'صفحة' if rtl else 'pages' }}</span>
+  </div>
   <p>{{ s.explain }}</p>
+  {% if locked %}
+  <div class="locked-fix"><b>{{ 'خطوات الإصلاح متاحة في الخطط المدفوعة' if rtl else 'Fix steps are available on paid plans' }}.</b></div>
+  {% else %}
   <div class="fix"><b>{{ 'طريقة الإصلاح' if rtl else 'How to fix' }}:</b> {{ s.fix }}</div>
-  <ul class="pages">
-    {% for issue, page in s.rows[:50] %}
-    <li><bdi>{{ (issue.details or {}).get('url') or (page.url if page) }}</bdi></li>
-    {% endfor %}
-  </ul>
+  {% if s.platform_fix %}<div class="pfix"><b>{{ platform_label }}:</b> {{ s.platform_fix }}</div>{% endif %}
+  {% endif %}
+  {% if s.rows %}
+  <details class="pages">
+    <summary>{{ 'الصفحات المتأثرة' if rtl else 'Affected pages' }} ({{ s.rows|length }})</summary>
+    <ul class="plist">
+      {% for issue, page in s.rows[:50] %}
+      <li><bdi>{{ (issue.details or {}).get('url') or (page.url if page) }}</bdi></li>
+      {% endfor %}
+      {% if s.rows|length > 50 %}<li>+{{ s.rows|length - 50 }}</li>{% endif %}
+    </ul>
+  </details>
+  {% endif %}
 </section>
 {% endfor %}
 
+<section class="issue notes">
+  <div class="head"><h3>{{ 'ملاحظات' if rtl else 'Notes' }}</h3></div>
+  <ul>
+    <li>{{ 'يغطي كل فحص حتى' if rtl else 'Each crawl covers up to' }} {{ max_pages }} {{ 'صفحة كحد أقصى.' if rtl else 'pages.' }}</li>
+    <li>{{ 'الفحص يعتمد على robots.txt وخريطة الموقع والروابط الداخلية المكتشفة.' if rtl else 'The crawl follows robots.txt, the sitemap, and discovered internal links.' }}</li>
+    <li>{{ 'هذا التقرير يصف المشاكل التقنية للصفحات المفحوصة فقط، ولا يقيس ترتيب البحث.' if rtl else 'This report covers technical issues on crawled pages only and does not measure search ranking.' }}</li>
+  </ul>
+</section>
+
 <footer>
-  {{ 'ملاحظة: هذا التقرير يصف مشاكل تقنية فقط ولا يعد بترتيب معين في نتائج البحث.' if rtl else 'Note: this report describes technical issues only and does not promise any search ranking.' }}
+  {{ 'ظهور' if rtl else 'Zuhoor' }} — {{ 'تقرير فني آلي؛ يصف مشاكل تقنية فقط ولا يعد بترتيب معين في نتائج البحث.' if rtl else 'automated technical report; describes technical issues only and promises no ranking.' }}
 </footer>
 </div>
 </body>

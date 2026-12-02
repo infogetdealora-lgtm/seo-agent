@@ -30,6 +30,27 @@ def health_score(issues_by_sev: dict[str, int]) -> int:
     return max(0, score)
 
 
+
+def _embedded_fonts_css() -> str:
+    """Inline IBM Plex Sans Arabic woff2 as base64 so Playwright PDF export
+    (set_content, no base URL) renders the brand font too."""
+    import base64
+    fonts_dir = Path(__file__).resolve().parents[2] / "web" / "static" / "fonts"
+    rules = []
+    for wt in (400, 700):
+        for subset, rng in (("latin", "U+0000-00FF,U+2000-206F"),
+                            ("arabic", "U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFC")):
+            f = fonts_dir / f"plex-arabic-{wt}-{subset}.woff2"
+            if f.exists():
+                b64 = base64.b64encode(f.read_bytes()).decode()
+                rules.append(
+                    "@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;"
+                    f"font-weight:{wt};font-display:swap;"
+                    f"src:url(data:font/woff2;base64,{b64}) format('woff2');"
+                    f"unicode-range:{rng}}}")
+    rules.append(":root{--font-body:'IBM Plex Sans Arabic',system-ui,sans-serif}")
+    return "".join(rules)
+
 def build_report(project, run, issues, diff, lang: str = "ar",
                  max_pages: int | None = None, locked: bool = False,
                  platform: str = "") -> str:
@@ -39,20 +60,20 @@ def build_report(project, run, issues, diff, lang: str = "ar",
     grouped: dict[str, list] = {}
     for issue, page in issues:
         by_sev[issue.severity] = by_sev.get(issue.severity, 0) + 1
-        grouped.setdefault(issue.check_id, []).append((issue, page))
+        grouped.setdefault((issue.check_id, issue.severity), []).append((issue, page))
     sections = []
-    for check_id, rows in sorted(grouped.items(),
-                                 key=lambda kv: SEVERITY_ORDER.index(REGISTRY[kv[0]].severity)
-                                 if kv[0] in REGISTRY else 99):
+    for (check_id, sev), rows in sorted(grouped.items(),
+                                        key=lambda kv: SEVERITY_ORDER.index(kv[0][1])
+                                        if kv[0][1] in SEVERITY_ORDER else 99):
         check = REGISTRY.get(check_id)
         if check:
             title = check.title_ar if lang == "ar" else check.title_en
             explain = check.explain_ar if lang == "ar" else check.explain_en
             fix = check.fix_ar if lang == "ar" else check.fix_en
-            severity = check.severity
+            severity = sev
         else:
             title, explain, fix = check_id, "", ""
-            severity = rows[0][0].severity
+            severity = sev
         pfix = platform_fix(check_id, platform, lang) if platform else ""
         sections.append({"check_id": check_id, "title": title, "explain": explain,
                          "fix": fix, "platform_fix": pfix,
@@ -62,6 +83,7 @@ def build_report(project, run, issues, diff, lang: str = "ar",
     sev_labels = SEVERITY_AR if lang == "ar" else SEVERITY_EN
     tpl = _env.get_template("report.html")
     return tpl.render(
+        fonts_css=_embedded_fonts_css(),
         locked=locked,
         platform_label=(platform_label(platform, lang) if platform else ""),
         lang=lang, rtl=(lang == "ar"), project=project, run=run,
