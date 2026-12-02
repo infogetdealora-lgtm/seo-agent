@@ -81,3 +81,8 @@ a:hover{color:var(--acc-hi)}
 [data-theme="light"] .topbar nav a{color:var(--mut)}
 [data-theme="light"] .topbar nav a:hover{color:var(--txt)}
 [data-theme="light"] .btn.primary,[data-theme="light"] button.primary{color:#fff}
+
+/* ---- live QA round 4: floating tour button must not cover form bottoms on mobile ---- */
+@media (max-width: 640px){
+  main{padding-block-end:118px}
+}

@@ -154,8 +154,8 @@ h2::after{
 }
 .zsd-kpi span{color:var(--mut);font-size:.78rem}
 .zsd-up{
-  position:absolute;top:-9px;inset-inline-end:-6px;font-size:.66rem;font-style:normal;font-weight:700;
-  color:var(--acc-ink);background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
+  font-size:.66rem;font-style:normal;font-weight:700;
+  color:#fff7ea;background:#b45309;border:1px solid rgba(255,247,234,.35);
   border-radius:999px;padding:2px 9px;box-shadow:0 4px 12px var(--acc-glow);white-space:nowrap;
 }
 .zsd-kws-title{text-align:center;color:var(--mut);font-size:.9rem;margin:30px 0 16px}
@@ -163,14 +163,13 @@ h2::after{
 .zsd-kw{
   display:inline-flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;
   background:var(--glass);border:1px solid var(--stroke);border-radius:999px;padding:8px 16px;
-  opacity:0;transform:translateY(14px) scale(.9);
 }
 .zsd-kw b{
   font-size:.75rem;color:var(--acc-ink);background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
   border-radius:999px;padding:1px 8px;
 }
 #zs-dash.play .zsd-kw{animation:zsd-pop .5s cubic-bezier(.2,.9,.3,1.3) var(--d) forwards, zsd-float 3.4s ease-in-out calc(var(--d) + .6s) infinite alternate}
-@keyframes zsd-pop{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes zsd-pop{from{transform:translateY(14px) scale(.92)}to{transform:translateY(0) scale(1)}}
 @keyframes zsd-float{from{transform:translateY(0)}to{transform:translateY(-4px)}}
 @media(max-width:640px){
   .zsd-card{padding:18px 14px 14px}
@@ -258,8 +257,8 @@ h2::after{
 
 /* 2) dashboard sim: KPI cards in a strict 3-col grid (no 2+1 wrap), delta badge inside the card */
 .zsd-kpis{display:grid;grid-template-columns:repeat(3,1fr)}
-.zsd-kpi{min-width:0}
-.zsd-up{inset-inline-end:6px}
+.zsd-kpi{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.zsd-up{margin-top:6px}
 @media(max-width:640px){
   .zsd-kpis{gap:8px;margin-top:22px}
   .zsd-kpi{padding:10px 6px}
@@ -286,14 +285,18 @@ section{padding-block:72px}
 [data-theme="light"] .mock-label{color:#6d28d9;opacity:1}
 [data-theme="light"] .zs-chip{color:#6d28d9;background:rgba(124,58,237,.12);border-color:rgba(124,58,237,.4)}
 
-/* 6) compare table on mobile: real horizontal scroll + readable feature column + edge fade hint */
+/* 6) compare table on mobile: real horizontal scroll + readable feature column.
+   The fade lives on .cmp-frame (a non-scrolling wrapper) so it covers only the
+   table's own height, never the section heading above it */
+.cmp-frame{position:relative}
+.cmp-scroll{overflow-x:auto}
 @media(max-width:640px){
-  #compare{position:relative}
   #compare .cmp{min-width:600px}
   #compare .cmp th:first-child,#compare .cmp td:first-child{min-width:150px}
-  #compare::after{content:"";position:absolute;top:0;bottom:0;width:56px;pointer-events:none;z-index:2}
-  html[dir="rtl"] #compare::after{left:20px;background:linear-gradient(to left,var(--bg2) 12%,transparent)}
-  html[dir="ltr"] #compare::after{right:20px;background:linear-gradient(to right,var(--bg2) 12%,transparent)}
+  .cmp-frame::after{content:"";position:absolute;inset-block:0;inset-inline-end:0;
+    width:56px;pointer-events:none;z-index:2}
+  html[dir="rtl"] .cmp-frame::after{background:linear-gradient(to left,var(--bg2) 12%,transparent);border-radius:18px 0 0 18px}
+  html[dir="ltr"] .cmp-frame::after{background:linear-gradient(to right,var(--bg2) 12%,transparent);border-radius:0 18px 18px 0}
 }
 
 /* 7) light theme: cards get real separation from the lavender page (was dusty gray) */
@@ -304,3 +307,18 @@ section{padding-block:72px}
 [data-theme="light"] .plan-card{background:rgba(255,255,255,.72);border-color:rgba(30,10,60,.16)}
 [data-theme="light"] .zsd-kpi{background:rgba(30,10,60,.04)}
 [data-theme="light"] .zsd-tab{background:rgba(30,10,60,.04)}
+[data-theme="light"] .zsd-tab.on{background:#b45309;color:#fff7ea;border-color:transparent;box-shadow:0 6px 18px var(--acc-glow)}
+
+/* ============ live QA round 4 (2026-12-02) ============ */
+/* 5) header under 390px: drop the wordmark so the eye tile never touches the theme button */
+@media(max-width:390px){
+  .logo span:not(.dot){display:none}
+}
+
+/* Ahmed's mobile review (2026-12-02): content cards stack full-width on phones —
+   no clipped text in half-width cards, no empty grid slot */
+@media(max-width:640px){
+  #why .grid,#services .grid,#transparency .grid,#api-mcp .grid,#personas .grid{
+    grid-template-columns:1fr;
+  }
+}
