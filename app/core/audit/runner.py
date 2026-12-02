@@ -1,4 +1,5 @@
 """Run all registered checks over a crawl run and store issues."""
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 from app.db.models import Page, Issue, CrawlRun, Alert
 from .base import Ctx, REGISTRY
@@ -10,6 +11,10 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     """mode='manual' (user pressed "scan"): short link-probe budget so the
     result lands in minutes; the polite full pass stays in the weekly run."""
     all_pages = db.query(Page).filter_by(crawl_run_id=run.id).all()
+    # release the pooled connection before the long link-probe pass: Neon/SSL
+    # drops idle connections, and a held one died mid-audit (BUG-CRAWL3).
+    # expire_on_commit=False keeps the loaded rows usable.
+    db.commit()
     settings = get_settings()
     if mode == "manual":
         settings = settings.model_copy(update={
@@ -17,14 +22,25 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             "link_probe_max_seconds": settings.link_probe_max_seconds_manual})
     ctx = Ctx(pages=[p for p in all_pages if p.status_code == 200],
               all_pages=all_pages, base_url=base_url, settings=settings)
-    count = 0
+    found = []
     for check in REGISTRY.values():
-        for issue in check.issues(ctx):
+        found.extend(check.issues(ctx))
+
+    def _write():
+        for issue in found:
             db.add(Issue(crawl_run_id=run.id, page_id=issue.get("page_id"),
                          check_id=issue["check_id"], severity=issue["severity"],
                          details=issue.get("details")))
-            count += 1
-    db.commit()
+        db.commit()
+
+    try:
+        _write()
+    except DBAPIError:
+        # connection died while probing: start over once on a fresh connection
+        db.rollback()
+        db.query(Issue).filter(Issue.crawl_run_id == run.id).delete(synchronize_session=False)
+        _write()
+    count = len(found)
     # Instant alert on NEW weekly link-check items (Sherif/Hossam): any
     # internal 404 / dead Arabic link / slug mismatch that was not in the
     # previous comparable run raises an Alert row for the dashboard.

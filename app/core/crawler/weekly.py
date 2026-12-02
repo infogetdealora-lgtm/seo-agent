@@ -110,7 +110,9 @@ def weekly_crawl_all(session_factory) -> dict:
                     session.commit()
                     session.refresh(run)
                 results[project.id] = run.status
-            except Exception:
+            except Exception as e:
+                from ..errors import safe_error
+                safe_error(e, "weekly crawl")
                 session.rollback()
                 results[project.id] = "error"
             finally:

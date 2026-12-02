@@ -449,5 +449,7 @@
   "report.back": "Back to project",
   "report.pdf": "Download PDF",
   "progress.links": "Checking links {d}/{t}",
-  "progress.analyzing": "Pages crawled. Analyzing results and checking links…"
+  "progress.analyzing": "Pages crawled. Analyzing results and checking links…",
+  "project.crawl_error_generic": "An unexpected error stopped the crawl. Try again, and contact support if it repeats.",
+  "error.generic": "An unexpected error occurred. Please try again."
 }

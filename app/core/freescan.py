@@ -83,6 +83,9 @@ def start_scan(db: Session, url: str, ip: str) -> FreeScan:
     return scan
 
 
+from app.core.errors import safe_error
+
+
 def run_scan(db: Session, scan_id: int) -> None:
     """Background worker: crawl a handful of pages, audit, store JSON."""
     scan = db.get(FreeScan, scan_id)
@@ -93,7 +96,7 @@ def run_scan(db: Session, scan_id: int) -> None:
             _do_scan(db, scan)
         except Exception as e:  # never lose the scan
             scan.status = "failed"
-            scan.error = str(e)[:400]
+            scan.error = safe_error(e, "free scan")
         scan.finished_at = dt.datetime.utcnow()
         db.commit()
 

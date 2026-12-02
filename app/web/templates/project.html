@@ -111,7 +111,7 @@
   {% endif %}
   {% if run.status == 'failed' %}
   <p class="err">{{ t('project.crawl_failed') }}
-    {{ t('project.crawl_interrupted') if run.error == '__interrupted__' else (run.error or '') }}</p>
+    {{ t('project.crawl_interrupted') if run.error == '__interrupted__' else t('project.crawl_error_generic') }}</p>
   {% endif %}
   {% if run.status == 'done' and run.error == '__time_budget__' %}
   <p class="muted">{{ t('project.time_budget') }}</p>
@@ -183,7 +183,7 @@
   {% elif pagespeed and pagespeed.status == 'running' %}
   <p class="muted">{{ t('ps.running') }}</p>
   {% elif pagespeed and pagespeed.status == 'failed' %}
-  <p class="err">{{ t('ps.failed') }}{% if pagespeed.error %}: {{ pagespeed.error }}{% endif %}</p>
+  <p class="err">{{ t('ps.failed') }}{% if pagespeed.error %}. {{ t('error.generic') }}{% endif %}</p>
   {% else %}
   <p class="muted">{{ t('ps.no_data') }}</p>
   {% endif %}

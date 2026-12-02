@@ -12,6 +12,7 @@ from app.core.countries import COUNTRIES, COUNTRY_CODES, DEFAULT_COUNTRY
 from app.core.crawler.crawl import run_crawl
 from app.core.crawler.detect import detect_platform
 from app.core.audit.runner import run_audit, diff_with_previous
+from app.core.errors import safe_error
 from app.core.reports.report import build_report, build_client_report, html_to_pdf
 from app.config import get_settings
 from app import i18n
@@ -892,7 +893,7 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
                     session.rollback()
                     (session.query(CrawlRun)
                      .filter(CrawlRun.id == run.id, CrawlRun.status == "running")
-                     .update({"status": "failed", "error": str(e)[:500],
+                     .update({"status": "failed", "error": safe_error(e, "manual crawl audit"),
                               "finished_at": dt.datetime.utcnow(),
                               "last_activity_at": dt.datetime.utcnow()},
                              synchronize_session=False))
@@ -940,7 +941,7 @@ def start_pagespeed(request: Request, pid: int, db: Session = Depends(get_db)):
                 r.status = "done"
             except Exception as e:
                 r.status = "failed"
-                r.error = str(e)[:500]
+                r.error = safe_error(e, "pagespeed")
             r.finished_at = dt.datetime.utcnow()
             session.commit()
         finally:
