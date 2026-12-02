@@ -286,5 +286,7 @@
   "svc.queries.desc": "Your real Google search keywords: impressions, clicks and average position.",
   "svc.queries.open": "Open queries",
   "nav.theme": "Toggle theme",
-  "nav.home": "Home"
+  "nav.home": "Home",
+  "project.crawl_resume": "Resume crawl ({n} pages saved)",
+  "project.crawl_resume_note": "Continues where it stopped without losing crawled pages."
 }

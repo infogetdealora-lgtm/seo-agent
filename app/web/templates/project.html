@@ -17,10 +17,13 @@
   <div class="card svc">
     <h3>🔎 {{ t('project.crawl') }}</h3>
     <p class="muted">{{ t('svc.crawl.desc') }}</p>
-    <form method="post" action="/projects/{{ project.id }}/crawl">
+    <form method="post" action="/projects/{{ project.id }}/crawl{% if resumable %}?resume=1{% endif %}">
       <button type="submit" class="primary" {% if run and run.status == 'running' %}disabled{% endif %}>
-        {{ t('project.crawl_running') if run and run.status == 'running' else t('project.crawl') }}</button>
+        {% if run and run.status == 'running' %}{{ t('project.crawl_running') }}
+        {% elif resumable %}{{ t('project.crawl_resume', n=run.pages_count) }}
+        {% else %}{{ t('project.crawl') }}{% endif %}</button>
     </form>
+    {% if resumable %}<p class="muted" style="margin-top:4px">{{ t('project.crawl_resume_note') }}</p>{% endif %}
   </div>
   <div class="card svc">
     <h3>📊 {{ t('project.dashboard') }}</h3>

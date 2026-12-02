@@ -1,18 +1,28 @@
 """HTTP fetching with rate limiting + redirect-chain capture.
 JS rendering (Playwright) is optional and only attempted when static HTML
 looks empty; imported lazily so the app runs without Playwright installed."""
+import threading
 import time
 import httpx
 
 USER_AGENT = "SEOAgentBot/0.1 (+https://seo-agent.local; respectful crawler)"
 
 _last_hit: list[float] = [0.0]
+_throttle_lock = threading.Lock()
 
 
 def _throttle(rps: float):
+    """Global rate limit, thread-safe: spaces requests >= 1/rps apart across
+    all concurrent crawler workers."""
     if rps <= 0:
         return
-    wait = (1.0 / rps) - (time.monotonic() - _last_hit[0])
+    with _throttle_lock:
+        now = time.monotonic()
+        wait = (1.0 / rps) - (now - _last_hit[0])
+        if wait > 0:
+            _last_hit[0] = now + wait
+        else:
+            _last_hit[0] = now
     if wait > 0:
         time.sleep(wait)
 

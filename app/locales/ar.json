@@ -286,5 +286,7 @@
   "svc.queries.desc": "كلماتك الفعلية في بحث Google: الظهور والضغطات ومتوسط الترتيب.",
   "svc.queries.open": "افتح الاستعلامات",
   "nav.theme": "تبديل المظهر",
-  "nav.home": "الرئيسية"
+  "nav.home": "الرئيسية",
+  "project.crawl_resume": "استئناف الفحص ({n} صفحة محفوظة)",
+  "project.crawl_resume_note": "يكمل من حيث توقف دون فقدان الصفحات المفحوصة."
 }

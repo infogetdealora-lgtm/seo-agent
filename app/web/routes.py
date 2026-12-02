@@ -615,8 +615,12 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
                         None)
     plan_name = (eff_plan["name_ar"] if lang == "ar" else eff_plan["name_en"]) \
         if eff_plan else ""
+    resumable = (run and run.status in ("failed", "done")
+                 and run.error in ("__interrupted__", "__time_budget__")
+                 and (run.pages_count or 0) > 0)
     return templates.TemplateResponse(request, "project.html",
                                       ctx(request, db, project=project, run=run,
+                                          resumable=resumable,
                                           issues=issues, diff=diff,
                                           issues_total=issues_total,
                                           issue_titles=issue_titles,
@@ -641,14 +645,24 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
     s = get_settings()
     user = auth.current_user_obj(request, db)
     cap = min(s.max_crawl_pages, plan_limits(user)["crawl_cap"])
+    resume_id = None
+    last = (db.query(CrawlRun).filter_by(project_id=pid)
+            .order_by(CrawlRun.id.desc()).first())
+    if (request.query_params.get("resume") == "1" and last
+            and last.status in ("failed", "done")
+            and last.error in ("__interrupted__", "__time_budget__")
+            and (last.pages_count or 0) > 0):
+        resume_id = last.id
 
     def job():
         from app.db.session import SessionLocal
         session = SessionLocal()
         try:
             proj = session.get(Project, pid)
+            rrun = session.get(CrawlRun, resume_id) if resume_id else None
             run = run_crawl(session, proj, max_pages=cap,
-                            rps=s.crawl_rate_limit_rps)
+                            rps=s.crawl_rate_limit_rps,
+                            resume_run=rrun)
             if run.status == "done":
                 run_audit(session, run, proj.base_url)
         finally:

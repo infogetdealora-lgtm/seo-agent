@@ -31,15 +31,37 @@ def _record_fetch_issue(db, run_id, url, result):
                      details={"url": url, "chain": chain}))
 
 
-def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
-              use_js: bool = True, time_budget_s: int = 480) -> CrawlRun:
-    run = CrawlRun(project_id=project.id, status="running")
-    db.add(run)
-    db.commit()
+def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 8.0,
+              use_js: bool = True, time_budget_s: int = 480,
+              resume_run: CrawlRun | None = None,
+              workers: int = 4) -> CrawlRun:
+    """Concurrent crawl (threads share one httpx.Client; a global locked
+    throttle keeps total request rate at rps). With resume_run, continues a
+    failed/partial run: pages already stored are kept and skipped."""
+    if resume_run is not None:
+        run = resume_run
+        run.status = "running"
+        run.error = None
+        run.finished_at = None
+        db.commit()
+    else:
+        run = CrawlRun(project_id=project.id, status="running")
+        db.add(run)
+        db.commit()
     t0 = dt.datetime.utcnow()
     base = project.base_url.rstrip("/")
     seen: set[str] = set()
-    queue: list[str] = [base + "/"]
+    queue: list[str] = []
+    if resume_run is not None:
+        prev = db.query(Page).filter_by(crawl_run_id=run.id).all()
+        seen = {p.url for p in prev if p.url}
+        for p in prev:
+            for link in (p.internal_links or []):
+                nl = normalize_url(link)
+                if nl not in seen and nl not in queue:
+                    queue.append(nl)
+    if not queue:
+        queue = [base + "/"]
     sitemap_urls: set[str] = set()
     robots_text = ""
 
@@ -77,53 +99,74 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
             if not sitemap_seen_any:
                 db.add(Issue(crawl_run_id=run.id, check_id="sitemap_missing",
                              severity="medium", details={"tried": sm_list}))
-            queue.extend(u for u in sorted(sitemap_urls) if u not in queue)
+            queue.extend(u for u in sorted(sitemap_urls) if u not in queue and u not in seen)
+
+            from concurrent.futures import ThreadPoolExecutor
+            pool = ThreadPoolExecutor(max_workers=workers)
+
+            def crawl_one(url: str):
+                result = fetch(client, url, rps)
+                return url, result
+
+            from concurrent.futures import ThreadPoolExecutor
+            pool = ThreadPoolExecutor(max_workers=workers)
+
+            def crawl_one(u: str):
+                return u, fetch(client, u, rps)
 
             while queue and len(seen) < max_pages:
                 if (dt.datetime.utcnow() - t0).total_seconds() > time_budget_s:
                     run.error = "__time_budget__"
                     break
-                url = normalize_url(queue.pop(0))
-                if url in seen or not same_host(url, base):
+                batch: list[str] = []
+                while queue and len(batch) < workers * 2 and len(seen) < max_pages:
+                    u = normalize_url(queue.pop(0))
+                    if u in seen or not same_host(u, base):
+                        continue
+                    seen.add(u)
+                    if robots_ok and not rp.can_fetch(USER_AGENT, u):
+                        continue
+                    batch.append(u)
+                if not batch:
                     continue
-                seen.add(url)
-                if robots_ok and not rp.can_fetch(USER_AGENT, url):
-                    continue
-                result = fetch(client, url, rps)
-                _record_fetch_issue(db, run.id, url, result)
-                js_rendered = False
-                html = result["html"]
-                if result["status"] == 200 and use_js and looks_empty(html):
-                    rendered = render_with_playwright(result["final_url"])
-                    if rendered:
-                        html, js_rendered = rendered, True
-                if result["status"] == 200 and html:
-                    data = extract_page(html, result["final_url"], base)
-                    page = Page(
-                        crawl_run_id=run.id, url=url, final_url=result["final_url"],
-                        status_code=result["status"], title=data["title"],
-                        meta_description=data["meta_description"], h1=data["h1"],
-                        h1_count=data["h1_count"], canonical=data["canonical"],
-                        robots_meta=data["robots_meta"], word_count=data["word_count"],
-                        lang=data["lang"], load_ms=result["load_ms"],
-                        schema_json={"items": data["schema_json"], "valid": data["schema_valid"],
-                                     "hreflangs": data["hreflangs"], "mixed_content": data["mixed_content"]},
-                        internal_links=data["internal_links"],
-                        images_without_alt=data["images_without_alt"],
-                        content_hash=data["content_hash"], shingles=data["shingles"],
-                        from_sitemap=url in sitemap_urls,
-                        redirect_chain=result["redirect_chain"], js_rendered=js_rendered)
-                    db.add(page)
-                    for link in data["internal_links"]:
-                        nl = normalize_url(link)
-                        if nl not in seen and nl not in queue:
-                            queue.append(nl)
-                elif result["status"]:
-                    db.add(Page(crawl_run_id=run.id, url=url, status_code=result["status"],
-                                redirect_chain=result["redirect_chain"]))
-                if len(seen) % 10 == 0:
-                    run.pages_count = db.query(Page).filter_by(crawl_run_id=run.id).count()
-                    db.commit()
+                results = ([crawl_one(u) for u in batch] if workers <= 1
+                           else list(pool.map(crawl_one, batch)))
+                for url, result in results:
+                    _record_fetch_issue(db, run.id, url, result)
+                    js_rendered = False
+                    html = result["html"]
+                    if result["status"] == 200 and use_js and looks_empty(html):
+                        rendered = render_with_playwright(result["final_url"])
+                        if rendered:
+                            html, js_rendered = rendered, True
+                    if result["status"] == 200 and html:
+                        data = extract_page(html, result["final_url"], base)
+                        page = Page(
+                            crawl_run_id=run.id, url=url, final_url=result["final_url"],
+                            status_code=result["status"], title=data["title"],
+                            meta_description=data["meta_description"], h1=data["h1"],
+                            h1_count=data["h1_count"], canonical=data["canonical"],
+                            robots_meta=data["robots_meta"], word_count=data["word_count"],
+                            lang=data["lang"], load_ms=result["load_ms"],
+                            schema_json={"items": data["schema_json"], "valid": data["schema_valid"],
+                                         "hreflangs": data["hreflangs"], "mixed_content": data["mixed_content"]},
+                            internal_links=data["internal_links"],
+                            images_without_alt=data["images_without_alt"],
+                            content_hash=data["content_hash"], shingles=data["shingles"],
+                            from_sitemap=url in sitemap_urls,
+                            redirect_chain=result["redirect_chain"], js_rendered=js_rendered)
+                        db.add(page)
+                        for link in data["internal_links"]:
+                            nl = normalize_url(link)
+                            if nl not in seen and nl not in queue:
+                                queue.append(nl)
+                    elif result["status"]:
+                        db.add(Page(crawl_run_id=run.id, url=url, status_code=result["status"],
+                                    redirect_chain=result["redirect_chain"]))
+                    if len(seen) % 10 == 0:
+                        run.pages_count = db.query(Page).filter_by(crawl_run_id=run.id).count()
+                        db.commit()
+            pool.shutdown(wait=False)
         run.status = "done"
     except Exception as e:  # never lose the run
         run.status = "failed"
