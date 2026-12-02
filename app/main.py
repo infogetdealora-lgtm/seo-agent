@@ -1,4 +1,6 @@
 from pathlib import Path
+import mimetypes as _mimetypes
+_mimetypes.add_type("image/webp", ".webp")  # minimal Linux images lack it: served octet-stream otherwise
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
