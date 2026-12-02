@@ -1,0 +1,89 @@
+"""Weekly automatic crawl for every project (Hossam/parent decision,
+2026-12-02): runs Thursday morning so the weekly link-check diff lands next
+to the weekly GSC baseline pull.
+
+Kareem's review rulings baked in:
+- plan limits: every plan gets the weekly crawl (product decision) but at
+  ITS cap — min(settings.max_crawl_pages, plan_limits(owner)["crawl_cap"]),
+  same as the manual start_crawl route;
+- disabled or unconfirmed accounts are skipped;
+- runs stuck "running" for over 3 hours (dead worker / dyno restart) are
+  swept to failed/__interrupted__ at job start;
+- a process-wide lock prevents two weekly jobs overlapping;
+- per project: skip when a crawl is already running, never interrupt it.
+"""
+import datetime as dt
+import threading
+
+from sqlalchemy.orm import Session
+
+from app.config import get_settings
+from app.core.plans import plan_limits
+from app.db.models import Project, CrawlRun, User
+from .crawl import run_crawl
+from ..audit.runner import run_audit
+
+STALE_RUNNING_HOURS = 3
+_job_lock = threading.Lock()
+
+
+def cleanup_stale_runs(session: Session,
+                       stale_hours: int = STALE_RUNNING_HOURS) -> int:
+    """Mark runs stuck 'running' past stale_hours as failed/__interrupted__
+    (a restarted dyno or dead thread can never finish them)."""
+    cutoff = dt.datetime.utcnow() - dt.timedelta(hours=stale_hours)
+    stale = (session.query(CrawlRun)
+             .filter(CrawlRun.status == "running",
+                     CrawlRun.started_at < cutoff).all())
+    for run in stale:
+        run.status = "failed"
+        run.error = "__interrupted__"
+        run.finished_at = dt.datetime.utcnow()
+    if stale:
+        session.commit()
+    return len(stale)
+
+
+def weekly_crawl_all(session_factory) -> dict:
+    """Crawl every eligible project sequentially. Returns {project_id: status}."""
+    if not _job_lock.acquire(blocking=False):
+        return {"_job": "skipped_overlap"}
+    try:
+        s = get_settings()
+        results: dict = {}
+        session: Session = session_factory()
+        try:
+            cleanup_stale_runs(session)
+            rows = (session.query(Project, User)
+                    .outerjoin(User, Project.user_id == User.id).all())
+        finally:
+            session.close()
+        for project, user in rows:
+            if user is None or not user.is_active or not user.email_confirmed:
+                results[project.id] = "skipped_user"
+                continue
+            cap = min(s.max_crawl_pages, plan_limits(user)["crawl_cap"])
+            session = session_factory()
+            try:
+                running = (session.query(CrawlRun)
+                           .filter_by(project_id=project.id, status="running")
+                           .first())
+                if running:
+                    results[project.id] = "skipped_running"
+                    continue
+                run = run_crawl(session, project, max_pages=cap,
+                                rps=s.crawl_rate_limit_rps, finalize=False)
+                if run.status == "running":  # crawl phase finished without error
+                    session.refresh(run)
+                    run_audit(session, run, project.base_url)
+                    run.status = "done"
+                    session.commit()
+                results[project.id] = run.status
+            except Exception:
+                session.rollback()
+                results[project.id] = "error"
+            finally:
+                session.close()
+        return results
+    finally:
+        _job_lock.release()

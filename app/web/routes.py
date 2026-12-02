@@ -546,6 +546,9 @@ def create_project(request: Request, db: Session = Depends(get_db),
         return RedirectResponse("/login", status_code=303)
     if not user.email_confirmed:
         return RedirectResponse("/?notice=confirm_first", status_code=303)
+    from app.core.netguard import safe_url
+    if not safe_url(base_url.strip()):
+        return RedirectResponse("/?notice=unsafe_url", status_code=303)
     if platform == "auto":
         try:
             platform = detect_platform(base_url)
@@ -853,8 +856,13 @@ def edit_project(request: Request, pid: int, db: Session = Depends(get_db),
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
+    new_base = base_url.strip().rstrip("/")
+    if new_base:
+        from app.core.netguard import safe_url
+        if not safe_url(new_base):
+            return RedirectResponse(f"/projects/{pid}?notice=unsafe_url", status_code=303)
     project.name = name.strip() or project.name
-    project.base_url = base_url.strip().rstrip("/") or project.base_url
+    project.base_url = new_base or project.base_url
     project.default_language = language
     project.country = country if country in COUNTRY_CODES else project.country
     db.commit()

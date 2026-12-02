@@ -307,3 +307,11 @@ def test_beacon_js_fails_loud_without_app_base_url():
         assert r.status_code == 500
     finally:
         get_settings.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def _allow_test_hosts(monkeypatch):
+    # respx-mocked hosts (shop.test) do not resolve publicly; the SSRF guard
+    # is covered separately in tests/test_netguard.py.
+    import app.core.netguard as ng
+    monkeypatch.setattr(ng, "safe_url", lambda u: True)

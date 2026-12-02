@@ -144,4 +144,28 @@ def start_daily_sync():
     sched = BackgroundScheduler()
     sched.add_job(sync_all, "cron", hour=6, minute=0, id="daily-gsc-sync",
                   replace_existing=True)
+
+    def weekly_crawl_job():
+        # Own thread: a full crawl + link probing can take ~1h per project;
+        # the scheduler pool must not block the daily GSC sync behind it.
+        import threading as _th
+        from app.db.session import SessionLocal
+        from app.core.crawler.weekly import weekly_crawl_all
+        _th.Thread(target=weekly_crawl_all, args=(SessionLocal,), daemon=True).start()
+
+    # Startup sweep: runs left "running" by a dead worker/dyno restart are
+    # marked failed/__interrupted__ (Kareem blocker 3); also runs at the
+    # start of the weekly job itself.
+    from app.db.session import SessionLocal as _SL
+    from app.core.crawler.weekly import cleanup_stale_runs as _csr
+    _sess = _SL()
+    try:
+        _csr(_sess)
+    finally:
+        _sess.close()
+
+    # Weekly auto-crawl, Thursday 07:00 Cairo: the weekly link-check diff
+    # (internal 404 / Arabic-link checks) lands beside the weekly GSC pull.
+    sched.add_job(weekly_crawl_job, "cron", day_of_week="thu", hour=7, minute=0,
+                  timezone="Africa/Cairo", id="weekly-crawl", replace_existing=True)
     sched.start()

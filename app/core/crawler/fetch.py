@@ -60,6 +60,7 @@ def _throttle(rps: float):
 def fetch(client: httpx.Client, url: str, rps: float = 2.0,
           max_redirects: int = 5) -> dict:
     """Returns {final_url, status, html, load_ms, redirect_chain, error}."""
+    from app.core.netguard import safe_url
     _throttle(rps)
     chain = []
     current = url
@@ -69,6 +70,12 @@ def fetch(client: httpx.Client, url: str, rps: float = 2.0,
         _hop = 0
         while _hop <= max_redirects:
             _hop += 1
+            # SSRF guard (Kareem): re-validate EVERY hop — a redirect can
+            # point at a private/internal address.
+            if not safe_url(current):
+                return {"final_url": current, "status": None, "html": "",
+                        "load_ms": 0, "redirect_chain": chain,
+                        "error": "unsafe_url"}
             _throttle(rps)
             resp = client.get(current, follow_redirects=False,
                               headers={"User-Agent": USER_AGENT})

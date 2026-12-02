@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     zid_client_secret: str = ""
     max_crawl_pages: int = 500
     crawl_rate_limit_rps: float = 2.0  # gentle default; shared hosts (e.g. Hostinger) 429 at 8 rps
+    link_probe_max: int = 300  # uncrawled internal link targets probed per run (weekly link checks)
+    link_probe_interval: float = 6.0  # seconds between probes; Sherif: 5-10s, honor Retry-After
     monthly_token_budget_default: int = 1_000_000
     app_default_lang: str = "ar"
 

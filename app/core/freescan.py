@@ -5,9 +5,7 @@ homepage plus a few discovered internal pages, capped and rate-limited per
 IP. Results live in the free_scans table as JSON (no Project/User rows).
 """
 import datetime as dt
-import ipaddress
 import secrets
-import socket
 import threading
 from types import SimpleNamespace as NS
 from urllib.parse import urlparse
@@ -49,22 +47,11 @@ def normalize_target(raw: str) -> str | None:
     if p.scheme not in ("http", "https") or not p.hostname:
         return None
     host = p.hostname.lower()
-    # SSRF guard: refuse obvious local/private targets before resolving.
-    if host in ("localhost",) or host.endswith((".local", ".internal")):
+    # SSRF guard: the shared netguard.safe_url (also used by the crawler,
+    # linkprobe and project create/edit) refuses local/private targets.
+    from app.core.netguard import safe_url
+    if not safe_url(raw):
         return None
-    try:
-        infos = socket.getaddrinfo(host, p.port or (443 if p.scheme == "https" else 80),
-                                   proto=socket.IPPROTO_TCP)
-    except (socket.gaierror, UnicodeError, OSError):
-        return None
-    for info in infos:
-        try:
-            ip = ipaddress.ip_address(info[4][0])
-        except ValueError:
-            return None
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast \
-                or ip.is_reserved or ip.is_unspecified:
-            return None
     netloc = host if p.port in (None, 80, 443) else f"{host}:{p.port}"
     path = p.path or "/"
     return f"{p.scheme}://{netloc}{path}"

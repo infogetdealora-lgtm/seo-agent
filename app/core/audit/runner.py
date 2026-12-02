@@ -1,6 +1,6 @@
 """Run all registered checks over a crawl run and store issues."""
 from sqlalchemy.orm import Session
-from app.db.models import Page, Issue, CrawlRun
+from app.db.models import Page, Issue, CrawlRun, Alert
 from .base import Ctx, REGISTRY
 from . import checks  # noqa: F401  (registers everything)
 from app.config import get_settings
@@ -18,11 +18,31 @@ def run_audit(db: Session, run: CrawlRun, base_url: str) -> int:
                          details=issue.get("details")))
             count += 1
     db.commit()
+    # Instant alert on NEW weekly link-check items (Sherif/Hossam): any
+    # internal 404 / dead Arabic link / slug mismatch that was not in the
+    # previous comparable run raises an Alert row for the dashboard.
+    try:
+        diff = diff_with_previous(db, run)
+        fresh = [(c, u) for c, u in diff["new"]
+                 if c in _LINK_ALERT_CHECKS and u]
+        for check_id, url in fresh[:_LINK_ALERT_MAX]:
+            db.add(Alert(project_id=run.project_id, type=check_id,
+                         payload={"url": url, "run_id": run.id}))
+        if len(fresh) > _LINK_ALERT_MAX:  # Kareem note 4: aggregate the rest
+            db.add(Alert(project_id=run.project_id, type="link_alert_summary",
+                         payload={"extra": len(fresh) - _LINK_ALERT_MAX,
+                                  "run_id": run.id}))
+        db.commit()
+    except Exception:
+        db.rollback()
     return count
 
 
 _FETCH_CHECKS = {"fetch_error", "broken_link", "redirect", "redirect_chain"}
 _NEAR_DUP = "near_duplicate"
+_LINK_ALERT_CHECKS = {"internal_broken_link", "arabic_link_dead",
+                      "arabic_slug_mismatch"}
+_LINK_ALERT_MAX = 20  # per crawl run; overflow collapses into one summary row
 
 
 def diff_with_previous(db: Session, run: CrawlRun) -> dict:

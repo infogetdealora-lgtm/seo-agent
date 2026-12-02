@@ -52,3 +52,14 @@ def test_redirect_chain_capture():
             out = fetch(c, "https://r.test/a", rps=0)
     assert out["final_url"] == "https://r.test/c"
     assert len(out["redirect_chain"]) == 3
+
+
+import pytest as _pytest
+
+
+@_pytest.fixture(autouse=True)
+def _allow_test_hosts(monkeypatch):
+    # httpx MockTransport hosts (example.com redirects) must pass; the SSRF
+    # guard itself is covered in tests/test_netguard.py.
+    import app.core.netguard as ng
+    monkeypatch.setattr(ng, "safe_url", lambda u: True)
