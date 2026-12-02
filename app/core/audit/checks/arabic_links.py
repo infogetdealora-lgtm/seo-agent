@@ -159,9 +159,10 @@ def run(ctx):
     # Check A: Arabic links inside /en/ pages
     dead_pairs = set()
     for p, link, nl in en_arabic:
-        if ("A", p.id, nl) in seen_pairs:
+        pk = nkey(p.url)   # /x and /x/ are stored as two Page rows
+        if ("A", pk, nl) in seen_pairs:
             continue
-        seen_pairs.add(("A", p.id, nl))
+        seen_pairs.add(("A", pk, nl))
         st, ref, unv = resolve(nl)
         if unv:
             key = (p.id, nl)
@@ -170,7 +171,7 @@ def run(ctx):
                 emit("link_unverified", "low", p, nl, link, None, "")
             continue
         if st in (404, 410):
-            dead_pairs.add((p.id, nl))
+            dead_pairs.add((pk, nl))
             emit("arabic_link_dead", "high", p, nl, link, st, "")
             continue
         expected = _hreflang_ar(p) or ref
@@ -180,9 +181,10 @@ def run(ctx):
     # Check B: internal 404 with source page (skips pairs already flagged dead
     # by check A — that verdict is stricter and carries the EN context)
     for p, link, nl in pairs:
-        if (p.id, nl) in dead_pairs or ("B", p.id, nl) in seen_pairs:
+        pk = nkey(p.url)
+        if (pk, nl) in dead_pairs or ("B", pk, nl) in seen_pairs:
             continue
-        seen_pairs.add(("B", p.id, nl))
+        seen_pairs.add(("B", pk, nl))
         st, _ref, unv = resolve(nl)
         if unv:
             key = (p.id, nl)

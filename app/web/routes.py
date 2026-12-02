@@ -624,13 +624,11 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
             iss.check_id, iss.severity, iss.details = check_id, severity, details
             return (iss, None)
 
-        # Pass 1: one representative row per group, in severity order, so a
-        # small plan cap (free = 5) never leaves a "+N more" header with no
-        # visible row. Pass 2 spends the rest of the cap in severity order.
+        # Pass 1: one representative row per group REGARDLESS of the plan cap
+        # (Kareem): a "+N more" header never appears with no visible row.
+        # Pass 2 spends what is left of the cap, in severity order, on extras.
         taken = set()
         for idx, (check_id, severity, details) in enumerate(rows):
-            if cap and shown >= cap:
-                break
             if per_group_counts[check_id] == 0:
                 per_group_counts[check_id] = 1
                 shown += 1

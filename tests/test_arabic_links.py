@@ -217,3 +217,17 @@ def test_trailing_slash_variants_counted_once(monkeypatch):
     issues = run("internal_broken_link", ctx_for([p1]))
     assert len(issues) == 1
     assert len(seen["urls"]) == 1  # probed once, not per variant
+
+
+def test_slash_variant_sources_linking_same_dead_target_counted_once(monkeypatch):
+    """Kareem: crawler stored /en/x and /en/x/ as two pages; both link the
+    same dead target -> ONE verdict (keyed by folded source, not page id)."""
+    t = "https://example.com/gone"
+    p1 = page(1, "https://example.com/en/x", internal_links=[t])
+    p2 = page(2, "https://example.com/en/x/", internal_links=[t])
+    monkeypatch.setattr(al.linkprobe, "probe_targets",
+                        lambda urls, **kw: {u: {"status": 404, "final_url": None,
+                                                "canonical": None, "unverified": False}
+                                            for u in urls})
+    issues = run("internal_broken_link", ctx_for([p1, p2]))
+    assert len(issues) == 1
