@@ -46,7 +46,7 @@ footer{margin-top:36px;padding-top:12px;border-top:1px solid #ddd2f2;color:#7c6a
 
 {% if has_prev %}
 <h2>{{ 'التقدم منذ الفحص السابق' if rtl else 'Progress since the last scan' }}</h2>
-<p>{{ ('تم إصلاح %d مشكلة، وظهرت %d مشكلة جديدة.' % (diff.fixed|length, diff.new|length)) if rtl else ('%d issues fixed, %d new issues found.' % (diff.fixed|length, diff.new|length)) }}</p>
+<p>{{ ('المُصلَح: %d · الجديد: %d.' % (diff.fixed|length, diff.new|length)) if rtl else ('Fixed: %d · New: %d.' % (diff.fixed|length, diff.new|length)) }}</p>
 {% endif %}
 
 <h2>{{ 'أهم الأولويات (ابدأ من هنا)' if rtl else 'Top priorities (start here)' }}</h2>
