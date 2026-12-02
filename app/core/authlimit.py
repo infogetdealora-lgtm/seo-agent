@@ -45,8 +45,8 @@ def record(kind: str, *ids: str) -> int:
 
 
 def delay_for(count: int) -> float:
-    """Progressive pause after the 3rd failure: 1s, 2s, 3s (capped)."""
-    return 0.0 if count < 3 else float(min(count - 2, 3))
+    """Progressive pause after the 3rd failure: 1s, 2s (capped; sync handlers hold a thread)."""
+    return 0.0 if count < 3 else float(min(count - 2, 2))
 
 
 def reset() -> None:

@@ -33,3 +33,12 @@ def test_cgnat_and_other_nonglobal_blocked(monkeypatch):
         assert netguard.url_check("https://x.example") == "blocked", ip
     monkeypatch.setattr(netguard, "_resolve", lambda h, p: [(0, 0, 0, "", ("93.184.216.34", 0))])
     assert netguard.url_check("https://x.example") is None
+
+
+def test_ipv6_mapped_and_nat64_blocked(monkeypatch):
+    from app.core import netguard
+    for ip in ("::ffff:100.64.0.1", "::ffff:10.0.0.1", "64:ff9b::a00:1", "::1", "fe80::1"):
+        monkeypatch.setattr(netguard, "_resolve", lambda h, p, ip=ip: [(0, 0, 0, "", (ip, 0))])
+        assert netguard.url_check("https://x.example") == "blocked", ip
+    monkeypatch.setattr(netguard, "_resolve", lambda h, p: [(0, 0, 0, "", ("::ffff:93.184.216.34", 0))])
+    assert netguard.url_check("https://x.example") is None

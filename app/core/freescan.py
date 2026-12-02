@@ -30,9 +30,13 @@ _lock = threading.Lock()  # serialize scans on the single free-tier worker
 
 
 def client_ip(request) -> str:
+    # The trusted proxy (Render) APPENDS the real peer to X-Forwarded-For, so the
+    # LAST value is the one a client cannot forge; the first is client-supplied.
     fwd = request.headers.get("x-forwarded-for", "")
     if fwd:
-        return fwd.split(",")[0].strip()[:64]
+        parts = [x.strip() for x in fwd.split(",") if x.strip()]
+        if parts:
+            return parts[-1][:64]
     return (request.client.host if request.client else "")[:64]
 
 

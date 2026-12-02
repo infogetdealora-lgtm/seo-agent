@@ -35,4 +35,32 @@ def test_code_requests_and_verify_are_capped():
 
 
 def test_delay_is_progressive_and_capped():
-    assert authlimit.delay_for(2) == 0 and authlimit.delay_for(4) == 2 and authlimit.delay_for(50) == 3
+    assert authlimit.delay_for(2) == 0 and authlimit.delay_for(3) == 1 and authlimit.delay_for(4) == 2 and authlimit.delay_for(50) == 2
+
+
+def test_xff_uses_last_value_and_forged_header_cannot_dodge_limit():
+    from app.core.freescan import client_ip
+
+    class R:
+        headers = {"x-forwarded-for": "6.6.6.6, 203.0.113.9"}
+        client = None
+    assert client_ip(R()) == "203.0.113.9"
+    authlimit.reset()
+    c = TestClient(app, follow_redirects=False)
+    import time
+    real = time.sleep
+    time.sleep = lambda s: None
+    try:
+        for i in range(10):
+            c.post("/login", data={"email": "v@example.com", "password": "x"},
+                   headers={"x-forwarded-for": f"9.9.9.{i}, 203.0.113.9"})
+        r = c.post("/login", data={"email": "v@example.com", "password": "x"},
+                   headers={"x-forwarded-for": "1.2.3.4, 203.0.113.9"})
+        assert r.headers["location"] == "/login?err=locked"
+        # a different real client is not locked out of the same email
+        r = c.post("/login", data={"email": "v@example.com", "password": "x"},
+                   headers={"x-forwarded-for": "1.2.3.4, 198.51.100.7"})
+        assert r.headers["location"] == "/login?err=1"
+    finally:
+        time.sleep = real
+        authlimit.reset()

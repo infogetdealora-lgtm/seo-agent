@@ -141,7 +141,11 @@ def do_login(request: Request, response: Response,
     from app.core import authlimit
     from app.core.freescan import client_ip
     em, ip = email.strip().lower(), client_ip(request)
-    if authlimit.blocked("login", em, ip):
+    # strict key = email+IP (a stranger cannot lock the real owner out); wider
+    # caps per IP and per email stop spraying and distributed guessing
+    pair = f"{em}|{ip}"
+    if (authlimit.blocked("login", pair) or authlimit.blocked("loginip", ip, limit=40)
+            or authlimit.blocked("loginem", em, limit=50)):
         return RedirectResponse("/login?err=locked", status_code=303)
     user = auth.check_credentials(db, em, password)
     if user:
@@ -151,7 +155,10 @@ def do_login(request: Request, response: Response,
         auth.login(resp, user.email)
         return resp
     import time as _t
-    _t.sleep(authlimit.delay_for(authlimit.record("login", em, ip)))
+    n_pair = authlimit.record("login", pair)
+    authlimit.record("loginip", ip)
+    authlimit.record("loginem", em)
+    _t.sleep(authlimit.delay_for(n_pair))
     return RedirectResponse("/login?err=1", status_code=303)
 
 
@@ -311,9 +318,10 @@ def do_signup(request: Request, email: str = Form(...),
     from app.core import authlimit
     from app.core.freescan import client_ip
     _ip = client_ip(request)
-    if authlimit.blocked("codereq", email, limit=5) or authlimit.blocked("codereq", _ip, limit=20):
+    if (authlimit.blocked("codereq", f"{email}|{_ip}", limit=5) or authlimit.blocked("codereq", email, limit=20)
+            or authlimit.blocked("codereq", _ip, limit=20)):
         return RedirectResponse("/signup?err=locked", status_code=303)
-    authlimit.record("codereq", email, _ip)
+    authlimit.record("codereq", f"{email}|{_ip}", email, _ip)
     existing = db.query(User).filter_by(email=email).first()
     if existing and existing.email_confirmed:
         return RedirectResponse("/signup?err=exists", status_code=303)
@@ -352,11 +360,12 @@ def do_verify(request: Request, response: Response, email: str = Form(...),
     from app.core import authlimit
     from app.core.freescan import client_ip
     ip = client_ip(request)
-    if authlimit.blocked("verify", email, ip, limit=15):
+    if authlimit.blocked("verify", f"{email}|{ip}", limit=15) or authlimit.blocked("verifyip", ip, limit=60):
         return RedirectResponse(
             f"/verify?email={quote(email)}&purpose={purpose}&err=locked", status_code=303)
     if not auth.verify_code(db, email, purpose, code):
-        authlimit.record("verify", email, ip)
+        authlimit.record("verify", f"{email}|{ip}")
+        authlimit.record("verifyip", ip)
         return RedirectResponse(
             f"/verify?email={quote(email)}&purpose={purpose}&err=bad",
             status_code=303)
@@ -382,9 +391,10 @@ def login_code(request: Request, email: str = Form(...),
     from app.core import authlimit
     from app.core.freescan import client_ip
     ip = client_ip(request)
-    if authlimit.blocked("codereq", email, limit=5) or authlimit.blocked("codereq", ip, limit=20):
+    if (authlimit.blocked("codereq", f"{email}|{ip}", limit=5) or authlimit.blocked("codereq", email, limit=20)
+            or authlimit.blocked("codereq", ip, limit=20)):
         return RedirectResponse("/login?err=locked", status_code=303)
-    authlimit.record("codereq", email, ip)
+    authlimit.record("codereq", f"{email}|{ip}", email, ip)
     user = db.query(User).filter_by(email=email).first()
     if not user or not user.is_active:
         return RedirectResponse("/login?err=1", status_code=303)

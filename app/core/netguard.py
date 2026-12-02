@@ -39,6 +39,9 @@ def _resolve(host, port):
     return _DNS_POOL.submit(_getaddrinfo, host, port).result(timeout=DNS_TIMEOUT_S)
 
 
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
+
+
 def url_check(url: str) -> str | None:
     """None when safe; else why not: 'invalid' (not an http(s) URL / local name),
     'unresolved' (DNS does not resolve) or 'blocked' (non-public address)."""
@@ -62,6 +65,11 @@ def url_check(url: str) -> str | None:
             ip = ipaddress.ip_address(info[4][0])
         except ValueError:
             return "blocked"
+        if isinstance(ip, ipaddress.IPv6Address):
+            if ip.ipv4_mapped is not None:
+                ip = ip.ipv4_mapped  # judge the embedded IPv4 address
+            elif ip in _NAT64:
+                return "blocked"
         if ip.is_private or ip.is_loopback or ip.is_link_local \
                 or ip.is_multicast or ip.is_reserved or ip.is_unspecified \
                 or not ip.is_global:  # also covers CGNAT 100.64.0.0/10
