@@ -25,10 +25,12 @@ h2{font-size:1.2rem;margin:28px 0 10px;color:#4c1d95}
 .critical{color:#e11d48}.high{color:#ea580c}.medium{color:#b45309}.low{color:#4d7c0f}.info{color:#7c3aed}
 .fix{background:#f6f3fc;border-radius:10px;padding:8px 12px;margin-top:8px}
 footer{margin-top:36px;padding-top:12px;border-top:1px solid #ddd2f2;color:#7c6aa3;font-size:.82rem}
-@media print{.wrap{padding:0}}
+.tb{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.tb a{display:inline-block;padding:8px 16px;border-radius:10px;border:1px solid #7c3aed;color:#4c1d95;text-decoration:none;font-size:.9rem}.tb a.p{background:#7c3aed;color:#fff}
+@media print{.wrap{padding:0}.tb{display:none}}
 </style>
 </head>
 <body><div class="wrap">
+{% if project.id %}<div class="tb"><a href="/projects/{{ project.id }}">{{ 'رجوع للمشروع' if rtl else 'Back to project' }}</a><a class="p" href="/projects/{{ project.id }}/client-report.pdf{% if by %}?by={{ by|urlencode }}{% endif %}">{{ 'تحميل PDF' if rtl else 'Download PDF' }}</a></div>{% endif %}
 <header>
   <h1>{{ 'تقرير تحسين الظهور في البحث' if rtl else 'Search Visibility Report' }}</h1>
   <div class="sub"><bdi>{{ project.name }}</bdi> · <bdi dir="ltr">{{ project.base_url }}</bdi></div>

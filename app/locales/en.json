@@ -444,5 +444,8 @@
   "projects.url_unresolved": "That domain does not resolve on the internet. Check the spelling and that the site is live.",
   "projects.url_blocked": "That address is not allowed (internal or private). Use a public website address.",
   "login.locked": "Too many attempts. Wait 15 minutes and try again.",
-  "signup.error.locked": "Too many attempts. Wait 15 minutes and try again."
+  "signup.error.locked": "Too many attempts. Wait 15 minutes and try again.",
+  "conn.gsc.readonly": "We only ask for read-only access. Zuhoor never changes anything in your Search Console account.",
+  "report.back": "Back to project",
+  "report.pdf": "Download PDF"
 }

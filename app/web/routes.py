@@ -29,8 +29,14 @@ PLATFORM_NAMES = {"wordpress": "WordPress", "woocommerce": "WooCommerce",
 STALE_RUNNING_MINUTES = 13
 
 
-def platform_name(slug: str) -> str:
-    return PLATFORM_NAMES.get((slug or "").lower(), slug or "")
+_PLATFORM_AR = {"generic": "عام", "auto": "تلقائي"}
+
+
+def platform_name(slug: str, lang: str = "ar") -> str:
+    key = (slug or "").lower()
+    if lang == "ar" and key in _PLATFORM_AR:
+        return _PLATFORM_AR[key]
+    return PLATFORM_NAMES.get(key, slug or "")
 
 
 def make_fmt_dt(lang: str):
@@ -58,7 +64,7 @@ def ctx(request: Request, db=None, **kw):
     user_obj = auth.current_user_obj(request, db) if db is not None else None
     base = {"request": request, "lang": lang, "rtl": i18n.is_rtl(lang),
             "t": lambda k, **a: i18n.t(k, lang, **a),
-            "fmt_dt": make_fmt_dt(lang), "platform_name": platform_name,
+            "fmt_dt": make_fmt_dt(lang), "platform_name": (lambda slug, _l=lang: platform_name(slug, _l)),
             "user": (user_obj.email if user_obj else auth.current_user(request)),
             "is_admin": bool(user_obj and user_obj.is_admin),
             "user_plan": (user_obj.plan if user_obj else None),

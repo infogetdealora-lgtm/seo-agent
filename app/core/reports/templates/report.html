@@ -48,6 +48,15 @@
   .nav .links { display:flex; align-items:center; gap:6px; font-size:.88rem; flex-wrap:wrap; }
   .nav .links a { color:var(--mut); text-decoration:none; padding:.3rem .8rem; border-radius:999px; }
   .nav .links a:hover { color:var(--txt); background:var(--glass); }
+  .nav .links { flex-wrap:nowrap; }
+  .m-only { display:none; } .d-only { display:inline-flex; align-items:center; gap:6px; }
+  .navm { position:relative; } .navm summary { list-style:none; cursor:pointer; width:34px; height:34px; border-radius:999px;
+    border:1px solid var(--stroke); background:var(--glass); display:inline-flex; align-items:center; justify-content:center; color:var(--txt); }
+  .navm summary::-webkit-details-marker { display:none; }
+  .navm-list { position:absolute; inset-inline-end:0; top:40px; min-width:170px; background:var(--bg2,#fff); border:1px solid var(--stroke);
+    border-radius:14px; padding:6px; display:flex; flex-direction:column; z-index:20; box-shadow:0 12px 30px rgba(0,0,0,.25); }
+  .navm-list a { display:block; padding:.55rem .8rem; }
+  @media (max-width:720px) { .d-only { display:none; } .m-only { display:block; } .nav .pill { padding:.4rem .8rem; } }
   .tgl { width:34px; height:34px; border-radius:999px; border:1px solid var(--stroke); background:var(--glass);
     cursor:pointer; color:var(--txt); font-size:.95rem; display:inline-flex; align-items:center; justify-content:center; }
   /* hero */
@@ -105,6 +114,7 @@
   footer { margin-top:2.2rem; font-size:.8rem; color:var(--mut2); border-top:1px solid var(--stroke-soft);
     padding-top:1rem; text-align:center; }
   @media print {
+    .nav { display:none; }
     body { background:#fff !important; color:#1a1a2e; }
     .nav { position:static; } .tgl { display:none; }
     .nav .pill { background:#fff; border:1px solid #ddd6f3; backdrop-filter:none; -webkit-backdrop-filter:none; }
@@ -121,13 +131,21 @@
 </head>
 <body>
 <div class="nav"><div class="pill">
-  <a class="brand" href="/landing"><span class="dot">🔍</span> {{ 'ظهور' if rtl else 'Zuhoor' }}</a>
+  <a class="brand" href="/landing"><span class="dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span> {{ 'ظهور' if rtl else 'Zuhoor' }}</a>
   <nav class="links">
-    <a href="/landing">{{ 'الرئيسية' if rtl else 'Home' }}</a>
-    {% if project.id %}<a href="/">{{ 'المشاريع' if rtl else 'Projects' }}</a>{% endif %}
+    <span class="d-only">
+      <a href="/landing">{{ 'الرئيسية' if rtl else 'Home' }}</a>
+      {% if project.id %}<a href="/">{{ 'المشاريع' if rtl else 'Projects' }}</a>
+      <a href="/logout">{{ 'تسجيل الخروج' if rtl else 'Sign out' }}</a>{% endif %}
+    </span>
+    <details class="m-only navm"><summary aria-label="{{ 'القائمة' if rtl else 'Menu' }}">&#9776;</summary>
+      <div class="navm-list">
+        <a href="/landing">{{ 'الرئيسية' if rtl else 'Home' }}</a>
+        {% if project.id %}<a href="/">{{ 'المشاريع' if rtl else 'Projects' }}</a>
+        <a href="/logout">{{ 'تسجيل الخروج' if rtl else 'Sign out' }}</a>{% endif %}
+      </div></details>
+    <button class="tgl" type="button" aria-label="theme" onclick="try{var t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('z-theme',t)}catch(e){}">&#9788;</button>
     <a href="/lang/{{ 'en' if rtl else 'ar' }}">{{ 'English' if rtl else 'العربية' }}</a>
-    {% if project.id %}<a href="/logout">{{ 'خروج' if rtl else 'Sign out' }}</a>{% endif %}
-    <button class="tgl" type="button" aria-label="theme" onclick="try{var t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('z-theme',t)}catch(e){}">{{ '☀️' if rtl else '🌙' }}</button>
   </nav>
 </div></div>
 
@@ -140,7 +158,7 @@
 
 <div class="meta-grid">
   <div class="cell"><b>{{ crawl_at }}</b><span>{{ 'تاريخ الفحص' if rtl else 'Crawl date' }}</span></div>
-  <div class="cell"><b>{{ pages_count }}</b><span>{{ 'الصفحات المفحوصة (الحد' if rtl else 'Pages crawled (limit' }} {{ max_pages }})</span></div>
+  <div class="cell"><b>{{ pages_count }}</b><span><span style="white-space:nowrap">{{ 'الصفحات المفحوصة (الحد' if rtl else 'Pages crawled (limit' }} {{ max_pages }})</span></span></div>
   <div class="cell"><b>{{ generated_at }}</b><span>{{ 'تاريخ التقرير' if rtl else 'Report date' }}</span></div>
   {% if platform_label %}<div class="cell"><b>{{ platform_label }}</b><span>{{ 'المنصة المكتشفة' if rtl else 'Detected platform' }}</span></div>{% endif %}
 </div>
