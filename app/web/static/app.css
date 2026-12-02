@@ -281,9 +281,9 @@ details summary { cursor: pointer; }
   .topbar nav.open .nav-menu {
     display: flex; flex-direction: column; align-items: stretch; gap: 4px;
     position: absolute; top: calc(100% + 8px); inset-inline: 4px;
-    background: var(--navbg); border: 1px solid var(--stroke); border-radius: 18px;
-    padding: 8px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 16px 40px rgba(10,2,24,.4); z-index: 60;
+    background: var(--bg2); border: 1px solid var(--stroke); border-radius: 18px;
+    padding: 8px;
+    box-shadow: 0 16px 40px rgba(10,2,24,.5); z-index: 60;
   }
   .topbar nav.open .nav-menu a { padding: 10px 14px; font-size: .95rem; }
   main { padding: 20px 14px 48px; }
