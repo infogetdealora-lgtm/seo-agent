@@ -27,10 +27,14 @@ def send_email(to: str, subject: str, body: str) -> bool:
     msg["Subject"] = subject
     msg.set_content(body)
     port = int(os.environ.get("SMTP_PORT", "587"))
-    with smtplib.SMTP(host, port, timeout=15) as smtp:
-        smtp.starttls()
-        user = os.environ.get("SMTP_USER")
-        if user:
-            smtp.login(user, os.environ.get("SMTP_PASSWORD", ""))
-        smtp.send_message(msg)
+    try:
+        with smtplib.SMTP(host, port, timeout=15) as smtp:
+            smtp.starttls()
+            user = os.environ.get("SMTP_USER")
+            if user:
+                smtp.login(user, os.environ.get("SMTP_PASSWORD", ""))
+            smtp.send_message(msg)
+    except Exception:
+        log.exception("MAIL SEND FAILED to=%s", to)
+        raise
     return True
