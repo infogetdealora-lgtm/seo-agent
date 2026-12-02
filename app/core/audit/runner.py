@@ -23,8 +23,11 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     ctx = Ctx(pages=[p for p in all_pages if p.status_code == 200],
               all_pages=all_pages, base_url=base_url, settings=settings)
     found = []
+    from app.core.heartbeat import progress as _hp
     for check in REGISTRY.values():
+        _hp(run.id)
         found.extend(check.issues(ctx))
+    _hp(run.id)
 
     def _write():
         for issue in found:

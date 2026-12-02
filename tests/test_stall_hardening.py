@@ -60,7 +60,7 @@ def test_watchdog_fails_quiet_run():
 
 def test_watchdog_keeps_fresh_run_and_done_runs():
     sf = make_sf()
-    fresh = add_run(sf, idle_min=2)
+    fresh = add_run(sf, idle_min=1)
     done = add_run(sf, status="done", idle_min=300, email="w2@x.test")
     s = sf()
     assert weekly.fail_stalled_runs(s) == 0

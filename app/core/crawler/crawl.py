@@ -4,6 +4,7 @@ import datetime as dt
 import httpx
 from sqlalchemy.orm import Session
 
+from app.core.heartbeat import run_heartbeat, progress as hb_progress
 from app.db.models import CrawlRun, Page, Issue
 from .robots import parse_robots, sitemaps_from_robots, robots_url
 from .sitemap import parse_sitemap
@@ -158,6 +159,8 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
     robots_text = ""
 
     outcome, outcome_err = "running", None
+    _hb = run_heartbeat(run.id)
+    _hb.__enter__()  # 15s liveness beat for the whole crawl phase
     try:
         with httpx.Client(timeout=12) as client:
             # robots.txt
@@ -272,6 +275,7 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                 # per-batch watchdog heartbeat + progress commit (the old
                 # %10 conditional could skip every commit on small crawls)
                 run.last_activity_at = dt.datetime.utcnow()
+                hb_progress(run.id)
                 _set_pages_count(db, run)
                 db.commit()
             pool.shutdown(wait=False)
@@ -279,6 +283,7 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
             outcome = "done"
     except Exception as e:  # never lose the run
         outcome, outcome_err = "failed", str(e)[:500]
+    _hb.__exit__(None, None, None)
     landed = _finalize_run(db, run, outcome, outcome_err)
     if run.status == "done" and landed:
         _prune_old_runs(db, project.id)

@@ -188,8 +188,8 @@ def start_daily_sync():
     finally:
         _sess.close()
 
-    # Watchdog (Kareem, 2026-12-02): every 5 min, fail runs whose heartbeat
-    # (last_activity_at, fallback started_at) went quiet > 10 min — a hung
+    # Watchdog (Kareem, 2026-12-02): every 1 min, fail runs whose heartbeat
+    # (last_activity_at, fallback started_at) went quiet > 2 min — a hung
     # fetch or dead worker can no longer pin a run "running" forever.
     def crawl_watchdog_job():
         from app.db.session import SessionLocal as _SL2
@@ -200,7 +200,7 @@ def start_daily_sync():
         finally:
             _s.close()
 
-    sched.add_job(crawl_watchdog_job, "interval", minutes=5,
+    sched.add_job(crawl_watchdog_job, "interval", minutes=1,
                   id="crawl-watchdog", replace_existing=True)
 
     # Weekly auto-crawl, Thursday 07:00 Cairo: the weekly link-check diff

@@ -96,6 +96,8 @@ def run(ctx):
         if run_id is None:
             return
         try:
+            from app.core.heartbeat import progress as _hp
+            _hp(run_id)
             from app.db.session import SessionLocal
             from app.db.models import CrawlRun
             _s = SessionLocal()

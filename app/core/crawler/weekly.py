@@ -21,10 +21,11 @@ from app.config import get_settings
 from app.core.plans import plan_limits
 from app.db.models import Project, CrawlRun, User
 from .crawl import run_crawl
+from ..heartbeat import run_heartbeat
 from ..audit.runner import run_audit
 
 STALE_RUNNING_HOURS = 3
-STALLED_MINUTES = 10
+STALLED_MINUTES = 2
 _job_lock = threading.Lock()
 
 
@@ -99,7 +100,8 @@ def weekly_crawl_all(session_factory) -> dict:
                                 rps=s.crawl_rate_limit_rps, finalize=False)
                 if run.status == "running":  # crawl phase finished without error
                     session.refresh(run)
-                    run_audit(session, run, project.base_url)
+                    with run_heartbeat(run.id):
+                        run_audit(session, run, project.base_url)
                     # conditional flip (Kareem note 4): watchdog verdict sticks
                     (session.query(CrawlRun)
                      .filter(CrawlRun.id == run.id, CrawlRun.status == "running")

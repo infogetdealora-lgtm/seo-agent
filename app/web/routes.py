@@ -875,7 +875,9 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
                 run.last_activity_at = dt.datetime.utcnow()  # heartbeat: audit phase
                 session.commit()
                 try:
-                    run_audit(session, run, proj.base_url, mode="manual")
+                    from app.core.heartbeat import run_heartbeat
+                    with run_heartbeat(run.id):
+                        run_audit(session, run, proj.base_url, mode="manual")
                     # flip only after issues are committed — and only over
                     # 'running' (Kareem note 4): a watchdog verdict must stick
                     (session.query(CrawlRun)
