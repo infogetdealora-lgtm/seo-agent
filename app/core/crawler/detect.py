@@ -29,7 +29,9 @@ def detect_platform(base_url: str, client: httpx.Client | None = None,
             return "zid"
         if "myshopify.com" in low or "cdn.shopify.com" in low or "shopify.theme" in low:
             return "shopify"
-        if "woocommerce" in low:
+        # markup signatures only: the bare word also appears in plain text
+        # (e.g. a page that merely lists "WooCommerce" among supported platforms)
+        if re.search(r"wp-content/plugins/woocommerce|class=[\"'][^\"']*\bwoocommerce\b|woocommerce_params|wc-block", low):
             return "woocommerce"
         return "generic"
     finally:

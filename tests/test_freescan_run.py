@@ -46,3 +46,14 @@ def test_root_with_and_without_slash_is_one_page(monkeypatch):
     sc = db.get(FreeScan, sc.id)
     assert sc.status == "done" and sc.pages_count == 1
     assert not [i for i in sc.issues if i["check_id"] in ("duplicate_content", "title_duplicate")]
+
+
+def test_detect_woocommerce_needs_markup_not_plain_text():
+    from app.core.crawler.detect import detect_platform
+    import httpx
+    class C(httpx.Client):
+        def get(self, *a, **k):
+            return httpx.Response(404, request=httpx.Request("GET", a[0]))
+    c = C()
+    assert detect_platform("https://x.test", client=c, homepage_html="<p>We support WordPress and WooCommerce</p>") == "generic"
+    assert detect_platform("https://x.test", client=c, homepage_html='<link href="/wp-content/plugins/woocommerce/a.css">') == "woocommerce"

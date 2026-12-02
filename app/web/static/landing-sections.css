@@ -183,6 +183,8 @@ h2::after{
   .zsd-area,.zsd-dot{opacity:1}
   .zsd-bars rect{transform:scaleY(1)}
   .zsd-kw{opacity:1;transform:none}
+  /* no endless motion for users who ask for less: every demo animation off */
+  [class*="zsd-"],[class*="zsd-"]::before,[class*="zsd-"]::after{animation:none!important;transition:none!important}
 }
 
 /* ============ hero + header identity unification ============ */
