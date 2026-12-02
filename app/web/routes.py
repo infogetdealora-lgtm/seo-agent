@@ -1026,8 +1026,11 @@ def bot_beacon_gif(request: Request, token: str, db: Session = Depends(get_db)):
 def bot_beacon_js(request: Request, token: str):
     if not _BEACON_TOKEN_RE.fullmatch(token):
         raise HTTPException(404)
-    # Canonical base comes from APP_BASE_URL; the Host header is client input.
-    base = (get_settings().app_base_url or str(request.base_url)).rstrip("/")
+    # Canonical base comes from APP_BASE_URL only (Kareem): the Host header is
+    # client input, and a missing setting must fail loudly, not fall back.
+    base = get_settings().app_base_url.rstrip("/")
+    if not base:
+        raise HTTPException(500, "APP_BASE_URL is not configured")
     js = ("(function(){try{var u=location.href.split('#')[0];"
           "var i=new Image();i.src='" + base + "/b/" + token + ".gif?u='+encodeURIComponent(u);"
           "i.style.display='none';}catch(e){}})();")

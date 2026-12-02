@@ -125,3 +125,34 @@ def test_canonical_conflict():
     p2 = page(2, url="https://example.com/a", canonical="https://example.com/b")
     c = ctx_for([p1, p2])
     assert len(run("canonical_conflict", c)) == 1
+
+
+def test_near_duplicate_two_tier_bands():
+    """Hossam's ruling: detection at 0.80, >=0.90 is 'action' (high),
+    0.80-0.90 is 'review' (medium)."""
+    from app.core.audit.checks.duplicates import run, NEAR_DUP_THRESHOLD, NEAR_DUP_ACTION
+    from app.db.models import Page
+
+    class Ctx:
+        ok_pages = []
+
+    def page(i, shingles):
+        p = Page(crawl_run_id=1, url=f"https://t.test/{i}", status_code=200,
+                 word_count=100)
+        p.content_hash = f"h{i}"
+        p.shingles = shingles
+        return p
+
+    # pair at ~0.857 (6/7) -> review band; pair at 0.95 -> action band
+    a = page(1, [f"s{i}" for i in range(20)])
+    b = page(2, [f"s{i}" for i in range(18)] + [f"x{i}" for i in range(2)])  # 18/22 = 0.818
+    c = page(3, [f"s{i}" for i in range(19)] + ["y0"])  # 19/20 shared with a
+    ctx = Ctx()
+    ctx.ok_pages = [a, b, c]
+    out = [o for o in run(ctx) if o["check_id"] == "near_duplicate"]
+    bands = {(o["details"]["url"], o["details"]["band"], o["severity"]) for o in out}
+    j_ab = 18 / 22
+    j_ac = 19 / 21
+    assert NEAR_DUP_THRESHOLD <= j_ab < NEAR_DUP_ACTION <= j_ac
+    assert ("https://t.test/2", "review", "medium") in bands
+    assert ("https://t.test/3", "action", "high") in bands

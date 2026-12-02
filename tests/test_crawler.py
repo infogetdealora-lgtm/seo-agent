@@ -293,3 +293,17 @@ def test_beacon_js_token_guard_and_pinned_base():
     finally:
         del os.environ["APP_BASE_URL"]
         get_settings.cache_clear()
+
+
+def test_beacon_js_fails_loud_without_app_base_url():
+    import os
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.config import get_settings
+    os.environ.pop("APP_BASE_URL", None)
+    get_settings.cache_clear()
+    try:
+        r = TestClient(app, raise_server_exceptions=False).get("/b/0123456789abcdef.js")
+        assert r.status_code == 500
+    finally:
+        get_settings.cache_clear()

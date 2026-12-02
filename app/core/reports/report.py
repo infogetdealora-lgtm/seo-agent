@@ -68,6 +68,13 @@ def build_report(project, run, issues, diff, lang: str = "ar",
         check = REGISTRY.get(check_id)
         if check:
             title = check.title_ar if lang == "ar" else check.title_en
+            if check_id == "near_duplicate":
+                # Two-tier ruling: action (>=0.90) vs review (0.80-0.90).
+                band = ((rows[0][0].details or {}).get("band"))
+                if band == "action":
+                    title += " — إجراء" if lang == "ar" else " — action"
+                elif band == "review":
+                    title += " — مراجعة" if lang == "ar" else " — review"
             explain = check.explain_ar if lang == "ar" else check.explain_en
             fix = check.fix_ar if lang == "ar" else check.fix_en
             severity = sev

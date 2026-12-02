@@ -150,7 +150,7 @@ def test_bot_beacon_logs_only_ai_bots():
     user = db.query(auth.User).filter_by(email="own-a@zuhoor.dev").first()
     proj = db.query(Project).filter_by(user_id=user.id).first()
     if not proj.bot_token:
-        proj.bot_token = "testtoken123"
+        proj.bot_token = "0123456789abcdef"
         db.commit()
     tok = proj.bot_token
     db.query(BotVisit).filter_by(project_id=proj.id).delete()
@@ -182,7 +182,7 @@ def test_schema_and_robots_pages_auth_and_render():
     proj = db.query(Project).filter_by(user_id=owner.id).first()
     if not proj:
         proj = Project(user_id=owner.id, name="iso", base_url="https://iso.test",
-                       bot_token="testtoken123")
+                       bot_token="0123456789abcdef")
         db.add(proj); db.commit(); db.refresh(proj)
     pid = proj.id
     db.close()
