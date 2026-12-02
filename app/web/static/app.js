@@ -21,6 +21,26 @@
       });
     });
     applyTheme(document.documentElement.dataset.theme || "dark");
+
+    /* ---------- mobile nav (hamburger) ---------- */
+    var burger = document.querySelector(".nav-burger");
+    if (burger) {
+      var topnav = burger.closest("nav");
+      function setMenu(open) {
+        topnav.classList.toggle("open", open);
+        burger.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      burger.addEventListener("click", function (e) {
+        e.stopPropagation();
+        setMenu(!topnav.classList.contains("open"));
+      });
+      topnav.querySelectorAll(".nav-menu a").forEach(function (a) {
+        a.addEventListener("click", function () { setMenu(false); });
+      });
+      document.addEventListener("click", function (e) {
+        if (!topnav.contains(e.target)) setMenu(false);
+      });
+    }
   });
 
   /* ---------- icon dropdowns ---------- */

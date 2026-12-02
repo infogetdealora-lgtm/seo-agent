@@ -21,12 +21,15 @@
 <header class="topbar">
   <div class="in">
     <span class="brand"><span class="dot"><i class="zi zi-eye"></i></span> {{ t('app.name') }}</span>
-    <nav>
+    <nav id="topnav">
       {% if user %}
+      <button class="nav-burger" type="button" aria-label="{{ t('nav.menu') }}" title="{{ t('nav.menu') }}" aria-expanded="false" aria-controls="navMenu"><span></span><span></span><span></span></button>
+      <span class="nav-menu" id="navMenu">
       <a href="/landing">{{ t('nav.home') }}</a>
       <a href="/">{{ t('nav.projects') }}</a>
       {% if is_admin %}<a href="/admin">{{ t('nav.admin') }}</a>{% endif %}
       <a href="/logout">{{ t('nav.logout') }}</a>
+      </span>
       {% endif %}
       <button class="theme-toggle" type="button" aria-label="{{ t('nav.theme') }}" title="{{ t('nav.theme') }}"></button>
       <a class="lang" href="/lang/{{ 'en' if rtl else 'ar' }}">{{ t('lang.switch') }}</a>

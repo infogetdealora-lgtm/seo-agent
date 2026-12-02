@@ -1,15 +1,124 @@
 {# Landing: personas section. Include inside landing.html where the inline #personas section was. #}
+
+{# Animated dashboard simulation ("watch your site climb") + keyword chips. Lands right after #how.
+   Clearly labeled as an illustrative simulation; real numbers come from Search Console after connect. #}
+<section id="zs-dash" class="wrap">
+  <h2><span class="ar">شاهد موقعك وهو يصعد</span><span class="en">Watch your site climb</span></h2>
+  <p class="sub"><span class="ar">هكذا تبدو لوحة المتابعة داخل ظهور: منحنى يصعد، وكلماتك تتقدم في الترتيب أسبوعًا بعد أسبوع.</span>
+     <span class="en">This is what your Zuhoor dashboard feels like: a rising curve and your keywords climbing week after week.</span></p>
+  <div class="zsd-card" dir="ltr">
+    <span class="zsd-demo"><span class="ar">مثال توضيحي</span><span class="en">illustrative demo</span></span>
+    <div class="zsd-head">
+      <div class="zsd-tabs">
+        <span class="zsd-tab on"><span class="ar">الظهور</span><span class="en">Impressions</span></span>
+        <span class="zsd-tab"><span class="ar">النقرات</span><span class="en">Clicks</span></span>
+        <span class="zsd-tab"><span class="ar">متوسط الترتيب</span><span class="en">Avg. position</span></span>
+      </div>
+      <span class="zsd-range"><span class="ar">آخر ١٢ أسبوعًا</span><span class="en">last 12 weeks</span></span>
+    </div>
+    <svg class="zsd-chart" viewBox="0 0 640 240" role="img" aria-label="Rising traffic chart">
+      <defs>
+        <linearGradient id="zsdg-area" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f2b73c" stop-opacity=".35"/>
+          <stop offset="1" stop-color="#f2b73c" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="zsdg-line" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#dd9718"/>
+          <stop offset="1" stop-color="#ffd98a"/>
+        </linearGradient>
+        <linearGradient id="zsdg-bar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#a855f7" stop-opacity=".8"/>
+          <stop offset="1" stop-color="#6d28d9" stop-opacity=".25"/>
+        </linearGradient>
+      </defs>
+      <g class="zsd-grid">
+        <line x1="10" y1="40" x2="630" y2="40"/>
+        <line x1="10" y1="95" x2="630" y2="95"/>
+        <line x1="10" y1="150" x2="630" y2="150"/>
+        <line x1="10" y1="205" x2="630" y2="205"/>
+      </g>
+      <g class="zsd-bars">
+        <rect x="20"  y="178" width="26" height="42"  rx="6"/>
+        <rect x="70"  y="170" width="26" height="50"  rx="6"/>
+        <rect x="120" y="174" width="26" height="46"  rx="6"/>
+        <rect x="170" y="158" width="26" height="62"  rx="6"/>
+        <rect x="220" y="150" width="26" height="70"  rx="6"/>
+        <rect x="270" y="154" width="26" height="66"  rx="6"/>
+        <rect x="320" y="134" width="26" height="86"  rx="6"/>
+        <rect x="370" y="126" width="26" height="94"  rx="6"/>
+        <rect x="420" y="132" width="26" height="88"  rx="6"/>
+        <rect x="470" y="110" width="26" height="110" rx="6"/>
+        <rect x="520" y="98"  width="26" height="122" rx="6"/>
+        <rect x="570" y="82"  width="26" height="138" rx="6"/>
+      </g>
+      <path class="zsd-area" d="M10,200 C30,193 45,188 65,185 C90,181 100,196 118,192 C140,187 152,164 172,158 C196,150 206,156 226,150 C250,143 258,124 280,118 C304,111 314,133 334,128 C356,122 368,102 388,96 C410,89 424,88 442,84 C462,79 476,62 496,58 C518,53 530,52 550,50 C575,46 600,32 630,26 L630,230 L10,230 Z"/>
+      <path class="zsd-line" d="M10,200 C30,193 45,188 65,185 C90,181 100,196 118,192 C140,187 152,164 172,158 C196,150 206,156 226,150 C250,143 258,124 280,118 C304,111 314,133 334,128 C356,122 368,102 388,96 C410,89 424,88 442,84 C462,79 476,62 496,58 C518,53 530,52 550,50 C575,46 600,32 630,26"/>
+      <circle class="zsd-dot" cx="630" cy="26" r="6"/>
+      <circle class="zsd-pulse" cx="630" cy="26" r="6"/>
+    </svg>
+    <div class="zsd-kpis">
+      <div class="zsd-kpi"><b id="zsd-imp">0</b><span><span class="ar">ظهور</span><span class="en">impressions</span></span></div>
+      <div class="zsd-kpi"><b id="zsd-clk">0</b><span><span class="ar">نقرة</span><span class="en">clicks</span></span></div>
+      <div class="zsd-kpi"><b>4.6</b><span><span class="ar">متوسط الترتيب</span><span class="en">avg. position</span></span><em class="zsd-up">▲ <span class="ar">من 18.2</span><span class="en">from 18.2</span></em></div>
+    </div>
+  </div>
+  <p class="zsd-kws-title"><span class="ar">كلماتك المفتاحية تتقدم — أمثلة يرصدها ظهور أسبوعيًا</span><span class="en">Your keywords on the rise — examples Zuhoor tracks weekly</span></p>
+  <div class="zsd-kws">
+    <span class="zsd-kw" style="--d:.00s"><span class="ar">روايات عربية</span><span class="en">Arabic novels</span><b>▲ 5</b></span>
+    <span class="zsd-kw" style="--d:.08s"><span class="ar">كتب أطفال</span><span class="en">kids books</span><b>▲ 3</b></span>
+    <span class="zsd-kw" style="--d:.16s"><span class="ar">شراء كتب أونلاين</span><span class="en">buy books online</span><b>▲ 7</b></span>
+    <span class="zsd-kw" style="--d:.24s"><span class="ar">إصدارات جديدة</span><span class="en">new releases</span><b>▲ 2</b></span>
+    <span class="zsd-kw" style="--d:.32s"><span class="ar">كتب تنمية ذاتية</span><span class="en">self-help books</span><b>▲ 4</b></span>
+    <span class="zsd-kw" style="--d:.40s"><span class="ar">عروض المكتبات</span><span class="en">bookstore deals</span><b>▲ 6</b></span>
+    <span class="zsd-kw" style="--d:.48s"><span class="ar">كتب مستعملة</span><span class="en">used books</span><b>▲ 3</b></span>
+    <span class="zsd-kw" style="--d:.56s"><span class="ar">توصيل كتب</span><span class="en">book delivery</span><b>▲ 8</b></span>
+  </div>
+  <p class="zs-method"><span class="ar">الأرقام هنا محاكاة لشكل اللوحة فقط — أرقامك الحقيقية تُسحب من Google Search Console بعد ربط موقعك.</span>
+     <span class="en">Numbers here simulate the dashboard only — your real figures are pulled from Google Search Console once you connect.</span></p>
+  <script>
+  (function(){
+    if (window.__zsdInit) return; window.__zsdInit = 1;
+    var sec = document.getElementById('zs-dash'); if (!sec) return;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function count(el, to, suffix){
+      if (!el) return;
+      if (reduced) { el.textContent = fmt(to) + (suffix||''); return; }
+      var t0 = null, dur = 1400;
+      function fmt(v){ return v >= 1000 ? (v/1000).toFixed(1).replace(/\.0$/,'') + 'K' : String(Math.round(v)); }
+      function step(ts){
+        if (!t0) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmt(to * e) + (suffix||'');
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function fmt(v){ return v >= 1000 ? (v/1000).toFixed(1).replace(/\.0$/,'') + 'K' : String(Math.round(v)); }
+    function play(){
+      sec.classList.add('play');
+      count(document.getElementById('zsd-imp'), 12400);
+      count(document.getElementById('zsd-clk'), 864);
+    }
+    if (reduced || !('IntersectionObserver' in window)) { play(); return; }
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting) { play(); io.disconnect(); } });
+    }, {threshold:.35});
+    io.observe(sec);
+  })();
+  </script>
+</section>
+
 <section id="personas" class="wrap">
   <h2><span class="ar">صُمم لطريقة عملك أنت</span><span class="en">Designed for the way you work</span></h2>
   <p class="sub"><span class="ar">نفس المنصة، ثلاث طرق استخدام مختلفة.</span><span class="en">One platform, three different ways to use it.</span></p>
   <div class="grid">
-    <div class="card persona"><div class="ic">🛍️</div><h3><span class="ar">صاحب متجر إلكتروني</span><span class="en">Online store owner</span></h3>
+    <div class="card persona"><div class="ic"><i class="zi zi-rocket"></i></div><h3><span class="ar">صاحب متجر إلكتروني</span><span class="en">Online store owner</span></h3>
       <p><span class="ar">يعمل مع <b>سلة وزد وشوبيفاي وووردبريس</b> باكتشاف تلقائي للمنصة، خطوات إصلاح مكتوبة لمنصتك بالضبط، ودرجة صحة واحدة تفهمها بلا مصطلحات.</span>
          <span class="en">Works with <b>Salla, Zid, Shopify and WordPress</b> with auto-detection, fix steps written for your exact platform, and one health score you understand without jargon.</span></p></div>
-    <div class="card persona"><div class="ic">✍️</div><h3><span class="ar">صانع محتوى أو مدونة</span><span class="en">Content creator or blog</span></h3>
+    <div class="card persona"><div class="ic"><i class="zi zi-spark"></i></div><h3><span class="ar">صانع محتوى أو مدونة</span><span class="en">Content creator or blog</span></h3>
       <p><span class="ar">يكشف العناوين والأوصاف الناقصة والمحتوى المكرر، ويسحب <b>كلماتك الفعلية من Google Search Console</b> لتعرف أي صفحة تستحق التحسين أولًا.</span>
          <span class="en">Finds missing titles and descriptions and duplicate content, and pulls <b>your real queries from Google Search Console</b> so you know which page to improve first.</span></p></div>
-    <div class="card persona"><div class="ic">📈</div><h3><span class="ar">وكالة أو مستشار</span><span class="en">Agency or consultant</span></h3>
+    <div class="card persona"><div class="ic"><i class="zi zi-gauge"></i></div><h3><span class="ar">وكالة أو مستشار</span><span class="en">Agency or consultant</span></h3>
       <p><span class="ar">أدر حتى <b>50 مشروعًا</b> من حساب واحد، وصدّر <b>تقارير PDF</b> جاهزة لعملائك بالعربية أو الإنجليزية، مع متابعة أسبوعية لكل موقع.</span>
          <span class="en">Manage up to <b>50 projects</b> from one account, export client-ready <b>PDF reports</b> in Arabic or English, with weekly tracking for every site.</span></p></div>
   </div>

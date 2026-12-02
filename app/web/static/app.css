@@ -46,6 +46,7 @@ a:hover { color: var(--p5); }
   position: sticky; top: 10px; z-index: 50;
 }
 .topbar .in {
+  position: relative;
   max-width: 1100px; margin: 0 auto; padding: 0 18px; height: 58px;
   display: flex; align-items: center; gap: 14px;
   background: var(--navbg); border: 1px solid var(--stroke); border-radius: 999px;
@@ -70,6 +71,19 @@ a:hover { color: var(--p5); }
   border: 1px solid var(--stroke); background: var(--glass); color: var(--txt);
 }
 .topbar nav a.lang:hover { background: var(--glass2); }
+
+/* hamburger menu (hidden on desktop) */
+.nav-menu { display: flex; align-items: center; gap: 6px; }
+.nav-burger {
+  display: none; width: 40px; height: 40px; border-radius: 10px; padding: 0;
+  border: 1px solid var(--stroke); background: var(--glass); cursor: pointer;
+  flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+}
+.nav-burger span { display: block; width: 18px; height: 2px; border-radius: 2px;
+  background: var(--txt); transition: .2s; }
+.topbar nav.open .nav-burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.topbar nav.open .nav-burger span:nth-child(2) { opacity: 0; }
+.topbar nav.open .nav-burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
 /* ---------- layout ---------- */
 main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
@@ -262,10 +276,21 @@ details summary { cursor: pointer; }
   .brand { font-size: 1rem; }
   .brand .dot { width: 30px; height: 30px; }
   .topbar nav a { padding: 6px 10px; font-size: .88rem; }
+  .nav-burger { display: flex; }
+  .nav-menu { display: none; }
+  .topbar nav.open .nav-menu {
+    display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+    position: absolute; top: calc(100% + 8px); inset-inline: 4px;
+    background: var(--navbg); border: 1px solid var(--stroke); border-radius: 18px;
+    padding: 8px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 16px 40px rgba(10,2,24,.4); z-index: 60;
+  }
+  .topbar nav.open .nav-menu a { padding: 10px 14px; font-size: .95rem; }
   main { padding: 20px 14px 48px; }
   .card { padding: 16px; border-radius: 16px; }
   .form-grid { grid-template-columns: 1fr; }
   button, .btn { width: 100%; margin-inline-end: 0; text-align: center; }
+  .nav-burger { width: 40px; }
   .action-bar button, .action-bar .btn { width: auto; flex: 1 1 45%; }
   .auth-wrap { margin: 24px auto; }
 }
