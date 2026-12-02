@@ -8,15 +8,19 @@
 {% block head %}{% endblock %}
 </head>
 <body>
-<nav>
-  <span class="brand">{{ t('app.name') }}</span>
-  {% if user %}
-  <a href="/">{{ t('nav.projects') }}</a>
-  {% if is_admin %}<a href="/admin">{{ t('nav.admin') }}</a>{% endif %}
-  <a href="/logout">{{ t('nav.logout') }}</a>
-  {% endif %}
-  <a href="/lang/{{ 'en' if rtl else 'ar' }}">{{ t('lang.switch') }}</a>
-</nav>
+<header class="topbar">
+  <div class="in">
+    <span class="brand"><span class="dot">🔍</span> {{ t('app.name') }}</span>
+    <nav>
+      {% if user %}
+      <a href="/">{{ t('nav.projects') }}</a>
+      {% if is_admin %}<a href="/admin">{{ t('nav.admin') }}</a>{% endif %}
+      <a href="/logout">{{ t('nav.logout') }}</a>
+      {% endif %}
+      <a class="lang" href="/lang/{{ 'en' if rtl else 'ar' }}">{{ t('lang.switch') }}</a>
+    </nav>
+  </div>
+</header>
 <main>{% block content %}{% endblock %}</main>
 </body>
 </html>

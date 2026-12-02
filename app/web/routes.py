@@ -54,6 +54,7 @@ def ctx(request: Request, db=None, **kw):
             "user": (user_obj.email if user_obj else auth.current_user(request)),
             "is_admin": bool(user_obj and user_obj.is_admin),
             "user_plan": (user_obj.plan if user_obj else None),
+            "oauth_ready": oauth_ready(),
             "limits": plan_limits(user_obj),
             "is_free": is_free_user(user_obj),
             "page_title": None}
@@ -83,35 +84,18 @@ def require_admin(request: Request, db):
     return None, user
 
 
-# Subscription structure (no billing yet): plans defined here, stored on the user,
-# managed from the admin dashboard.
-PLANS = {
-    "free": {"order": 0, "name_key": "plan.free"},
-    "pro": {"order": 1, "name_key": "plan.pro"},
-    "business": {"order": 2, "name_key": "plan.business"},
-}
-
-# Feature gates per plan (Ahmed, 2 Dec): free = short sample analysis only,
-# no action plan, no export. Enforced server-side everywhere.
-PLAN_LIMITS = {
-    "free": {"projects": 1, "crawl_cap": 25, "report_issues": 5,
-             "queries": 5, "tasks": False, "pdf": False},
-    "pro": {"projects": 5, "crawl_cap": 500, "report_issues": 50,
-            "queries": 20, "tasks": True, "pdf": True},
-    "business": {"projects": 50, "crawl_cap": 1000, "report_issues": None,
-                 "queries": None, "tasks": True, "pdf": True},
-}
+# Subscriptions: plans live in the DB and are managed from the admin
+# dashboard (structure only, no billing yet). plan_limits() applies the plan's
+# feature checklist plus any per-subscriber overrides.
+from app.core import plans as plan_store
 
 
 def plan_limits(user) -> dict:
-    if user and user.is_admin:
-        return PLAN_LIMITS["business"]  # the owner previews everything
-    plan = user.plan if user and user.plan in PLANS else "free"
-    return PLAN_LIMITS[plan]
+    return plan_store.plan_limits(user)
 
 
 def is_free_user(user) -> bool:
-    return bool(user) and not user.is_admin and user.plan == "free"
+    return plan_store.is_free_plan(user)
 
 
 @router.get("/lang/{lang}")
@@ -157,7 +141,10 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
     from app.main import templates
     user = auth.current_user_obj(request, db)
     if not user:
-        return templates.TemplateResponse(request, "landing.html", ctx(request))
+        return templates.TemplateResponse(
+            request, "landing.html",
+            ctx(request, plans=plan_store.all_plans(active_only=True),
+                feature_defs=plan_store.FEATURE_DEFS))
     projects = (db.query(Project).filter_by(user_id=user.id)
                 .order_by(Project.id.desc()).all())
     can_add = (user.email_confirmed
@@ -168,9 +155,6 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
             notice=request.query_params.get("notice"),
             can_add=can_add,
             needs_confirm=not user.email_confirmed,
-            dev_confirm_link=(f"/confirm/{user.confirm_token}"
-                              if (not user.email_confirmed and user.confirm_token
-                                  and not mailer.smtp_configured()) else None),
             page_title=i18n.t("nav.projects", lang_of(request))))
 
 
@@ -184,35 +168,175 @@ def signup_page(request: Request, db: Session = Depends(get_db)):
         ctx(request, page_title=i18n.t("signup.title", lang_of(request))))
 
 
+def _send_code(request: Request, db, email: str, purpose: str):
+    """Issue a verification code and 'send' it (SMTP when configured,
+    otherwise the dev outbox shows it on the verify page)."""
+    code = auth.issue_code(db, email, purpose)
+    lang = lang_of(request)
+    mailer.send_email(
+        email, i18n.t("mail.code_subject", lang),
+        i18n.t("mail.code_body", lang, code=code,
+               minutes=10))
+    return code
+
+
 @router.post("/signup")
-def do_signup(request: Request, response: Response,
-              email: str = Form(...), password: str = Form(...),
-              password2: str = Form(...), db: Session = Depends(get_db)):
+def do_signup(request: Request, email: str = Form(...),
+              db: Session = Depends(get_db)):
+    """Free-trial signup: Gmail address, then a 6-digit email code."""
     from app.db.models import User
     email = email.strip().lower()
     if "@" not in email or "." not in email.split("@")[-1]:
         return RedirectResponse("/signup?err=invalid", status_code=303)
-    domain = email.split("@")[-1]
-    if domain != "gmail.com":
+    if email.split("@")[-1] != "gmail.com":
         return RedirectResponse("/signup?err=nongoogle", status_code=303)
-    if (len(password) < 8 or not any(c.isalpha() for c in password)
-            or not any(c.isdigit() for c in password)):
-        return RedirectResponse("/signup?err=weak", status_code=303)
-    if password != password2:
-        return RedirectResponse("/signup?err=mismatch", status_code=303)
     if db.query(User).filter_by(email=email).first():
         return RedirectResponse("/signup?err=exists", status_code=303)
-    user = auth.create_user(db, email, password)
+    auth.create_user(db, email)
+    code = _send_code(request, db, email, "signup")
+    return _verify_redirect(request, email, "signup", code)
+
+
+def _verify_redirect(request: Request, email: str, purpose: str, code: str):
+    """Redirect to the code entry page. The code itself only travels by email."""
+    return RedirectResponse(f"/verify?email={email}&purpose={purpose}",
+                            status_code=303)
+
+
+@router.get("/verify", response_class=HTMLResponse)
+def verify_page(request: Request, email: str = "", purpose: str = "signup"):
+    from app.main import templates
+    if purpose not in ("signup", "login"):
+        purpose = "signup"
+    return templates.TemplateResponse(
+        request, "verify.html",
+        ctx(request, email=email, purpose=purpose,
+            err=request.query_params.get("err"),
+            page_title=i18n.t("verify.title", lang_of(request))))
+
+
+@router.post("/verify")
+def do_verify(request: Request, response: Response, email: str = Form(...),
+              code: str = Form(...), purpose: str = Form("signup"),
+              db: Session = Depends(get_db)):
+    from app.db.models import User
+    email = email.strip().lower()
+    if purpose not in ("signup", "login"):
+        purpose = "signup"
+    if not auth.verify_code(db, email, purpose, code):
+        return RedirectResponse(
+            f"/verify?email={email}&purpose={purpose}&err=bad", status_code=303)
+    user = db.query(User).filter_by(email=email).first()
+    if not user or not user.is_active:
+        return RedirectResponse("/login?err=1", status_code=303)
+    if not user.email_confirmed:
+        user.email_confirmed = True
+        user.confirm_token = None
     user.last_login_at = dt.datetime.utcnow()
     db.commit()
-    base = str(request.base_url).rstrip("/")
-    lang = lang_of(request)
-    mailer.send_email(
-        email, i18n.t("mail.confirm_subject", lang),
-        i18n.t("mail.confirm_body", lang, link=f"{base}/confirm/{user.confirm_token}"))
     resp = RedirectResponse("/", status_code=303)
     auth.login(resp, email)
     return resp
+
+
+@router.post("/login/code")
+def login_code(request: Request, email: str = Form(...),
+               db: Session = Depends(get_db)):
+    """Passwordless login: email a 6-digit code to an existing account."""
+    from app.db.models import User
+    email = email.strip().lower()
+    user = db.query(User).filter_by(email=email).first()
+    if not user or not user.is_active:
+        return RedirectResponse("/login?err=1", status_code=303)
+    code = _send_code(request, db, email, "login")
+    return _verify_redirect(request, email, "login", code)
+
+
+# ---- Sign in with Google (OAuth, brand Google Cloud app) ----
+GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
+
+
+def _base_url(request: Request) -> str:
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme)
+    return f"{proto}://{request.url.netloc}"
+
+
+def oauth_ready() -> bool:
+    import os
+    return bool(os.environ.get("GOOGLE_CLIENT_ID")
+                and os.environ.get("GOOGLE_CLIENT_SECRET"))
+
+
+@router.get("/auth/google")
+def google_start(request: Request):
+    import os
+    import secrets as _secrets
+    if not oauth_ready():
+        return RedirectResponse("/login?err=oauth", status_code=303)
+    state = _secrets.token_urlsafe(24)
+    redirect_uri = _base_url(request) + "/auth/google/callback"
+    params = (f"?client_id={os.environ['GOOGLE_CLIENT_ID']}"
+              f"&redirect_uri={quote(redirect_uri, safe='')}"
+              f"&response_type=code&scope={quote('openid email profile', safe='')}"
+              f"&state={state}&prompt=select_account")
+    resp = RedirectResponse(GOOGLE_AUTH_URL + params, status_code=303)
+    resp.set_cookie("sa_oauth_state", state, httponly=True, samesite="lax",
+                    max_age=600, secure=(request.url.scheme == "https"))
+    return resp
+
+
+@router.get("/auth/google/callback")
+def google_callback(request: Request, code: str = "", state: str = "",
+                    error: str = "", db: Session = Depends(get_db)):
+    import os
+    import httpx
+    from app.db.models import User
+    if error or not code:
+        return RedirectResponse("/login?err=oauth", status_code=303)
+    if not state or state != request.cookies.get("sa_oauth_state"):
+        return RedirectResponse("/login?err=oauth", status_code=303)
+    redirect_uri = _base_url(request) + "/auth/google/callback"
+    try:
+        tok = httpx.post(GOOGLE_TOKEN_URL, data={
+            "code": code,
+            "client_id": os.environ.get("GOOGLE_CLIENT_ID", ""),
+            "client_secret": os.environ.get("GOOGLE_CLIENT_SECRET", ""),
+            "redirect_uri": redirect_uri,
+            "grant_type": "authorization_code",
+        }, timeout=15).json()
+        info = httpx.get(GOOGLE_USERINFO_URL, headers={
+            "Authorization": f"Bearer {tok.get('access_token', '')}",
+        }, timeout=15).json()
+    except Exception:
+        return RedirectResponse("/login?err=oauth", status_code=303)
+    email = (info.get("email") or "").strip().lower()
+    if not email or info.get("email_verified") is False:
+        return RedirectResponse("/login?err=oauth", status_code=303)
+    user = db.query(User).filter_by(email=email).first()
+    if not user:
+        user = auth.create_user(db, email, confirmed=True)
+    elif not user.is_active:
+        return RedirectResponse("/login?err=1", status_code=303)
+    elif not user.email_confirmed:
+        user.email_confirmed = True
+        user.confirm_token = None
+    user.last_login_at = dt.datetime.utcnow()
+    db.commit()
+    resp = RedirectResponse("/", status_code=303)
+    auth.login(resp, email)
+    resp.delete_cookie("sa_oauth_state")
+    return resp
+
+
+@router.post("/resend-code")
+def resend_code(request: Request, db: Session = Depends(get_db)):
+    user = auth.current_user_obj(request, db)
+    if user and not user.email_confirmed:
+        code = _send_code(request, db, user.email, "signup")
+        return _verify_redirect(request, user.email, "signup", code)
+    return RedirectResponse("/", status_code=303)
 
 
 @router.get("/confirm/{token}")
@@ -418,9 +542,10 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
     html = build_report(project, run, shown, diff, lang=lang,
                         max_pages=limits["crawl_cap"])
     if total > len(shown):
-        banner = ('<div style="max-width:900px;margin:1rem auto;padding:1rem;'
-                  'border:2px solid #7c3aed;border-radius:12px;background:#f5f3ff;'
-                  'font-family:inherit">'
+        banner = ('<div style="max-width:900px;margin:1rem auto;padding:1rem 1.2rem;'
+                  'border:1px solid rgba(192,132,252,.45);border-radius:14px;'
+                  'background:linear-gradient(135deg,rgba(124,58,237,.22),rgba(168,85,247,.12));'
+                  'color:#f3eefe;font-family:inherit">'
                   f"<b>{i18n.t('report.limited.title', lang)}</b> "
                   + i18n.t("report.limited.body", lang,
                            shown=len(shown), total=total)
@@ -507,9 +632,11 @@ def admin_page(request: Request, db: Session = Depends(get_db)):
     counts = dict(db.query(Project.user_id, func.count(Project.id))
                   .group_by(Project.user_id).all())
     rows = [{"user": u, "projects": counts.get(u.id, 0)} for u in users]
-    plan_counts = {k: 0 for k in PLANS}
+    plans = plan_store.all_plans()
+    plan_counts = {p["key"]: 0 for p in plans}
     for u in users:
-        plan_counts[u.plan if u.plan in PLANS else "free"] += 1
+        key = u.plan if u.plan in plan_counts else "free"
+        plan_counts[key] = plan_counts.get(key, 0) + 1
     lang = lang_of(request)
 
     def count_label(n: int) -> str:
@@ -526,8 +653,9 @@ def admin_page(request: Request, db: Session = Depends(get_db)):
     count_labels = {k: count_label(v) for k, v in plan_counts.items()}
     return templates.TemplateResponse(
         request, "admin.html",
-        ctx(request, db, rows=rows, plans=PLANS, plan_counts=plan_counts,
+        ctx(request, db, rows=rows, plans=plans, plan_counts=plan_counts,
             count_labels=count_labels,
+            feature_defs=plan_store.FEATURE_DEFS,
             admin_id=admin.id,
             page_title=i18n.t("admin.title", lang_of(request)),
             saved=request.query_params.get("saved")))
@@ -542,7 +670,8 @@ def admin_set_plan(request: Request, uid: int, plan: str = Form(...),
     if uid == admin.id:
         return RedirectResponse("/admin?saved=self", status_code=303)
     user = db.get(User, uid)
-    if user and plan in PLANS:
+    valid = {p["key"] for p in plan_store.all_plans()}
+    if user and plan in valid:
         user.plan = plan
         db.commit()
     return RedirectResponse("/admin?saved=1", status_code=303)
@@ -558,6 +687,85 @@ def admin_toggle_user(request: Request, uid: int, db: Session = Depends(get_db))
         user.is_active = not user.is_active
         db.commit()
     return RedirectResponse("/admin?saved=1", status_code=303)
+
+
+@router.post("/admin/users/add")
+def admin_add_user(request: Request, email: str = Form(...),
+                   plan: str = Form("free"), db: Session = Depends(get_db)):
+    """Ahmed adds a subscriber by email: a real, confirmed account on the
+    chosen plan; the subscriber signs in with an email code."""
+    redir, admin = require_admin(request, db)
+    if redir:
+        return redir
+    email = email.strip().lower()
+    if "@" not in email or "." not in email.split("@")[-1]:
+        return RedirectResponse("/admin?saved=bad_email", status_code=303)
+    if db.query(User).filter_by(email=email).first():
+        return RedirectResponse("/admin?saved=exists", status_code=303)
+    valid = {p["key"] for p in plan_store.all_plans()}
+    user = auth.create_user(db, email, confirmed=True)
+    user.plan = plan if plan in valid else "free"
+    db.commit()
+    return RedirectResponse("/admin?saved=added", status_code=303)
+
+
+@router.post("/admin/plans/{key}")
+async def admin_save_plan(request: Request, key: str,
+                          db: Session = Depends(get_db)):
+    """Save a plan's identity, pricing structure and feature checklist."""
+    redir, admin = require_admin(request, db)
+    if redir:
+        return redir
+    from app.db.models import Plan as PlanModel
+    plan = db.query(PlanModel).filter_by(key=key).first()
+    if not plan:
+        return RedirectResponse("/admin", status_code=303)
+    form = await request.form()
+    plan.name_ar = (form.get("name_ar") or plan.name_ar).strip()[:100]
+    plan.name_en = (form.get("name_en") or plan.name_en).strip()[:100]
+    try:
+        plan.price_cents = max(0, int(float(form.get("price") or 0) * 100))
+    except (TypeError, ValueError):
+        pass
+    plan.currency = (form.get("currency") or plan.currency or "EGP").strip()[:10]
+    if form.get("period") in ("monthly", "yearly", "one_time"):
+        plan.period = form.get("period")
+    plan.is_active = form.get("is_active") == "1"
+    feats = dict(plan.features or {})
+    for fkey, kind in plan_store.FEATURE_DEFS:
+        if kind == "bool":
+            feats[fkey] = form.get(f"feat_{fkey}") == "1"
+        else:
+            raw = (form.get(f"feat_{fkey}") or "").strip()
+            feats[fkey] = plan_store.coerce_value(kind, raw) if raw else None
+    plan.features = feats
+    db.commit()
+    plan_store.invalidate()
+    return RedirectResponse("/admin?saved=plan", status_code=303)
+
+
+@router.post("/admin/users/{uid}/features")
+async def admin_user_features(request: Request, uid: int,
+                              db: Session = Depends(get_db)):
+    """Per-subscriber service switches on top of their plan. Empty/inherit
+    entries fall back to the plan's checklist."""
+    redir, admin = require_admin(request, db)
+    if redir:
+        return redir
+    user = db.get(User, uid)
+    if not user:
+        return RedirectResponse("/admin", status_code=303)
+    form = await request.form()
+    overrides = {}
+    for fkey, kind in plan_store.FEATURE_DEFS:
+        raw = (form.get(f"feat_{fkey}") or "").strip()
+        if raw == "" or raw == "inherit":
+            continue
+        overrides[fkey] = plan_store.coerce_value(kind, raw)
+    user.feature_overrides = overrides
+    db.commit()
+    plan_store.invalidate()
+    return RedirectResponse("/admin?saved=features", status_code=303)
 
 
 @router.post("/admin/users/{uid}/delete")

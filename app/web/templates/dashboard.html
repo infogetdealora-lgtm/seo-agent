@@ -1,16 +1,18 @@
 {% extends "base.html" %}
 {% block content %}
-<h1><bdi>{{ project.name }}</bdi> — {{ t('dash.title') }}</h1>
-<p class="muted"><bdi>{{ project.base_url }}</bdi></p>
+<div class="page-head">
+  <h1><bdi>{{ project.name }}</bdi> — {{ t('dash.title') }}</h1>
+  <p class="sub"><bdi>{{ project.base_url }}</bdi></p>
+</div>
 
 {% if not connection or connection.status != 'active' %}
 <div class="card">
   <p>{{ t('dash.not_connected') }}</p>
-  <a class="btn" href="/projects/{{ project.id }}/connections">{{ t('dash.connect') }}</a>
+  <a class="btn primary" href="/projects/{{ project.id }}/connections">{{ t('dash.connect') }}</a>
 </div>
 {% else %}
 <form method="post" action="/projects/{{ project.id }}/gsc/sync" style="display:inline">
-  <button type="submit">{{ t('dash.sync_now') }}</button>
+  <button type="submit" class="primary">{{ t('dash.sync_now') }}</button>
 </form>
 
 {% if health %}
@@ -18,12 +20,12 @@
   <div class="score">{{ health.total }}<span>/100</span></div>
   <div class="muted">{{ t('dash.health') }}</div>
   <div class="health-parts">
-    <span title="{{ t('dash.health.visibility.explain') }}">{{ t('dash.health.visibility') }}: {{ health.visibility }}</span>
-    <span title="{{ t('dash.health.ctr.explain') }}">{{ t('dash.health.ctr') }}: {{ health.ctr_health }}</span>
-    <span title="{{ t('dash.health.trend.explain') }}">{{ t('dash.health.trend') }}: {{ health.trend }}</span>
+    <span class="part" title="{{ t('dash.health.visibility.explain') }}">{{ t('dash.health.visibility') }}: <b>{{ health.visibility }}</b></span>
+    <span class="part" title="{{ t('dash.health.ctr.explain') }}">{{ t('dash.health.ctr') }}: <b>{{ health.ctr_health }}</b></span>
+    <span class="part" title="{{ t('dash.health.trend.explain') }}">{{ t('dash.health.trend') }}: <b>{{ health.trend }}</b></span>
   </div>
   <p class="muted">{{ t('dash.health.visibility.explain') }} · {{ t('dash.health.ctr.explain') }} · {{ t('dash.health.trend.explain') }}</p>
-  <p class="muted">{{ t('dash.health.note') }}</p>
+  <p class="hint">{{ t('dash.health.note') }}</p>
 </div>
 
 <h2>{{ t('dash.trends') }}</h2>
@@ -31,25 +33,27 @@
 {% set maxv = (series | map(attribute='impressions') | max) or 1 %}
 {% set maxc = (series | map(attribute='clicks') | max) or 1 %}
 {% set n = series|length %}
+<div class="card chart-card">
 <svg class="chart" viewBox="0 0 600 140" preserveAspectRatio="none" role="img" style="overflow:visible">
-  <line x1="0" y1="10" x2="600" y2="10" stroke="#ddd" stroke-width="0.5" stroke-dasharray="3 3" />
-  <line x1="0" y1="60" x2="600" y2="60" stroke="#ddd" stroke-width="0.5" stroke-dasharray="3 3" />
-  <line x1="0" y1="110" x2="600" y2="110" stroke="#999" stroke-width="0.75" />
-  <text x="2" y="9" font-size="9" fill="#666">{{ t('dash.chart.max') }}: {{ maxv }}</text>
-  <text x="2" y="59" font-size="9" fill="#666">{{ (maxv / 2) | round | int }}</text>
-  <text x="2" y="120" font-size="9" fill="#666">0</text>
-  <polyline fill="none" stroke="#2563eb" stroke-width="2"
+  <line x1="0" y1="10" x2="600" y2="10" stroke="rgba(255,255,255,.14)" stroke-width="0.5" stroke-dasharray="3 3" />
+  <line x1="0" y1="60" x2="600" y2="60" stroke="rgba(255,255,255,.14)" stroke-width="0.5" stroke-dasharray="3 3" />
+  <line x1="0" y1="110" x2="600" y2="110" stroke="rgba(255,255,255,.3)" stroke-width="0.75" />
+  <text x="2" y="9" font-size="9" fill="#c9b8e8">{{ t('dash.chart.max') }}: {{ maxv }}</text>
+  <text x="2" y="59" font-size="9" fill="#c9b8e8">{{ (maxv / 2) | round | int }}</text>
+  <text x="2" y="120" font-size="9" fill="#c9b8e8">0</text>
+  <polyline fill="none" stroke="#a855f7" stroke-width="2"
     points="{% for d in series %}{{ (loop.index0 * 600 / (n-1 if n>1 else 1)) | round(1) }},{{ 110 - (100 * d.impressions / maxv) | round(1) }}{% if not loop.last %} {% endif %}{% endfor %}" />
-  <polyline fill="none" stroke="#16a34a" stroke-width="2"
+  <polyline fill="none" stroke="#34d399" stroke-width="2"
     points="{% for d in series %}{{ (loop.index0 * 600 / (n-1 if n>1 else 1)) | round(1) }},{{ 110 - (100 * d.clicks / maxc) | round(1) }}{% if not loop.last %} {% endif %}{% endfor %}" />
-  <text x="0" y="136" font-size="9" fill="#666">{{ series[0].date }}</text>
-  <text x="600" y="136" font-size="9" fill="#666" text-anchor="end">{{ series[-1].date }}</text>
+  <text x="0" y="136" font-size="9" fill="#c9b8e8">{{ series[0].date }}</text>
+  <text x="600" y="136" font-size="9" fill="#c9b8e8" text-anchor="end">{{ series[-1].date }}</text>
 </svg>
-<p class="muted"><span style="color:#2563eb">—</span> {{ t('dash.impressions') }} ({{ t('dash.chart.max') }}: {{ maxv }}) ·
-   <span style="color:#16a34a">—</span> {{ t('dash.clicks') }} ({{ t('dash.chart.max') }}: {{ maxc }}) ·
+<p class="muted"><span style="color:#a855f7">—</span> {{ t('dash.impressions') }} ({{ t('dash.chart.max') }}: {{ maxv }}) ·
+   <span style="color:#34d399">—</span> {{ t('dash.clicks') }} ({{ t('dash.chart.max') }}: {{ maxc }}) ·
    {% if rtl %}{{ series[0].date }} ← {{ series[-1].date }}{% else %}{{ series[0].date }} → {{ series[-1].date }}{% endif %}</p>
+</div>
 {% else %}
-<p class="muted">{{ t('dash.no_data') }}</p>
+<div class="card"><p class="muted">{{ t('dash.no_data') }}</p></div>
 {% endif %}
 
 {% if locked_tasks %}
@@ -64,17 +68,21 @@
 {% if top_queries %}
 <p class="muted">{{ t('dash.lowdata.note') }}</p>
 <h3>{{ t('dash.lowdata.title') }}</h3>
+<div class="table-wrap">
 <table>
   <tr><th>{{ t('dash.col.query') }}</th><th>{{ t('dash.col.impressions') }}</th>
       <th>{{ t('dash.col.clicks') }}</th><th>{{ t('dash.col.position') }}</th></tr>
   {% for q in top_queries %}
-  <tr><td><bdi>{{ q.query }}</bdi></td><td>{{ q.impressions }}</td>
-      <td>{{ q.clicks }}</td><td>{{ q.pos | round(1) }}</td></tr>
+  <tr><td data-label="{{ t('dash.col.query') }}"><bdi>{{ q.query }}</bdi></td>
+      <td data-label="{{ t('dash.col.impressions') }}">{{ q.impressions }}</td>
+      <td data-label="{{ t('dash.col.clicks') }}">{{ q.clicks }}</td>
+      <td data-label="{{ t('dash.col.position') }}">{{ q.pos | round(1) }}</td></tr>
   {% endfor %}
 </table>
+</div>
 {% if is_free %}<p class="hint">{{ t('upgrade.queries') }}</p>{% endif %}
 {% else %}
-<p>{{ t('dash.no_tasks') }} — {{ t('dash.sync_hint') }}</p>
+<div class="card"><p>{{ t('dash.no_tasks') }} — {{ t('dash.sync_hint') }}</p></div>
 {% endif %}
 {% endif %}
 {% for task in tasks %}
@@ -84,19 +92,19 @@
   <p>{{ meta.get('reason_' + lang) }}</p>
   <p class="muted">{{ t('dash.effect') }}: {{ meta.get('effect_' + lang) }}</p>
   <details>
-    <summary>{{ t('dash.evidence') }}</summary>
+    <summary class="muted">{{ t('dash.evidence') }}</summary>
     <pre>{{ meta.get('evidence') | tojson(indent=2) }}</pre>
   </details>
   {% if task.status != 'done' %}
   <form method="post" action="/projects/{{ project.id }}/tasks/{{ task.id }}/done">
-    <button type="submit" class="btn secondary">{{ t('dash.mark_done') }}</button>
+    <button type="submit">{{ t('dash.mark_done') }}</button>
   </form>
-  {% else %}<p>✅</p>{% endif %}
+  {% else %}<p class="ok">✅</p>{% endif %}
 </div>
 {% endfor %}
 {% endif %}
 {% else %}
-<p class="muted">{{ t('dash.no_data') }} — {{ t('dash.sync_hint') }}</p>
+<div class="card"><p class="muted">{{ t('dash.no_data') }} — {{ t('dash.sync_hint') }}</p></div>
 {% endif %}
 {% endif %}
 {% endblock %}

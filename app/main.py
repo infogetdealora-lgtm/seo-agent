@@ -21,7 +21,8 @@ def _migrate_accounts():
             conn.execute(text("ALTER TABLE projects ADD COLUMN user_id INTEGER"))
     ucols = [c["name"] for c in insp.get_columns("users")]
     adds = [("email_confirmed", "BOOLEAN"), ("confirm_token", "VARCHAR(80)"),
-            ("reset_token", "VARCHAR(80)"), ("reset_expires", "TIMESTAMP")]
+            ("reset_token", "VARCHAR(80)"), ("reset_expires", "TIMESTAMP"),
+            ("feature_overrides", "JSON")]
     with engine.begin() as conn:
         for name, typ in adds:
             if name not in ucols:
@@ -30,6 +31,8 @@ def _migrate_accounts():
     session = SessionLocal()
     try:
         auth.seed_admin(session)
+        from app.core import plans as plan_store
+        plan_store.ensure_plans(session)
     finally:
         session.close()
 

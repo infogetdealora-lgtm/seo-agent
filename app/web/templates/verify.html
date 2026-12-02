@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="brand-big"><span class="dot">✉️</span>
+    <h1 style="margin:0">{{ t('verify.title') }}</h1>
+  </div>
+  <p class="muted" style="text-align:center">{{ t('verify.sent_to') }} <bdi><b>{{ email }}</b></bdi></p>
+  {% if err == 'bad' %}<p class="notice-err">{{ t('verify.error') }}</p>{% endif %}
+  <form method="post" action="/verify" class="card">
+    <input type="hidden" name="email" value="{{ email }}">
+    <input type="hidden" name="purpose" value="{{ purpose }}">
+    <label>{{ t('verify.code') }}
+      <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+             autocomplete="one-time-code" required dir="ltr"
+             style="text-align:center;font-size:1.4rem;letter-spacing:.4em">
+    </label>
+    <p class="hint">{{ t('verify.hint') }}</p>
+    <button type="submit" class="primary" style="width:100%">{{ t('verify.submit') }}</button>
+  </form>
+  <p class="auth-links muted"><a href="/signup">{{ t('verify.restart') }}</a></p>
+</div>
+{% endblock %}

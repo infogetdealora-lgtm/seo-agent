@@ -218,30 +218,29 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
   <h2><span class="ar">الخطط</span><span class="en">Plans</span></h2>
   <p class="sub"><span class="ar">ابدأ مجانًا بتحليل تجريبي، ورقِّ حسابك عندما تحتاج الصورة الكاملة.</span><span class="en">Start free with a sample analysis, upgrade when you need the full picture.</span></p>
   <div class="plan-cards">
-    <div class="plan-card">
-      <h3><span class="ar">مجانية</span><span class="en">Free</span></h3>
+    {% for p in plans %}
+    <div class="plan-card{% if p['order'] == 1 %} hl{% endif %}">
+      <h3>{{ p['name_ar'] if lang == 'ar' else p['name_en'] }}</h3>
+      <p style="margin:.1rem 0 .6rem;font-size:1.05rem;font-weight:700">
+        {% if p['price_cents'] %}{{ (p['price_cents'] / 100) | round(2) }} {{ p['currency'] }}
+          <span style="font-weight:400;font-size:.85rem;color:var(--mut)">/ {{ t('period.' + p['period']) }}</span>
+        {% else %}{{ t('plan.price_free') }}{% endif %}
+      </p>
       <ul>
-        <li><span class="ar">تحليل تجريبي حتى 25 صفحة</span><span class="en">Sample crawl up to 25 pages</span></li>
-        <li><span class="ar">قائمة فحص مختصرة بأهم الملاحظات</span><span class="en">Short checklist of top issues</span></li>
-        <li><span class="ar">أهم 5 كلمات بحث</span><span class="en">Top 5 search queries</span></li>
+        {% for fkey, kind in feature_defs %}
+          {% set fv = p['features'].get(fkey) %}
+        <li>
+          {% if kind == 'bool' %}
+            {% if fv %}✅{% else %}<span style="opacity:.45">✖️</span>{% endif %}
+            <span {% if not fv %}style="opacity:.55"{% endif %}>{{ t('feat.' + fkey) }}</span>
+          {% else %}
+            <bdi>{{ fv if fv is not none else '∞' }}</bdi> {{ t('feat.' + fkey) }}
+          {% endif %}
+        </li>
+        {% endfor %}
       </ul>
     </div>
-    <div class="plan-card hl">
-      <h3><span class="ar">احترافية</span><span class="en">Pro</span></h3>
-      <ul>
-        <li><span class="ar">فحص كامل حتى 500 صفحة</span><span class="en">Full crawl up to 500 pages</span></li>
-        <li><span class="ar">خطة العمل الأسبوعية كاملة</span><span class="en">Full weekly action plan</span></li>
-        <li><span class="ar">تقارير PDF وتصدير</span><span class="en">PDF reports and export</span></li>
-      </ul>
-    </div>
-    <div class="plan-card">
-      <h3><span class="ar">أعمال</span><span class="en">Business</span></h3>
-      <ul>
-        <li><span class="ar">فحص حتى 1000 صفحة ومشاريع أكثر</span><span class="en">Up to 1000 pages and more projects</span></li>
-        <li><span class="ar">تقرير كامل بلا حدود</span><span class="en">Unlimited full report</span></li>
-        <li><span class="ar">أولوية في المزامنة</span><span class="en">Sync priority</span></li>
-      </ul>
-    </div>
+    {% endfor %}
   </div>
   <p class="sub"><span class="ar">الأسعار وتفعيل الاشتراك يُعلنان قريبًا.</span><span class="en">Pricing and checkout are announced soon.</span></p>
 </section>

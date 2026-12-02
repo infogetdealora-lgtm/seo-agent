@@ -5,38 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ 'تقرير الفحص التقني' if rtl else 'Technical Audit Report' }} — {{ project.name }}</title>
 <style>
-  body { font-family: "Noto Sans Arabic", "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
-         margin: 2rem auto; max-width: 900px; padding: 0 1rem; color: #1a1a2e;
-         line-height: 1.8; }
-  header { border-bottom: 3px solid #4361ee; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  :root {
+    --p2: #7c3aed; --p3: #a855f7; --p4: #c084fc; --p5: #e9d5ff;
+    --bg: #150826; --bg2: #1e0b36;
+    --glass: rgba(255,255,255,.07); --glass2: rgba(255,255,255,.10);
+    --stroke: rgba(255,255,255,.16); --stroke-soft: rgba(255,255,255,.09);
+    --txt: #f3eefe; --mut: #c9b8e8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Noto Sans Arabic", "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+    margin: 0; color: var(--txt); line-height: 1.8;
+    background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(168,85,247,.35), transparent 60%),
+      radial-gradient(900px 500px at -10% 30%, rgba(124,58,237,.30), transparent 60%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 1rem 3rem; }
+  .brandbar {
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: rgba(21,8,38,.55); border-bottom: 1px solid var(--stroke);
+    padding: .7rem 0; margin-bottom: 1.6rem;
+  }
+  .brandbar .wrap { padding-bottom: 0; display: flex; align-items: center; gap: 10px; }
+  .brandbar .dot {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--p2), var(--p3));
+    display: inline-flex; align-items: center; justify-content: center; font-size: .95rem;
+  }
+  .brandbar b { font-size: 1.05rem; }
+  header.rp { border-bottom: 2px solid var(--p2); padding-bottom: 1rem; margin-bottom: 1.4rem; }
   h1 { font-size: 1.6rem; margin: 0 0 .3rem; }
-  .meta { color: #666; font-size: .9rem; }
-  .score { display: flex; gap: 2rem; align-items: center; background: #f4f6ff;
-           border-radius: 12px; padding: 1rem 1.5rem; margin: 1rem 0; }
-  .score .num { font-size: 2.6rem; font-weight: 700; color: #4361ee; }
+  h1 .grad { background: linear-gradient(90deg, var(--p4), var(--p3));
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .meta { color: var(--mut); font-size: .9rem; }
+  .score {
+    display: flex; gap: 2rem; align-items: center;
+    background: var(--glass); border: 1px solid var(--stroke); border-radius: 18px;
+    padding: 1.1rem 1.5rem; margin: 1rem 0;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .score .num {
+    font-size: 2.8rem; font-weight: 800;
+    background: linear-gradient(90deg, var(--p4), var(--p3));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .score .num small { font-size: 1rem; -webkit-text-fill-color: var(--mut); }
   .badges span { display: inline-block; padding: .2rem .8rem; border-radius: 999px;
                  margin-inline-end: .4rem; font-size: .85rem; color: #fff; }
-  .sev-critical { background: #d00000; } .sev-high { background: #e85d04; }
-  .sev-medium { background: #f4a261; color: #333 !important; }
-  .sev-low { background: #90be6d; color: #333 !important; } .sev-info { background: #6c757d; }
-  section.issue { border: 1px solid #e2e2e2; border-radius: 10px; padding: 1rem 1.2rem;
-                  margin: .8rem 0; break-inside: avoid; }
+  .sev-critical { background: #e11d48; } .sev-high { background: #ea580c; }
+  .sev-medium { background: #d97706; } .sev-low { background: #65a30d; }
+  .sev-info { background: #7c3aed; }
+  section.issue {
+    background: var(--glass); border: 1px solid var(--stroke); border-radius: 16px;
+    padding: 1rem 1.2rem; margin: .9rem 0; break-inside: avoid;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
   section.issue h3 { margin: 0 0 .3rem; font-size: 1.1rem; }
   .tag { font-size: .75rem; padding: .1rem .6rem; border-radius: 999px; color: #fff;
          vertical-align: middle; }
-  .pages { font-size: .85rem; color: #444; max-height: 160px; overflow: auto; }
+  .pages { font-size: .85rem; color: var(--mut); max-height: 160px; overflow: auto; }
   .pages li { word-break: break-all; }
   .pages.notes li { word-break: normal; overflow-wrap: break-word; }
-  .fix { background: #eef7ee; border-inline-start: 4px solid #43aa8b; padding: .5rem 1rem;
-         border-radius: 6px; }
+  .fix {
+    background: rgba(52,211,153,.12); border-inline-start: 4px solid #34d399;
+    padding: .5rem 1rem; border-radius: 8px;
+  }
   .diff { font-size: .9rem; margin: .5rem 0; }
-  footer { margin-top: 2rem; font-size: .8rem; color: #888; border-top: 1px solid #ddd;
-           padding-top: 1rem; }
+  footer { margin-top: 2rem; font-size: .8rem; color: var(--mut);
+           border-top: 1px solid var(--stroke-soft); padding-top: 1rem; }
+
+  /* Print / PDF: light, ink-friendly theme */
+  @media print {
+    body { background: #fff !important; color: #1a1a2e; }
+    .brandbar { position: static; background: #fff; border-bottom: 2px solid #7c3aed;
+      backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .brandbar .dot { box-shadow: none; }
+    h1 .grad, .score .num { background: none; color: #7c3aed;
+      -webkit-text-fill-color: #7c3aed; }
+    .meta, .pages, footer { color: #555; }
+    .score, section.issue {
+      background: #f6f4fc; border: 1px solid #ddd6f3;
+      backdrop-filter: none; -webkit-backdrop-filter: none;
+    }
+    .fix { background: #eef7ee; }
+    .score .num small { -webkit-text-fill-color: #555; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>{{ 'تقرير الفحص التقني' if rtl else 'Technical Audit Report' }}</h1>
+<div class="brandbar"><div class="wrap">
+  <span class="dot">🔍</span> <b>SEO Agent</b>
+</div></div>
+<div class="wrap">
+<header class="rp">
+  <h1><span class="grad">{{ 'تقرير الفحص التقني' if rtl else 'Technical Audit Report' }}</span></h1>
   <div class="meta">
     <bdi>{{ project.name }}</bdi> — <bdi>{{ project.base_url }}</bdi><br>
     {{ 'تاريخ الفحص' if rtl else 'Crawl date' }}: {{ crawl_at }}<br>
@@ -47,7 +112,7 @@
 </header>
 
 <div class="score">
-  <div class="num">{{ score }}<small style="font-size:1rem">/100</small></div>
+  <div class="num">{{ score }}<small>/100</small></div>
   <div>
     <div><b>{{ 'الصحة التقنية' if rtl else 'Technical health' }}</b></div>
     <div class="meta">{{ 'درجة من 100 تقيس المشاكل التقنية المكتشفة في فحص الصفحات فقط. تختلف عن «صحة البحث» في لوحة المتابعة التي تقيس بيانات Google (الظهور والضغط والاتجاه).' if rtl else 'A score out of 100 measuring technical issues found by the page crawl only. It differs from the dashboard\'s Search health, which measures Google data (visibility, CTR, trend).' }}</div>
@@ -98,5 +163,6 @@
 <footer>
   {{ 'ملاحظة: هذا التقرير يصف مشاكل تقنية فقط ولا يعد بترتيب معين في نتائج البحث.' if rtl else 'Note: this report describes technical issues only and does not promise any search ranking.' }}
 </footer>
+</div>
 </body>
 </html>

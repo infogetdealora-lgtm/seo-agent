@@ -26,6 +26,37 @@ class User(Base):
     confirm_token = Column(String(80))
     reset_token = Column(String(80))
     reset_expires = Column(DateTime)
+    # Per-subscriber service overrides on top of their plan: {feature: value}.
+    feature_overrides = Column(JSON, default=dict)
+
+
+class EmailCode(Base):
+    """One-time 6-digit email verification codes (passwordless signup/login).
+    Codes are stored HMAC-hashed, expire quickly, and allow few attempts."""
+    __tablename__ = "email_codes"
+    id = Column(Integer, primary_key=True)
+    email = Column(String(320), nullable=False, index=True)
+    code_hash = Column(String(128), nullable=False)
+    purpose = Column(String(20), default="signup")  # signup|login
+    expires_at = Column(DateTime, nullable=False)
+    attempts = Column(Integer, default=0)
+    created_at = Column(DateTime, default=utcnow)
+
+
+class Plan(Base):
+    """Subscription plan, managed from the admin dashboard. Structure only:
+    price/period describe the offer; no billing is wired yet."""
+    __tablename__ = "plans"
+    id = Column(Integer, primary_key=True)
+    key = Column(String(20), unique=True, nullable=False)  # free|pro|business|...
+    name_ar = Column(String(100), nullable=False)
+    name_en = Column(String(100), nullable=False)
+    price_cents = Column(Integer, default=0)
+    currency = Column(String(10), default="EGP")
+    period = Column(String(20), default="monthly")  # monthly|yearly|one_time
+    order = Column(Integer, default=0)
+    is_active = Column(Boolean, default=True)
+    features = Column(JSON, default=dict)  # see app.core.plans.FEATURE_DEFS
 
 
 class Project(Base):

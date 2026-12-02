@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>{{ t('connect.pick') }}</h1>
-<p class="muted"><bdi>{{ project.name }}</bdi></p>
+<div class="page-head">
+  <h1>{{ t('connect.pick') }}</h1>
+  <p class="sub"><bdi>{{ project.name }}</bdi></p>
+</div>
 <form method="post" action="/projects/{{ project.id }}/connect/google/property">
   {% for s in sites %}
-  <label class="card" style="display:block">
+  <label class="card" style="display:block;cursor:pointer">
     <input type="radio" name="site" value="{{ s }}" required> <bdi>{{ s }}</bdi>
   </label>
   {% endfor %}
-  <button type="submit">{{ t('connect.save') }}</button>
+  <button type="submit" class="primary">{{ t('connect.save') }}</button>
 </form>
 {% endblock %}

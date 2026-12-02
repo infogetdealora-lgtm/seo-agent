@@ -72,15 +72,63 @@ def check_credentials(db: Session, email: str, password: str) -> User | None:
     return user
 
 
-def create_user(db: Session, email: str, password: str,
-                is_admin: bool = False) -> User:
-    user = User(email=email.strip().lower(), password_hash=hash_password(password),
-                is_admin=is_admin, email_confirmed=is_admin,
-                confirm_token=None if is_admin else secrets.token_urlsafe(24))
+def create_user(db: Session, email: str, password: str | None = None,
+                is_admin: bool = False, confirmed: bool = False) -> User:
+    """Create an account. Passwordless users get an unusable hash and sign in
+    with email codes instead."""
+    pw_hash = hash_password(password) if password else "!" + secrets.token_hex(16)
+    user = User(email=email.strip().lower(), password_hash=pw_hash,
+                is_admin=is_admin, email_confirmed=is_admin or confirmed,
+                confirm_token=None if (is_admin or confirmed) else secrets.token_urlsafe(24))
     db.add(user)
     db.commit()
     db.refresh(user)
     return user
+
+
+# ---- one-time email codes (passwordless signup/login) ----
+import datetime as _dt
+import hashlib as _hashlib
+from app.db.models import EmailCode
+
+_CODE_TTL_MINUTES = 10
+_CODE_MAX_ATTEMPTS = 5
+
+
+def _hash_code(email: str, code: str) -> str:
+    key = get_settings().secret_key.encode()
+    return hmac.new(key, f"{email}|{code}".encode(), _hashlib.sha256).hexdigest()
+
+
+def issue_code(db: Session, email: str, purpose: str) -> str:
+    """Invalidate previous codes for this email+purpose and issue a new one."""
+    email = email.strip().lower()
+    db.query(EmailCode).filter_by(email=email, purpose=purpose).delete()
+    code = f"{secrets.randbelow(1000000):06d}"
+    db.add(EmailCode(email=email, code_hash=_hash_code(email, code),
+                     purpose=purpose,
+                     expires_at=_dt.datetime.utcnow()
+                     + _dt.timedelta(minutes=_CODE_TTL_MINUTES)))
+    db.commit()
+    return code
+
+
+def verify_code(db: Session, email: str, purpose: str, code: str) -> bool:
+    """True when the code matches a live entry; burns attempts on failure."""
+    email = email.strip().lower()
+    row = (db.query(EmailCode).filter_by(email=email, purpose=purpose)
+           .order_by(EmailCode.id.desc()).first())
+    if not row or row.expires_at < _dt.datetime.utcnow():
+        return False
+    if row.attempts >= _CODE_MAX_ATTEMPTS:
+        return False
+    if hmac.compare_digest(row.code_hash, _hash_code(email, code.strip())):
+        db.delete(row)
+        db.commit()
+        return True
+    row.attempts += 1
+    db.commit()
+    return False
 
 
 def seed_admin(db: Session) -> User:
