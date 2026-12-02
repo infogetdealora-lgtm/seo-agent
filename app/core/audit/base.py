@@ -19,7 +19,13 @@ class Check:
 
     def issues(self, ctx) -> list[dict]:
         # a shared run() may emit several check ids; keep only this check's
-        return [i for i in self.run(ctx) if i.get("check_id", self.check_id) == self.check_id]
+        # run() is memoised per ctx: a run() shared by several check ids (e.g. the
+        # link probe pass) must execute once per crawl, not once per registered id
+        cache = ctx.__dict__.setdefault("_run_cache", {})
+        key = id(self.run)
+        if key not in cache:
+            cache[key] = list(self.run(ctx))
+        return [i for i in cache[key] if i.get("check_id", self.check_id) == self.check_id]
 
 
 def register(check: Check):
