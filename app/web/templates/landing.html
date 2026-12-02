@@ -2,6 +2,7 @@
 <html lang="{{ lang }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
 <head>
 <meta charset="utf-8">
+<link rel="canonical" href="https://seo-agent-yq46.onrender.com/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if lang == 'ar' %}ظهور — مساعد السيو الذكي لموقعك{% else %}Zuhoor — Your site's smart SEO assistant{% endif %}</title>
 <meta name="description" content="{% if lang == 'ar' %}ظهور يربط موقعك ويسحب بيانات البحث الفعلية ويفحص كل صفحة، ويقدم مهام أسبوعية واضحة مرتبة بالأولوية والتأثير المتوقع.{% else %}Zuhoor connects your site, pulls real search data, audits every page, and gives you clear weekly tasks ranked by priority and expected impact.{% endif %}">
@@ -28,7 +29,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
-  font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+  font-family:var(--font-body,'IBM Plex Sans Arabic',system-ui,sans-serif);
   background:radial-gradient(1100px 600px at 85% -10%,rgba(168,85,247,.35),transparent 60%),
              radial-gradient(900px 500px at -10% 30%,rgba(124,58,237,.30),transparent 60%),
              radial-gradient(700px 500px at 50% 110%,rgba(109,40,217,.25),transparent 60%),
@@ -61,7 +62,7 @@ header{position:sticky;top:10px;z-index:50}
 /* hero */
 .hero{padding:88px 0 60px;text-align:center}
 .badge{display:inline-block;padding:6px 16px;border-radius:999px;background:var(--glass);
-  border:1px solid var(--stroke);color:var(--p5);font-size:.85rem;backdrop-filter:blur(8px);margin-bottom:22px}
+  border:1px solid var(--p3);color:var(--txt);font-size:.85rem;backdrop-filter:blur(8px);margin-bottom:22px}
 h1{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.25;font-weight:800;margin-bottom:18px}
 .grad{background:linear-gradient(90deg,var(--p4),var(--p3),var(--p4));-webkit-background-clip:text;
   background-clip:text;color:transparent}
@@ -139,6 +140,10 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 .plan-card h3{margin:.2rem 0 .6rem;color:#c4b5fd}
 .plan-card ul{margin:0;padding-inline-start:1.1rem;line-height:1.9;font-size:.95rem}
 </style>
+<link rel="preload" href="/static/fonts/plex-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/plex-arabic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/fonts.css">
+<link rel="stylesheet" href="/static/landing-sections.css">
 </head>
 <body>
 <header>
@@ -170,22 +175,7 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
   </div>
 </section>
 
-<section id="why" class="wrap">
-  <h2><span class="ar">الأدوات العالمية تعطيك أرقامًا. ظهور يعطيك خطة</span><span class="en">Global tools give you numbers. Zuhoor gives you a plan</span></h2>
-  <p class="sub"><span class="ar">معظم أدوات السيو بُنيت للمحترفين وللإنجليزية أولًا. نحن بنينا ظهور لصاحب الموقع العربي منذ اليوم الأول.</span>
-     <span class="en">Most SEO tools are built for experts and for English first. We built Zuhoor for the Arabic site owner from day one.</span></p>
-  <div class="grid">
-    <div class="card"><div class="ic">🧩</div><h3><span class="ar">بيانات متفرقة بلا معنى</span><span class="en">Scattered data, no meaning</span></h3>
-      <p><span class="ar">رسوم وجداول كثيرة، ولا إجابة عن السؤال الحقيقي: ما الذي أفعله هذا الأسبوع؟ ظهور يحوّل بياناتك إلى مهام مرتبة بالأولوية والأثر.</span>
-         <span class="en">Charts and tables everywhere, but no answer to the real question: what do I do this week? Zuhoor turns your data into tasks ranked by priority and impact.</span></p></div>
-    <div class="card"><div class="ic">🌍</div><h3><span class="ar">مبنية للإنجليزية أولًا</span><span class="en">Built for English first</span></h3>
-      <p><span class="ar">الواجهات والتوصيات بالإنجليزية، ودعم العربية إضافة لاحقة. ظهور عربي أولًا: واجهة RTL كاملة وتوصيات بلغة واضحة، مع إنجليزية كاملة أيضًا.</span>
-         <span class="en">Interfaces and recommendations in English, with Arabic as an afterthought. Zuhoor is Arabic-first: a full RTL interface and clear recommendations, with full English too.</span></p></div>
-    <div class="card"><div class="ic">🛒</div><h3><span class="ar">لا تعرف منصاتنا</span><span class="en">They don't know our platforms</span></h3>
-      <p><span class="ar">سلة وزد جزء أساسي من التجارة العربية، والأدوات العالمية لا تعرفهما. ظهور يكتشف منصتك تلقائيًا ويعطيك خطوات إصلاح مخصصة لها.</span>
-         <span class="en">Salla and Zid power Arabic e-commerce, and global tools don't know them. Zuhoor auto-detects your platform and gives you fix steps written for it.</span></p></div>
-  </div>
-</section>
+{% include "partials/landing_problem.html" %}
 
 <section id="scan" class="wrap" style="padding-top:0">
   <div class="card" style="max-width:760px;margin:0 auto;text-align:center;padding:34px 26px">
@@ -292,57 +282,17 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 </section>
 
 
-<section id="personas" class="wrap">
-  <h2><span class="ar">صُمم لطريقة عملك أنت</span><span class="en">Designed for the way you work</span></h2>
-  <p class="sub"><span class="ar">نفس المنصة، ثلاث طرق استخدام مختلفة.</span><span class="en">One platform, three different ways to use it.</span></p>
-  <div class="grid">
-    <div class="card persona"><div class="ic">🛍️</div><h3><span class="ar">صاحب متجر إلكتروني</span><span class="en">Online store owner</span></h3>
-      <p><span class="ar">يعمل مع <b>سلة وزد وشوبيفاي وووردبريس</b> باكتشاف تلقائي للمنصة، خطوات إصلاح مكتوبة لمنصتك بالضبط، ودرجة صحة واحدة تفهمها بلا مصطلحات.</span>
-         <span class="en">Works with <b>Salla, Zid, Shopify and WordPress</b> with auto-detection, fix steps written for your exact platform, and one health score you understand without jargon.</span></p></div>
-    <div class="card persona"><div class="ic">✍️</div><h3><span class="ar">صانع محتوى أو مدونة</span><span class="en">Content creator or blog</span></h3>
-      <p><span class="ar">يكشف العناوين والأوصاف الناقصة والمحتوى المكرر، ويسحب <b>كلماتك الفعلية من Google Search Console</b> لتعرف أي صفحة تستحق التحسين أولًا.</span>
-         <span class="en">Finds missing titles and descriptions and duplicate content, and pulls <b>your real queries from Google Search Console</b> so you know which page to improve first.</span></p></div>
-    <div class="card persona"><div class="ic">📈</div><h3><span class="ar">وكالة أو مستشار</span><span class="en">Agency or consultant</span></h3>
-      <p><span class="ar">أدر حتى <b>50 مشروعًا</b> من حساب واحد، وصدّر <b>تقارير PDF</b> جاهزة لعملائك بالعربية أو الإنجليزية، مع متابعة أسبوعية لكل موقع.</span>
-         <span class="en">Manage up to <b>50 projects</b> from one account, export client-ready <b>PDF reports</b> in Arabic or English, with weekly tracking for every site.</span></p></div>
-  </div>
-</section>
+{% include "partials/landing_personas.html" %}
 
-<section id="compare" class="wrap">
-  <h2><span class="ar">ظهور مقابل الأدوات العالمية</span><span class="en">Zuhoor vs. global tools</span></h2>
-  <p class="sub"><span class="ar">ما تحتاجه فعلًا لموقع عربي، بدون اشتراكات تبدأ من مئة دولار.</span><span class="en">What an Arabic site actually needs, without subscriptions starting at a hundred dollars.</span></p>
-  <div style="overflow-x:auto">
-  <table class="cmp">
-    <thead><tr><th><span class="ar">الميزة</span><span class="en">Feature</span></th><th class="us"><span class="ar">ظهور</span><span class="en">Zuhoor</span></th><th>Ahrefs</th><th>SEMrush</th><th>Ubersuggest</th></tr></thead>
-    <tbody>
-      <tr><td><span class="ar">واجهة عربية RTL كاملة</span><span class="en">Full Arabic RTL interface</span></td><td class="us yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
-      <tr><td><span class="ar">مهام أسبوعية مرتبة بالأولوية والأثر</span><span class="en">Weekly tasks ranked by priority and impact</span></td><td class="us yes">✓</td><td class="part"><span class="ar">تحليل فقط</span><span class="en">analysis only</span></td><td class="part"><span class="ar">تحليل فقط</span><span class="en">analysis only</span></td><td class="part"><span class="ar">تحليل فقط</span><span class="en">analysis only</span></td></tr>
-      <tr><td><span class="ar">خطوات إصلاح مخصصة لسلة وزد</span><span class="en">Fix steps tailored to Salla and Zid</span></td><td class="us yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
-      <tr><td><span class="ar">فحص مجاني بدون تسجيل</span><span class="en">Free scan with no sign-up</span></td><td class="us yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="part"><span class="ar">محدود</span><span class="en">limited</span></td></tr>
-      <tr><td><span class="ar">تقارير PDF عربية</span><span class="en">Arabic PDF reports</span></td><td class="us yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
-      <tr><td><span class="ar">يبدأ من</span><span class="en">Starts at</span></td><td class="us yes">$0</td><td>$129<span class="ar">/شهر</span><span class="en">/mo</span></td><td>$139<span class="ar">/شهر</span><span class="en">/mo</span></td><td>$29<span class="ar">/شهر</span><span class="en">/mo</span></td></tr>
-    </tbody>
-  </table>
-  </div>
-</section>
+{% include "partials/landing_case_study.html" %}
 
-<section id="faq" class="wrap">
-  <h2><span class="ar">الأسئلة الشائعة</span><span class="en">Frequently asked questions</span></h2>
-  <div style="max-width:760px;margin:0 auto">
-    <details class="faq"><summary><span class="ar">هل الفحص المجاني مجاني فعلًا؟</span><span class="en">Is the free scan really free?</span></summary>
-      <p><span class="ar">نعم. افحص موقعك من الصفحة الرئيسية بدون تسجيل وبطاقة ائتمان: حتى 5 صفحات و3 فحوص يوميًا. الحساب المجاني يرفع الفحص إلى 25 صفحة مع ربط Search Console.</span>
-         <span class="en">Yes. Scan your site from the homepage with no sign-up and no credit card: up to 5 pages, 3 scans a day. A free account raises the scan to 25 pages with Search Console connected.</span></p></details>
-    <details class="faq"><summary><span class="ar">هل يدعم سلة وزد؟</span><span class="en">Does it support Salla and Zid?</span></summary>
-      <p><span class="ar">نعم. يكتشف ظهور منصتك تلقائيًا (سلة، زد، شوبيفاي، ووردبريس وغيرها) ويعرض خطوات إصلاح مكتوبة خصيصًا لمنصتك، لا نصائح عامة.</span>
-         <span class="en">Yes. Zuhoor auto-detects your platform (Salla, Zid, Shopify, WordPress and more) and shows fix steps written for your platform, not generic advice.</span></p></details>
-    <details class="faq"><summary><span class="ar">هل أحتاج ربط Google Search Console؟</span><span class="en">Do I need to connect Google Search Console?</span></summary>
-      <p><span class="ar">ليس إلزاميًا: الفحص التقني يعمل بدونه. لكن الربط يفتح بياناتك الحقيقية من جوجل: الظهور والنقرات والكلمات المفتاحية ومتوسط الترتيب، فتكون المهام مبنية على أرقامك الفعلية.</span>
-         <span class="en">Not required: the technical audit works without it. But connecting unlocks your real Google data: impressions, clicks, queries and average position, so tasks are built on your actual numbers.</span></p></details>
-    <details class="faq"><summary><span class="ar">كم صفحة يفحص ظهور؟</span><span class="en">How many pages does Zuhoor crawl?</span></summary>
-      <p><span class="ar">الفحص المجاني 5 صفحات، والحساب المجاني 25 صفحة، والخطط المدفوعة حتى 1000 صفحة في الجولة الواحدة مع تقرير كامل وتصدير PDF.</span>
-         <span class="en">The free scan covers 5 pages, a free account 25 pages, and paid plans up to 1,000 pages per run with a full report and PDF export.</span></p></details>
-  </div>
-</section>
+{% include "partials/landing_we_scanned.html" %}
+
+{% include "partials/landing_transparency.html" %}
+
+{% include "partials/landing_compare.html" %}
+
+{% include "partials/landing_faq.html" %}
 
 <section class="plans wrap" id="plans">
   <h2><span class="ar">الخطط</span><span class="en">Plans</span></h2>
@@ -375,11 +325,7 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
   <p class="sub"><span class="ar">الأسعار وتفعيل الاشتراك يُعلنان قريبًا.</span><span class="en">Pricing and checkout are announced soon.</span></p>
 </section>
 
-<section class="foot-cta wrap">
-  <h2><span class="ar">هل أنت جاهز لرؤية موقعك بعين جوجل؟</span><span class="en">Ready to see your site through Google's eyes?</span></h2>
-  <p class="sub"><span class="ar">سجل دخولك واربط أول مشروع في دقائق.</span><span class="en">Sign in and connect your first project in minutes.</span></p>
-  <a class="btn primary big" href="/signup"><span class="ar">ابدأ الآن</span><span class="en">Get started</span></a>
-</section>
+{% include "partials/landing_final_cta.html" %}
 
 <footer>
   <div class="wrap"><span class="ar">ظهور</span><span class="en">Zuhoor</span> © 2026 · <span class="ar">مساعد السيو الذكي</span><span class="en">Your smart SEO assistant</span> · <a href="/privacy" style="color:var(--mut)"><span class="ar">سياسة الخصوصية</span><span class="en">Privacy Policy</span></a></div>

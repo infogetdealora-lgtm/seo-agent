@@ -116,7 +116,7 @@ def login_page(request: Request):
     from app.main import templates
     return templates.TemplateResponse(
         request, "login.html",
-        ctx(request, page_title=i18n.t("login.title", lang_of(request))))
+        ctx(request, page_title=i18n.t("login.title", lang_of(request)), page_desc=i18n.t("login.desc", lang_of(request))))
 
 
 @router.post("/login")
@@ -205,7 +205,7 @@ def privacy_page(request: Request):
     from app.main import templates
     return templates.TemplateResponse(
         request, "privacy.html",
-        ctx(request, page_title=i18n.t("privacy.title", lang_of(request))))
+        ctx(request, page_title=i18n.t("privacy.title", lang_of(request)), page_desc=i18n.t("privacy.desc", lang_of(request))))
 
 
 @router.get("/signup", response_class=HTMLResponse)
@@ -215,7 +215,7 @@ def signup_page(request: Request, db: Session = Depends(get_db)):
     from app.main import templates
     return templates.TemplateResponse(
         request, "signup.html",
-        ctx(request, page_title=i18n.t("signup.title", lang_of(request))))
+        ctx(request, page_title=i18n.t("signup.title", lang_of(request)), page_desc=i18n.t("signup.desc", lang_of(request))))
 
 
 def _send_code(request: Request, db, email: str, purpose: str):

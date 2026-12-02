@@ -52,6 +52,20 @@ async def security_headers(request, call_next):
     return resp
 
 
+
+
+@app.middleware("http")
+async def trailing_slash_redirect(request, call_next):
+    path = request.url.path
+    if request.method == "GET" and path != "/" and path.endswith("/") and not path.startswith("/static"):
+        from fastapi.responses import RedirectResponse
+        url = path.rstrip("/")
+        if request.url.query:
+            url += "?" + request.url.query
+        return RedirectResponse(url, status_code=301)
+    return await call_next(request)
+
+
 @app.exception_handler(404)
 async def not_found(request, exc):
     from app.web.routes import ctx, lang_of

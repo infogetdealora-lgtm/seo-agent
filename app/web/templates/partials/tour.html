@@ -1,0 +1,52 @@
+{# Onboarding tour. Include inside base.html just before </body>. Rendered only for signed-in users.
+   Step text comes from the JSON catalogs via t(); tour.js reads the hidden #ztour-data definitions. #}
+{% if user %}
+<button id="ztour-launch" type="button" aria-label="{{ t('tour.start') }}" title="{{ t('tour.start') }}">؟</button>
+<div id="ztour-data" hidden>
+  <div data-step="welcome" data-path=".*" data-sel="">
+    <h3>{{ t('tour.welcome.title') }}</h3><p>{{ t('tour.welcome.body') }}</p>
+  </div>
+  <div data-step="add_project" data-path="^/$" data-sel='form[action="/projects"]'>
+    <h3>{{ t('tour.add_project.title') }}</h3><p>{{ t('tour.add_project.body') }}</p>
+  </div>
+  <div data-step="open_project" data-path="^/$" data-sel="ul.cards a.card-link">
+    <h3>{{ t('tour.open_project.title') }}</h3><p>{{ t('tour.open_project.body') }}</p>
+  </div>
+  <div data-step="crawl" data-path="^/projects/\d+$" data-sel=".svc-grid form button.primary">
+    <h3>{{ t('tour.crawl.title') }}</h3><p>{{ t('tour.crawl.body') }}</p>
+  </div>
+  <div data-step="connect" data-path="^/projects/\d+$" data-sel='a[href$="/connections"]'>
+    <h3>{{ t('tour.connect.title') }}</h3><p>{{ t('tour.connect.body') }}</p>
+  </div>
+  <div data-step="dash_go" data-path="^/projects/\d+$" data-sel='a[href$="/dashboard"]'>
+    <h3>{{ t('tour.dash_go.title') }}</h3><p>{{ t('tour.dash_go.body') }}</p>
+  </div>
+  <div data-step="report" data-path="^/projects/\d+$" data-sel='a[href$="/report"]'>
+    <h3>{{ t('tour.report.title') }}</h3><p>{{ t('tour.report.body') }}</p>
+  </div>
+  <div data-step="sync" data-path="/dashboard$" data-sel="main form button.primary">
+    <h3>{{ t('tour.sync.title') }}</h3><p>{{ t('tour.sync.body') }}</p>
+  </div>
+  <div data-step="health" data-path="/dashboard$" data-sel=".card.health">
+    <h3>{{ t('tour.health.title') }}</h3><p>{{ t('tour.health.body') }}</p>
+  </div>
+  <div data-step="gsc" data-path="/connections$" data-sel='a[href$="/connect/google"]'>
+    <h3>{{ t('tour.gsc.title') }}</h3><p>{{ t('tour.gsc.body') }}</p>
+  </div>
+</div>
+<div id="ztour-overlay" hidden>
+  <div id="ztour-spot" hidden></div>
+  <div id="ztour-tip" role="dialog" aria-live="polite">
+    <h3 id="ztour-title"></h3>
+    <p id="ztour-body"></p>
+    <div class="ztour-bar">
+      <span id="ztour-prog"></span>
+      <span class="ztour-btns">
+        <button type="button" id="ztour-skip">{{ t('tour.skip') }}</button>
+        <button type="button" id="ztour-prev">{{ t('tour.back') }}</button>
+        <button type="button" id="ztour-next" data-done="{{ t('tour.done') }}">{{ t('tour.next') }}</button>
+      </span>
+    </div>
+  </div>
+</div>
+{% endif %}

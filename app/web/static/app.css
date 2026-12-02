@@ -29,7 +29,7 @@
 * { box-sizing: border-box; }
 html { min-height: 100%; }
 body {
-  font-family: "Noto Sans Arabic", "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+  font-family:var(--font-body,'IBM Plex Sans Arabic',system-ui,sans-serif);
   margin: 0; color: var(--txt); line-height: 1.7; min-height: 100vh;
   background:
     radial-gradient(1100px 600px at 85% -10%, rgba(168,85,247,.35), transparent 60%),

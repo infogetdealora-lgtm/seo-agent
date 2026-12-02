@@ -1,0 +1,47 @@
+/* Onboarding tour overlay (uses the app theme variables from app.css). */
+
+#ztour-launch{
+  position:fixed;bottom:18px;inset-inline-end:18px;z-index:900;
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--stroke);
+  background:linear-gradient(135deg,var(--p2),var(--p3));color:#fff;font-size:1.2rem;font-weight:800;
+  cursor:pointer;box-shadow:0 6px 22px rgba(139,92,246,.5);font-family:inherit;
+}
+#ztour-launch:hover{transform:translateY(-2px)}
+
+#ztour-overlay{position:fixed;inset:0;z-index:1000}
+#ztour-overlay[hidden]{display:none}
+
+/* dim layer (only when no spotlight is shown) */
+#ztour-overlay::before{content:"";position:fixed;inset:0;background:rgba(8,2,18,.6)}
+
+#ztour-spot{
+  position:fixed;z-index:1001;border-radius:12px;pointer-events:none;
+  box-shadow:0 0 0 9999px rgba(8,2,18,.6);
+  border:2px solid var(--p3);transition:all .25s ease;
+  background:transparent;
+}
+/* when the spotlight is visible, hide the flat dim layer */
+#ztour-spot:not([hidden]) ~ #ztour-tip{}
+#ztour-overlay:has(#ztour-spot:not([hidden]))::before{background:transparent}
+
+#ztour-tip{
+  position:fixed;z-index:1002;background:var(--bg2);color:var(--txt);
+  border:1px solid var(--stroke);border-radius:16px;padding:18px 20px;
+  box-shadow:0 18px 50px rgba(5,1,15,.5);max-width:340px;
+}
+#ztour-tip h3{font-size:1.05rem;margin-bottom:6px}
+#ztour-tip p{color:var(--mut);font-size:.92rem;line-height:1.7;margin-bottom:14px}
+.ztour-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ztour-prog{color:var(--mut);font-size:.8rem;white-space:nowrap}
+.ztour-btns{display:flex;gap:8px}
+.ztour-btns button{
+  border:1px solid var(--stroke);background:var(--glass);color:var(--txt);
+  border-radius:10px;padding:7px 14px;font-size:.85rem;cursor:pointer;font-family:inherit;
+}
+.ztour-btns button:hover{background:var(--glass2)}
+.ztour-btns button:disabled{opacity:.4;cursor:default}
+#ztour-next{background:linear-gradient(135deg,var(--p2),var(--p3));border:none;font-weight:700;color:#fff}
+
+@media(max-width:640px){
+  #ztour-tip{max-width:calc(100vw - 24px)}
+}

@@ -16,7 +16,7 @@
   --stroke:rgba(255,255,255,.16); --txt:#f3eefe; --mut:#c9b8e8;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+body{font-family:var(--font-body,'IBM Plex Sans Arabic',system-ui,sans-serif);
   background:radial-gradient(1100px 600px at 85% -10%,rgba(168,85,247,.35),transparent 60%),
              linear-gradient(180deg,var(--bg),var(--bg2));
   color:var(--txt);min-height:100vh;line-height:1.7}
@@ -63,6 +63,7 @@ table.pgs td:first-child{max-width:170px;overflow:hidden;text-overflow:ellipsis;
 .theme-toggle{width:38px;height:38px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
 [data-theme="light"]{--bg:#f4effc;--bg2:#e9e0f8;--glass:rgba(30,10,60,.05);--glass2:rgba(30,10,60,.09);--stroke:rgba(30,10,60,.16);--txt:#22103f;--mut:#584a78}
 </style>
+<link rel="stylesheet" href="/static/fonts.css">
 </head>
 <body>
 <div class="wrap">

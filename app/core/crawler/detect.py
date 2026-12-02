@@ -27,7 +27,7 @@ def detect_platform(base_url: str, client: httpx.Client | None = None,
             return "salla"
         if re.search(r"zid\.sa|zidstore|cdn\.zid\.sa", low):
             return "zid"
-        if "myshopify.com" in low or "shopify" in low:
+        if "myshopify.com" in low or "cdn.shopify.com" in low or "shopify.theme" in low:
             return "shopify"
         if "woocommerce" in low:
             return "woocommerce"

@@ -14,7 +14,7 @@
   }
   * { box-sizing: border-box; }
   body {
-    font-family: "Noto Sans Arabic", "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+    font-family: var(--font-body,'IBM Plex Sans Arabic',system-ui,sans-serif);
     margin: 0; color: var(--txt); line-height: 1.8;
     background:
       radial-gradient(1100px 600px at 85% -10%, rgba(168,85,247,.35), transparent 60%),
@@ -96,6 +96,7 @@
     .score .num small { -webkit-text-fill-color: #555; }
   }
 </style>
+<link rel="stylesheet" href="/static/fonts.css">
 </head>
 <body>
 <div class="brandbar"><div class="wrap" style="display:flex;justify-content:space-between;align-items:center">

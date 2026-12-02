@@ -1,0 +1,123 @@
+/* Zuhoor onboarding tour.
+   Reads step definitions from the hidden #ztour-data element (rendered server-side
+   with the user's language), keeps only steps whose data-path matches the current
+   URL, and walks them with a spotlight + tooltip. Auto-starts once per page group
+   (localStorage), and can always be restarted from the floating "؟" button. */
+(function () {
+  "use strict";
+  if (window.__ztour) return;
+  window.__ztour = true;
+
+  var data = document.getElementById("ztour-data");
+  var overlay = document.getElementById("ztour-overlay");
+  var launch = document.getElementById("ztour-launch");
+  if (!data || !overlay || !launch) return;
+
+  var spot = document.getElementById("ztour-spot");
+  var tip = document.getElementById("ztour-tip");
+  var elTitle = document.getElementById("ztour-title");
+  var elBody = document.getElementById("ztour-body");
+  var elProg = document.getElementById("ztour-prog");
+  var btnNext = document.getElementById("ztour-next");
+  var btnPrev = document.getElementById("ztour-prev");
+  var btnSkip = document.getElementById("ztour-skip");
+
+  var path = location.pathname;
+  var steps = [];
+  Array.prototype.forEach.call(data.children, function (d) {
+    try {
+      if (new RegExp(d.getAttribute("data-path")).test(path)) {
+        steps.push({
+          key: d.getAttribute("data-step"),
+          sel: d.getAttribute("data-sel") || "",
+          title: (d.querySelector("h3") || {}).textContent || "",
+          body: (d.querySelector("p") || {}).textContent || ""
+        });
+      }
+    } catch (e) { /* bad regex: ignore the step */ }
+  });
+  if (!steps.length) { launch.style.display = "none"; return; }
+
+  // One storage flag per page group so each area introduces itself once.
+  var group = /^\/projects\/\d+\/dashboard/.test(path) ? "dashboard"
+    : /^\/projects\/\d+\/connections/.test(path) ? "connections"
+    : /^\/projects\/\d+$/.test(path) ? "project"
+    : path === "/" ? "projects" : "other";
+  var STORE_KEY = "z-tour-v1:" + group;
+
+  var idx = 0, target = null;
+
+  function currentTarget() {
+    if (!steps[idx].sel) return null;
+    var el = document.querySelector(steps[idx].sel);
+    if (!el) return null;
+    var r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return null;
+    return el;
+  }
+
+  function place() {
+    var pad = 8, tw = Math.min(340, window.innerWidth - 24);
+    tip.style.maxWidth = tw + "px";
+    if (target) {
+      var r = target.getBoundingClientRect();
+      spot.hidden = false;
+      spot.style.left = (r.left - pad) + "px";
+      spot.style.top = (r.top - pad) + "px";
+      spot.style.width = (r.width + pad * 2) + "px";
+      spot.style.height = (r.height + pad * 2) + "px";
+      var th = tip.offsetHeight, below = r.bottom + pad + 12;
+      tip.style.left = Math.max(12, Math.min(r.left + r.width / 2 - tw / 2, window.innerWidth - tw - 12)) + "px";
+      tip.style.top = (below + th + 20 < window.innerHeight ? below : Math.max(12, r.top - pad - 12 - th)) + "px";
+    } else {
+      spot.hidden = true;
+      tip.style.left = Math.max(12, (window.innerWidth - tw) / 2) + "px";
+      tip.style.top = Math.max(60, (window.innerHeight - tip.offsetHeight) / 2) + "px";
+    }
+  }
+
+  function show(i) {
+    idx = Math.max(0, Math.min(i, steps.length - 1));
+    target = currentTarget();
+    elTitle.textContent = steps[idx].title;
+    elBody.textContent = steps[idx].body;
+    elProg.textContent = (idx + 1) + " / " + steps.length;
+    btnPrev.disabled = idx === 0;
+    btnNext.textContent = idx === steps.length - 1 ? btnNext.getAttribute("data-done") : btnNext.getAttribute("data-next");
+    overlay.hidden = false;
+    if (target) {
+      target.scrollIntoView({ block: "center", behavior: "smooth" });
+      setTimeout(place, 350);
+    } else {
+      place();
+    }
+  }
+
+  function close(markDone) {
+    overlay.hidden = true;
+    if (markDone) { try { localStorage.setItem(STORE_KEY, "1"); } catch (e) {} }
+  }
+
+  // Remember the "Next" label; the "Done" label comes from data-done (server-rendered).
+  btnNext.setAttribute("data-next", btnNext.textContent);
+
+  btnNext.addEventListener("click", function () {
+    if (idx >= steps.length - 1) close(true); else show(idx + 1);
+  });
+  btnPrev.addEventListener("click", function () { show(idx - 1); });
+  btnSkip.addEventListener("click", function () { close(true); });
+  document.addEventListener("keydown", function (e) {
+    if (!overlay.hidden && e.key === "Escape") close(true);
+  });
+  window.addEventListener("resize", function () { if (!overlay.hidden) place(); });
+  window.addEventListener("scroll", function () {
+    if (!overlay.hidden && target) window.requestAnimationFrame(place);
+  }, { passive: true });
+
+  launch.addEventListener("click", function () { show(0); });
+
+  // Auto-start once per group, only when there is something to point at.
+  var seen = false;
+  try { seen = !!localStorage.getItem(STORE_KEY); } catch (e) {}
+  if (!seen && steps.length > 1) setTimeout(function () { show(0); }, 600);
+})();
