@@ -221,3 +221,20 @@ class LlmUsage(Base):
     tokens_out = Column(Integer, default=0)
     cost_estimate = Column(Float, default=0)
     created_at = Column(DateTime, default=utcnow)
+
+
+class PageSpeedResult(Base):
+    """One Google PageSpeed Insights measurement for a project's homepage.
+    Written status=running, flipped to done/failed by the background job."""
+    __tablename__ = "pagespeed_results"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
+    url = Column(String(1000), nullable=False)
+    strategy = Column(String(10), default="mobile")  # mobile|desktop
+    status = Column(String(20), default="running")  # running|done|failed
+    scores = Column(JSON)       # {performance, accessibility, best_practices, seo}
+    metrics = Column(JSON)      # {fcp: {display, value}, lcp: ..., tbt, cls, si, tti}
+    field_data = Column(JSON)   # CrUX real-user data when available
+    error = Column(Text)
+    created_at = Column(DateTime, default=utcnow)
+    finished_at = Column(DateTime)

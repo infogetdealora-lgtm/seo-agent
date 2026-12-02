@@ -141,6 +141,43 @@
 <div class="card"><p class="muted">{{ t('issues.pending') }}</p></div>
 {% endif %}
 
+<div class="card" id="pagespeed" style="margin-top:14px">
+  <h3>{{ t('ps.title') }}</h3>
+  <p class="muted">{{ t('ps.desc') }}</p>
+  {% if pagespeed and pagespeed.status == 'done' %}
+  <div class="ps-scores">
+    {% for key in ['performance', 'seo', 'accessibility', 'best_practices'] %}
+    {% set sc = (pagespeed.scores or {}).get(key) %}
+    <div class="ps-score {{ 'ps-good' if sc is not none and sc >= 90 else ('ps-ok' if sc is not none and sc >= 50 else 'ps-bad') }}">
+      <b>{{ sc if sc is not none else '—' }}</b>
+      <span>{{ t('ps.score.' + key) }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="ps-metrics">
+    {% for mkey in ['fcp', 'lcp', 'tbt', 'cls', 'si', 'tti'] %}
+    {% set m = (pagespeed.metrics or {}).get(mkey) or {} %}
+    <div><span class="muted">{{ t('ps.metric.' + mkey) }}</span><br><b>{{ m.get('display') or '—' }}</b></div>
+    {% endfor %}
+  </div>
+  {% if pagespeed.field_data and pagespeed.field_data.get('overall_category') %}
+  <p class="muted" style="margin-top:6px">{{ t('ps.field') }}: {{ pagespeed.field_data.get('overall_category') }}</p>
+  {% endif %}
+  <p class="muted" style="margin-top:6px">{{ t('ps.measured_at') }}: {{ fmt_dt(pagespeed.finished_at) }} · {{ t('ps.mobile') }}</p>
+  {% elif pagespeed and pagespeed.status == 'running' %}
+  <p class="muted">{{ t('ps.running') }}</p>
+  {% elif pagespeed and pagespeed.status == 'failed' %}
+  <p class="err">{{ t('ps.failed') }}{% if pagespeed.error %}: {{ pagespeed.error }}{% endif %}</p>
+  {% else %}
+  <p class="muted">{{ t('ps.no_data') }}</p>
+  {% endif %}
+  {% if not (pagespeed and pagespeed.status == 'running') %}
+  <form method="post" action="/projects/{{ project.id }}/pagespeed" style="margin-top:8px">
+    <button class="btn" type="submit">{{ t('ps.rerun') if pagespeed and pagespeed.status == 'done' else t('ps.run') }}</button>
+  </form>
+  {% endif %}
+</div>
+
 <details class="card settings">
   <summary>{{ t('project.settings') }}</summary>
   <p class="muted">{{ t('project.edit_intro') }}</p>

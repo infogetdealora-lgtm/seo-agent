@@ -6,7 +6,7 @@ from fastapi import APIRouter, Request, Depends, Form, Response
 from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse, PlainTextResponse
 from sqlalchemy.orm import Session
 from app.db.session import get_db
-from app.db.models import Project, CrawlRun, Issue, Page, FreeScan
+from app.db.models import Project, CrawlRun, Issue, Page, FreeScan, PageSpeedResult
 from app.core.countries import COUNTRIES, COUNTRY_CODES, DEFAULT_COUNTRY
 from app.core.crawler.crawl import run_crawl
 from app.core.crawler.detect import detect_platform
@@ -642,6 +642,10 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
                                           issue_titles=issue_titles,
                                           countries=COUNTRIES,
                                           crawl_progress=crawl_progress,
+                                          pagespeed=(db.query(PageSpeedResult)
+                                                     .filter_by(project_id=pid)
+                                                     .order_by(PageSpeedResult.id.desc())
+                                                     .first()),
                                           page_title=project.name,
                                           plan_name=plan_name))
 
@@ -689,6 +693,52 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
 
     threading.Thread(target=job, daemon=True).start()
     return RedirectResponse(f"/projects/{pid}", status_code=303)
+
+
+@router.post("/projects/{pid}/pagespeed")
+def start_pagespeed(request: Request, pid: int, db: Session = Depends(get_db)):
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    running = (db.query(PageSpeedResult)
+               .filter_by(project_id=pid, status="running")
+               .order_by(PageSpeedResult.id.desc()).first())
+    if running and running.created_at and \
+            dt.datetime.utcnow() - running.created_at < dt.timedelta(minutes=5):
+        return RedirectResponse(f"/projects/{pid}#pagespeed", status_code=303)
+    row = PageSpeedResult(project_id=pid, url=project.base_url, strategy="mobile")
+    db.add(row)
+    db.commit()
+    rid = row.id
+
+    def job():
+        from app.db.session import SessionLocal
+        from app.core.pagespeed import run_pagespeed
+        session = SessionLocal()
+        try:
+            r = session.get(PageSpeedResult, rid)
+            if not r:
+                return
+            s = get_settings()
+            try:
+                res = run_pagespeed(r.url, api_key=s.pagespeed_api_key,
+                                    strategy=r.strategy)
+                r.scores = res["scores"]
+                r.metrics = res["metrics"]
+                r.field_data = res["field"]
+                r.status = "done"
+            except Exception as e:
+                r.status = "failed"
+                r.error = str(e)[:500]
+            r.finished_at = dt.datetime.utcnow()
+            session.commit()
+        finally:
+            session.close()
+
+    threading.Thread(target=job, daemon=True).start()
+    return RedirectResponse(f"/projects/{pid}#pagespeed", status_code=303)
 
 
 @router.get("/projects/{pid}/report", response_class=HTMLResponse)
