@@ -192,15 +192,38 @@ h2::after{
 
 /* hero badge picks up the gold accent (was purple-only) */
 .hero .badge{
-  border-color:rgba(242,183,60,.55);
-  box-shadow:0 0 0 1px rgba(242,183,60,.12),0 8px 26px rgba(242,183,60,.14);
+  display:inline-flex;align-items:center;gap:9px;
+  border:1.5px solid rgba(242,183,60,.7);
+  box-shadow:0 0 0 1px rgba(242,183,60,.15),0 8px 26px rgba(242,183,60,.18);
 }
-[data-theme="light"] .hero .badge{border-color:rgba(180,83,9,.5)}
+.hero .badge::before{
+  content:"";width:8px;height:8px;border-radius:99px;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
+  box-shadow:0 0 10px var(--acc-glow);
+}
+[data-theme="light"] .hero .badge{border-color:rgba(180,83,9,.6)}
 
-/* headline gradient now runs purple into gold — the two identity colors in one line */
+/* headline gradient now runs purple into gold — the two identity colors in one line,
+   gold clearly from mid-line (user feedback: gold must be obvious up top) */
 .hero h1 .grad{
-  background:linear-gradient(90deg,var(--p4),var(--p3) 40%,var(--acc));
+  background:linear-gradient(90deg,var(--p4),var(--acc) 52%,var(--acc-hi));
   -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+/* hero primary CTA goes gold — the clearest accent above the fold */
+.hero .cta .btn.primary{
+  background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
+  color:var(--acc-ink);border:none;
+  box-shadow:0 10px 32px var(--acc-glow);
+}
+.hero .cta .btn.primary:hover{filter:brightness(1.06);box-shadow:0 12px 38px var(--acc-glow)}
+
+/* brand tile carries a fine gold ring (header presence of the accent) */
+.logo .dot{
+  box-shadow:0 4px 18px rgba(168,85,247,.5),0 0 0 1.5px rgba(242,183,60,.6);
+}
+[data-theme="light"] .logo .dot{
+  box-shadow:0 4px 18px rgba(168,85,247,.35),0 0 0 1.5px rgba(180,83,9,.55);
 }
 
 /* hero stat numbers in gold, matching the case-study stats */
