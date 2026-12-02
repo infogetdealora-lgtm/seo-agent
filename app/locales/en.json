@@ -437,5 +437,6 @@
   "conn.bing.pos": "Avg. position",
   "conn.bing.empty": "No data yet. Press Sync Bing data.",
   "conn.error.bing_site": "This project's site is not verified in that Bing account. Verify it in Bing Webmaster Tools first.",
-  "conn.error.bing_sync": "Could not pull Bing data right now. Try again shortly."
+  "conn.error.bing_sync": "Could not pull Bing data right now. Try again shortly.",
+  "conn.error.bing_rate": "Bing was synced a moment ago. Try again in 10 minutes."
 }

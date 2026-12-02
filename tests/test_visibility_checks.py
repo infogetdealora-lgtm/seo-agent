@@ -234,3 +234,24 @@ def test_bing_parse_pick_site_and_isolated_routes(monkeypatch):
     c = TestClient(app, follow_redirects=False)
     assert c.post("/projects/1/connections/bing/sync").headers["location"] == "/login"
     assert c.post("/projects/1/connections/bing/disconnect").headers["location"] == "/login"
+
+
+def test_bing_sync_rate_limit_and_quiet_httpx_logs(monkeypatch):
+    import logging, os
+    import app.main  # noqa: F401
+    assert logging.getLogger("httpx").level >= logging.WARNING
+    from app.web import routes_gsc
+    assert routes_gsc.BING_SYNC_COOLDOWN == 600
+    from app.web.routes import _rm_after
+    open("/tmp/_t.pdf", "w").write("x")
+    import asyncio; asyncio.run(_rm_after("/tmp/_t.pdf")())
+    assert not os.path.exists("/tmp/_t.pdf")
+
+
+def test_landing_copy_keeps_title_meta_and_scan_button():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    t = TestClient(app).get("/").text
+    assert "<title>ظهور — مساعد السيو الذكي لموقعك" in t
+    assert "خلّي جوجل يشوفه" in t and 'href="#scan"' in t
+    assert "تحديث البيانات الآن" in t and "بدء فحص جديد" in t   # step 3 names the real buttons

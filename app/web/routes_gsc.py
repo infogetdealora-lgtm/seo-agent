@@ -284,6 +284,10 @@ def save_service_key(request: Request, pid: int, stype: str,
     return RedirectResponse(f"/projects/{pid}/connections", status_code=303)
 
 
+_BING_LAST_SYNC: dict[int, float] = {}
+BING_SYNC_COOLDOWN = 600  # seconds
+
+
 # ---- Bing Webmaster: sync + disconnect (per-account: owned_project only) ----
 @router.post("/projects/{pid}/connections/bing/sync")
 def bing_sync(request: Request, pid: int, db: Session = Depends(get_db)):
@@ -298,6 +302,13 @@ def bing_sync(request: Request, pid: int, db: Session = Depends(get_db)):
     conn = db.query(Connection).filter_by(project_id=pid, type="bing", status="active").first()
     if not conn:
         return RedirectResponse(f"/projects/{pid}/connections", status_code=303)
+    # rate limit: one Bing sync per project per 10 minutes (key quota + our DB)
+    import time as _time
+    now = _time.time()
+    last = _BING_LAST_SYNC.get(pid, 0)
+    if now - last < BING_SYNC_COOLDOWN:
+        return RedirectResponse(f"/projects/{pid}/connections?err=bing_rate", status_code=303)
+    _BING_LAST_SYNC[pid] = now
     try:
         key = _json.loads(decrypt_secret(conn.encrypted_credentials))["api_key"]
         site = bing.pick_site(project.base_url, bing.get_user_sites(key))

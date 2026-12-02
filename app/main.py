@@ -8,6 +8,9 @@ from app.web.routes import router
 from app.web.routes_gsc import router as gsc_router
 from app.web.routes_probe_fixture import router as probe_fixture_router
 
+import logging as _logging
+for _n in ("httpx", "httpcore"):
+    _logging.getLogger(_n).setLevel(_logging.WARNING)  # request URLs can carry API keys
 Base.metadata.create_all(bind=engine)
 
 

@@ -938,8 +938,16 @@ def report_pdf(request: Request, pid: int, db: Session = Depends(get_db)):
     out = f"/tmp/seo-agent-report-{pid}-{run.id}.pdf"
     if html_to_pdf(html, out):
         return FileResponse(out, media_type="application/pdf",
-                            filename=f"seo-report-{run.id}.pdf")
+                            filename=f"seo-report-{run.id}.pdf",
+                            background=_rm_after(out))
     return HTMLResponse(html)  # fallback: printable HTML
+
+
+def _rm_after(path: str):
+    """Delete the temp PDF once it has been sent (the 512MB instance's /tmp is small)."""
+    import os
+    from starlette.background import BackgroundTask
+    return BackgroundTask(lambda: os.path.exists(path) and os.remove(path))
 
 
 def _client_report_html(request, db, pid, user):
@@ -988,7 +996,8 @@ def client_report_pdf(request: Request, pid: int, db: Session = Depends(get_db))
     out = f"/tmp/seo-agent-client-report-{pid}-{run.id}.pdf"
     if html_to_pdf(html, out):
         return FileResponse(out, media_type="application/pdf",
-                            filename=f"client-report-{run.id}.pdf")
+                            filename=f"client-report-{run.id}.pdf",
+                            background=_rm_after(out))
     return HTMLResponse(html)
 
 

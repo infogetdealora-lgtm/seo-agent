@@ -437,5 +437,6 @@
   "conn.bing.pos": "متوسط الترتيب",
   "conn.bing.empty": "لسه مفيش بيانات. اضغط سحب بيانات Bing.",
   "conn.error.bing_site": "موقع المشروع مش موثّق في حساب Bing ده. وثّقه في Bing Webmaster Tools أولًا.",
-  "conn.error.bing_sync": "تعذر سحب بيانات Bing دلوقتي. حاول تاني بعد شوية."
+  "conn.error.bing_sync": "تعذر سحب بيانات Bing دلوقتي. حاول تاني بعد شوية.",
+  "conn.error.bing_rate": "تم سحب بيانات Bing قبل قليل. جرّب بعد 10 دقايق."
 }

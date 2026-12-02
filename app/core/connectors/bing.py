@@ -7,7 +7,14 @@ import datetime as dt
 import re
 from urllib.parse import urlsplit
 
+import logging
+
 import httpx
+
+# httpx logs full request URLs at INFO, and the API key travels in the query
+# string: keep those loggers quiet so the key never reaches the logs.
+for _n in ("httpx", "httpcore"):
+    logging.getLogger(_n).setLevel(logging.WARNING)
 
 BASE = "https://ssl.bing.com/webmaster/api.svc/json"
 _DATE = re.compile(r"/Date\((-?\d+)")
