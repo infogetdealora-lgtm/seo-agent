@@ -201,3 +201,19 @@ def test_unverified_capped_at_50(monkeypatch):
                                             for u in urls})
     c = ctx_for([p1])
     assert len(run("link_unverified", c)) == 50
+
+
+def test_trailing_slash_variants_counted_once(monkeypatch):
+    """Kareem 2026-12-02: /x and /x/ are one target; linked from the same
+    page in both forms must yield ONE verdict, not two."""
+    t1, t2 = "https://example.com/gone", "https://example.com/gone/"
+    p1 = page(1, "https://example.com/a/", internal_links=[t1, t2])
+    seen = {}
+    def fake(urls, **kw):
+        seen["urls"] = set(urls)
+        return {u: {"status": 404, "final_url": None, "canonical": None,
+                    "unverified": False} for u in urls}
+    monkeypatch.setattr(al.linkprobe, "probe_targets", fake)
+    issues = run("internal_broken_link", ctx_for([p1]))
+    assert len(issues) == 1
+    assert len(seen["urls"]) == 1  # probed once, not per variant

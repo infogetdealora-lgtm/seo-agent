@@ -34,6 +34,17 @@ def _norm_path(u: str) -> str:
     return urlunsplit(("", "", s.path.rstrip("/") or "/", s.query, ""))
 
 
+def nkey(u: str) -> str:
+    """Link/page identity: fragment dropped AND trailing slash folded (except
+    the root), so /x and /x/ are ONE source/target. Without it the same page
+    counted twice (crawled as /x/, linked as /x) and every verdict doubled
+    (Kareem 2026-12-02)."""
+    n = normalize_url(u or "")
+    sp = urlsplit(n)
+    path = sp.path.rstrip("/") if sp.path not in ("", "/") else sp.path
+    return urlunsplit((sp.scheme, sp.netloc, path, sp.query, ""))
+
+
 def _is_en(url: str) -> bool:
     p = urlsplit(url or "").path
     return p == "/en" or p.startswith("/en/")
@@ -55,18 +66,20 @@ def run(ctx):
     by_url: dict = {}
     for p in ctx.all_pages:
         if p.url:
-            by_url.setdefault(normalize_url(p.url), p)
+            by_url.setdefault(nkey(p.url), p)
         if p.final_url:
-            by_url.setdefault(normalize_url(p.final_url), p)
+            by_url.setdefault(nkey(p.final_url), p)
 
     pairs = []        # (source_page, link_as_found, normalized_link)
     en_arabic = []    # subset for check A
     probe_needed: set = set()
+    probe_rep: dict = {}   # folded key -> first-seen real URL (probed as-is)
     for p in pages:
         for link in (p.internal_links or []):
-            nl = normalize_url(link)
+            nl = nkey(link)
             pairs.append((p, link, nl))
             if nl not in by_url and not is_excluded_path(nl):
+                probe_rep.setdefault(nl, normalize_url(link))
                 probe_needed.add(nl)
             if _is_en(p.url) and _has_arabic_path(link):
                 en_arabic.append((p, link, nl))
@@ -96,7 +109,7 @@ def run(ctx):
             pass
 
     max_secs = getattr(settings, "link_probe_max_seconds", 1800) if settings else 1800
-    probe = (linkprobe.probe_targets(probe_needed, interval=interval,
+    probe = (linkprobe.probe_targets({probe_rep[k] for k in probe_needed}, interval=interval,
                                      max_targets=max_t, want_canonical=True,
                                      rotate_key=run_id, heartbeat=_hb,
                                      max_seconds=max_secs)
@@ -117,7 +130,7 @@ def run(ctx):
             elif st == 200:
                 ref = pg.canonical or pg.final_url
             return st, ref, False
-        e = probe.get(nl)
+        e = probe.get(probe_rep.get(nl, nl))
         if e is None:
             return None, None, True           # capped out: not verified
         if e["unverified"]:
@@ -141,10 +154,14 @@ def run(ctx):
 
     unverified_seen: set = set()
     per_target: dict = {}
+    seen_pairs: set = set()   # (source page, target) emitted once per check
 
     # Check A: Arabic links inside /en/ pages
     dead_pairs = set()
     for p, link, nl in en_arabic:
+        if ("A", p.id, nl) in seen_pairs:
+            continue
+        seen_pairs.add(("A", p.id, nl))
         st, ref, unv = resolve(nl)
         if unv:
             key = (p.id, nl)
@@ -163,8 +180,9 @@ def run(ctx):
     # Check B: internal 404 with source page (skips pairs already flagged dead
     # by check A — that verdict is stricter and carries the EN context)
     for p, link, nl in pairs:
-        if (p.id, nl) in dead_pairs:
+        if (p.id, nl) in dead_pairs or ("B", p.id, nl) in seen_pairs:
             continue
+        seen_pairs.add(("B", p.id, nl))
         st, _ref, unv = resolve(nl)
         if unv:
             key = (p.id, nl)

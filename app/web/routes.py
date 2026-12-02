@@ -616,20 +616,34 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
                 .filter(Issue.crawl_run_id == run.id).all())
         sev_rank = {v: i for i, v in enumerate(SEVERITY_ORDER)}
         rows.sort(key=lambda r: sev_rank.get(r[1], 99))
-        for check_id, severity, details in rows:
+        class _Iss:  # template expects issue.details / issue.check_id
+            __slots__ = ("check_id", "severity", "details")
+
+        def _mk(check_id, severity, details):
+            iss = _Iss()
+            iss.check_id, iss.severity, iss.details = check_id, severity, details
+            return (iss, None)
+
+        # Pass 1: one representative row per group, in severity order, so a
+        # small plan cap (free = 5) never leaves a "+N more" header with no
+        # visible row. Pass 2 spends the rest of the cap in severity order.
+        taken = set()
+        for idx, (check_id, severity, details) in enumerate(rows):
             if cap and shown >= cap:
                 break
-            if per_group_counts[check_id] >= GROUP_SHOW:
+            if per_group_counts[check_id] == 0:
+                per_group_counts[check_id] = 1
+                shown += 1
+                taken.add(idx)
+                gmap[check_id]["rows"].append(_mk(check_id, severity, details))
+        for idx, (check_id, severity, details) in enumerate(rows):
+            if cap and shown >= cap:
+                break
+            if idx in taken or per_group_counts[check_id] >= GROUP_SHOW:
                 continue
             per_group_counts[check_id] += 1
             shown += 1
-
-            class _Iss:  # template expects issue.details / issue.check_id
-                __slots__ = ("check_id", "severity", "details")
-
-            iss = _Iss()
-            iss.check_id, iss.severity, iss.details = check_id, severity, details
-            gmap[check_id]["rows"].append((iss, None))
+            gmap[check_id]["rows"].append(_mk(check_id, severity, details))
         issues = [iss for g in gmap.values() for iss in g["rows"]]
         issue_groups = [g for g in gmap.values() if g["rows"] or g["total"]]
     crawl_progress = None
