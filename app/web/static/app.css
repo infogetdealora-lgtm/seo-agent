@@ -361,3 +361,34 @@ details summary { cursor: pointer; }
 .ps-ok{border-color:#f59e0b}.ps-ok b{color:#b45309}
 .ps-bad{border-color:#ef4444}.ps-bad b{color:#dc2626}
 .ps-metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-top:8px;font-size:13px}
+
+/* ---------- projects page: card delete + confirm modal ---------- */
+.proj-item { position: relative; }
+.proj-del {
+  position: absolute; top: 10px; inset-inline-end: 10px; z-index: 2;
+  width: 34px; height: 34px; padding: 0; border-radius: 10px;
+  display: grid; place-items: center; margin: 0;
+  color: var(--mut); background: transparent; border: 1px solid transparent;
+}
+.proj-del:hover {
+  color: #fb7185; background: rgba(244,63,94,.10);
+  border-color: rgba(244,63,94,.35); transform: none;
+}
+.proj-del .zi { width: 17px; height: 17px; }
+#zdel { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; }
+#zdel[hidden] { display: none; }
+.zdel-back { position: absolute; inset: 0; background: rgba(10,6,24,.62); backdrop-filter: blur(3px); }
+.zdel-card {
+  position: relative; width: min(430px, 100%);
+  background: var(--bg2); border: 1px solid var(--stroke);
+  border-radius: 18px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.5);
+}
+.zdel-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.zdel-name { font-size: 1.08rem; font-weight: 700; margin: 0 0 6px; }
+.zdel-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+.zdel-actions form { margin: 0; }
+.zdel-actions button { margin: 0; }
+@media (max-width: 480px) {
+  .zdel-actions { flex-direction: column-reverse; }
+  .zdel-actions button, .zdel-actions form { width: 100%; }
+}

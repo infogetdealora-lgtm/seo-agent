@@ -31,6 +31,15 @@ def _record_fetch_issue(db, run_id, url, result):
                      details={"url": url, "chain": chain}))
 
 
+def _set_pages_count(db: Session, run: CrawlRun) -> None:
+    """Flush pending Page rows before counting: SessionLocal runs with
+    autoflush=False, so a bare count() misses uncommitted pages (a 25-page
+    crawl whose batches never land on the %10 commit ended up with
+    pages_count=0 while 25 Page rows existed)."""
+    db.flush()
+    run.pages_count = db.query(Page).filter_by(crawl_run_id=run.id).count()
+
+
 def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 8.0,
               use_js: bool = True, time_budget_s: int = 480,
               resume_run: CrawlRun | None = None, finalize: bool = True,
@@ -176,7 +185,7 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 8.0,
                         db.add(Page(crawl_run_id=run.id, url=url, status_code=result["status"],
                                     redirect_chain=result["redirect_chain"]))
                     if len(seen) % 10 == 0:
-                        run.pages_count = db.query(Page).filter_by(crawl_run_id=run.id).count()
+                        _set_pages_count(db, run)
                         db.commit()
             pool.shutdown(wait=False)
         if finalize:
@@ -185,6 +194,6 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 8.0,
         run.status = "failed"
         run.error = str(e)[:500]
     run.finished_at = dt.datetime.utcnow()
-    run.pages_count = db.query(Page).filter_by(crawl_run_id=run.id).count()
+    _set_pages_count(db, run)
     db.commit()
     return run

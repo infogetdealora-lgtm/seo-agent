@@ -21,7 +21,7 @@
 {% if not projects %}<div class="card"><p class="muted">{{ t('projects.empty') }}</p></div>{% endif %}
 <ul class="cards">
 {% for p in projects %}
-  <li><a class="card-link" href="/projects/{{ p.id }}"><div class="card">
+  <li class="proj-item"><a class="card-link" href="/projects/{{ p.id }}"><div class="card">
     <div class="title-row">
       <span class="ic-tile"><i class="zi zi-globe"></i></span>
       <div>
@@ -29,7 +29,11 @@
         <div class="muted"><bdi>{{ p.base_url }}</bdi> · {{ platform_name(p.platform) }}</div>
       </div>
     </div>
-  </div></a></li>
+  </div></a>
+  <button type="button" class="proj-del" data-pid="{{ p.id }}" data-pname="{{ p.name }}"
+          title="{{ t('project.delete') }}" aria-label="{{ t('project.delete') }}: {{ p.name }}">
+    <i class="zi zi-trash"></i>
+  </button></li>
 {% endfor %}
 </ul>
 {% if can_add %}
@@ -62,4 +66,32 @@
   <p class="hint">{{ t('upgrade.soon') }}</p>
 </div>
 {% endif %}
+<div id="zdel" hidden>
+  <div class="zdel-back" data-zdel-close></div>
+  <div class="zdel-card" role="dialog" aria-modal="true" aria-labelledby="zdel-title">
+    <h3 id="zdel-title"><i class="zi zi-warn" style="color:#fb7185"></i> {{ t('project.delete_modal_title') }}</h3>
+    <p class="zdel-name"><bdi id="zdel-name"></bdi></p>
+    <p>{{ t('project.delete_modal_body') }}</p>
+    <p class="muted">{{ t('project.delete_modal_warn') }}</p>
+    <div class="zdel-actions">
+      <button type="button" data-zdel-close>{{ t('project.delete_modal_cancel') }}</button>
+      <form method="post" id="zdel-form" action="">
+        <button type="submit" class="btn-danger">{{ t('project.delete') }}</button>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var wrap=document.getElementById('zdel');if(!wrap)return;
+  var form=document.getElementById('zdel-form'),nm=document.getElementById('zdel-name');
+  function open(pid,pname){form.action='/projects/'+pid+'/delete';nm.textContent=pname;wrap.hidden=false;}
+  function close(){wrap.hidden=true;}
+  document.querySelectorAll('.proj-del').forEach(function(b){
+    b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();open(b.dataset.pid,b.dataset.pname);});
+  });
+  wrap.querySelectorAll('[data-zdel-close]').forEach(function(b){b.addEventListener('click',close);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!wrap.hidden)close();});
+})();
+</script>
 {% endblock %}

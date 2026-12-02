@@ -61,14 +61,58 @@ def test_crawl_status_requires_auth():
     assert r.status_code == 401
 
 
-def test_crawl_status_ok_and_isolated():
-    email = _mk_user_and_project()
-    r = client.post("/login", data={"email": email, "password": "Passw0rd-oom"},
+def test_crawl_status_isolation_and_owner_access():
+    """Deterministic isolation: owner gets 200 with the JSON shape; another
+    logged-in user gets 404 for the same project (Kareem review note)."""
+    from app.db.session import SessionLocal
+    from app.web import auth
+    from app.db.models import Project, CrawlRun
+    db = SessionLocal()
+    owner = db.query(auth.User).filter_by(email="own-a@zuhoor.dev").first()         or auth.create_user(db, "own-a@zuhoor.dev", "Passw0rd-own", confirmed=True)
+    other = db.query(auth.User).filter_by(email="oth-b@zuhoor.dev").first()         or auth.create_user(db, "oth-b@zuhoor.dev", "Passw0rd-oth", confirmed=True)
+    proj = Project(user_id=owner.id, name="iso", base_url="https://iso.test")
+    db.add(proj); db.commit(); db.refresh(proj)
+    db.add(CrawlRun(project_id=proj.id, status="running", pages_count=3))
+    db.commit()
+    pid = proj.id
+    db.close()
+
+    r = client.post("/login", data={"email": "oth-b@zuhoor.dev",
+                                    "password": "Passw0rd-oth"},
                     follow_redirects=False)
     assert r.status_code == 303
-    r = client.get("/projects/1/status")
-    if r.status_code == 200:
-        body = r.json()
-        assert set(body) >= {"status", "done", "cap", "pct"}
-    else:
-        assert r.status_code == 404  # project owned by another user
+    assert client.get(f"/projects/{pid}/status").status_code == 404
+    client.get("/logout", follow_redirects=False)
+
+    r = client.post("/login", data={"email": "own-a@zuhoor.dev",
+                                    "password": "Passw0rd-own"},
+                    follow_redirects=False)
+    assert r.status_code == 303
+    r = client.get(f"/projects/{pid}/status")
+    assert r.status_code == 200
+    body = r.json()
+    assert set(body) >= {"status", "done", "cap", "pct"}
+    assert body["status"] == "running" and body["done"] == 3
+    client.get("/logout", follow_redirects=False)
+
+
+def test_set_pages_count_flushes_before_counting():
+    """autoflush=False: a count without flush misses uncommitted pages
+    (live bug: 25-page crawl ended with pages_count=0)."""
+    from app.db.session import SessionLocal
+    from app.web import auth
+    from app.db.models import Project, CrawlRun, Page
+    from app.core.crawler.crawl import _set_pages_count
+    db = SessionLocal()
+    user = db.query(auth.User).filter_by(email="spc@zuhoor.dev").first()         or auth.create_user(db, "spc@zuhoor.dev", "Passw0rd-spc", confirmed=True)
+    proj = Project(user_id=user.id, name="spc", base_url="https://spc.test")
+    db.add(proj); db.commit(); db.refresh(proj)
+    run = CrawlRun(project_id=proj.id, status="running", pages_count=0)
+    db.add(run); db.commit(); db.refresh(run)
+    for i in range(7):
+        db.add(Page(crawl_run_id=run.id, url=f"https://spc.test/{i}",
+                    status_code=200))
+    _set_pages_count(db, run)  # no commit before the call on purpose
+    assert run.pages_count == 7
+    db.commit()
+    db.close()
