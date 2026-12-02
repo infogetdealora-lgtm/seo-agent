@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     secret_key: str = "dev-secret"
     encryption_key: str = ""
     database_url: str = "sqlite:///./seo_agent.db"
+    app_base_url: str = ""  # canonical public base (beacon JS must not trust Host header)
     admin_email: str = "admin@example.com"
     admin_password: str = "admin"
     llm_provider: str = "none"

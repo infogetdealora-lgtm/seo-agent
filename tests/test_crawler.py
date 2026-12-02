@@ -237,3 +237,59 @@ def test_429_recorded_as_rate_limited_not_broken_link(db):
     issue = db.query(Issue).one()
     assert issue.check_id == "rate_limited"
     assert issue.severity == "medium"
+
+
+def test_delete_project_data_removes_every_related_table(db):
+    """Kareem blocker: deletion used to fail with FK violations when
+    PageSpeedResult / BotVisit / Change / Alert / LlmUsage rows existed."""
+    from app.web.routes import _delete_project_data
+    from app.db.models import (Connection, Task, Opportunity, GscQuery, Change,
+                               Alert, LlmUsage, PageSpeedResult, BotVisit, CrawlRun)
+    p = Project(user_id=None, name="del", base_url="https://del.test")
+    db.add(p)
+    db.flush()
+    r = _mkrun(db, p.id)
+    pg = Page(crawl_run_id=r.id, url="https://del.test/", status_code=200)
+    db.add(pg)
+    db.flush()
+    db.add(Issue(crawl_run_id=r.id, page_id=pg.id, check_id="meta_missing",
+                 severity="medium", details={"url": pg.url}))
+    db.add_all([
+        Connection(project_id=p.id, type="gsc"),
+        Task(project_id=p.id, week="2026-W49"),
+        Opportunity(project_id=p.id, type="keyword"),
+        GscQuery(project_id=p.id),
+        Change(project_id=p.id, entity_type="page"),
+        Alert(project_id=p.id, type="drop"),
+        LlmUsage(project_id=p.id, task="chat"),
+        PageSpeedResult(project_id=p.id, url="https://del.test/"),
+        BotVisit(project_id=p.id, bot="gptbot"),
+    ])
+    db.commit()
+    _delete_project_data(db, p.id)
+    db.delete(p)
+    db.commit()  # must not raise FK violations
+    for model in (Connection, Task, Opportunity, GscQuery, Change, Alert,
+                  LlmUsage, PageSpeedResult, BotVisit, CrawlRun, Page, Issue,
+                  Project):
+        assert db.query(model).count() == 0, model.__name__
+
+
+def test_beacon_js_token_guard_and_pinned_base():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.config import get_settings
+    get_settings.cache_clear()
+    import os
+    os.environ["APP_BASE_URL"] = "https://zuhoor.example"
+    try:
+        client = TestClient(app)
+        bad = client.get("/b/not-a-token!.js")
+        assert bad.status_code == 404
+        good = client.get("/b/0123456789abcdef.js", headers={"host": "evil.example"})
+        assert good.status_code == 200
+        assert "https://zuhoor.example/b/0123456789abcdef.gif" in good.text
+        assert "evil.example" not in good.text
+    finally:
+        del os.environ["APP_BASE_URL"]
+        get_settings.cache_clear()

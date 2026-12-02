@@ -1,8 +1,9 @@
 import datetime as dt
+import re
 import threading
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
-from fastapi import APIRouter, Request, Depends, Form, Response
+from fastapi import APIRouter, HTTPException, Request, Depends, Form, Response
 from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse, PlainTextResponse
 from sqlalchemy.orm import Session
 from app.db.session import get_db
@@ -990,12 +991,19 @@ async def robots_ai_page(request: Request, pid: int, db: Session = Depends(get_d
 _GIF_1PX = bytes.fromhex("4749463839610100010080000000000000000021f90401000000002c00000000010001000002024401003b")
 
 
+_BEACON_TOKEN_RE = re.compile(r"[0-9a-f]{16}")
+
+
 @router.get("/b/{token}.gif")
 def bot_beacon_gif(request: Request, token: str, db: Session = Depends(get_db)):
     """Public per-project beacon (token is the capability). Logs only known
     AI-crawler UAs; everything else gets the pixel with no row written."""
+    import datetime as dt
     from app.core import ai_bots
     from app.db.models import BotVisit
+    if not _BEACON_TOKEN_RE.fullmatch(token):
+        return Response(content=_GIF_1PX, media_type="image/gif",
+                        headers={"Cache-Control": "no-store"})
     ua = request.headers.get("user-agent", "")[:300]
     bot = ai_bots.detect_bot(ua)
     if bot:
@@ -1003,6 +1011,12 @@ def bot_beacon_gif(request: Request, token: str, db: Session = Depends(get_db)):
         if project:
             url = (request.query_params.get("u") or "")[:500]
             db.add(BotVisit(project_id=project.id, bot=bot, url=url, ua=ua))
+            # Retention (Kareem): keep only the last 30 days of beacon rows so
+            # bot_visits cannot grow unbounded and eat the free DB quota again.
+            db.query(BotVisit).filter(
+                BotVisit.project_id == project.id,
+                BotVisit.ts < dt.datetime.utcnow() - dt.timedelta(days=30),
+            ).delete(synchronize_session=False)
             db.commit()
     return Response(content=_GIF_1PX, media_type="image/gif",
                     headers={"Cache-Control": "no-store"})
@@ -1010,12 +1024,31 @@ def bot_beacon_gif(request: Request, token: str, db: Session = Depends(get_db)):
 
 @router.get("/b/{token}.js")
 def bot_beacon_js(request: Request, token: str):
-    base = str(request.base_url).rstrip("/")
+    if not _BEACON_TOKEN_RE.fullmatch(token):
+        raise HTTPException(404)
+    # Canonical base comes from APP_BASE_URL; the Host header is client input.
+    base = (get_settings().app_base_url or str(request.base_url)).rstrip("/")
     js = ("(function(){try{var u=location.href.split('#')[0];"
           "var i=new Image();i.src='" + base + "/b/" + token + ".gif?u='+encodeURIComponent(u);"
           "i.style.display='none';}catch(e){}})();")
     return Response(content=js, media_type="application/javascript",
                     headers={"Cache-Control": "no-store"})
+
+
+def _delete_project_data(db: Session, pid: int) -> None:
+    """Remove every row tied to a project (Kareem blocker: PageSpeedResult,
+    BotVisit, Change, Alert and LlmUsage were missed and broke deletion with
+    FK violations). Caller commits."""
+    from app.db.models import (Connection, Task, Opportunity, GscQuery, Change,
+                               Alert, LlmUsage, PageSpeedResult, BotVisit)
+    run_ids = [r.id for r in db.query(CrawlRun).filter_by(project_id=pid).all()]
+    for model, col in ((Issue, Issue.crawl_run_id), (Page, Page.crawl_run_id)):
+        if run_ids:
+            db.query(model).filter(col.in_(run_ids)).delete(synchronize_session=False)
+    db.query(CrawlRun).filter_by(project_id=pid).delete(synchronize_session=False)
+    for model in (Connection, Task, Opportunity, GscQuery, Change, Alert,
+                  LlmUsage, PageSpeedResult, BotVisit):
+        db.query(model).filter_by(project_id=pid).delete(synchronize_session=False)
 
 
 @router.post("/projects/{pid}/delete")
@@ -1025,14 +1058,7 @@ def delete_project(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
-    from app.db.models import Connection, Task, Opportunity, GscQuery
-    run_ids = [r.id for r in db.query(CrawlRun).filter_by(project_id=pid).all()]
-    for model, col in ((Issue, Issue.crawl_run_id), (Page, Page.crawl_run_id)):
-        if run_ids:
-            db.query(model).filter(col.in_(run_ids)).delete(synchronize_session=False)
-    db.query(CrawlRun).filter_by(project_id=pid).delete(synchronize_session=False)
-    for model in (Connection, Task, Opportunity, GscQuery):
-        db.query(model).filter_by(project_id=pid).delete(synchronize_session=False)
+    _delete_project_data(db, pid)
     db.delete(project)
     db.commit()
     return RedirectResponse("/?notice=deleted", status_code=303)
@@ -1198,20 +1224,8 @@ def admin_delete_user(request: Request, uid: int, db: Session = Depends(get_db))
         return RedirectResponse("/admin?saved=self", status_code=303)
     user = db.get(User, uid)
     if user:
-        from app.db.models import Connection, Task, Opportunity, GscQuery
         for proj in db.query(Project).filter_by(user_id=uid).all():
-            run_ids = [r.id for r in db.query(CrawlRun)
-                       .filter_by(project_id=proj.id).all()]
-            for model, col in ((Issue, Issue.crawl_run_id),
-                               (Page, Page.crawl_run_id)):
-                if run_ids:
-                    db.query(model).filter(col.in_(run_ids)) \
-                        .delete(synchronize_session=False)
-            db.query(CrawlRun).filter_by(project_id=proj.id) \
-                .delete(synchronize_session=False)
-            for model in (Connection, Task, Opportunity, GscQuery):
-                db.query(model).filter_by(project_id=proj.id) \
-                    .delete(synchronize_session=False)
+            _delete_project_data(db, proj.id)
             db.delete(proj)
         db.delete(user)
         db.commit()
