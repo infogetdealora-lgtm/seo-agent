@@ -491,5 +491,12 @@
   "client.ch.email": "Email",
   "client.ch.marketplace": "Marketplaces",
   "client.ch.affiliate": "Affiliate",
-  "client.ch.direct": "Direct"
+  "client.ch.direct": "Direct",
+  "ai.err.no_key": "Connect your AI key in settings first.",
+  "ai.err.invalid_key": "The key is not valid. Check it with your provider.",
+  "ai.err.balance": "Your balance is finished - check your balance at the provider",
+  "ai.err.rate_limit": "Too many requests. Try again in a moment.",
+  "ai.err.error": "Something went wrong. Try again.",
+  "ai.settings.title": "AI settings",
+  "ai.chat.title": "Zuhoor assistant"
 }

@@ -8,6 +8,7 @@ from app.db.session import Base, engine
 from app.db import models  # noqa: F401 (register tables)
 from app.web.routes import router
 from app.web.routes_gsc import router as gsc_router
+from app.web.routes_ai import router as ai_router
 from app.web.routes_client import router as client_router
 from app.web.routes_probe_fixture import router as probe_fixture_router
 
@@ -132,6 +133,7 @@ app.mount("/static", _CachedStatic(directory=str(Path(__file__).parent / "web" /
 app.include_router(router)
 app.include_router(gsc_router)
 app.include_router(client_router)
+app.include_router(ai_router)
 app.include_router(probe_fixture_router)  # Kareem link-check probe fixture (test-only, noindex)
 
 

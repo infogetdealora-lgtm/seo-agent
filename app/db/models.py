@@ -313,3 +313,18 @@ class ClientEvent(Base):
     kind = Column(String(40), nullable=False)
     detail = Column(String(300))
     created_at = Column(DateTime, default=utcnow)
+
+
+class UserAiKey(Base):
+    """Per-user BYOK key for the AI chat. Encrypted at rest (Fernet), write-only:
+    only last4 is ever shown back. One row per (user, provider)."""
+    __tablename__ = "user_ai_keys"
+    __table_args__ = (UniqueConstraint("user_id", "provider", name="uq_user_ai_provider"),)
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    provider = Column(String(20), nullable=False)  # openai|anthropic|gemini
+    encrypted_key = Column(Text, nullable=False)
+    last4 = Column(String(8), default="")
+    model = Column(String(80), default="")
+    created_at = Column(DateTime, default=utcnow)
+    last_ok_at = Column(DateTime)

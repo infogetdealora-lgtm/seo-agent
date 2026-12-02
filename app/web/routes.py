@@ -1458,6 +1458,8 @@ def admin_delete_user(request: Request, uid: int, db: Session = Depends(get_db))
         for proj in db.query(Project).filter_by(user_id=uid).all():
             _delete_project_data(db, proj.id)
             db.delete(proj)
+        from app.db.models import UserAiKey
+        db.query(UserAiKey).filter_by(user_id=uid).delete()
         db.delete(user)
         db.commit()
     return RedirectResponse("/admin?saved=deleted", status_code=303)

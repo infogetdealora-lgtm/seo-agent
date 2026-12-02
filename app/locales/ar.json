@@ -491,5 +491,12 @@
   "client.ch.email": "إيميل",
   "client.ch.marketplace": "أسواق إلكترونية",
   "client.ch.affiliate": "تسويق بالعمولة",
-  "client.ch.direct": "مباشر"
+  "client.ch.direct": "مباشر",
+  "ai.err.no_key": "اربط مفتاح الـ AI الأول من الإعدادات.",
+  "ai.err.invalid_key": "المفتاح غير صالح. راجعه عند مزوّد الخدمة.",
+  "ai.err.balance": "خلص رصيدك — راجع رصيدك عند مزوّد الخدمة",
+  "ai.err.rate_limit": "طلبات كتير في وقت قصير. جرّب بعد شوية.",
+  "ai.err.error": "حصلت مشكلة. جرّب تاني.",
+  "ai.settings.title": "إعدادات الذكاء الاصطناعي",
+  "ai.chat.title": "مساعد ظهور"
 }
