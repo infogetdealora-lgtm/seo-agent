@@ -40,6 +40,7 @@
   if (!steps.length) { launch.style.display = "none"; return; }
 
   // One storage flag per page group so each area introduces itself once.
+  var allSteps = steps.slice();
   var group = /^\/projects\/\d+\/dashboard/.test(path) ? "dashboard"
     : /^\/projects\/\d+\/connections/.test(path) ? "connections"
     : /^\/projects\/\d+$/.test(path) ? "project"
@@ -116,12 +117,21 @@
     if (!overlay.hidden && target) window.requestAnimationFrame(place);
   }, { passive: true });
 
-  launch.addEventListener("click", function () { show(0); });
+  launch.addEventListener("click", function () { steps = allSteps; show(0); });
 
   // Auto-start once per group, only when there is something to point at.
-  var seen = false;
-  try { seen = !!localStorage.getItem(STORE_KEY); } catch (e) {}
-  if (!seen && steps.length > 1) setTimeout(function () { show(0); }, 600);
+  var seen = false, welcomed = false;
+  var WELCOME_KEY = "z-tour-v1:welcomed";
+  try { seen = !!localStorage.getItem(STORE_KEY); welcomed = !!localStorage.getItem(WELCOME_KEY); } catch (e) {}
+  // The welcome step shows once for the whole app; later page groups start at their own steps.
+  var autoSteps = welcomed ? steps.filter(function (s) { return s.key !== "welcome"; }) : steps;
+  if (!seen && autoSteps.length > 0 && (welcomed || steps.length > 1)) {
+    setTimeout(function () {
+      steps = autoSteps;
+      show(0);
+      try { localStorage.setItem(WELCOME_KEY, "1"); } catch (e) {}
+    }, 600);
+  }
 })();
 
 /* hide the help button on mobile while scrolling down; show it again on scroll up */
