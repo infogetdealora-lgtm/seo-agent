@@ -67,7 +67,7 @@ def test_save_view_timeline_and_isolation(env):
     r = c.post(f"/projects/{pa.id}/client", data={
         "markets": ["SA", "AE"], "industry": "coupons", "competitors": "noon.com\nbad entry",
         "channels": ["organic", "social"], "goals": "more SA traffic"})
-    assert r.status_code == 303 and "saved=1" in r.headers["location"] and "bad=2" in r.headers["location"]
+    assert r.status_code == 303 and "saved=1" in r.headers["location"] and "bad=1" in r.headers["location"]
     prof = s.query(ClientProfile).filter_by(project_id=pa.id).one()
     assert prof.competitors == ["noon.com"] and prof.markets == ["SA", "AE"]
     page = c.get(f"/projects/{pa.id}/client")
@@ -145,3 +145,8 @@ def test_bad_param_rendered_as_int_only(env):
     html = c.get(f"/projects/{pa.id}/client?bad=<script>x</script>").text
     assert "<script>x</script>" not in html
     assert "2" in c.get(f"/projects/{pa.id}/client?bad=2").text
+
+
+def test_domain_with_inner_space_is_rejected_one_per_line():
+    ok, bad = cp.parse_competitors("a b.com\nnoon.com extra\namazon.sa")
+    assert ok == ["amazon.sa"] and bad == ["a b.com", "noon.com extra"]

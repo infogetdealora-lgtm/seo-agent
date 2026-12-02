@@ -18,10 +18,10 @@
 {% if bad %}<p class="notice-err" role="alert">{{ t('client.bad_domains', n=bad) }}</p>{% endif %}
 
 <div class="card">
-  <h3>{{ t('client.profile') }} <span class="chip">{{ pct }}%</span></h3>
+  <h3>{{ t('client.profile') }} <span class="chip" id="clPct">{{ pct }}%</span></h3>
   <div style="height:8px;border-radius:999px;background:rgba(124,58,237,.15);overflow:hidden;margin-bottom:12px">
-    <div style="height:100%;width:{{ pct }}%;background:linear-gradient(90deg,#7c3aed,#a855f7)"></div></div>
-  <form method="post" action="/projects/{{ project.id }}/client" class="client-form">
+    <div id="clBar" style="height:100%;width:{{ pct }}%;background:linear-gradient(90deg,#7c3aed,#a855f7)"></div></div>
+  <form method="post" action="/projects/{{ project.id }}/client" class="client-form" id="clForm">
     <fieldset class="cl-set"><legend>{{ t('client.markets') }}</legend>
       <div class="cl-grid">{% for c in countries %}<label class="chk"><input type="checkbox" name="markets" value="{{ c[0] }}"
         {% if prof and c[0] in (prof.markets or []) %}checked{% endif %}> {{ c[1] if lang == 'ar' else c[2] }}</label>{% endfor %}</div>
@@ -49,9 +49,23 @@
   <ul class="timeline" style="list-style:none;padding:0;margin:0">
   {% for e in events %}
     <li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)">
-      <span class="muted" dir="ltr">{{ e.at.strftime('%Y-%m-%d %H:%M') }}</span> —
+      <span class="muted" dir="ltr">{{ fmt_dt(e.at) }}</span> —
       {{ t('client.ev.' + e.kind, d=e.detail) }}</li>
   {% endfor %}
   </ul>
 </div>
+<script>
+(function(){
+  var f=document.getElementById('clForm'); if(!f) return;
+  var chip=document.getElementById('clPct'), bar=document.getElementById('clBar');
+  function upd(){
+    var q=function(n){return f.querySelectorAll('[name="'+n+'"]')};
+    var any=function(n){return Array.prototype.some.call(q(n),function(e){return e.checked})};
+    var parts=[any('markets'), !!f.industry.value, f.competitors.value.trim()!=='', any('channels'), f.goals.value.trim()!==''];
+    var p=Math.round(100*parts.filter(Boolean).length/parts.length);
+    chip.textContent=p+'%'; bar.style.width=p+'%';
+  }
+  f.addEventListener('input',upd); f.addEventListener('change',upd);
+})();
+</script>
 {% endblock %}

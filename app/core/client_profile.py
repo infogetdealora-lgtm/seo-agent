@@ -15,7 +15,9 @@ def clean_domain(raw: str) -> str | None:
     """'https://www.Noon.com/ar/x?y' -> 'noon.com'; None when not a domain."""
     s = (raw or "").strip().lower()
     s = re.sub(r"^[a-z][a-z0-9+.-]*://", "", s)
-    s = re.split(r"[/?#\s]", s, 1)[0]
+    s = re.split(r"[/?#]", s, 1)[0]
+    if re.search(r"\s", s):  # "a b.com" is not a domain: reject, don't guess
+        return None
     s = s.split("@")[-1].split(":")[0].strip(".")
     if s.startswith("www."):
         s = s[4:]
@@ -26,7 +28,7 @@ def parse_competitors(text: str, own_domain: str = "") -> tuple[list[str], list[
     """-> (clean unique domains, rejected raw entries). Own site is skipped."""
     own = clean_domain(own_domain) or ""
     ok, bad = [], []
-    for part in re.split(r"[\n,;\s]+", text or ""):
+    for part in re.split(r"[\n,;]+", text or ""):
         if not part.strip():
             continue
         d = clean_domain(part)
