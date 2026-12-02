@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="auth-wrap">
-  <div class="brand-big"><span class="dot">🔍</span>
+  <div class="brand-big"><span class="dot"><i class="zi zi-eye"></i></span>
     <h1 style="margin:0">{{ t('login.title') }}</h1>
   </div>
   {% if request.query_params.get('err') == 'oauth' %}<p class="notice-err">{{ t('login.error.oauth') }}</p>

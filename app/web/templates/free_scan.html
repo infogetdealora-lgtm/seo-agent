@@ -6,6 +6,7 @@
 <title>{% if lang == 'ar' %}نتيجة الفحص المجاني — ظهور{% else %}Free scan result — Zuhoor{% endif %}</title>
 <meta name="robots" content="noindex">
 {% if scan.status == 'running' %}<meta http-equiv="refresh" content="4">{% endif %}
+<link rel="stylesheet" href="/static/z-icons.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔍</text></svg>">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("z-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <style>
@@ -68,7 +69,7 @@ table.pgs td:first-child{max-width:170px;overflow:hidden;text-overflow:ellipsis;
 <body>
 <div class="wrap">
 <header class="hd">
-  <a class="logo" href="/"><span class="dot">🔍</span> <span class="ar">ظهور</span><span class="en">Zuhoor</span></a>
+  <a class="logo" href="/"><span class="dot"><i class="zi zi-eye"></i></span> <span class="ar">ظهور</span><span class="en">Zuhoor</span></a>
   <div style="display:flex;gap:8px;align-items:center">
     <button class="btn theme-toggle" type="button" aria-label="Theme" title="Theme"></button>
     <a class="btn" href="/lang/{{ 'en' if lang == 'ar' else 'ar' }}"><span class="ar">English</span><span class="en">العربية</span></a>
