@@ -21,14 +21,26 @@ def run_audit(db: Session, run: CrawlRun, base_url: str) -> int:
     return count
 
 
+_FETCH_CHECKS = {"fetch_error", "broken_link", "redirect", "redirect_chain"}
+_NEAR_DUP = "near_duplicate"
+
+
 def diff_with_previous(db: Session, run: CrawlRun) -> dict:
-    """Re-crawl diff: which (check_id, url) pairs are new vs fixed."""
+    """Re-crawl diff: which (check_id, url) pairs are new vs fixed.
+
+    Only pages comparable in BOTH runs enter the diff: a content issue is
+    'fixed' only when the same page was crawled OK (HTTP 200) in both runs
+    and the issue is gone; a fetch-level issue compares pages seen in both
+    runs regardless of status. Pages that dropped out of the sample or
+    failed to fetch are unknown, never 'fixed'. Near-duplicates are counted
+    separately so their count can't masquerade as real fixes."""
     prev = (db.query(CrawlRun)
             .filter(CrawlRun.project_id == run.project_id,
                     CrawlRun.id < run.id, CrawlRun.status == "done")
             .order_by(CrawlRun.id.desc()).first())
+    empty = {"new": [], "fixed": [], "new_neardup": 0, "fixed_neardup": 0}
     if not prev:
-        return {"new": [], "fixed": []}
+        return empty
 
     def keys(run_id):
         rows = (db.query(Issue, Page)
@@ -40,5 +52,28 @@ def diff_with_previous(db: Session, run: CrawlRun) -> dict:
             out.add((issue.check_id, url))
         return out
 
+    def page_urls(run_id, ok_only):
+        q = db.query(Page).filter(Page.crawl_run_id == run_id)
+        if ok_only:
+            q = q.filter(Page.status_code == 200)
+        return {p.url for p in q.all() if p.url}
+
     cur, old = keys(run.id), keys(prev.id)
-    return {"new": sorted(cur - old), "fixed": sorted(old - cur)}
+    ok_cur, ok_old = page_urls(run.id, True), page_urls(prev.id, True)
+    any_cur, any_old = page_urls(run.id, False), page_urls(prev.id, False)
+
+    def comparable(check_id, url):
+        if not url:
+            return False
+        if check_id in _FETCH_CHECKS:
+            return url in any_cur and url in any_old
+        return url in ok_cur and url in ok_old
+
+    new = sorted((c, u) for c, u in cur - old if comparable(c, u))
+    fixed = sorted((c, u) for c, u in old - cur if comparable(c, u))
+    return {
+        "new": [x for x in new if x[0] != _NEAR_DUP],
+        "fixed": [x for x in fixed if x[0] != _NEAR_DUP],
+        "new_neardup": sum(1 for x in new if x[0] == _NEAR_DUP),
+        "fixed_neardup": sum(1 for x in fixed if x[0] == _NEAR_DUP),
+    }

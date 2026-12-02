@@ -88,3 +88,60 @@ def test_platform_detect():
     respx.get("https://salla.test").mock(return_value=httpx.Response(
         200, text='<html><script src="https://cdn.salla.sa/x.js"></script></html>'))
     assert detect_platform("https://salla.test") == "salla"
+
+
+def test_diff_only_comparable_pages(db):
+    """Fixed counts only when the same check on the same page, crawled OK in
+    both runs, is gone; dropped/failed pages are unknown, never fixed;
+    near-duplicates are bucketed separately."""
+    from app.db.models import Project, CrawlRun, Page, Issue
+    proj = Project(name="t", base_url=BASE)
+    db.add(proj); db.commit()
+
+    def mkrun(status="done"):
+        r = CrawlRun(project_id=proj.id, status=status)
+        db.add(r); db.commit(); return r
+
+    def mkpage(run, url, status):
+        p = Page(crawl_run_id=run.id, url=url, status_code=status)
+        db.add(p); db.commit(); return p
+
+    def mkissue(run, page, check, url):
+        i = Issue(crawl_run_id=run.id, page_id=page.id if page else None,
+                  check_id=check, severity="medium", details={"url": url})
+        db.add(i); db.commit(); return i
+
+    r1 = mkrun()
+    pa = mkpage(r1, BASE + "/a", 200)
+    pb = mkpage(r1, BASE + "/b", 200)
+    pc = mkpage(r1, BASE + "/c", 404)
+    mkissue(r1, pa, "images_without_alt", BASE + "/a")   # real fix in r2
+    mkissue(r1, pb, "images_without_alt", BASE + "/b")   # page drops out -> unknown
+    mkissue(r1, pc, "broken_link", BASE + "/c")          # fetch fix in r2 (now 200)
+    mkissue(r1, pb, "near_duplicate", BASE + "/b")       # dropped page: not counted at all
+    mkissue(r1, pa, "near_duplicate", BASE + "/a")       # gone in r2: fixed_neardup
+
+    r2 = mkrun()
+    pa2 = mkpage(r2, BASE + "/a", 200)                    # 200 again, issue gone
+    pc2 = mkpage(r2, BASE + "/c", 200)                    # loads now
+    # /b missing from r2 sample entirely
+
+    diff = diff_with_previous(db, r2)
+    assert ("images_without_alt", BASE + "/a") in diff["fixed"]      # real fix
+    assert ("broken_link", BASE + "/c") in diff["fixed"]             # page loads now
+    assert all(u != BASE + "/b" for _c, u in diff["fixed"])          # dropped page: not fixed
+    assert all(u != BASE + "/b" for _c, u in diff["new"])            # dropped page: not new
+    assert diff["fixed_neardup"] == 1 and diff["new_neardup"] == 0   # neardup bucketed apart
+    assert all(c != "near_duplicate" for c, _u in diff["new"])
+    assert all(c != "near_duplicate" for c, _u in diff["fixed"])
+
+    # a page fetched OK in r1 but failing in r2 must not count its content issues as fixed
+    r3 = mkrun()
+    pa3 = mkpage(r3, BASE + "/a", 200)
+    pd3 = mkpage(r3, BASE + "/d", 200)
+    mkissue(r3, pd3, "missing_meta_description", BASE + "/d")
+    r4 = mkrun()
+    mkpage(r4, BASE + "/a", 200)
+    mkpage(r4, BASE + "/d", 500)  # fetch failed this run
+    diff2 = diff_with_previous(db, r4)
+    assert all(u != BASE + "/d" for _c, u in diff2["fixed"])         # failed fetch: unknown

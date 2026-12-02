@@ -97,28 +97,36 @@
   {% if run.status == 'done' and run.error == '__time_budget__' %}
   <p class="muted">{{ t('project.time_budget') }}</p>
   {% endif %}
-  {% if run.status == 'done' and (diff.new or diff.fixed) %}
+  {% if run.status == 'done' and (diff.new or diff.fixed or diff.new_neardup or diff.fixed_neardup) %}
   <p>{% if diff.new %}<span class="chip">🆕 {{ t('issues.diff.new') }}: {{ diff.new|length }}</span>{% endif %}
      {% if diff.fixed %}<span class="chip on">✅ {{ t('issues.diff.fixed') }}: {{ diff.fixed|length }}</span>{% endif %}</p>
+  {% if diff.new_neardup or diff.fixed_neardup %}
+  <p class="muted" style="margin-top:2px;font-size:.85rem">{{ t('issues.diff.neardup', n=diff.new_neardup, f=diff.fixed_neardup) }}</p>
+  {% endif %}
   {% endif %}
 </div>
 
 {% if run.status == 'done' %}
 <h2>{{ t('issues.title') }} ({{ issues_total }})</h2>
 {% if not issues %}<div class="card"><p class="muted">{{ t('issues.empty') }}</p></div>{% endif %}
-{% if issues %}
-<div class="table-wrap">
-<table>
-  <tr><th></th><th>{{ t('issues.title') }}</th><th>{{ t('issues.col.url') }}</th></tr>
-  {% for issue, page in issues %}
-  <tr>
-    <td data-label="{{ t('issues.col.severity') }}"><span class="sev sev-{{ issue.severity }}">{{ t('issues.severity.' + issue.severity) }}</span></td>
-    <td data-label="{{ t('issues.title') }}">{{ issue_titles.get(issue.check_id, issue.check_id) }}</td>
-    <td data-label="{{ t('issues.col.url') }}" class="url-cell"><bdi>{{ (issue.details or {}).get('url') or (page.url if page) or '' }}</bdi></td>
-  </tr>
-  {% endfor %}
-</table>
-</div>
+{% if issue_groups %}
+{% for g in issue_groups %}
+<details class="card issue-group">
+  <summary>
+    <span class="sev sev-{{ g.severity }}">{{ t('issues.severity.' + g.severity) }}</span>
+    <span class="ig-title">{{ issue_titles.get(g.check_id, g.check_id) }}</span>
+    <span class="ig-count">{{ g.rows|length }}</span>
+  </summary>
+  <div class="table-wrap">
+  <table>
+    {% for issue, page in g.rows[:50] %}
+    <tr><td class="url-cell"><bdi>{{ (issue.details or {}).get('url') or (page.url if page) or '' }}</bdi></td></tr>
+    {% endfor %}
+  </table>
+  {% if g.rows|length > 50 %}<p class="muted" style="margin:6px 2px 0">{{ t('issues.group.more', n=g.rows|length - 50) }}</p>{% endif %}
+  </div>
+</details>
+{% endfor %}
 {% if issues_total > issues|length %}
 <div class="card upgrade-card" style="margin-top:14px">
   <p><b>{{ t('upgrade.title') }}</b> {{ t('issues.limited', shown=issues|length, total=issues_total) }}</p>

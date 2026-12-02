@@ -579,8 +579,9 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
         run.error = "__interrupted__"
         db.commit()
     issues = []
-    diff = {"new": [], "fixed": []}
+    diff = {"new": [], "fixed": [], "new_neardup": 0, "fixed_neardup": 0}
     issues_total = 0
+    issue_groups = []
     if run:
         from app.core.reports.report import SEVERITY_ORDER
         rows = (db.query(Issue, Page).outerjoin(Page, Issue.page_id == Page.id)
@@ -592,6 +593,13 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
         issues = rows[:cap] if cap else rows
         if run.status == "done":
             diff = diff_with_previous(db, run)
+        gmap = {}
+        for issue, page in rows:
+            g = gmap.setdefault(issue.check_id,
+                                {"check_id": issue.check_id,
+                                 "severity": issue.severity, "rows": []})
+            g["rows"].append((issue, page))
+        issue_groups = list(gmap.values())
     crawl_progress = None
     if run and run.status == "running" and run.started_at:
         s = get_settings()
@@ -629,6 +637,7 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
                                       ctx(request, db, project=project, run=run,
                                           resumable=resumable,
                                           issues=issues, diff=diff,
+                                          issue_groups=issue_groups,
                                           issues_total=issues_total,
                                           issue_titles=issue_titles,
                                           countries=COUNTRIES,

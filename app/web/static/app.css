@@ -345,3 +345,11 @@ details summary { cursor: pointer; }
 .zsel-opt:hover { background: var(--glass2); transform: none; }
 .zsel-opt.selected { background: rgba(139,92,246,.18); color: var(--txt);
   box-shadow: inset 0 0 0 1px rgba(168,85,247,.45); }
+
+/* grouped issues summary (expandable per check type) */
+.issue-group summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;flex-wrap:wrap}
+.issue-group summary::-webkit-details-marker{display:none}
+.issue-group summary::after{content:"▾";margin-inline-start:auto;color:var(--mut);transition:transform .2s}
+.issue-group[open] summary::after{transform:rotate(180deg)}
+.issue-group .ig-title{font-weight:600;flex:1;min-width:60%}
+.issue-group .ig-count{background:var(--glass2);border:1px solid var(--stroke);border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:700}

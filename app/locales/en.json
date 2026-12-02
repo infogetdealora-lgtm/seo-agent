@@ -332,5 +332,8 @@
   "xpl.s2.title": "A full scan and a clear score",
   "xpl.s2.body": "A complete crawl of every page finds issues ranked by priority, plus a health score out of 100 you read at a glance.",
   "xpl.s3.title": "Ready tasks and a pro report",
-  "xpl.s3.body": "Weekly tasks you can act on, a PDF report that explains everything, and a chart showing your progress week over week."
+  "xpl.s3.body": "Weekly tasks you can act on, a PDF report that explains everything, and a chart showing your progress week over week.",
+  "issues.col.count": "Count",
+  "issues.diff.neardup": "Of which near-duplicate content (fluctuates between runs with any small page change): {n} new and {f} fixed",
+  "issues.group.more": "+{n} more pages with the same issue"
 }

@@ -7,10 +7,12 @@ NEAR_DUP_THRESHOLD = 0.85
 def run(ctx):
     out = []
     by_hash: dict[str, list] = {}
-    pages = [p for p in ctx.ok_pages if (p.word_count or 0) > 0]
+    pages = sorted((p for p in ctx.ok_pages if (p.word_count or 0) > 0),
+                   key=lambda p: p.url or "")
     for p in pages:
         by_hash.setdefault(p.content_hash, []).append(p)
     for h, group in by_hash.items():
+        group = sorted(group, key=lambda p: p.url or "")
         if len(group) > 1:
             for p in group:
                 out.append({"check_id": "duplicate_content", "severity": "high",
