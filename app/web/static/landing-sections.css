@@ -251,3 +251,56 @@ h2::after{
 @media(max-width:480px){
   .hero h1{font-size:1.62rem;padding-inline:8px}
 }
+
+/* ============ live QA round 3 (2026-12-02): layout + light theme ============ */
+/* 1) step number badges stay circles on mobile (column flex turned flex-basis into a full-width bar) */
+.step .n{width:46px}
+
+/* 2) dashboard sim: KPI cards in a strict 3-col grid (no 2+1 wrap), delta badge inside the card */
+.zsd-kpis{display:grid;grid-template-columns:repeat(3,1fr)}
+.zsd-kpi{min-width:0}
+.zsd-up{inset-inline-end:6px}
+@media(max-width:640px){
+  .zsd-kpis{gap:8px;margin-top:22px}
+  .zsd-kpi{padding:10px 6px}
+  .zsd-kpi span{font-size:.72rem}
+  .zsd-up{font-size:.6rem;padding:2px 7px}
+}
+
+/* 3) fixed breathing room between sections: headings no longer sit on the previous block */
+section{padding-block:72px}
+@media(max-width:640px){section{padding-block:56px}}
+
+/* 4) light theme readability: pills, "analysis only" cells, faded purple text, primary buttons */
+[data-theme="light"] .pr.high{color:#5b21b6;background:rgba(124,58,237,.14);border-color:rgba(124,58,237,.45)}
+[data-theme="light"] .pr.mid{color:#3f2d63;background:rgba(30,10,60,.08)}
+[data-theme="light"] .pr.zs-crit{color:#b91c1c;background:rgba(248,113,113,.14);border-color:rgba(185,28,28,.4)}
+[data-theme="light"] .pr.zs-med{color:#92610a;background:rgba(251,191,36,.22);border-color:rgba(146,97,10,.45)}
+[data-theme="light"] .pr.zs-low{color:#3f2d63;background:rgba(30,10,60,.06)}
+[data-theme="light"] .cmp .part{color:#92610a;font-weight:600}
+[data-theme="light"] .cmp .yes{color:#047857}
+[data-theme="light"] .cmp .no{color:#be123c}
+[data-theme="light"] .btn.primary{color:#fff}
+[data-theme="light"] .persona b{color:#6d28d9}
+[data-theme="light"] .plan-card h3{color:#5b21b6}
+[data-theme="light"] .mock-label{color:#6d28d9;opacity:1}
+[data-theme="light"] .zs-chip{color:#6d28d9;background:rgba(124,58,237,.12);border-color:rgba(124,58,237,.4)}
+
+/* 6) compare table on mobile: real horizontal scroll + readable feature column + edge fade hint */
+@media(max-width:640px){
+  #compare{position:relative}
+  #compare .cmp{min-width:600px}
+  #compare .cmp th:first-child,#compare .cmp td:first-child{min-width:150px}
+  #compare::after{content:"";position:absolute;top:0;bottom:0;width:56px;pointer-events:none;z-index:2}
+  html[dir="rtl"] #compare::after{left:20px;background:linear-gradient(to left,var(--bg2) 12%,transparent)}
+  html[dir="ltr"] #compare::after{right:20px;background:linear-gradient(to right,var(--bg2) 12%,transparent)}
+}
+
+/* 7) light theme: cards get real separation from the lavender page (was dusty gray) */
+[data-theme="light"]{
+  --glass:rgba(255,255,255,.66);
+  --glass2:rgba(255,255,255,.85);
+}
+[data-theme="light"] .plan-card{background:rgba(255,255,255,.72);border-color:rgba(30,10,60,.16)}
+[data-theme="light"] .zsd-kpi{background:rgba(30,10,60,.04)}
+[data-theme="light"] .zsd-tab{background:rgba(30,10,60,.04)}

@@ -31,7 +31,8 @@
 .zi.zi-feat{width:17px;height:17px;vertical-align:-3px;background:var(--acc);margin-inline-end:2px}
 
 /* brand mark inside the purple dot */
-.brand .zi, .brand-big .zi{background:#fff;width:18px;height:18px;vertical-align:0}
+.brand .zi{background:#fff;width:18px;height:18px;vertical-align:0}
+.brand-big .zi{background:#fff;width:22px;height:22px;vertical-align:0}
 
 /* ---- section titles get a gold stem ---- */
 main h2{
@@ -73,3 +74,10 @@ a:hover{color:var(--acc-hi)}
   .feat-list{grid-template-columns:1fr;gap:6px}
   .health-parts .part{flex:1 1 40%;padding:10px 12px}
 }
+
+/* ---- live QA round 3: light theme readability on app pages ---- */
+[data-theme="light"] a{color:#6d28d9}
+[data-theme="light"] a:hover{color:#7c3aed}
+[data-theme="light"] .topbar nav a{color:var(--mut)}
+[data-theme="light"] .topbar nav a:hover{color:var(--txt)}
+[data-theme="light"] .btn.primary,[data-theme="light"] button.primary{color:#fff}
