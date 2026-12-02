@@ -143,9 +143,18 @@ def seed_admin(db: Session) -> User:
         db.add(admin)
         db.commit()
         db.refresh(admin)
-    elif not admin.is_admin:
-        admin.is_admin = True
-        db.commit()
+    else:
+        changed = False
+        if not admin.is_admin:
+            admin.is_admin = True
+            changed = True
+        # env password is the source of truth for the seeded admin: resync
+        # when it changed after the row was created (e.g. rotation).
+        if s.admin_password and not verify_password(s.admin_password, admin.password_hash):
+            admin.password_hash = hash_password(s.admin_password)
+            changed = True
+        if changed:
+            db.commit()
     # rows created before accounts existed belong to the admin
     db.query(Project).filter(Project.user_id.is_(None)).update(
         {"user_id": admin.id}, synchronize_session=False)
