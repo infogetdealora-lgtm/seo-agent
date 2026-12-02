@@ -17,6 +17,19 @@ def same_host(url: str, base_url: str) -> bool:
     return urlparse(url).netloc.lower() == urlparse(base_url).netloc.lower()
 
 
+# Self-crawl safety (Kareem): never follow auth/admin/logout endpoints. A GET
+# on /logout can end a session, /auth/* redirects to third-party OAuth pages
+# with huge state URLs, /admin is private. Matches the segment, not substrings
+# (/author stays crawlable).
+EXCLUDED_PATH_PREFIXES = ("/auth", "/admin", "/logout")
+
+
+def is_excluded_path(url: str) -> bool:
+    path = (urlparse(url).path or "/").lower()
+    return any(path == p or path.startswith(p + "/")
+               for p in EXCLUDED_PATH_PREFIXES)
+
+
 def extract_page(html: str, url: str, base_url: str) -> dict:
     tree = HTMLParser(html)
     title_node = tree.css_first("title")
@@ -126,7 +139,7 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         "lang": (html_node.attributes.get("lang", "") if html_node else "") or None,
         "word_count": len(words),
         "links": sorted(set(links)),
-        "internal_links": sorted({l for l in links if same_host(l, base_url)}),
+        "internal_links": sorted({l for l in links if same_host(l, base_url) and not is_excluded_path(l)}),
         "images_without_alt": images_without_alt,
         "schema_json": schema_json,
         "schema_valid": schema_valid,

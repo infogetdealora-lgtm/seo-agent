@@ -254,3 +254,25 @@ class BotVisit(Base):
     url = Column(String(500), default="")
     ua = Column(String(300), default="")
     ts = Column(DateTime, default=utcnow, index=True)
+
+
+# --- Column-length safety (Kareem 2026-12-02) -------------------------------
+# Real-world values (OAuth redirect URLs, odd lang/robots/header values)
+# overflow VARCHAR(n) on Postgres; one bad row aborts the whole flush and
+# poisons the session. Clip every String column to its declared length
+# before INSERT/UPDATE, app-wide. (SQLite does not enforce lengths, so tests
+# assert on the clipped attribute.)
+from sqlalchemy import event as _event
+
+
+def _clip_string_columns(mapper, connection, target):
+    for col in target.__table__.columns:
+        n = getattr(col.type, "length", None)
+        if n and isinstance(col.type, String):
+            val = getattr(target, col.key, None)
+            if isinstance(val, str) and len(val) > n:
+                setattr(target, col.key, val[:n])
+
+
+_event.listen(Base, "before_insert", _clip_string_columns, propagate=True)
+_event.listen(Base, "before_update", _clip_string_columns, propagate=True)

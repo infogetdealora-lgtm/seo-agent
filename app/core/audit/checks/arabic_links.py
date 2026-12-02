@@ -19,7 +19,7 @@ import re
 from urllib.parse import urlsplit, urlunsplit, unquote
 
 from ..base import register, Check
-from ...crawler.extract import normalize_url
+from ...crawler.extract import normalize_url, is_excluded_path
 from .. import linkprobe
 
 ARABIC_RE = re.compile(r"[\u0600-\u06FF]")
@@ -66,7 +66,7 @@ def run(ctx):
         for link in (p.internal_links or []):
             nl = normalize_url(link)
             pairs.append((p, link, nl))
-            if nl not in by_url:
+            if nl not in by_url and not is_excluded_path(nl):
                 probe_needed.add(nl)
             if _is_en(p.url) and _has_arabic_path(link):
                 en_arabic.append((p, link, nl))

@@ -8,7 +8,7 @@ from app.db.models import CrawlRun, Page, Issue
 from .robots import parse_robots, sitemaps_from_robots, robots_url
 from .sitemap import parse_sitemap
 from .fetch import fetch, looks_empty, render_with_playwright, USER_AGENT
-from .extract import extract_page, same_host, normalize_url
+from .extract import extract_page, same_host, normalize_url, is_excluded_path
 
 
 def _clip(s, n=1000):
@@ -225,7 +225,7 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                 batch: list[str] = []
                 while queue and len(batch) < workers * 2 and len(seen) < max_pages:
                     u = normalize_url(queue.pop(0))
-                    if u in seen or not same_host(u, base):
+                    if u in seen or not same_host(u, base) or is_excluded_path(u):
                         continue
                     seen.add(u)
                     if robots_ok and not rp.can_fetch(USER_AGENT, u):
