@@ -94,3 +94,30 @@ def test_extract_page_vis_signals():
     assert v["twitter_card"] and v["html_lang"] == "ar" and v["html_dir"] == "rtl"
     assert set(v["schema_types"]) == {"Organization", "Article"} and v["has_sameas"]
     assert v["has_video"]
+
+
+def _vis(html):
+    return extract_page(html, "https://a.test/", "https://a.test")["extras"]["vis"]
+
+
+def test_sameas_only_on_org_node_and_https():
+    def page(ld):
+        return ('<html lang="en"><head><script type="application/ld+json">%s</script></head><body>x</body></html>' % ld)
+    assert _vis(page('{"@type":"Organization","sameAs":["https://x.com/a"]}'))["has_sameas"] is True
+    assert _vis(page('{"@type":"Article","sameAs":["https://x.com/a"]}'))["has_sameas"] is False
+    assert _vis(page('{"@type":"Organization","sameAs":["http://x.com/a"]}'))["has_sameas"] is False
+
+
+def test_og_image_relative_flagged_and_lone_twitter_is_low():
+    h = '<html><head><meta property="og:image" content="/img/a.png"></head><body>x</body></html>'
+    assert _vis(h)["og_image_abs"] is False
+    i = run("og_twitter_missing", [pg(1, "https://a.test/p", dict(FULL, og_image=True, og_image_abs=False))])
+    assert "og_image_not_absolute" in i[0]["details"]["missing"]
+    j = run("og_twitter_missing", [pg(2, "https://a.test/q", dict(FULL, twitter_card=False))])
+    assert j[0]["severity"] == "low"
+
+
+def test_home_detected_when_url_redirects_to_root():
+    p = pg(1, "https://a.test/index.html", dict(FULL, schema_types=[]))
+    p.final_url = "https://a.test/"
+    assert len(run("sameas_missing", [p])) == 1

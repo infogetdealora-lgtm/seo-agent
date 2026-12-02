@@ -81,7 +81,12 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
             for tt in (t if isinstance(t, list) else [t]):
                 if isinstance(tt, str):
                     types.add(tt)
-            if node.get("sameAs"):
+            sa = node.get("sameAs")
+            sa = [sa] if isinstance(sa, str) else (sa if isinstance(sa, list) else [])
+            ttypes = {tt for tt in (t if isinstance(t, list) else [t]) if isinstance(tt, str)}
+            # sameAs counts only on an Organization/WebSite-type node, https URLs only
+            if ttypes & {"Organization", "WebSite", "LocalBusiness", "Corporation"} and \
+                    any(isinstance(u, str) and u.strip().lower().startswith("https://") for u in sa):
                 same.append(1)
             for v in node.values():
                 if isinstance(v, (list, dict)):
@@ -93,6 +98,7 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         "og_title": bool(_meta('meta[property="og:title"]')),
         "og_description": bool(_meta('meta[property="og:description"]')),
         "og_image": bool(_meta('meta[property="og:image"]')),
+        "og_image_abs": _meta('meta[property="og:image"]').lower().startswith(("http://", "https://")),
         "og_type": _meta('meta[property="og:type"]')[:40],
         "twitter_card": bool(_meta('meta[name="twitter:card"]')),
         "viewport": bool(_meta('meta[name="viewport"]')),

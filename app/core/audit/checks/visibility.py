@@ -22,7 +22,10 @@ def _vis_pages(ctx):
         yield p, vis
 
 
-def _is_home(url: str) -> bool:
+def _is_home(url: str, final_url: str = "") -> bool:
+    if final_url and final_url != url:
+        # a URL that redirects to the root counts as the home page
+        url = final_url if _is_home(final_url) else url
     parts = [x for x in urlsplit(url).path.split("/") if x]
     return not parts or (len(parts) == 1 and parts[0] in ("en", "ar"))
 
@@ -40,8 +43,13 @@ def run(ctx):
                                       ("og_description", "og:description"),
                                       ("og_image", "og:image"),
                                       ("twitter_card", "twitter:card")) if not v.get(k)]
+        # og:image must be an absolute URL (crawlers do not resolve relative ones)
+        if v.get("og_image") and v.get("og_image_abs") is False:
+            missing.append("og_image_not_absolute")
         if missing:
-            out.append(_issue("og_twitter_missing", "medium", p, missing=missing))
+            # a lone missing twitter:card is a lighter warning (platforms fall back to OG)
+            sev = "low" if missing == ["twitter_card"] else "medium"
+            out.append(_issue("og_twitter_missing", sev, p, missing=missing))
         # 2. Mobile viewport: Google indexes mobile-first
         if not v.get("viewport"):
             out.append(_issue("viewport_missing", "high", p))
@@ -77,7 +85,7 @@ def run(ctx):
             out.append(_issue("schema_type_missing", "medium", p, expected=expected,
                               found=sorted(types)))
         # 5. Entity signals: sameAs on the home page, VideoObject for videos
-        if _is_home(p.url) and not (types & _ORG_TYPES and v.get("has_sameas")):
+        if _is_home(p.url, getattr(p, "final_url", "") or "") and not (types & _ORG_TYPES and v.get("has_sameas")):
             out.append(_issue("sameas_missing", "medium", p, found=sorted(types)))
         if v.get("has_video") and not (types & _VIDEO_TYPES):
             out.append(_issue("video_schema_missing", "medium", p))
