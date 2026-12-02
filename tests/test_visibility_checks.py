@@ -248,10 +248,12 @@ def test_bing_sync_rate_limit_and_quiet_httpx_logs(monkeypatch):
     assert not os.path.exists("/tmp/_t.pdf")
 
 
-def test_landing_copy_keeps_title_meta_and_scan_button():
+def test_landing_copy_title_meta_seo_term_and_scan_button():
     from fastapi.testclient import TestClient
     from app.main import app
     t = TestClient(app).get("/").text
-    assert "<title>ظهور — مساعد السيو الذكي لموقعك" in t
+    assert "<title>ظهور — أداة تحسين محركات البحث (سيو) الذكية لموقعك" in t
+    assert "أداة تحسين محركات البحث (SEO) لأصحاب المواقع العربية" in t   # meta description
+    assert "أداة تحسين محركات البحث (SEO) · مدعومة" in t   # hero badge; marketing H1 kept
     assert "خلّي جوجل يشوفه" in t and 'href="#scan"' in t
     assert "تحديث البيانات الآن" in t and "بدء فحص جديد" in t   # step 3 names the real buttons
