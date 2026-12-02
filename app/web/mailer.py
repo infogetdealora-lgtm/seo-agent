@@ -38,3 +38,39 @@ def send_email(to: str, subject: str, body: str) -> bool:
         log.exception("MAIL SEND FAILED to=%s", to)
         raise
     return True
+
+
+def brevo_configured() -> bool:
+    return bool(os.environ.get("BREVO_API_KEY"))
+
+
+def _send_via_brevo(to: str, subject: str, body: str) -> bool:
+    """Transactional email over HTTPS (Brevo API) — works where SMTP egress
+    is blocked (e.g. Render free tier)."""
+    import httpx
+    sender = os.environ.get("SMTP_FROM", "no-reply@seo-agent.app")
+    name, _, addr = sender.partition("<")
+    payload = {
+        "sender": {"name": name.strip() or "ظهور",
+                   "email": addr.rstrip(">").strip() or sender},
+        "to": [{"email": to}],
+        "subject": subject,
+        "textContent": body,
+    }
+    r = httpx.post("https://api.brevo.com/v3/smtp/email", json=payload,
+                   headers={"api-key": os.environ["BREVO_API_KEY"],
+                            "accept": "application/json"}, timeout=15)
+    if r.status_code >= 300:
+        log.error("BREVO SEND FAILED to=%s status=%s body=%s", to,
+                  r.status_code, r.text[:200])
+        r.raise_for_status()
+    return True
+
+
+_send_smtp = send_email
+
+
+def send_email(to: str, subject: str, body: str) -> bool:
+    if brevo_configured():
+        return _send_via_brevo(to, subject, body)
+    return _send_smtp(to, subject, body)
