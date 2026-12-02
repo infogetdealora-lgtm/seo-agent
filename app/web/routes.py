@@ -218,17 +218,19 @@ def do_signup(request: Request, email: str = Form(...),
         return RedirectResponse("/signup?err=invalid", status_code=303)
     if email.split("@")[-1] != "gmail.com":
         return RedirectResponse("/signup?err=nongoogle", status_code=303)
-    if db.query(User).filter_by(email=email).first():
+    existing = db.query(User).filter_by(email=email).first()
+    if existing and existing.email_confirmed:
         return RedirectResponse("/signup?err=exists", status_code=303)
-    auth.create_user(db, email)
+    if not existing:
+        auth.create_user(db, email)
     code = _send_code(request, db, email, "signup")
     return _verify_redirect(request, email, "signup", code)
 
 
 def _verify_redirect(request: Request, email: str, purpose: str, code: str):
     """Redirect to the code entry page. The code itself only travels by email."""
-    return RedirectResponse(f"/verify?email={email}&purpose={purpose}",
-                            status_code=303)
+    return RedirectResponse(
+        f"/verify?email={quote(email)}&purpose={purpose}", status_code=303)
 
 
 @router.get("/verify", response_class=HTMLResponse)
@@ -253,7 +255,8 @@ def do_verify(request: Request, response: Response, email: str = Form(...),
         purpose = "signup"
     if not auth.verify_code(db, email, purpose, code):
         return RedirectResponse(
-            f"/verify?email={email}&purpose={purpose}&err=bad", status_code=303)
+            f"/verify?email={quote(email)}&purpose={purpose}&err=bad",
+            status_code=303)
     user = db.query(User).filter_by(email=email).first()
     if not user or not user.is_active:
         return RedirectResponse("/login?err=1", status_code=303)
