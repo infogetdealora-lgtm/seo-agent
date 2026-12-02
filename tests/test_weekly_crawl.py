@@ -134,3 +134,26 @@ def test_failed_crawl_no_audit(monkeypatch):
     monkeypatch.setattr(weekly, "run_audit",
                         lambda *a, **k: (_ for _ in ()).throw(AssertionError("no audit")))
     assert weekly.weekly_crawl_all(sf) == {pid: "failed"}
+
+
+def test_startup_sweep_age_zero_marks_fresh_running():
+    # Service start = every prior crawl thread is dead, so even a run that
+    # started minutes ago must flip to interrupted (Kareem, 2026-12-02).
+    sf = make_sf()
+    uid = add_user(sf)
+    pid = add_project(sf, uid)
+    s = sf()
+    s.add(CrawlRun(project_id=pid, status="running",
+                   started_at=dt.datetime.utcnow() - dt.timedelta(minutes=2)))
+    s.commit(); s.close()
+    # default 3h sweep leaves it alone...
+    s = sf()
+    assert weekly.cleanup_stale_runs(s) == 0
+    s.close()
+    # ...but the startup sweep (age 0) marks it interrupted
+    s = sf()
+    assert weekly.cleanup_stale_runs(s, stale_hours=0) == 1
+    run = s.query(CrawlRun).one()
+    assert run.status == "failed" and run.error == "__interrupted__"
+    assert run.finished_at is not None
+    s.close()

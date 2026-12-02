@@ -155,14 +155,17 @@ def start_daily_sync():
         from app.core.crawler.weekly import weekly_crawl_all
         _th.Thread(target=weekly_crawl_all, args=(SessionLocal,), daemon=True).start()
 
-    # Startup sweep: runs left "running" by a dead worker/dyno restart are
-    # marked failed/__interrupted__ (Kareem blocker 3); also runs at the
-    # start of the weekly job itself.
+    # Startup sweep: a service start means every previous crawl thread is
+    # dead (Render kills the old instance on deploy/restart), so ANY run
+    # still "running" is interrupted by definition — mark it immediately
+    # (age 0), not after the 3h job-time grace (Kareem, 2026-12-02). The 3h
+    # threshold stays for the weekly job's own start, where a long live
+    # crawl is legitimate.
     from app.db.session import SessionLocal as _SL
     from app.core.crawler.weekly import cleanup_stale_runs as _csr
     _sess = _SL()
     try:
-        _csr(_sess)
+        _csr(_sess, stale_hours=0)
     finally:
         _sess.close()
 
