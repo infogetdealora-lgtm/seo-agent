@@ -442,5 +442,7 @@
   "signup.email_placeholder": "name@example.com",
   "projects.url_invalid": "اكتب رابط موقع عام يبدأ بـ https:// (مثال: https://example.com).",
   "projects.url_unresolved": "النطاق ده مش بيتحل على الإنترنت. راجع الكتابة وتأكد إن الموقع شغال.",
-  "projects.url_blocked": "الرابط ده مش مسموح (عنوان داخلي أو خاص). استخدم رابط موقع عام."
+  "projects.url_blocked": "الرابط ده مش مسموح (عنوان داخلي أو خاص). استخدم رابط موقع عام.",
+  "login.locked": "محاولات كتيرة. استنى 15 دقيقة وجرّب تاني.",
+  "signup.error.locked": "محاولات كتيرة. استنى 15 دقيقة وجرّب تاني."
 }

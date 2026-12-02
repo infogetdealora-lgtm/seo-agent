@@ -5,6 +5,7 @@
     <h1 style="margin:0">{{ t('login.title') }}</h1>
   </div>
   {% if request.query_params.get('err') == 'oauth' %}<p class="notice-err">{{ t('login.error.oauth') }}</p>
+  {% elif request.query_params.get('err') == 'locked' %}<p class="notice-err" role="alert">{{ t('login.locked') }}</p>
   {% elif request.query_params.get('err') %}<p class="notice-err">{{ t('login.error') }}</p>{% endif %}
   {% if oauth_ready %}
   <a class="btn" href="/auth/google" style="width:100%;text-align:center;margin-bottom:14px">

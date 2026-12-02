@@ -442,5 +442,7 @@
   "signup.email_placeholder": "name@example.com",
   "projects.url_invalid": "Enter a public website address starting with https:// (for example https://example.com).",
   "projects.url_unresolved": "That domain does not resolve on the internet. Check the spelling and that the site is live.",
-  "projects.url_blocked": "That address is not allowed (internal or private). Use a public website address."
+  "projects.url_blocked": "That address is not allowed (internal or private). Use a public website address.",
+  "login.locked": "Too many attempts. Wait 15 minutes and try again.",
+  "signup.error.locked": "Too many attempts. Wait 15 minutes and try again."
 }
