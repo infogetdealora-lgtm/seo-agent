@@ -64,6 +64,46 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
     for l in tree.css('link[rel="alternate"][hreflang]'):
         hreflangs.append({"hreflang": l.attributes.get("hreflang", ""),
                           "href": urljoin(url, l.attributes.get("href", ""))})
+    # Search/social visibility signals (OG/Twitter, viewport, lang/dir,
+    # schema types, sameAs, video). Computed BEFORE the chrome-stripping below
+    # (it decomposes iframes). Stored in extras["vis"]; checks skip pages
+    # crawled before this existed (key absent), never guess.
+    def _meta(sel, attr="content"):
+        n = tree.css_first(sel)
+        return (n.attributes.get(attr, "") or "").strip() if n else ""
+
+    def _types_and_sameas(node, types, same):
+        if isinstance(node, list):
+            for x in node:
+                _types_and_sameas(x, types, same)
+        elif isinstance(node, dict):
+            t = node.get("@type")
+            for tt in (t if isinstance(t, list) else [t]):
+                if isinstance(tt, str):
+                    types.add(tt)
+            if node.get("sameAs"):
+                same.append(1)
+            for v in node.values():
+                if isinstance(v, (list, dict)):
+                    _types_and_sameas(v, types, same)
+
+    _types, _same = set(), []
+    _types_and_sameas([x for x in schema_json if "__invalid__" not in x], _types, _same)
+    vis = {
+        "og_title": bool(_meta('meta[property="og:title"]')),
+        "og_description": bool(_meta('meta[property="og:description"]')),
+        "og_image": bool(_meta('meta[property="og:image"]')),
+        "og_type": _meta('meta[property="og:type"]')[:40],
+        "twitter_card": bool(_meta('meta[name="twitter:card"]')),
+        "viewport": bool(_meta('meta[name="viewport"]')),
+        "html_lang": ((html_node.attributes.get("lang", "") if html_node else "") or "").strip()[:20],
+        "html_dir": ((html_node.attributes.get("dir", "") if html_node else "") or "").strip().lower()[:8],
+        "schema_types": sorted(_types)[:30],
+        "has_sameas": bool(_same),
+        "has_video": bool(tree.css_first(
+            'video, iframe[src*="youtube.com"], iframe[src*="youtu.be"], iframe[src*="vimeo.com"], iframe[src*="tiktok.com"]')),
+        "has_article_meta": bool(_meta('meta[property="article:published_time"]')),
+    }
     # Content scope: near-duplicate/citability signals must compare the page
     # BODY, not the shared chrome. Coupon sites ship 60-130KB of identical
     # megamenu/header text; sampling the first ~1200 words of full <body>
@@ -122,6 +162,7 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
                           or (time_node.attributes.get("datetime", "") if time_node else ""))[:40] or None,
         "date_published": (pub_node.attributes.get("content", "")[:40] if pub_node else "") or None,
         "faq_pairs": faq_pairs,
+        "vis": vis,
     }
     mixed = False
     for tag in tree.css("img[src], script[src], link[href], video[src], audio[src], iframe[src]"):
