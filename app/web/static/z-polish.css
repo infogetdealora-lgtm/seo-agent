@@ -86,3 +86,24 @@ a:hover{color:var(--acc-hi)}
 @media (max-width: 640px){
   main{padding-block-end:118px}
 }
+
+/* ---- Light theme v2 (app pages): same palette as the landing ---- */
+[data-theme="light"]{
+  --bg:#faf8ff; --bg2:#efe8fb;
+  --glass:rgba(255,255,255,.78); --glass2:#ffffff;
+  --stroke:rgba(30,10,60,.12);
+  --navbg:rgba(255,255,255,.78);
+}
+[data-theme="light"] body{
+  background:
+    radial-gradient(1100px 600px at 85% -10%,rgba(168,85,247,.12),transparent 60%),
+    radial-gradient(900px 500px at -10% 30%,rgba(124,58,237,.09),transparent 60%),
+    radial-gradient(700px 500px at 50% 110%,rgba(109,40,217,.08),transparent 60%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+}
+[data-theme="light"] .card{box-shadow:0 10px 28px rgba(76,29,149,.09)}
+[data-theme="light"] input,[data-theme="light"] select{background:#fff;border-color:rgba(30,10,60,.18);color:#22103f}
+[data-theme="light"] .page-head h1{background:linear-gradient(90deg,#22103f,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* light: the dark-theme navbar shadow reads as a gray smudge under the pill */
+[data-theme="light"] .topbar .in{box-shadow:0 10px 28px rgba(76,29,149,.10)}

@@ -322,3 +322,60 @@ section{padding-block:72px}
     grid-template-columns:1fr;
   }
 }
+
+/* ============ Light theme v2 — full design pass (2026-12-02) ============ */
+/* Palette: airy violet-white page, solid white surfaces, soft purple shadows,
+   saturated brand purple for text accents, deep amber gold. */
+[data-theme="light"]{
+  --bg:#faf8ff; --bg2:#efe8fb;
+  --glass:#ffffff; --glass2:#ffffff;
+  --stroke:rgba(30,10,60,.10);
+  --txt:#22103f; --mut:#53447a;
+  --navbg:rgba(255,255,255,.78);
+}
+[data-theme="light"] body{
+  background:
+    radial-gradient(1100px 600px at 85% -10%,rgba(168,85,247,.14),transparent 60%),
+    radial-gradient(900px 500px at -10% 30%,rgba(124,58,237,.10),transparent 60%),
+    radial-gradient(700px 500px at 50% 110%,rgba(109,40,217,.09),transparent 60%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+}
+/* solid white surfaces with a soft purple shadow — the light equivalent of glass */
+[data-theme="light"] .card,[data-theme="light"] .step,[data-theme="light"] .stat,
+[data-theme="light"] details.faq,[data-theme="light"] .zs-row,[data-theme="light"] .cmp,
+[data-theme="light"] .plan-card,[data-theme="light"] .zsd-kw,[data-theme="light"] .hero .badge{
+  background:#fff;border-color:var(--stroke);
+  box-shadow:0 10px 28px rgba(76,29,149,.09);
+}
+[data-theme="light"] .card:hover{background:#fff;border-color:rgba(124,58,237,.4);box-shadow:0 14px 34px rgba(76,29,149,.14)}
+/* demo surfaces: white "product screenshots" instead of a dark slab */
+[data-theme="light"] .mock,[data-theme="light"] .zsd-card{
+  background:#fff;border-color:var(--stroke);
+  box-shadow:0 18px 44px rgba(76,29,149,.14);
+}
+[data-theme="light"] .mock .bar i{background:rgba(30,10,60,.08);border-color:rgba(30,10,60,.14)}
+[data-theme="light"] .task{background:rgba(30,10,60,.045)}
+/* headings + gradient text keep their strength on the light page */
+[data-theme="light"] h2{color:#1a0b33}
+[data-theme="light"] .hero h1 .grad{background:linear-gradient(90deg,#7c3aed,#b45309 52%,#d97706);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="light"] .zs-score b{background:linear-gradient(90deg,#7c3aed,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* gold actions in light: true gold with deep ink — the dark button's twin, not a brown */
+[data-theme="light"] .hero .cta .btn.primary,[data-theme="light"] .btn.zs-gold{
+  background:linear-gradient(135deg,#fbbf24,#d97706);color:#3a2103;
+  box-shadow:0 10px 30px rgba(217,119,6,.35);
+}
+[data-theme="light"] .hero .cta .btn.primary:hover,[data-theme="light"] .btn.zs-gold:hover{filter:brightness(1.05)}
+/* the embedded real app screenshot has a light twin, swapped by theme */
+.shot-light{display:none !important}
+[data-theme="light"] .shot-dark{display:none !important}
+[data-theme="light"] .shot-light{display:block !important}
+/* free-scan form: the inline dark background reads as a hole on the white card */
+[data-theme="light"] #scan input[name="url"]{
+  background:#fff !important;color:#22103f !important;border-color:rgba(30,10,60,.18) !important;
+}
+[data-theme="light"] #scan input[name="url"]::placeholder{color:#8b7fb0}
+[data-theme="light"] #scan input[name="url"]:focus{border-color:#7c3aed !important;box-shadow:0 0 0 3px rgba(124,58,237,.18)}
+/* scan notices: dark-theme inline colors are unreadable on white */
+[data-theme="light"] #scan p[style*="#fef08a"]{color:#92400e !important}
+[data-theme="light"] #scan p[style*="#fecaca"]{color:#b91c1c !important}
