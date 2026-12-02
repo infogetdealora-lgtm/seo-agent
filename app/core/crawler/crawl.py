@@ -187,7 +187,7 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                 pages, children = parse_sitemap(smr["html"])
                 child_list.extend(children[:20])
                 for u in pages:
-                    if same_host(u, base):
+                    if same_host(u, base) and not is_excluded_path(u):
                         sitemap_urls.add(normalize_url(u))
                 sitemap_seen_any = sitemap_seen_any or bool(pages)
             if child_list:
@@ -197,7 +197,7 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                     if cr["status"] == 200:
                         cp, _ = parse_sitemap(cr["html"])
                         for u in cp:
-                            if same_host(u, base):
+                            if same_host(u, base) and not is_excluded_path(u):
                                 sitemap_urls.add(normalize_url(u))
                         sitemap_seen_any = sitemap_seen_any or bool(cp)
             if not sitemap_seen_any:

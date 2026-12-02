@@ -53,3 +53,10 @@ def test_excluded_paths():
     for u in ("https://a.test/author", "https://a.test/en/probe-fixture",
               "https://a.test/"):
         assert not is_excluded_path(u)
+
+
+def test_crawl_sitemap_filter_wired():
+    import inspect
+    from app.core.crawler import crawl
+    src = inspect.getsource(crawl.run_crawl)
+    assert src.count("is_excluded_path(u)") >= 3  # 2 sitemap loops + queue
