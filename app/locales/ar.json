@@ -407,5 +407,12 @@
   "robots.col_7d": "7 أيام",
   "robots.col_30d": "30 يومًا",
   "robots.col_last": "آخر زيارة",
-  "robots.no_visits": "لا زيارات مسجلة بعد."
+  "robots.no_visits": "لا زيارات مسجلة بعد.",
+  "projects.create_btn": "إضافة مشروع",
+  "projects.name_ph": "مثال: متجر الأناقة",
+  "projects.url_ph": "https://example.com",
+  "projects.url_hint": "اكتب رابط موقعك كاملًا، مثال: https://example.com",
+  "projects.url_invalid": "الرابط غير صالح. ابدأ بـ https:// واكتب نطاقًا صحيحًا مثل example.com",
+  "projects.url_ok": "الرابط يبدو سليمًا",
+  "svc.rescan": "ابدأ فحصًا جديدًا"
 }

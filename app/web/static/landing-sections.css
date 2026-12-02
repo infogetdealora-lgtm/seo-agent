@@ -196,7 +196,8 @@ h2::after{
   box-shadow:0 0 0 1px rgba(242,183,60,.15),0 8px 26px rgba(242,183,60,.18);
 }
 .hero .badge::before{
-  content:"";width:8px;height:8px;border-radius:99px;flex:0 0 auto;
+  content:"\2713";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:99px;flex:0 0 auto;
+  margin-inline-end:6px;font-size:.7rem;font-weight:800;color:var(--acc-ink,#3a2103);
   background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
   box-shadow:0 0 10px var(--acc-glow);
 }

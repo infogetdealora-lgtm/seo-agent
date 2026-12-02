@@ -54,3 +54,10 @@
   #ztour-tip{max-width:calc(100vw - 24px);padding:14px 16px}
   #ztour-launch{width:40px;height:40px;bottom:14px;inset-inline-end:14px;font-size:1.05rem}
 }
+
+/* mobile: smaller, translucent, and out of the way while scrolling down */
+#ztour-launch{transition:transform .2s ease,opacity .2s ease}
+@media (max-width:720px){
+  #ztour-launch{width:34px;height:34px;font-size:1rem;bottom:14px;opacity:.78}
+  #ztour-launch.zt-away{transform:translateY(90px);opacity:0;pointer-events:none}
+}

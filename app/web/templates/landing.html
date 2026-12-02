@@ -227,12 +227,17 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
       <span class="en">The smart SEO agent that<br><span class="grad">discovers, plans and tracks</span> with you</span></h1>
   <p><span class="ar">اربط موقعك ودع <span class="ar">ظهور</span><span class="en">Zuhoor</span> يسحب بيانات البحث الفعلية ويفحص كل صفحة، ليقدم لك مهام أسبوعية واضحة مرتبة بالأولوية والتأثير المتوقع، لتحسين ظهورك في محركات البحث من دون تخمين.</span>
      <span class="en">Connect your site and let <span class="ar">ظهور</span><span class="en">Zuhoor</span> pull your real search data, crawl every page, and give you clear weekly tasks ranked by priority and expected impact — no guesswork.</span></p>
+  <form method="post" action="/scan" class="hero-scan" style="display:flex;gap:10px;max-width:600px;margin:0 auto 14px;flex-wrap:wrap;justify-content:center">
+    <input type="text" name="url" required dir="ltr" inputmode="url" placeholder="https://example.com" aria-label="{% if lang == 'ar' %}رابط موقعك{% else %}Your site URL{% endif %}"
+      style="flex:1;min-width:240px;padding:15px 18px;border-radius:12px;border:1px solid var(--stroke);background:rgba(21,8,38,.55);color:var(--txt);font-size:1rem;font-family:inherit">
+    <button class="btn primary big" type="submit"><span class="ar">ابدأ الآن: افحص موقعك مجانًا</span><span class="en">Start now: scan your site free</span></button>
+  </form>
+  <p class="sub" style="margin:0 0 18px;font-size:.85rem"><span class="ar">بدون تسجيل · حتى 5 صفحات · النتيجة خلال لحظات</span><span class="en">No sign-up · up to 5 pages · results in moments</span></p>
   <div class="cta">
-    <a class="btn primary big" href="/signup"><span class="ar">ابدأ الآن</span><span class="en">Get started</span></a>
     <a class="btn big" href="#how"><span class="ar">شاهد طريقة الاستخدام</span><span class="en">See how it works</span></a>
   </div>
   <div class="stats">
-    <div class="stat"><b>500+</b><span><span class="ar">صفحة يفحصها في الجولة الواحدة للخطط المدفوعة</span><span class="en">pages crawled per run on paid plans</span></span></div>
+    <div class="stat"><b><span class="ar">متاح اليوم</span><span class="en">Available today</span></b><span><span class="ar">فحص مجاني بدون تسجيل، وفحص كامل بحساب مجاني</span><span class="en">free scan with no sign-up, full crawl with a free account</span></span></div>
     <div class="stat"><b><span class="ar">أسبوعيًا</span><span class="en">Weekly</span></b><span><span class="ar">مهام ذكية مرتبة بالأولوية</span><span class="en">smart prioritized tasks</span></span></div>
     <div class="stat"><b>PDF</b><span><span class="ar">تقارير جاهزة للتحميل والمشاركة</span><span class="en">reports ready to download</span></span></div>
     <div class="stat"><b>AR + EN</b><span><span class="ar">واجهة كاملة باللغتين</span><span class="en">full interface in both</span></span></div>
@@ -370,7 +375,7 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
       <p style="margin:.1rem 0 .6rem;font-size:1.05rem;font-weight:700">
         {% if p['price_cents'] %}{{ (p['price_cents'] / 100) | round(2) }} {{ p['currency'] }}
           <span style="font-weight:400;font-size:.85rem;color:var(--mut)">/ {{ t('period.' + p['period']) }}</span>
-        {% elif p['key'] == 'free' %}{{ t('plan.price_free') }}{% else %}{{ t('plan.price_soon') }}{% endif %}
+        {% elif p['key'] == 'free' and p['is_active'] %}{{ t('plan.price_free') }}{% else %}{{ t('plan.price_soon') }}{% endif %}
       </p>
       <ul>
         {% for fkey, kind in feature_defs %}

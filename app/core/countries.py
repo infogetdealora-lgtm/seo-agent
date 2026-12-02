@@ -4,7 +4,7 @@ Gulf states and Egypt first (Zuhoor's market), Saudi Arabia is the default.
 Each entry: (ISO code, Arabic name, English name, flag emoji).
 """
 
-DEFAULT_COUNTRY = "SA"
+DEFAULT_COUNTRY = "EG"
 
 COUNTRIES: list[tuple[str, str, str, str]] = [
     ("SA", "السعودية", "Saudi Arabia", "🇸🇦"),

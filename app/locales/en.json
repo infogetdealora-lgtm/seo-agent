@@ -407,5 +407,12 @@
   "robots.col_7d": "7 days",
   "robots.col_30d": "30 days",
   "robots.col_last": "Last visit",
-  "robots.no_visits": "No visits recorded yet."
+  "robots.no_visits": "No visits recorded yet.",
+  "projects.create_btn": "Add project",
+  "projects.name_ph": "e.g. Elegance Store",
+  "projects.url_ph": "https://example.com",
+  "projects.url_hint": "Enter your full site URL, e.g. https://example.com",
+  "projects.url_invalid": "Invalid URL. Start with https:// and use a real domain like example.com",
+  "projects.url_ok": "URL looks good",
+  "svc.rescan": "Start a new scan"
 }

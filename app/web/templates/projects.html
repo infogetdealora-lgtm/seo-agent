@@ -40,8 +40,9 @@
 <h2>{{ t('projects.add') }}</h2>
 <form method="post" action="/projects" class="card">
   <div class="form-grid">
-    <label>{{ t('projects.name') }} <input name="name" required></label>
-    <label>{{ t('projects.base_url') }} <input name="base_url" type="url" required dir="ltr"></label>
+    <label>{{ t('projects.name') }} <input name="name" required maxlength="120" placeholder="{{ t('projects.name_ph') }}"></label>
+    <label>{{ t('projects.base_url') }} <input name="base_url" id="proj-url" type="url" required dir="ltr" inputmode="url" autocomplete="url" placeholder="{{ t('projects.url_ph') }}" aria-describedby="proj-url-msg">
+      <small id="proj-url-msg" class="hint" data-hint="{{ t('projects.url_hint') }}" data-bad="{{ t('projects.url_invalid') }}" data-ok="{{ t('projects.url_ok') }}">{{ t('projects.url_hint') }}</small></label>
     <label>{{ t('projects.platform') }}
       <select name="platform" data-zsel="platform">
         <option value="auto">{{ t('projects.platform.auto') }}</option>
@@ -58,8 +59,15 @@
         {% endfor %}
       </select></label>
   </div>
-  <button type="submit" class="primary">{{ t('projects.create') }}</button>
+  <button type="submit" class="primary">{{ t('projects.create_btn') }}</button>
 </form>
+<script>
+(function(){var i=document.getElementById('proj-url'),m=document.getElementById('proj-url-msg');if(!i||!m)return;
+function ok(v){try{var u=new URL(v);return /^https?:$/.test(u.protocol)&&/^[^.\s]+(\.[^.\s]+)+$/.test(u.hostname)}catch(e){return false}}
+function chk(){var v=i.value.trim();if(!v){m.textContent=m.dataset.hint;m.style.color='';i.setCustomValidity('');return}
+var g=ok(v);m.textContent=g?m.dataset.ok:m.dataset.bad;m.style.color=g?'#34d399':'#fb7185';i.setCustomValidity(g?'':m.dataset.bad)}
+i.addEventListener('input',chk);i.addEventListener('blur',chk)})();
+</script>
 {% elif not needs_confirm %}
 <div class="card upgrade-card">
   <p><b>{{ t('upgrade.title') }}</b> {{ t('projects.limit_reached') }}</p>

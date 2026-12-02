@@ -128,3 +128,16 @@ def test_static_cache_header_and_webp_present():
     from app.main import app
     r = TestClient(app).get("/static/img/app-shot-dark.webp")
     assert r.status_code == 200 and r.headers["cache-control"] == "public, max-age=86400"
+
+
+def test_ux_routes_render_and_admin_protected():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    c = TestClient(app, follow_redirects=False)
+    r = c.get("/")
+    assert r.status_code == 200 and 'class="hero-scan"' in r.text and "Available today" in r.text
+    a = c.get("/admin")
+    assert a.status_code in (303, 307) and a.headers["location"] == "/"
+    assert c.post("/admin/users/1/toggle").status_code in (303, 307)
+    from app.core.countries import DEFAULT_COUNTRY
+    assert DEFAULT_COUNTRY == "EG"

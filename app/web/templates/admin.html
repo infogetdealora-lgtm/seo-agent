@@ -26,7 +26,7 @@
     <b>{{ p['name_ar'] if lang == 'ar' else p['name_en'] }}</b>
     <span class="muted">· {{ p['key'] }} ·
       {% if p['price_cents'] %}{{ (p['price_cents'] / 100) | round(2) }} {{ p['currency'] }} / {{ t('period.' + p['period']) }}
-      {% else %}{{ t('plan.price_free') }}{% endif %}
+      {% elif p['is_active'] %}{{ t('plan.price_free') }}{% else %}{{ t('plan.price_soon') }}{% endif %}
       {% if not p['is_active'] %}· <span class="err">{{ t('plan.inactive') }}</span>{% endif %}
     </span>
   </summary>

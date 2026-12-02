@@ -123,3 +123,7 @@
   try { seen = !!localStorage.getItem(STORE_KEY); } catch (e) {}
   if (!seen && steps.length > 1) setTimeout(function () { show(0); }, 600);
 })();
+
+/* hide the help button on mobile while scrolling down; show it again on scroll up */
+(function(){var b=document.getElementById('ztour-launch');if(!b)return;var y=window.scrollY;
+window.addEventListener('scroll',function(){var n=window.scrollY;if(Math.abs(n-y)<8)return;b.classList.toggle('zt-away',n>y&&n>120);y=n},{passive:true})})();
