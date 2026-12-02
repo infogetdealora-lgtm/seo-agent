@@ -22,7 +22,10 @@ CAIRO = ZoneInfo("Africa/Cairo")
 PLATFORM_NAMES = {"wordpress": "WordPress", "woocommerce": "WooCommerce",
                   "salla": "Salla", "zid": "Zid", "shopify": "Shopify",
                   "generic": "Generic", "auto": "Auto"}
-STALE_RUNNING_MINUTES = 30
+# A crawl thread can never legitimately outlive its hard time budget (~8 min)
+# plus audit time and margin; older "running" rows are zombies left by a
+# server restart (Render kills the thread, the row keeps saying running).
+STALE_RUNNING_MINUTES = 13
 
 
 def platform_name(slug: str) -> str:

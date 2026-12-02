@@ -116,6 +116,23 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
 }
 .mock-label{text-align:center;color:#a78bfa;font-size:.85rem;margin:0 0 .8rem;opacity:.85}
 
+/* comparison table + faq + personas */
+.cmp{width:100%;border-collapse:separate;border-spacing:0;background:var(--glass);border:1px solid var(--stroke);border-radius:18px;overflow:hidden;backdrop-filter:blur(10px)}
+.cmp th,.cmp td{padding:13px 16px;text-align:start;font-size:.95rem;border-bottom:1px solid var(--stroke)}
+.cmp tr:last-child td{border-bottom:none}
+.cmp thead th{background:rgba(139,92,246,.14);font-weight:700}
+[data-theme="light"] .cmp thead th{background:rgba(139,92,246,.18)}
+.cmp td:not(:first-child),.cmp th:not(:first-child){text-align:center}
+.cmp .yes{color:#34d399;font-weight:700}
+.cmp .no{color:#f87171}
+.cmp .part{color:#fbbf24}
+.cmp .us{background:rgba(139,92,246,.10)}
+details.faq{background:var(--glass);border:1px solid var(--stroke);border-radius:16px;padding:0;margin-bottom:12px;backdrop-filter:blur(10px)}
+details.faq summary{cursor:pointer;padding:16px 20px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.faq summary::after{content:"+";color:var(--p4);font-size:1.2rem}
+details.faq[open] summary::after{content:"\2212"}
+details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
+.persona b{color:var(--p4)}
 .plan-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1.2rem 0}
 .plan-card{background:rgba(255,255,255,.06);border:1px solid rgba(167,139,250,.35);border-radius:16px;padding:1.2rem 1.4rem;backdrop-filter:blur(10px)}
 .plan-card.hl{border-color:#a78bfa;box-shadow:0 0 24px rgba(139,92,246,.35)}
@@ -150,6 +167,23 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
     <div class="stat"><b><span class="ar">أسبوعيًا</span><span class="en">Weekly</span></b><span><span class="ar">مهام ذكية مرتبة بالأولوية</span><span class="en">smart prioritized tasks</span></span></div>
     <div class="stat"><b>PDF</b><span><span class="ar">تقارير جاهزة للتحميل والمشاركة</span><span class="en">reports ready to download</span></span></div>
     <div class="stat"><b>AR + EN</b><span><span class="ar">واجهة كاملة باللغتين</span><span class="en">full interface in both</span></span></div>
+  </div>
+</section>
+
+<section id="why" class="wrap">
+  <h2><span class="ar">الأدوات العالمية تعطيك أرقامًا. ظهور يعطيك خطة</span><span class="en">Global tools give you numbers. Zuhoor gives you a plan</span></h2>
+  <p class="sub"><span class="ar">معظم أدوات السيو بُنيت للمحترفين وللإنجليزية أولًا. نحن بنينا ظهور لصاحب الموقع العربي منذ اليوم الأول.</span>
+     <span class="en">Most SEO tools are built for experts and for English first. We built Zuhoor for the Arabic site owner from day one.</span></p>
+  <div class="grid">
+    <div class="card"><div class="ic">🧩</div><h3><span class="ar">بيانات متفرقة بلا معنى</span><span class="en">Scattered data, no meaning</span></h3>
+      <p><span class="ar">رسوم وجداول كثيرة، ولا إجابة عن السؤال الحقيقي: ما الذي أفعله هذا الأسبوع؟ ظهور يحوّل بياناتك إلى مهام مرتبة بالأولوية والأثر.</span>
+         <span class="en">Charts and tables everywhere, but no answer to the real question: what do I do this week? Zuhoor turns your data into tasks ranked by priority and impact.</span></p></div>
+    <div class="card"><div class="ic">🌍</div><h3><span class="ar">مبنية للإنجليزية أولًا</span><span class="en">Built for English first</span></h3>
+      <p><span class="ar">الواجهات والتوصيات بالإنجليزية، ودعم العربية إضافة لاحقة. ظهور عربي أولًا: واجهة RTL كاملة وتوصيات بلغة واضحة، مع إنجليزية كاملة أيضًا.</span>
+         <span class="en">Interfaces and recommendations in English, with Arabic as an afterthought. Zuhoor is Arabic-first: a full RTL interface and clear recommendations, with full English too.</span></p></div>
+    <div class="card"><div class="ic">🛒</div><h3><span class="ar">لا تعرف منصاتنا</span><span class="en">They don't know our platforms</span></h3>
+      <p><span class="ar">سلة وزد جزء أساسي من التجارة العربية، والأدوات العالمية لا تعرفهما. ظهور يكتشف منصتك تلقائيًا ويعطيك خطوات إصلاح مخصصة لها.</span>
+         <span class="en">Salla and Zid power Arabic e-commerce, and global tools don't know them. Zuhoor auto-detects your platform and gives you fix steps written for it.</span></p></div>
   </div>
 </section>
 
@@ -257,6 +291,58 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
   </div>
 </section>
 
+
+<section id="personas" class="wrap">
+  <h2><span class="ar">صُمم لطريقة عملك أنت</span><span class="en">Designed for the way you work</span></h2>
+  <p class="sub"><span class="ar">نفس المنصة، ثلاث طرق استخدام مختلفة.</span><span class="en">One platform, three different ways to use it.</span></p>
+  <div class="grid">
+    <div class="card persona"><div class="ic">🛍️</div><h3><span class="ar">صاحب متجر إلكتروني</span><span class="en">Online store owner</span></h3>
+      <p><span class="ar">يعمل مع <b>سلة وزد وشوبيفاي وووردبريس</b> باكتشاف تلقائي للمنصة، خطوات إصلاح مكتوبة لمنصتك بالضبط، ودرجة صحة واحدة تفهمها بلا مصطلحات.</span>
+         <span class="en">Works with <b>Salla, Zid, Shopify and WordPress</b> with auto-detection, fix steps written for your exact platform, and one health score you understand without jargon.</span></p></div>
+    <div class="card persona"><div class="ic">✍️</div><h3><span class="ar">صانع محتوى أو مدونة</span><span class="en">Content creator or blog</span></h3>
+      <p><span class="ar">يكشف العناوين والأوصاف الناقصة والمحتوى المكرر، ويسحب <b>كلماتك الفعلية من Google Search Console</b> لتعرف أي صفحة تستحق التحسين أولًا.</span>
+         <span class="en">Finds missing titles and descriptions and duplicate content, and pulls <b>your real queries from Google Search Console</b> so you know which page to improve first.</span></p></div>
+    <div class="card persona"><div class="ic">📈</div><h3><span class="ar">وكالة أو مستشار</span><span class="en">Agency or consultant</span></h3>
+      <p><span class="ar">أدر حتى <b>50 مشروعًا</b> من حساب واحد، وصدّر <b>تقارير PDF</b> جاهزة لعملائك بالعربية أو الإنجليزية، مع متابعة أسبوعية لكل موقع.</span>
+         <span class="en">Manage up to <b>50 projects</b> from one account, export client-ready <b>PDF reports</b> in Arabic or English, with weekly tracking for every site.</span></p></div>
+  </div>
+</section>
+
+<section id="compare" class="wrap">
+  <h2><span class="ar">ظهور مقابل الأدوات العالمية</span><span class="en">Zuhoor vs. global tools</span></h2>
+  <p class="sub"><span class="ar">ما تحتاجه فعلًا لموقع عربي، بدون اشتراكات تبدأ من مئة دولار.</span><span class="en">What an Arabic site actually needs, without subscriptions starting at a hundred dollars.</span></p>
+  <div style="overflow-x:auto">
+  <table class="cmp">
+    <thead><tr><th><span class="ar">الميزة</span><span class="en">Feature</span></th><th class="us"><span class="ar">ظهور</span><span class="en">Zuhoor</span></th><th>Ahrefs</th><th>SEMrush</th><th>Ubersuggest</th></tr></thead>
+    <tbody>
+      <tr><td><span class="ar">واجهة عربية RTL كاملة</span><span class="en">Full Arabic RTL interface</span></td><td class="us yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+      <tr><td><span class="ar">مهام أسبوعية مرتبة بالأولوية والأثر</span><span class="en">Weekly tasks ranked by priority and impact</span></td><td class="us yes">✓</td><td class="part"><span class="ar">تحليل فقط</span><span class="en">analysis only</span></td><td class="part"><span class="ar">تحليل فقط</span><span class="en">analysis only</span></td><td class="part"><span class="ar">تحليل فقط</span><span class="en">analysis only</span></td></tr>
+      <tr><td><span class="ar">خطوات إصلاح مخصصة لسلة وزد</span><span class="en">Fix steps tailored to Salla and Zid</span></td><td class="us yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+      <tr><td><span class="ar">فحص مجاني بدون تسجيل</span><span class="en">Free scan with no sign-up</span></td><td class="us yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="part"><span class="ar">محدود</span><span class="en">limited</span></td></tr>
+      <tr><td><span class="ar">تقارير PDF عربية</span><span class="en">Arabic PDF reports</span></td><td class="us yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+      <tr><td><span class="ar">يبدأ من</span><span class="en">Starts at</span></td><td class="us yes">$0</td><td>$129<span class="ar">/شهر</span><span class="en">/mo</span></td><td>$139<span class="ar">/شهر</span><span class="en">/mo</span></td><td>$29<span class="ar">/شهر</span><span class="en">/mo</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="faq" class="wrap">
+  <h2><span class="ar">الأسئلة الشائعة</span><span class="en">Frequently asked questions</span></h2>
+  <div style="max-width:760px;margin:0 auto">
+    <details class="faq"><summary><span class="ar">هل الفحص المجاني مجاني فعلًا؟</span><span class="en">Is the free scan really free?</span></summary>
+      <p><span class="ar">نعم. افحص موقعك من الصفحة الرئيسية بدون تسجيل وبطاقة ائتمان: حتى 5 صفحات و3 فحوص يوميًا. الحساب المجاني يرفع الفحص إلى 25 صفحة مع ربط Search Console.</span>
+         <span class="en">Yes. Scan your site from the homepage with no sign-up and no credit card: up to 5 pages, 3 scans a day. A free account raises the scan to 25 pages with Search Console connected.</span></p></details>
+    <details class="faq"><summary><span class="ar">هل يدعم سلة وزد؟</span><span class="en">Does it support Salla and Zid?</span></summary>
+      <p><span class="ar">نعم. يكتشف ظهور منصتك تلقائيًا (سلة، زد، شوبيفاي، ووردبريس وغيرها) ويعرض خطوات إصلاح مكتوبة خصيصًا لمنصتك، لا نصائح عامة.</span>
+         <span class="en">Yes. Zuhoor auto-detects your platform (Salla, Zid, Shopify, WordPress and more) and shows fix steps written for your platform, not generic advice.</span></p></details>
+    <details class="faq"><summary><span class="ar">هل أحتاج ربط Google Search Console؟</span><span class="en">Do I need to connect Google Search Console?</span></summary>
+      <p><span class="ar">ليس إلزاميًا: الفحص التقني يعمل بدونه. لكن الربط يفتح بياناتك الحقيقية من جوجل: الظهور والنقرات والكلمات المفتاحية ومتوسط الترتيب، فتكون المهام مبنية على أرقامك الفعلية.</span>
+         <span class="en">Not required: the technical audit works without it. But connecting unlocks your real Google data: impressions, clicks, queries and average position, so tasks are built on your actual numbers.</span></p></details>
+    <details class="faq"><summary><span class="ar">كم صفحة يفحص ظهور؟</span><span class="en">How many pages does Zuhoor crawl?</span></summary>
+      <p><span class="ar">الفحص المجاني 5 صفحات، والحساب المجاني 25 صفحة، والخطط المدفوعة حتى 1000 صفحة في الجولة الواحدة مع تقرير كامل وتصدير PDF.</span>
+         <span class="en">The free scan covers 5 pages, a free account 25 pages, and paid plans up to 1,000 pages per run with a full report and PDF export.</span></p></details>
+  </div>
+</section>
 
 <section class="plans wrap" id="plans">
   <h2><span class="ar">الخطط</span><span class="en">Plans</span></h2>
