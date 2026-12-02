@@ -117,6 +117,7 @@ class Page(Base):
     from_sitemap = Column(Boolean, default=False)
     redirect_chain = Column(JSON)   # list of (url, status) hops
     js_rendered = Column(Boolean, default=False)
+    extras = Column(JSON)           # citability signals: first paragraph, headings, stats...
 
 
 class FreeScan(Base):

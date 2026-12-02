@@ -164,6 +164,7 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 8.0,
                             internal_links=data["internal_links"],
                             images_without_alt=data["images_without_alt"],
                             content_hash=data["content_hash"], shingles=data["shingles"],
+                            extras=data.get("extras"),
                             from_sitemap=url in sitemap_urls,
                             redirect_chain=result["redirect_chain"], js_rendered=js_rendered)
                         db.add(page)

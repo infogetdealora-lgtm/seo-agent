@@ -1,4 +1,4 @@
 # importing this package registers all checks
 from . import (titles, meta, headings, canonical, indexation, duplicates,  # noqa
                images, structured_data, hreflang, security, tech, content,
-               crawl_issues)
+               crawl_issues, citability)

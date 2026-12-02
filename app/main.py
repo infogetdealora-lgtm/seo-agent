@@ -19,6 +19,10 @@ def _migrate_accounts():
     if "user_id" not in [c["name"] for c in insp.get_columns("projects")]:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE projects ADD COLUMN user_id INTEGER"))
+    pcols = [c["name"] for c in insp.get_columns("pages")]
+    if "extras" not in pcols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE pages ADD COLUMN extras JSON"))
     ucols = [c["name"] for c in insp.get_columns("users")]
     adds = [("email_confirmed", "BOOLEAN"), ("confirm_token", "VARCHAR(80)"),
             ("reset_token", "VARCHAR(80)"), ("reset_expires", "TIMESTAMP"),

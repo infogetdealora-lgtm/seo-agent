@@ -54,6 +54,27 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
     body = tree.css_first("body")
     text = body.text(separator=" ", strip=True) if body else ""
     words = _WORD_RE.findall(text)
+    # citability (AEO/GEO) signals
+    paras = [p.text(strip=True) for p in tree.css("p")]
+    paras = [pt for pt in paras if len(pt.split()) >= 3]
+    first_paragraph = paras[0] if paras else ""
+    headings = [h.text(strip=True) for h in tree.css("h2, h3")]
+    headings = [h for h in headings if h]
+    question_headings = sum(1 for h in headings if h.rstrip().endswith(("?", "\u061f")))
+    long_paras = sum(1 for pt in paras if len(pt.split()) > 60)
+    extras = {
+        "first_paragraph": first_paragraph[:300],
+        "first_paragraph_words": len(first_paragraph.split()),
+        "headings": headings[:30],
+        "question_headings": question_headings,
+        "para_count": len(paras),
+        "long_paras": long_paras,
+        "has_blockquote": bool(tree.css_first("blockquote")),
+        "has_stats": bool(re.search(r"\d+([.,]\d+)?\s*(%|\u066a)", text)),
+        "has_year": bool(re.search(r"\b(19|20)\d{2}\b", text)),
+        "has_update_date": bool(tree.css_first(
+            'meta[property="article:modified_time"], meta[name="last-modified"], time[datetime]')),
+    }
     mixed = False
     for tag in tree.css("img[src], script[src], link[href], video[src], audio[src], iframe[src]"):
         for attr in ("src", "href"):
@@ -74,6 +95,7 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         "images_without_alt": images_without_alt,
         "schema_json": schema_json,
         "schema_valid": schema_valid,
+        "extras": extras,
         "hreflangs": hreflangs,
         "mixed_content": mixed,
         "text": text,
