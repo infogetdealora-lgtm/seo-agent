@@ -80,3 +80,41 @@ def test_api_error_raises(monkeypatch):
         assert False, "should have raised"
     except RuntimeError as e:
         assert "API key not valid" in str(e)
+
+
+def test_http_error_never_leaks_api_key(monkeypatch):
+    """Kareem review: httpx errors embed the full URL (key included); the
+    stored/shown error must stay key-free."""
+    import httpx
+    from app.core import pagespeed
+
+    def boom(*a, **k):
+        req = httpx.Request("GET", "https://www.googleapis.com/x?key=SECRETKEY123")
+        resp = httpx.Response(429, request=req)
+        raise httpx.HTTPStatusError("429", request=req, response=resp)
+
+    monkeypatch.setattr(pagespeed.httpx, "get", boom)
+    try:
+        pagespeed.run_pagespeed("https://example.com", api_key="SECRETKEY123")
+        assert False, "expected RuntimeError"
+    except RuntimeError as e:
+        assert "SECRETKEY123" not in str(e)
+        assert "HTTP 429" in str(e)
+
+
+def test_api_error_message_scrubs_key(monkeypatch):
+    from app.core import pagespeed
+
+    class ErrResp:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"error": {"message": "bad key SECRETKEY123 rejected"}}
+
+    monkeypatch.setattr(pagespeed.httpx, "get", lambda *a, **k: ErrResp())
+    try:
+        pagespeed.run_pagespeed("https://example.com", api_key="SECRETKEY123")
+        assert False, "expected RuntimeError"
+    except RuntimeError as e:
+        assert "SECRETKEY123" not in str(e)

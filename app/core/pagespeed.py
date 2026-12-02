@@ -28,11 +28,21 @@ def run_pagespeed(url: str, api_key: str = "", strategy: str = "mobile",
     params += [("category", c) for c in CATEGORIES]
     if api_key:
         params.append(("key", api_key))
-    resp = httpx.get(API_URL, params=params, timeout=timeout)
-    resp.raise_for_status()
+    try:
+        resp = httpx.get(API_URL, params=params, timeout=timeout)
+        resp.raise_for_status()
+    except httpx.HTTPStatusError as e:
+        # httpx exception messages embed the full request URL, key included;
+        # this error is stored and shown to users, so keep it key-free.
+        raise RuntimeError(f"HTTP {e.response.status_code}") from None
+    except httpx.HTTPError:
+        raise RuntimeError("pagespeed network error") from None
     data = resp.json()
     if "error" in data:
-        raise RuntimeError((data["error"] or {}).get("message", "pagespeed api error"))
+        msg = (data["error"] or {}).get("message", "pagespeed api error")
+        if api_key:
+            msg = msg.replace(api_key, "***")
+        raise RuntimeError(msg[:200])
     lr = data.get("lighthouseResult") or {}
     cats = lr.get("categories") or {}
     scores = {}
