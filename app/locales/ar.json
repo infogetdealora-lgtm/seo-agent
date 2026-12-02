@@ -196,7 +196,7 @@
   "verify.submit": "تأكيد الدخول",
   "verify.error": "الرمز غير صحيح أو منتهي الصلاحية. اطلب رمزًا جديدًا.",
   "verify.restart": "ابدأ من جديد",
-  "signup.code_hint": "سنرسل لك رمز تحقق من 6 أرقام على بريدك لتأكيد الدخول — بدون كلمة مرور.",
+  "signup.code_hint": "سنرسل لك رمز تحقق من 6 أرقام على بريدك لتأكيد الدخول. بدون كلمة مرور.",
   "login.code.title": "الدخول برمز التحقق",
   "login.code.hint": "نرسل رمزًا من 6 أرقام إلى بريدك وتدخل به مباشرة.",
   "login.code.submit": "أرسل رمز الدخول",
@@ -438,5 +438,6 @@
   "conn.bing.empty": "لسه مفيش بيانات. اضغط سحب بيانات Bing.",
   "conn.error.bing_site": "موقع المشروع مش موثّق في حساب Bing ده. وثّقه في Bing Webmaster Tools أولًا.",
   "conn.error.bing_sync": "تعذر سحب بيانات Bing دلوقتي. حاول تاني بعد شوية.",
-  "conn.error.bing_rate": "تم سحب بيانات Bing قبل قليل. جرّب بعد 10 دقايق."
+  "conn.error.bing_rate": "تم سحب بيانات Bing قبل قليل. جرّب بعد 10 دقايق.",
+  "signup.email_placeholder": "name@example.com"
 }

@@ -11,7 +11,7 @@
     <b>G</b> {{ t('login.google') }}</a>
   {% endif %}
   <form method="post" action="/signup" class="card">
-    <label>{{ t('login.email') }} <input type="email" name="email" autocomplete="email" required></label>
+    <label>{{ t('login.email') }} <input type="email" name="email" autocomplete="email" placeholder="{{ t('signup.email_placeholder') }}" required></label>
     <p class="hint">{{ t('signup.code_hint') }}</p>
     <button type="submit" class="primary" style="width:100%">{{ t('signup.submit') }}</button>
   </form>

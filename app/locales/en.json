@@ -196,7 +196,7 @@
   "verify.submit": "Confirm sign-in",
   "verify.error": "The code is wrong or expired. Request a new one.",
   "verify.restart": "Start over",
-  "signup.code_hint": "We'll email you a 6-digit code to confirm sign-in — no password needed.",
+  "signup.code_hint": "We'll email you a 6-digit code to confirm sign-in. No password needed.",
   "login.code.title": "Sign in with a code",
   "login.code.hint": "We email you a 6-digit code and you sign in with it directly.",
   "login.code.submit": "Email me a sign-in code",
@@ -438,5 +438,6 @@
   "conn.bing.empty": "No data yet. Press Sync Bing data.",
   "conn.error.bing_site": "This project's site is not verified in that Bing account. Verify it in Bing Webmaster Tools first.",
   "conn.error.bing_sync": "Could not pull Bing data right now. Try again shortly.",
-  "conn.error.bing_rate": "Bing was synced a moment ago. Try again in 10 minutes."
+  "conn.error.bing_rate": "Bing was synced a moment ago. Try again in 10 minutes.",
+  "signup.email_placeholder": "name@example.com"
 }

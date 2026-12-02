@@ -18,14 +18,16 @@
     <label>{{ t('login.email') }} <input type="email" name="email" autocomplete="email" required></label>
     <button type="submit" class="primary" style="width:100%">{{ t('login.code.submit') }}</button>
   </form>
-  <form method="post" action="/login" class="card">
-    <h3>{{ t('login.password.title') }}</h3>
+  <details class="card pw-fold" style="padding:0" {% if request.query_params.get('err') and request.query_params.get('err') != 'oauth' %}open{% endif %}>
+  <summary style="cursor:pointer;padding:16px 18px;font-weight:700;min-height:44px">{{ t('login.password.title') }}</summary>
+  <form method="post" action="/login" style="padding:0 18px 16px">
     <p class="hint">{{ t('login.password.note') }}</p>
     <label>{{ t('login.email') }} <input type="email" name="email" autocomplete="email" required></label>
     <label>{{ t('login.password') }} <input type="password" name="password" autocomplete="current-password" required></label>
     <button type="submit" style="width:100%">{{ t('login.submit') }}</button>
     <p class="hint" style="margin-bottom:0"><a href="/forgot">{{ t('login.forgot') }}</a></p>
   </form>
+  </details>
   <p class="auth-links muted"><a href="/signup">{{ t('login.create_account') }}</a></p>
   <p class="auth-links muted"><a href="/">{{ t('misc.back_home') }}</a></p>
 </div>

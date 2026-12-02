@@ -127,3 +127,9 @@
 /* hide the help button on mobile while scrolling down; show it again on scroll up */
 (function(){var b=document.getElementById('ztour-launch');if(!b)return;var y=window.scrollY;
 window.addEventListener('scroll',function(){var n=window.scrollY;if(Math.abs(n-y)<8)return;b.classList.toggle('zt-away',n>y&&n>120);y=n},{passive:true})})();
+
+/* hide the help button while a form field has focus (it covered inputs on small screens) */
+(function(){var b=document.getElementById('ztour-launch');if(!b)return;
+function f(e){if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))b.classList.add('zt-away')}
+function o(){b.classList.remove('zt-away')}
+document.addEventListener('focusin',f);document.addEventListener('focusout',o)})();
