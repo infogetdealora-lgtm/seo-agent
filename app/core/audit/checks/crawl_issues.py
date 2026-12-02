@@ -28,3 +28,19 @@ register(Check("redirect", "info", "تحويل", "Redirect",
                "The page redirects to another URL.",
                "يفضل تحديث الروابط الداخلية لتشير للوجهة النهائية مباشرة.",
                "Prefer updating internal links to point directly to the final URL.", run))
+
+register(Check("robots_missing", "low", "ملف robots.txt مفقود", "Missing robots.txt",
+               "لم يُعثر على robots.txt سليم، فلا توجد إرشادات زحف معلنة للمحركات.",
+               "No valid robots.txt found, so no crawl guidance is declared for search engines.",
+               "أضف ملف robots.txt في الجذر يعلن خريطة الموقع وقواعد الزحف.",
+               "Add a robots.txt at the root declaring the sitemap and crawl rules.", run))
+register(Check("sitemap_missing", "medium", "خريطة موقع مفقودة", "Missing sitemap",
+               "لم يُعثر على أي خريطة موقع (sitemap) صالحة، فيصعب على جوجل اكتشاف كل الصفحات.",
+               "No valid XML sitemap was found, making it harder for Google to discover all pages.",
+               "أنشئ sitemap.xml وأعلنه في robots.txt وأرسله في Search Console.",
+               "Create a sitemap.xml, declare it in robots.txt, and submit it in Search Console.", run))
+register(Check("sitemap_problem", "medium", "مشكلة في خريطة الموقع", "Sitemap problem",
+               "خريطة الموقع المعلنة لا تعمل (خطأ في الجلب).",
+               "A declared sitemap is not working (fetch error).",
+               "تحقق أن رابط الخريطة يفتح بنجاح (200) وأصلحه أو حدّث الإعلان في robots.txt.",
+               "Make sure the sitemap URL returns 200; fix it or update the declaration in robots.txt.", run))

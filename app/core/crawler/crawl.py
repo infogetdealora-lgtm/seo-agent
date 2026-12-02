@@ -77,25 +77,36 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 8.0,
                 rp = parse_robots("", base)
                 db.add(Issue(crawl_run_id=run.id, check_id="robots_missing",
                              severity="low", details={"status": r["status"]}))
-            # sitemaps
+            # sitemaps (parallel: index files first, then child sitemaps)
+            from concurrent.futures import ThreadPoolExecutor
             sm_list = sitemaps_from_robots(robots_text, base)
             sitemap_seen_any = False
+            with ThreadPoolExecutor(max_workers=workers) as sm_pool:
+                sm_results = dict(zip(sm_list[:20], sm_pool.map(lambda u: fetch(client, u, rps), sm_list[:20])))
+            child_list = []
             for sm in sm_list[:20]:
-                smr = fetch(client, sm, rps)
+                smr = sm_results[sm]
                 if smr["status"] != 200:
                     db.add(Issue(crawl_run_id=run.id, check_id="sitemap_problem",
                                  severity="medium",
                                  details={"sitemap": sm, "status": smr["status"]}))
                     continue
                 pages, children = parse_sitemap(smr["html"])
-                for child in children[:20]:
-                    cr = fetch(client, child, rps)
-                    cp, _ = parse_sitemap(cr["html"])
-                    pages.extend(cp)
+                child_list.extend(children[:20])
                 for u in pages:
                     if same_host(u, base):
                         sitemap_urls.add(normalize_url(u))
                 sitemap_seen_any = sitemap_seen_any or bool(pages)
+            if child_list:
+                with ThreadPoolExecutor(max_workers=workers) as ch_pool:
+                    ch_results = ch_pool.map(lambda u: fetch(client, u, rps), child_list)
+                for cr in ch_results:
+                    if cr["status"] == 200:
+                        cp, _ = parse_sitemap(cr["html"])
+                        for u in cp:
+                            if same_host(u, base):
+                                sitemap_urls.add(normalize_url(u))
+                        sitemap_seen_any = sitemap_seen_any or bool(cp)
             if not sitemap_seen_any:
                 db.add(Issue(crawl_run_id=run.id, check_id="sitemap_missing",
                              severity="medium", details={"tried": sm_list}))
