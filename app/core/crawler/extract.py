@@ -21,7 +21,7 @@ def same_host(url: str, base_url: str) -> bool:
 # on /logout can end a session, /auth/* redirects to third-party OAuth pages
 # with huge state URLs, /admin is private. Matches the segment, not substrings
 # (/author stays crawlable).
-EXCLUDED_PATH_PREFIXES = ("/auth", "/admin", "/logout")
+EXCLUDED_PATH_PREFIXES = ("/auth", "/admin", "/logout", "/lang")
 
 
 def is_excluded_path(url: str) -> bool:

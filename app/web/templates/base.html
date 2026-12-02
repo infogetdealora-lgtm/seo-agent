@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if page_title %}{{ page_title }} · {% endif %}{{ t('app.name') }}</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("z-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
-{% if page_desc %}<meta name="description" content="{{ page_desc }}">{% endif %}
+{% set _desc = page_desc or ('ظهور: مساعد سيو ذكي يقرأ بيانات جوجل الحقيقية لموقعك ويقولك تعمل إيه الأسبوع ده.' if lang == 'ar' else 'Zuhoor: a smart SEO assistant that reads your real Google data and tells you what to do this week.') %}
+<meta name="description" content="{{ _desc }}">
+<meta property="og:title" content="{% if page_title %}{{ page_title }} · {% endif %}{{ t('app.name') }}">
+<meta property="og:description" content="{{ _desc }}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{{ request.url.scheme }}://{{ request.url.netloc }}/static/img/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="{{ request.url.scheme }}://{{ request.url.netloc }}{{ request.url.path.rstrip('/') or '/' }}">
 <link rel="preload" href="/static/fonts/plex-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/plex-arabic-400-latin.woff2" as="font" type="font/woff2" crossorigin>

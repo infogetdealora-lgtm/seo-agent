@@ -18,7 +18,7 @@ from app.core.audit.base import Ctx, REGISTRY
 from app.core.audit import checks  # noqa: F401  (registers everything)
 from app.core.reports.report import health_score, SEVERITY_ORDER
 from .crawler.detect import detect_platform
-from .crawler.extract import extract_page, same_host, normalize_url
+from .crawler.extract import extract_page, same_host, normalize_url, is_excluded_path
 from .crawler.fetch import fetch, USER_AGENT
 from .crawler.robots import parse_robots, robots_url
 
@@ -116,7 +116,9 @@ def _do_scan(db: Session, scan: FreeScan) -> None:
         first_html = ""
         while queue and len(seen) < FREE_SCAN_PAGES:
             url = normalize_url(queue.pop(0))
-            if url in seen or not same_host(url, origin):
+            if not urlparse(url).path:
+                url += "/"  # root with and without slash is ONE page (was scored as a duplicate)
+            if url in seen or not same_host(url, origin) or is_excluded_path(url):
                 continue
             seen.add(url)
             if not rp.can_fetch(USER_AGENT, url):
