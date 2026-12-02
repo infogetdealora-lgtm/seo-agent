@@ -285,5 +285,6 @@
   "svc.queries": "Smart queries",
   "svc.queries.desc": "Your real Google search keywords: impressions, clicks and average position.",
   "svc.queries.open": "Open queries",
-  "nav.theme": "Toggle theme"
+  "nav.theme": "Toggle theme",
+  "nav.home": "Home"
 }

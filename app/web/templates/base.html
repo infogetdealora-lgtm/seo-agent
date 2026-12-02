@@ -14,6 +14,7 @@
     <span class="brand"><span class="dot">🔍</span> {{ t('app.name') }}</span>
     <nav>
       {% if user %}
+      <a href="/landing">{{ t('nav.home') }}</a>
       <a href="/">{{ t('nav.projects') }}</a>
       {% if is_admin %}<a href="/admin">{{ t('nav.admin') }}</a>{% endif %}
       <a href="/logout">{{ t('nav.logout') }}</a>

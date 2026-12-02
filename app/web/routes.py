@@ -135,9 +135,19 @@ def do_login(request: Request, response: Response,
 
 @router.get("/logout")
 def do_logout(response: Response):
-    resp = RedirectResponse("/login", status_code=303)
+    resp = RedirectResponse("/", status_code=303)
     auth.logout(resp)
     return resp
+
+
+@router.get("/landing", response_class=HTMLResponse)
+def landing_page(request: Request):
+    from app.main import templates
+    return templates.TemplateResponse(
+        request, "landing.html",
+        ctx(request, plans=plan_store.all_plans(active_only=True),
+            feature_defs=plan_store.FEATURE_DEFS,
+            scan_notice=request.query_params.get("scan_notice")))
 
 
 @router.get("/", response_class=HTMLResponse)
