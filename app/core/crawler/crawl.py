@@ -33,7 +33,7 @@ def _record_fetch_issue(db, run_id, url, result):
 
 def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 8.0,
               use_js: bool = True, time_budget_s: int = 480,
-              resume_run: CrawlRun | None = None,
+              resume_run: CrawlRun | None = None, finalize: bool = True,
               workers: int = 4) -> CrawlRun:
     """Concurrent crawl (threads share one httpx.Client; a global locked
     throttle keeps total request rate at rps). With resume_run, continues a
@@ -167,7 +167,8 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 8.0,
                         run.pages_count = db.query(Page).filter_by(crawl_run_id=run.id).count()
                         db.commit()
             pool.shutdown(wait=False)
-        run.status = "done"
+        if finalize:
+            run.status = "done"
     except Exception as e:  # never lose the run
         run.status = "failed"
         run.error = str(e)[:500]

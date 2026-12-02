@@ -590,7 +590,8 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
         issues_total = len(rows)
         cap = plan_limits(user)["report_issues"]
         issues = rows[:cap] if cap else rows
-        diff = diff_with_previous(db, run)
+        if run.status == "done":
+            diff = diff_with_previous(db, run)
     crawl_progress = None
     if run and run.status == "running" and run.started_at:
         s = get_settings()
@@ -668,9 +669,12 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
             rrun = session.get(CrawlRun, resume_id) if resume_id else None
             run = run_crawl(session, proj, max_pages=cap,
                             rps=s.crawl_rate_limit_rps,
-                            resume_run=rrun)
-            if run.status == "done":
+                            resume_run=rrun, finalize=False)
+            if run.status == "running":  # crawl phase finished without error
+                session.refresh(run)
                 run_audit(session, run, proj.base_url)
+                run.status = "done"  # flip only after issues are committed
+                session.commit()
         finally:
             session.close()
 
