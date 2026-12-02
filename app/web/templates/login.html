@@ -20,6 +20,7 @@
   </form>
   <form method="post" action="/login" class="card">
     <h3>{{ t('login.password.title') }}</h3>
+    <p class="hint">{{ t('login.password.note') }}</p>
     <label>{{ t('login.email') }} <input type="email" name="email" autocomplete="email" required></label>
     <label>{{ t('login.password') }} <input type="password" name="password" autocomplete="current-password" required></label>
     <button type="submit" style="width:100%">{{ t('login.submit') }}</button>

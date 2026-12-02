@@ -3,7 +3,7 @@ import threading
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Request, Depends, Form, Response
-from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse, PlainTextResponse
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.db.models import Project, CrawlRun, Issue, Page
@@ -156,6 +156,26 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
             can_add=can_add,
             needs_confirm=not user.email_confirmed,
             page_title=i18n.t("nav.projects", lang_of(request))))
+
+
+@router.get("/robots.txt")
+def robots_txt(request: Request):
+    base = str(request.base_url).rstrip("/")
+    return PlainTextResponse(
+        "User-agent: *\nAllow: /\nDisallow: /projects\nDisallow: /admin\n"
+        f"Disallow: /auth\nSitemap: {base}/sitemap.xml\n")
+
+
+@router.get("/sitemap.xml")
+def sitemap_xml(request: Request):
+    base = str(request.base_url).rstrip("/")
+    items = "".join(f"<url><loc>{base}{u}</loc></url>"
+                    for u in ("/", "/privacy", "/login", "/signup"))
+    return Response(
+        content='<?xml version="1.0" encoding="UTF-8"?>'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                f"{items}</urlset>",
+        media_type="application/xml")
 
 
 @router.get("/privacy", response_class=HTMLResponse)

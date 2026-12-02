@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if lang == 'ar' %}<span class="ar">ظهور</span><span class="en">Zuhoor</span> — مساعد السيو الذكي لموقعك{% else %}<span class="ar">ظهور</span><span class="en">Zuhoor</span> — Your site's smart SEO assistant{% endif %}</title>
+<title>{% if lang == 'ar' %}ظهور — مساعد السيو الذكي لموقعك{% else %}Zuhoor — Your site's smart SEO assistant{% endif %}</title>
+<meta name="description" content="{% if lang == 'ar' %}ظهور يربط موقعك ويسحب بيانات البحث الفعلية ويفحص كل صفحة، ويقدم مهام أسبوعية واضحة مرتبة بالأولوية والتأثير المتوقع.{% else %}Zuhoor connects your site, pulls real search data, audits every page, and gives you clear weekly tasks ranked by priority and expected impact.{% endif %}">
+<meta property="og:title" content="{% if lang == 'ar' %}ظهور — مساعد السيو الذكي{% else %}Zuhoor — Your smart SEO assistant{% endif %}">
+<meta property="og:description" content="{% if lang == 'ar' %}اكتشف وخطط وتابع معك: بيانات بحث حقيقية ومهام أسبوعية واضحة.{% else %}Real search data and clear weekly tasks for your site.{% endif %}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://seo-agent-yq46.onrender.com/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔍</text></svg>">
 <style>
 :root{
   --p1:#6d28d9; --p2:#7c3aed; --p3:#a855f7; --p4:#c084fc; --p5:#e9d5ff;
@@ -25,6 +31,7 @@ body{
 html[lang="en"] .en{display:inline}
 html[lang="en"] .ar{display:none}
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+@media (max-width:720px){ .muted,.hint,small,.sub{font-size:11.5px} }
 /* header */
 header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   background:rgba(21,8,38,.55);border-bottom:1px solid var(--stroke)}
@@ -109,7 +116,7 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
 <body>
 <header>
   <div class="wrap hd">
-    <a class="logo" href="/"><span class="dot">⚡</span> <span class="ar">ظهور</span><span class="en">Zuhoor</span></a>
+    <a class="logo" href="/"><span class="dot">🔍</span> <span class="ar">ظهور</span><span class="en">Zuhoor</span></a>
     <div class="acts">
       <button class="btn" id="langBtn" type="button"><span class="ar">English</span><span class="en">العربية</span></button>
       <a class="btn primary" href="/login"><span class="ar">تسجيل الدخول</span><span class="en">Sign in</span></a>
@@ -169,8 +176,8 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
 
 <section id="how" class="wrap">
   <h2><span class="ar">طريقة الاستخدام خطوة بخطوة</span><span class="en">How to use it, step by step</span></h2>
-  <p class="sub"><span class="ar">من أول تسجيل دخول حتى أول تقرير، في أقل من 10 دقائق.</span>
-     <span class="en">From sign-in to your first report — under 10 minutes.</span></p>
+  <p class="sub"><span class="ar">من أول تسجيل دخول حتى أول تقرير، بخطوات واضحة ومباشرة.</span>
+     <span class="en">From sign-in to your first report, in clear, direct steps.</span></p>
   <div class="steps">
     <div class="step"><div class="n">1</div><div>
       <h3><span class="ar">سجل دخولك وأضف مشروعك</span><span class="en">Sign in and add your project</span></h3>
@@ -190,7 +197,7 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
          <span class="en">The dashboard shows your health score, chart, and this week's tasks by priority. If your data is still small, you'll see your current top keywords until smart tasks are ready.</span></p></div></div>
     <div class="step"><div class="n">5</div><div>
       <h3><span class="ar">نفّذ المهام واحدة واحدة</span><span class="en">Work through the tasks</span></h3>
-      <p><span class="ar">كل مهمة فيها المطلوب بالظبط والتأثير المتوقع: حسّن عنوان صفحة، استهدف كلمة قريبة من الصفحة الأولى، أو صلّح مشكلة تقنية.</span>
+      <p><span class="ar">كل مهمة توضّح الخطوة المطلوبة والتأثير المتوقع: تحسين عنوان صفحة، أو استهداف كلمة قريبة من الصفحة الأولى، أو إصلاح مشكلة تقنية.</span>
          <span class="en">Each task says exactly what to do and its expected impact: improve a page title, target a keyword near page one, or fix a technical issue.</span></p></div></div>
     <div class="step"><div class="n">6</div><div>
       <h3><span class="ar">حمّل التقرير وشاركه</span><span class="en">Download and share the report</span></h3>
@@ -224,7 +231,7 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
       <p style="margin:.1rem 0 .6rem;font-size:1.05rem;font-weight:700">
         {% if p['price_cents'] %}{{ (p['price_cents'] / 100) | round(2) }} {{ p['currency'] }}
           <span style="font-weight:400;font-size:.85rem;color:var(--mut)">/ {{ t('period.' + p['period']) }}</span>
-        {% else %}{{ t('plan.price_free') }}{% endif %}
+        {% elif p['key'] == 'free' %}{{ t('plan.price_free') }}{% else %}{{ t('plan.price_soon') }}{% endif %}
       </p>
       <ul>
         {% for fkey, kind in feature_defs %}
@@ -234,7 +241,7 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
             {% if fv %}✅{% else %}<span style="opacity:.45">✖️</span>{% endif %}
             <span {% if not fv %}style="opacity:.55"{% endif %}>{{ t('feat.' + fkey) }}</span>
           {% else %}
-            <bdi>{{ fv if fv is not none else '∞' }}</bdi> {{ t('feat.' + fkey) }}
+            {{ t('feat.' + fkey) }}: <bdi>{{ fv if fv is not none else '∞' }}</bdi>
           {% endif %}
         </li>
         {% endfor %}

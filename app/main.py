@@ -42,6 +42,16 @@ _migrate_accounts()
 app = FastAPI(title="Zuhoor", docs_url=None, redoc_url=None)
 
 
+@app.middleware("http")
+async def security_headers(request, call_next):
+    resp = await call_next(request)
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    return resp
+
+
 @app.exception_handler(404)
 async def not_found(request, exc):
     from app.web.routes import ctx

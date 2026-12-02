@@ -246,10 +246,10 @@
   "login.google": "Continue with Google",
   "login.error.oauth": "Google sign-in failed. Try again or use a verification code.",
   "privacy.title": "Privacy Policy",
-  "privacy.updated": "Last updated: December 2026",
+  "privacy.updated": "Last updated: December 2, 2026",
   "privacy.back": "Back to home",
   "privacy.s1h": "Who we are",
-  "privacy.s1p": "Zuhoor is a search-visibility analysis and tracking tool operated under the Couponatkom brand. This page explains what data we collect and how we use it when you use the site and app.",
+  "privacy.s1p": "Zuhoor is a search-visibility analysis and tracking tool, operated and managed by the Couponatkom brand team. This page explains what data we collect and how we use it when you use the site and app.",
   "privacy.s2h": "Data we collect",
   "privacy.s2p": "Your email address (to create your account and sign you in), the site URLs you add as projects and their related performance data (such as scan results and impressions/clicks data), and if you choose Sign in with Google we receive only your name and email address from Google.",
   "privacy.s3h": "How we use data",
@@ -269,5 +269,13 @@
   "svc.connections.desc": "Connect Google Search Console and search engines to pull your data.",
   "svc.report.desc": "The full technical audit report, ready to share.",
   "svc.pdf.desc": "Download the report as PDF for print and sharing.",
-  "svc.after_scan": "Available after the first scan completes"
+  "svc.after_scan": "Available after the first scan completes",
+  "login.password.note": "Most accounts sign in with an email code or Google; the password is for accounts that enabled one.",
+  "plan.price_soon": "Coming soon — price announced later",
+  "privacy.s7h": "Cookies and sessions",
+  "privacy.s7p": "We use only essential cookies: a session cookie to keep you signed in and a cookie to remember your language. We use no advertising trackers or third-party analytics cookies.",
+  "privacy.s8h": "Data controller and processing location",
+  "privacy.s8p": "The controller of your data is the Couponatkom brand, based in Cairo, Egypt. The service is hosted on cloud infrastructure (Render for the app, Neon for the database), so your data may be processed on servers outside your country of residence with appropriate safeguards.",
+  "privacy.s9h": "Your rights",
+  "privacy.s9p": "You may at any time: request a copy of your data, correct it, permanently delete your account and its data, or object to any processing. Email us from your registered address and we will fulfill your request within 30 days."
 }
