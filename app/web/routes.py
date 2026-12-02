@@ -46,6 +46,9 @@ def make_fmt_dt(lang: str):
 
 
 def lang_of(request: Request) -> str:
+    forced = getattr(request.state, "force_lang", None)
+    if forced in i18n.SUPPORTED:
+        return forced
     lang = request.cookies.get("sa_lang", get_settings().app_default_lang)
     return lang if lang in i18n.SUPPORTED else i18n.DEFAULT
 
@@ -106,6 +109,11 @@ def is_free_user(user) -> bool:
 @router.get("/lang/{lang}")
 def set_lang(lang: str, request: Request):
     target = request.headers.get("referer") or "/"
+    from urllib.parse import urlsplit
+    _path = urlsplit(target).path
+    # the public landing has one indexable URL per language: / (Arabic) and /en
+    if _path in ("/", "/en") and not urlsplit(target).query:
+        target = "/en" if lang == "en" else "/"
     resp = RedirectResponse(target, status_code=303)
     if lang in i18n.SUPPORTED:
         resp.set_cookie("sa_lang", lang, max_age=365 * 86400)
@@ -157,6 +165,16 @@ def landing_page(request: Request):
             scan_notice=request.query_params.get("scan_notice")))
 
 
+@router.get("/en", response_class=HTMLResponse)
+def landing_en(request: Request, db: Session = Depends(get_db)):
+    """Indexable English landing (the language is in the URL, not only the
+    cookie), paired with / (Arabic) through hreflang."""
+    if auth.current_user_obj(request, db):
+        return RedirectResponse("/", status_code=303)
+    request.state.force_lang = "en"
+    return projects_page(request, db)
+
+
 @router.get("/", response_class=HTMLResponse)
 def projects_page(request: Request, db: Session = Depends(get_db)):
     from app.main import templates
@@ -192,11 +210,16 @@ def robots_txt(request: Request):
 @router.get("/sitemap.xml")
 def sitemap_xml(request: Request):
     base = str(request.base_url).rstrip("/")
-    items = "".join(f"<url><loc>{base}{u}</loc></url>"
-                    for u in ("/", "/privacy", "/login", "/signup"))
+    alt = (f'<xhtml:link rel="alternate" hreflang="ar" href="{base}/"/>'
+           f'<xhtml:link rel="alternate" hreflang="en" href="{base}/en"/>'
+           f'<xhtml:link rel="alternate" hreflang="x-default" href="{base}/"/>')
+    items = "".join(f"<url><loc>{base}{u}</loc>{alt}</url>" for u in ("/", "/en"))
+    items += "".join(f"<url><loc>{base}{u}</loc></url>"
+                     for u in ("/privacy", "/login", "/signup"))
     return Response(
         content='<?xml version="1.0" encoding="UTF-8"?>'
-                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                'xmlns:xhtml="http://www.w3.org/1999/xhtml">'
                 f"{items}</urlset>",
         media_type="application/xml")
 

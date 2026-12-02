@@ -141,3 +141,20 @@ def test_ux_routes_render_and_admin_protected():
     assert c.post("/admin/users/1/toggle").status_code in (303, 307)
     from app.core.countries import DEFAULT_COUNTRY
     assert DEFAULT_COUNTRY == "EG"
+
+
+def test_en_landing_indexable_with_hreflang_and_sitemap():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    c = TestClient(app, follow_redirects=False)
+    en = c.get("/en")
+    assert en.status_code == 200 and '<html lang="en"' in en.text and 'dir="ltr"' in en.text
+    assert 'rel="canonical" href="https://seo-agent-yq46.onrender.com/en"' in en.text
+    assert 'hreflang="ar"' in en.text and 'hreflang="en"' in en.text and 'hreflang="x-default"' in en.text
+    ar = c.get("/")
+    assert '<html lang="ar"' in ar.text and 'rel="canonical" href="https://seo-agent-yq46.onrender.com/"' in ar.text
+    sm = c.get("/sitemap.xml").text
+    assert "/en</loc>" in sm and 'hreflang="en"' in sm
+    # language switch from the landing lands on the language URL
+    assert c.get("/lang/en", headers={"referer": "http://x/"}).headers["location"] == "/en"
+    assert c.get("/lang/ar", headers={"referer": "http://x/en"}).headers["location"] == "/"
