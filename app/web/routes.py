@@ -140,6 +140,12 @@ def do_logout(response: Response):
     return resp
 
 
+@router.get("/version")
+def version():
+    import os
+    return {"commit": (os.environ.get("RENDER_GIT_COMMIT") or "unknown")[:8]}
+
+
 @router.get("/landing", response_class=HTMLResponse)
 def landing_page(request: Request):
     from app.main import templates

@@ -38,7 +38,7 @@ register(Check("meta_duplicate", "medium", "وصف ميتا مكرر", "Duplicat
                "خصّص وصفًا لكل صفحة.", "Write a unique description per page.", run))
 register(Check("meta_too_long", "low", "وصف ميتا طويل", "Meta description too long",
                "سيُقطع الوصف في النتائج.", "The description will be truncated.",
-               "قصّره إلى ~920 بكسل.", "Shorten to ~920px.", run))
+               "قصّره إلى نحو 155-160 حرفًا.", "Shorten it to about 155-160 characters.", run))
 register(Check("meta_too_short", "low", "وصف ميتا قصير", "Meta description too short",
                "وصف قصير جدًا غير مقنع للزائر.", "Too short to convince a searcher.",
                "وسّعه إلى 120-155 حرفًا.", "Expand to 120-155 chars.", run))

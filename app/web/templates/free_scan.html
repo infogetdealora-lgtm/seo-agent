@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex">
 {% if scan.status == 'running' %}<meta http-equiv="refresh" content="4">{% endif %}
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔍</text></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("z-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <style>
 :root{
   --p2:#7c3aed; --p3:#a855f7; --p4:#c084fc; --p5:#e9d5ff;
@@ -57,14 +58,21 @@ ul.urls li{word-break:break-all;color:var(--mut)}
 @keyframes sp{to{transform:rotate(360deg)}}
 table.pgs{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:.4rem}
 table.pgs td,table.pgs th{padding:6px 8px;border-bottom:1px solid var(--stroke);text-align:start}
-table.pgs td{word-break:break-all;color:var(--mut)}
+table.pgs td{color:var(--mut)}
+table.pgs td:first-child{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.theme-toggle{width:38px;height:38px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+[data-theme="light"]{--bg:#f4effc;--bg2:#e9e0f8;--glass:rgba(30,10,60,.05);--glass2:rgba(30,10,60,.09);--stroke:rgba(30,10,60,.16);--txt:#22103f;--mut:#584a78}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="hd">
   <a class="logo" href="/"><span class="dot">🔍</span> <span class="ar">ظهور</span><span class="en">Zuhoor</span></a>
-  <a class="btn primary" href="/signup"><span class="ar">أنشئ حسابًا مجانيًا</span><span class="en">Create a free account</span></a>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="btn theme-toggle" type="button" aria-label="Theme" title="Theme"></button>
+    <a class="btn" href="/lang/{{ 'en' if lang == 'ar' else 'ar' }}"><span class="ar">English</span><span class="en">العربية</span></a>
+    <a class="btn primary" href="/signup"><span class="ar">أنشئ حسابًا مجانيًا</span><span class="en">Create a free account</span></a>
+  </div>
 </header>
 
 <h1><span class="ar">نتيجة الفحص المجاني</span><span class="en">Your free scan result</span></h1>
@@ -100,7 +108,7 @@ table.pgs td{word-break:break-all;color:var(--mut)}
   <table class="pgs">
     <tr><th><span class="ar">الصفحة</span><span class="en">Page</span></th><th><span class="ar">الحالة</span><span class="en">Status</span></th><th><span class="ar">الكلمات</span><span class="en">Words</span></th><th><span class="ar">التحميل</span><span class="en">Load</span></th></tr>
     {% for p in scan.pages %}
-    <tr><td><bdi>{{ p.url }}</bdi></td><td>{{ p.status_code }}</td><td>{{ p.word_count }}</td><td>{{ p.load_ms }}ms</td></tr>
+    <tr><td><bdi title="{{ p.url }}">{{ p.url }}</bdi></td><td>{{ p.status_code }}</td><td>{{ p.word_count }}</td><td>{{ p.load_ms }}ms</td></tr>
     {% endfor %}
   </table>
 </div>
@@ -130,8 +138,8 @@ table.pgs td{word-break:break-all;color:var(--mut)}
 <div class="cta-box">
   <h2><span class="ar">هذا فحص تجريبي لـ {{ scan.pages_count }} صفحات فقط</span><span class="en">This is a sample scan of {{ scan.pages_count }} pages only</span></h2>
   <p class="mut" style="max-width:560px;margin:.4rem auto 1.2rem">
-    <span class="ar">أنشئ حسابًا مجانيًا لتحصل على فحص شامل حتى 25 صفحة، وربط Google Search Console، وخطة عمل أسبوعية مرتبة بالأثر — والخطط المدفوعة تفتح التقرير الكامل وخطوات الإصلاح لكل منصة وتصدير PDF.</span>
-    <span class="en">Create a free account for a full 25-page crawl, Google Search Console connect, and a weekly impact-ranked action plan — paid plans unlock the full report, per-platform fix steps and PDF export.</span></p>
+    <span class="ar">الحساب المجاني: فحص حتى 25 صفحة وربط Google Search Console وخطة أسبوعية مرتبة بالأثر. الخطط المدفوعة: حتى 1000 صفحة في الجولة، والتقرير الكامل، وخطوات الإصلاح لكل منصة، وتصدير PDF.</span>
+    <span class="en">Free account: crawl up to 25 pages, connect Google Search Console, and get a weekly impact-ranked plan. Paid plans: up to 1,000 pages per run, the full report, per-platform fix steps, and PDF export.</span></p>
   <a class="btn primary" href="/signup" style="padding:13px 30px;font-size:1.02rem"><span class="ar">أنشئ حسابًا مجانيًا الآن</span><span class="en">Create your free account</span></a>
 </div>
 {% endif %}
@@ -140,5 +148,6 @@ table.pgs td{word-break:break-all;color:var(--mut)}
   <span class="ar">الفحص المجاني محدود بـ {{ scan.pages_count or 5 }} صفحات وبمعدل 3 فحوص يوميًا.</span>
   <span class="en">The free scan is limited to {{ scan.pages_count or 5 }} pages and 3 scans per day.</span></p>
 </div>
+<script src="/static/app.js" defer></script>
 </body>
 </html>
