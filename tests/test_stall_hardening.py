@@ -98,3 +98,31 @@ def test_probe_total_budget_and_heartbeat(monkeypatch):
         interval=5.0, heartbeat=lambda: calls.append(1), max_seconds=1.5)
     assert calls == [1]                       # heartbeat after the one probed
     assert res["__skipped__"] == 2            # budget stopped the rest
+
+
+def test_finalize_never_overwrites_watchdog_verdict():
+    from app.core.crawler.crawl import _finalize_run
+    sf = make_sf()
+    rid = add_run(sf, idle_min=2)
+    s = sf()
+    # watchdog closes the row first
+    s.query(CrawlRun).filter_by(id=rid).update(
+        {"status": "failed", "error": "__interrupted__"})
+    s.commit()
+    # the stalled thread wakes believing it finished fine
+    run = s.query(CrawlRun).get(rid)
+    assert _finalize_run(s, run, "done") is False
+    assert run.status == "failed"
+    assert run.error == "__interrupted__"
+    s.close()
+
+
+def test_finalize_lands_on_running_row():
+    from app.core.crawler.crawl import _finalize_run
+    sf = make_sf()
+    rid = add_run(sf, idle_min=2)
+    s = sf()
+    run = s.query(CrawlRun).get(rid)
+    assert _finalize_run(s, run, "done") is True
+    assert s.query(CrawlRun).get(rid).status == "done"
+    s.close()

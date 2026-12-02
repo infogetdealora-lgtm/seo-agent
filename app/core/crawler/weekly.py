@@ -100,8 +100,15 @@ def weekly_crawl_all(session_factory) -> dict:
                 if run.status == "running":  # crawl phase finished without error
                     session.refresh(run)
                     run_audit(session, run, project.base_url)
-                    run.status = "done"
+                    # conditional flip (Kareem note 4): watchdog verdict sticks
+                    (session.query(CrawlRun)
+                     .filter(CrawlRun.id == run.id, CrawlRun.status == "running")
+                     .update({"status": "done",
+                              "finished_at": dt.datetime.utcnow(),
+                              "last_activity_at": dt.datetime.utcnow()},
+                             synchronize_session=False))
                     session.commit()
+                    session.refresh(run)
                 results[project.id] = run.status
             except Exception:
                 session.rollback()

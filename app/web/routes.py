@@ -742,8 +742,16 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
                 run.last_activity_at = dt.datetime.utcnow()  # heartbeat: audit phase
                 session.commit()
                 run_audit(session, run, proj.base_url)
-                run.status = "done"  # flip only after issues are committed
+                # flip only after issues are committed — and only over
+                # 'running' (Kareem note 4): a watchdog verdict must stick
+                (session.query(CrawlRun)
+                 .filter(CrawlRun.id == run.id, CrawlRun.status == "running")
+                 .update({"status": "done",
+                          "finished_at": dt.datetime.utcnow(),
+                          "last_activity_at": dt.datetime.utcnow()},
+                         synchronize_session=False))
                 session.commit()
+                session.refresh(run)
         finally:
             session.close()
 

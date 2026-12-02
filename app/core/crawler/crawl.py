@@ -66,6 +66,30 @@ def _prune_old_runs(db: Session, project_id: int, keep: int = KEEP_COMPLETED_RUN
     return len(stale)
 
 
+def _finalize_run(db: Session, run: CrawlRun, status: str,
+                  error: str | None = None) -> bool:
+    """Write the terminal state of a crawl run — only over 'running'
+    (Kareem note 4): if the watchdog (or a human) already closed the row,
+    its verdict stands and a late-finishing thread must not write 'done'
+    over 'failed'. The outcome arrives as a plain value (never a pending
+    attribute on run, which autoflush would push before the conditional
+    UPDATE and defeat it). Returns True when this thread's verdict landed;
+    on False the run object is refreshed with the real verdict."""
+    target = {"finished_at": dt.datetime.utcnow(),
+              "last_activity_at": dt.datetime.utcnow(),
+              "pages_count": db.query(Page).filter_by(crawl_run_id=run.id).count(),
+              "status": status}
+    if error is not None:
+        target["error"] = error
+    with db.no_autoflush:
+        n = (db.query(CrawlRun)
+             .filter(CrawlRun.id == run.id, CrawlRun.status == "running")
+             .update(target, synchronize_session=False))
+    db.commit()
+    db.refresh(run)
+    return bool(n)
+
+
 def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
               use_js: bool = True, time_budget_s: int = 480,
               resume_run: CrawlRun | None = None, finalize: bool = True,
@@ -100,6 +124,7 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
     sitemap_urls: set[str] = set()
     robots_text = ""
 
+    outcome, outcome_err = "running", None
     try:
         with httpx.Client(timeout=12) as client:
             # robots.txt
@@ -217,14 +242,10 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                 db.commit()
             pool.shutdown(wait=False)
         if finalize:
-            run.status = "done"
+            outcome = "done"
     except Exception as e:  # never lose the run
-        run.status = "failed"
-        run.error = str(e)[:500]
-    run.finished_at = dt.datetime.utcnow()
-    run.last_activity_at = dt.datetime.utcnow()
-    _set_pages_count(db, run)
-    db.commit()
-    if run.status == "done":
+        outcome, outcome_err = "failed", str(e)[:500]
+    landed = _finalize_run(db, run, outcome, outcome_err)
+    if run.status == "done" and landed:
         _prune_old_runs(db, project.id)
     return run

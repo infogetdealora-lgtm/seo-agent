@@ -19,7 +19,7 @@ from urllib.parse import urlparse
 DNS_TIMEOUT_S = 5.0
 
 # py<3.11 raises concurrent.futures.TimeoutError, 3.11+ raises the builtin
-from concurrent.futures import TimeoutError as _FutureTimeoutError
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as _FutureTimeoutError
 _DNS_ERRORS = (socket.gaierror, UnicodeError, OSError, TimeoutError,
                _FutureTimeoutError)
 
@@ -28,13 +28,15 @@ def _getaddrinfo(host, port):
     return socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
 
 
+# Kareem note 2: ONE shared bounded pool instead of a per-call executor, so a
+# hung resolution occupies at most one of 8 threads instead of leaking a
+# fresh thread per call. (No result cache: the SSRF guard deliberately
+# re-resolves right before each connect.)
+_DNS_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="netguard-dns")
+
+
 def _resolve(host, port):
-    from concurrent.futures import ThreadPoolExecutor, TimeoutError as _TOut
-    ex = ThreadPoolExecutor(max_workers=1)
-    try:
-        return ex.submit(_getaddrinfo, host, port).result(timeout=DNS_TIMEOUT_S)
-    finally:
-        ex.shutdown(wait=False, cancel_futures=True)
+    return _DNS_POOL.submit(_getaddrinfo, host, port).result(timeout=DNS_TIMEOUT_S)
 
 
 def safe_url(url: str) -> bool:
