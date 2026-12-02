@@ -12,7 +12,8 @@
     <label style="display:flex;align-items:center;gap:10px">
       <input type="checkbox" name="block_{{ key }}" style="width:auto;display:inline-block;margin:0"
              {% if key in blocked %}checked{% endif %}>
-      <span><bdi>{{ name_ar if lang == 'ar' else name_en }}</bdi> <code dir="ltr">{{ token }}</code></span>
+      {% set nm = name_ar if lang == 'ar' else name_en %}
+      <span style="overflow-wrap:anywhere"><code dir="ltr">{{ token }}</code>{% if nm and nm != token %} <bdi>({{ nm }})</bdi>{% endif %}</span>
     </label>
     {% endfor %}
     <button type="submit" class="primary" style="margin-top:10px">{{ t('robots.generate') }}</button>

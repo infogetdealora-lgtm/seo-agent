@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-head">
   <h1><bdi>{{ project.name }}</bdi></h1>
-  <p class="sub"><bdi>{{ project.base_url }}</bdi> · {{ platform_name(project.platform) }}</p>
+  <p class="sub"><span class="plat">{{ platform_name(project.platform) }}</span> <bdi dir="ltr" style="overflow-wrap:anywhere">{{ project.base_url }}</bdi></p>
 </div>
 {% set _n = request.query_params.get('notice') %}
 {% if _n in ('url_invalid','url_unresolved','url_blocked') %}<p class="notice-err" role="alert">{{ t('projects.' + _n) }}</p>{% endif %}
