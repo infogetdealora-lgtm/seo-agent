@@ -56,7 +56,7 @@ footer{margin-top:36px;padding-top:12px;border-top:1px solid #ddd2f2;color:#7c6a
   <h3>{{ loop.index }}. {{ it.title }}<span class="tag {{ it.severity }}">{{ sev_labels.get(it.severity, it.severity) }}</span></h3>
   <div class="sub">{{ ('عدد الصفحات المتأثرة: %d' % it.count) if rtl else ('Affected pages: %d' % it.count) }}</div>
   {% if it.explain %}<p>{{ it.explain }}</p>{% endif %}
-  {% if it.fix %}<div class="fix"><b>{{ 'الحل:' if rtl else 'Fix:' }}</b> {{ it.fix }}</div>{% endif %}
+  {% if it.fix %}<div class="fix"><b>{{ "الحل:" if rtl else "Fix:" }}</b> <span style="unicode-bidi:plaintext;display:block">{{ it.fix }}</span></div>{% endif %}
 </div>
 {% endfor %}
 {% if more %}<p class="sub">{{ ('وهناك %d نوعًا آخر من الملاحظات الأقل أولوية في التقرير التفصيلي.' % more) if rtl else ('%d more types of lower-priority findings are in the detailed report.' % more) }}</p>{% endif %}
