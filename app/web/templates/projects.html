@@ -39,18 +39,18 @@
     <label>{{ t('projects.name') }} <input name="name" required></label>
     <label>{{ t('projects.base_url') }} <input name="base_url" type="url" required dir="ltr"></label>
     <label>{{ t('projects.platform') }}
-      <select name="platform">
+      <select name="platform" data-zsel="platform">
         <option value="auto">{{ t('projects.platform.auto') }}</option>
         <option value="wordpress">WordPress</option><option value="woocommerce">WooCommerce</option>
         <option value="salla">Salla</option><option value="zid">Zid</option>
         <option value="shopify">Shopify</option><option value="generic">Generic</option>
       </select></label>
     <label>{{ t('projects.language') }}
-      <select name="language"><option value="ar">العربية</option><option value="en">English</option></select></label>
+      <select name="language" data-zsel="language"><option value="ar">العربية</option><option value="en">English</option></select></label>
     <label>{{ t('projects.country') }}
-      <select name="country">
-        {% for code, name_ar, name_en in countries %}
-        <option value="{{ code }}"{% if code == default_country %} selected{% endif %}>{{ name_ar if lang == 'ar' else name_en }}</option>
+      <select name="country" data-zsel="country">
+        {% for code, name_ar, name_en, flag in countries %}
+        <option value="{{ code }}" data-icon="{{ flag }}"{% if code == default_country %} selected{% endif %}>{{ name_ar if lang == 'ar' else name_en }}</option>
         {% endfor %}
       </select></label>
   </div>

@@ -9,6 +9,7 @@
 <meta property="og:description" content="{% if lang == 'ar' %}اكتشف وخطط وتابع معك: بيانات بحث حقيقية ومهام أسبوعية واضحة.{% else %}Real search data and clear weekly tasks for your site.{% endif %}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://seo-agent-yq46.onrender.com/">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("z-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔍</text></svg>">
 <style>
 :root{
@@ -16,6 +17,13 @@
   --bg:#150826; --bg2:#1e0b36;
   --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.10);
   --stroke:rgba(255,255,255,.16); --txt:#f3eefe; --mut:#c9b8e8;
+  --navbg:rgba(21,8,38,.55);
+}
+[data-theme="light"]{
+  --bg:#f4effc; --bg2:#e9e0f8;
+  --glass:rgba(30,10,60,.05); --glass2:rgba(30,10,60,.09);
+  --stroke:rgba(30,10,60,.16); --txt:#22103f; --mut:#584a78;
+  --navbg:rgba(255,255,255,.65);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -33,9 +41,11 @@ html[lang="en"] .ar{display:none}
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
 @media (max-width:720px){ .muted,.hint,small,.sub{font-size:11.5px} }
 /* header */
-header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  background:rgba(21,8,38,.55);border-bottom:1px solid var(--stroke)}
-.hd{display:flex;align-items:center;justify-content:space-between;height:64px}
+header{position:sticky;top:10px;z-index:50}
+.hd{display:flex;align-items:center;justify-content:space-between;height:58px;
+  background:var(--navbg);border:1px solid var(--stroke);border-radius:999px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 10px 32px rgba(10,2,24,.28);padding:0 18px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;color:var(--txt);text-decoration:none}
 .logo .dot{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--p2),var(--p3));
   display:flex;align-items:center;justify-content:center;font-size:1.05rem;box-shadow:0 4px 18px rgba(168,85,247,.5)}
@@ -118,6 +128,7 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
   <div class="wrap hd">
     <a class="logo" href="/"><span class="dot">🔍</span> <span class="ar">ظهور</span><span class="en">Zuhoor</span></a>
     <div class="acts">
+      <button class="btn theme-toggle" type="button" aria-label="Theme" title="Theme"></button>
       <button class="btn" id="langBtn" type="button"><span class="ar">English</span><span class="en">العربية</span></button>
       <a class="btn primary" href="/login"><span class="ar">تسجيل الدخول</span><span class="en">Sign in</span></a>
     </div>
@@ -298,5 +309,6 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
   });
 })();
 </script>
+<script src="/static/app.js" defer></script>
 </body>
 </html>

@@ -284,5 +284,6 @@
   "project.time_budget": "The crawl stopped at the server time limit; results below are complete for the scanned pages. Re-scan to cover the rest.",
   "svc.queries": "Smart queries",
   "svc.queries.desc": "Your real Google search keywords: impressions, clicks and average position.",
-  "svc.queries.open": "Open queries"
+  "svc.queries.open": "Open queries",
+  "nav.theme": "Toggle theme"
 }

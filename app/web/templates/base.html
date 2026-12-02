@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if page_title %}{{ page_title }} · {% endif %}{{ t('app.name') }}</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("z-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="stylesheet" href="/static/app.css">
 {% block head %}{% endblock %}
 </head>
@@ -17,10 +18,12 @@
       {% if is_admin %}<a href="/admin">{{ t('nav.admin') }}</a>{% endif %}
       <a href="/logout">{{ t('nav.logout') }}</a>
       {% endif %}
+      <button class="theme-toggle" type="button" aria-label="{{ t('nav.theme') }}" title="{{ t('nav.theme') }}"></button>
       <a class="lang" href="/lang/{{ 'en' if rtl else 'ar' }}">{{ t('lang.switch') }}</a>
     </nav>
   </div>
 </header>
 <main>{% block content %}{% endblock %}</main>
+<script src="/static/app.js" defer></script>
 </body>
 </html>

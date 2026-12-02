@@ -135,14 +135,14 @@
       <label>{{ t('project.edit_name') }} <input name="name" value="{{ project.name }}" required></label>
       <label>{{ t('project.edit_url') }} <input name="base_url" type="url" value="{{ project.base_url }}" required dir="ltr"></label>
       <label>{{ t('project.edit_language') }}
-        <select name="language">
+        <select name="language" data-zsel="language">
           <option value="ar" {% if project.default_language == 'ar' %}selected{% endif %}>العربية</option>
           <option value="en" {% if project.default_language == 'en' %}selected{% endif %}>English</option>
         </select></label>
       <label>{{ t('project.edit_country') }}
-        <select name="country">
-          {% for code, name_ar, name_en in countries %}
-          <option value="{{ code }}"{% if code == project.country %} selected{% endif %}>{{ name_ar if lang == 'ar' else name_en }}</option>
+        <select name="country" data-zsel="country">
+          {% for code, name_ar, name_en, flag in countries %}
+          <option value="{{ code }}" data-icon="{{ flag }}"{% if code == project.country %} selected{% endif %}>{{ name_ar if lang == 'ar' else name_en }}</option>
           {% endfor %}
         </select></label>
     </div>
