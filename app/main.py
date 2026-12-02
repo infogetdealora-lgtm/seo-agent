@@ -39,7 +39,7 @@ def _migrate_accounts():
 
 _migrate_accounts()
 
-app = FastAPI(title="SEO Agent", docs_url=None, redoc_url=None)
+app = FastAPI(title="Zuhoor", docs_url=None, redoc_url=None)
 
 
 @app.exception_handler(404)
