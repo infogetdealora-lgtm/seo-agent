@@ -89,3 +89,59 @@ def test_english_page_and_project_link(env):
     c.cookies.set("sa_lang", "en")
     assert "Client profile" in c.get(f"/projects/{pa.id}/client").text
     assert f"/projects/{pa.id}/client" in c.get(f"/projects/{pa.id}").text
+
+
+def _fk_env():
+    from sqlalchemy import event
+    eng = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+
+    @event.listens_for(eng, "connect")
+    def _fk(conn, _):
+        conn.execute("PRAGMA foreign_keys=ON")
+    Base.metadata.create_all(eng)
+    S = sessionmaker(bind=eng, autoflush=False, expire_on_commit=False)
+    s = S()
+    u = User(email="a@x.test", password_hash="x", plan="pro", is_active=True, email_confirmed=True)
+    adm = User(email="adm@x.test", password_hash="x", plan="pro", is_active=True, email_confirmed=True, is_admin=True)
+    s.add_all([u, adm]); s.flush()
+    p = Project(name="A", base_url="https://a.test", user_id=u.id)
+    s.add(p); s.commit()
+
+    def _db():
+        d = S()
+        try:
+            yield d
+        finally:
+            d.close()
+    app.dependency_overrides[get_db] = _db
+    return s, u, adm, p
+
+
+def test_delete_project_and_account_with_client_profile_under_foreign_keys():
+    s, u, adm, p = _fk_env()
+    try:
+        c = _client(u)
+        c.post(f"/projects/{p.id}/client", data={"markets": ["SA"], "competitors": "noon.com"})
+        assert s.query(ClientEvent).filter_by(project_id=p.id).count() == 1
+        r = c.post(f"/projects/{p.id}/delete")
+        assert r.status_code == 303 and r.headers["location"].endswith("notice=deleted")
+        assert s.query(Project).count() == 0
+        assert s.query(ClientProfile).count() == 0 and s.query(ClientEvent).count() == 0
+        # account deletion path (admin) with a fresh project that has a profile
+        p2 = Project(name="B", base_url="https://b.test", user_id=u.id)
+        s.add(p2); s.commit()
+        c.post(f"/projects/{p2.id}/client", data={"industry": "food"})
+        ra = _client(adm).post(f"/admin/users/{u.id}/delete")
+        assert ra.status_code == 303
+        assert s.query(User).filter_by(id=u.id).count() == 0
+        assert s.query(ClientProfile).count() == 0 and s.query(ClientEvent).count() == 0
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_bad_param_rendered_as_int_only(env):
+    s, a, b, pa, pb = env
+    c = _client(a)
+    html = c.get(f"/projects/{pa.id}/client?bad=<script>x</script>").text
+    assert "<script>x</script>" not in html
+    assert "2" in c.get(f"/projects/{pa.id}/client?bad=2").text

@@ -34,7 +34,7 @@ def client_page(request: Request, pid: int, db: Session = Depends(get_db)):
         request, db, project=project, prof=prof, pct=_completeness(prof),
         events=cp.timeline(db, project), countries=COUNTRIES,
         channels=cp.CHANNELS, industries=cp.INDUSTRIES,
-        bad=request.query_params.get("bad"),
+        bad=(lambda v: int(v) if v.isdigit() and int(v) < 1000 else None)(request.query_params.get("bad", "")),
         saved=request.query_params.get("saved"),
         page_title=i18n.t("client.title", lang_of(request))))
 

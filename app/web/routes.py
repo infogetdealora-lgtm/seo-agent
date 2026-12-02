@@ -1267,14 +1267,16 @@ def _delete_project_data(db: Session, pid: int) -> None:
     BotVisit, Change, Alert and LlmUsage were missed and broke deletion with
     FK violations). Caller commits."""
     from app.db.models import (Connection, Task, Opportunity, GscQuery, Change,
-                               Alert, LlmUsage, PageSpeedResult, BotVisit)
+                               Alert, LlmUsage, PageSpeedResult, BotVisit,
+                               ClientProfile, ClientEvent)
     run_ids = [r.id for r in db.query(CrawlRun).filter_by(project_id=pid).all()]
     for model, col in ((Issue, Issue.crawl_run_id), (Page, Page.crawl_run_id)):
         if run_ids:
             db.query(model).filter(col.in_(run_ids)).delete(synchronize_session=False)
     db.query(CrawlRun).filter_by(project_id=pid).delete(synchronize_session=False)
     for model in (Connection, Task, Opportunity, GscQuery, Change, Alert,
-                  LlmUsage, PageSpeedResult, BotVisit):
+                  LlmUsage, PageSpeedResult, BotVisit,
+                  ClientProfile, ClientEvent):
         db.query(model).filter_by(project_id=pid).delete(synchronize_session=False)
 
 
