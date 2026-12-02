@@ -157,11 +157,16 @@ def _do_scan(db: Session, scan: FreeScan) -> None:
         scan.status = "failed"
         scan.error = "unreachable"
         return
-    ctx = Ctx(pages=pages, all_pages=pages, base_url=origin, settings=None)
+    # A free scan must finish in well under a minute: cap the gentle link probe
+    # (5s spacing, 300 targets = up to 30 min otherwise, while holding the lock).
+    lite = NS(link_probe_max=4, link_probe_interval=5.0, link_probe_max_seconds=22)
+    ctx = Ctx(pages=pages, all_pages=pages, base_url=origin, settings=lite)
     issues: list[dict] = []
     by_sev = {s: 0 for s in SEVERITY_ORDER}
     for check in REGISTRY.values():
         for issue in check.issues(ctx):
+            if issue["check_id"] == "link_unverified":
+                continue  # the free scan probes only a few links; "unverified" would be noise
             issues.append({"check_id": issue["check_id"],
                            "severity": issue["severity"],
                            "details": issue.get("details") or {}})
