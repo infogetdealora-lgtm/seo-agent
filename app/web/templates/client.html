@@ -1,5 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
+<style>
+.cl-set{border:1px solid var(--stroke);border-radius:14px;padding:12px 14px;margin:.7rem 0}
+.cl-set legend{padding:0 8px;color:var(--mut);font-size:.92rem}
+.cl-grid{display:flex;flex-wrap:wrap;gap:8px}
+.cl-grid label.chk{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 12px;border-radius:999px;
+  border:1px solid var(--stroke);cursor:pointer;color:var(--txt)}
+.cl-grid label.chk:has(input:checked){border-color:#a855f7;background:rgba(168,85,247,.16)}
+.client-form textarea{display:block;width:100%;box-sizing:border-box;padding:11px 14px;margin-top:6px;background:rgba(255,255,255,.06);border:1px solid var(--stroke);border-radius:12px;color:var(--txt);font:inherit;font-size:.98rem;resize:vertical}
+.client-form .actions{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+</style>
 <div class="page-head">
   <h1><bdi>{{ project.name }}</bdi> — {{ t('client.title') }}</h1>
   <p class="sub">{{ t('client.subtitle') }}</p>
@@ -11,10 +21,10 @@
   <h3>{{ t('client.profile') }} <span class="chip">{{ pct }}%</span></h3>
   <div style="height:8px;border-radius:999px;background:rgba(124,58,237,.15);overflow:hidden;margin-bottom:12px">
     <div style="height:100%;width:{{ pct }}%;background:linear-gradient(90deg,#7c3aed,#a855f7)"></div></div>
-  <form method="post" action="/projects/{{ project.id }}/client">
-    <fieldset><legend>{{ t('client.markets') }}</legend>
-      {% for c in countries %}<label class="chk"><input type="checkbox" name="markets" value="{{ c[0] }}"
-        {% if prof and c[0] in (prof.markets or []) %}checked{% endif %}> {{ c[3] }} {{ c[1] if lang == 'ar' else c[2] }}</label> {% endfor %}
+  <form method="post" action="/projects/{{ project.id }}/client" class="client-form">
+    <fieldset class="cl-set"><legend>{{ t('client.markets') }}</legend>
+      <div class="cl-grid">{% for c in countries %}<label class="chk"><input type="checkbox" name="markets" value="{{ c[0] }}"
+        {% if prof and c[0] in (prof.markets or []) %}checked{% endif %}> {{ c[1] if lang == 'ar' else c[2] }}</label>{% endfor %}</div>
     </fieldset>
     <label>{{ t('client.industry') }}
       <select name="industry"><option value="">—</option>
@@ -23,14 +33,14 @@
     <label>{{ t('client.competitors') }}
       <textarea name="competitors" rows="4" dir="ltr" placeholder="noon.com&#10;amazon.sa">{{ (prof.competitors or [])|join('\n') if prof else '' }}</textarea></label>
     <p class="hint">{{ t('client.competitors.hint') }}</p>
-    <fieldset><legend>{{ t('client.channels') }}</legend>
-      {% for ch in channels %}<label class="chk"><input type="checkbox" name="channels" value="{{ ch }}"
-        {% if prof and ch in (prof.channels or []) %}checked{% endif %}> {{ t('client.ch.' + ch) }}</label> {% endfor %}
+    <fieldset class="cl-set"><legend>{{ t('client.channels') }}</legend>
+      <div class="cl-grid">{% for ch in channels %}<label class="chk"><input type="checkbox" name="channels" value="{{ ch }}"
+        {% if prof and ch in (prof.channels or []) %}checked{% endif %}> {{ t('client.ch.' + ch) }}</label>{% endfor %}</div>
     </fieldset>
     <label>{{ t('client.goals') }}
       <textarea name="goals" rows="3" maxlength="1000">{{ prof.goals if prof and prof.goals else '' }}</textarea></label>
-    <button type="submit" class="primary">{{ t('client.save') }}</button>
-    <a class="btn" href="/projects/{{ project.id }}">{{ t('client.back') }}</a>
+    <div class="actions"><button type="submit" class="primary">{{ t('client.save') }}</button>
+    <a class="btn" href="/projects/{{ project.id }}">{{ t('client.back') }}</a></div>
   </form>
 </div>
 
