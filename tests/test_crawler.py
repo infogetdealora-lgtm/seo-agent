@@ -145,3 +145,95 @@ def test_diff_only_comparable_pages(db):
     mkpage(r4, BASE + "/d", 500)  # fetch failed this run
     diff2 = diff_with_previous(db, r4)
     assert all(u != BASE + "/d" for _c, u in diff2["fixed"])         # failed fetch: unknown
+
+
+def _mkrun(db, project_id, status="done"):
+    from app.db.models import CrawlRun
+    r = CrawlRun(project_id=project_id, status=status)
+    db.add(r)
+    db.flush()
+    return r
+
+
+def test_prune_old_runs_keeps_newest_five(db):
+    from app.core.crawler.crawl import _prune_old_runs, KEEP_COMPLETED_RUNS
+    p = Project(user_id=None, name="prune", base_url="https://prune.test")
+    db.add(p)
+    db.flush()
+    for i in range(8):
+        r = _mkrun(db, p.id)
+        pg = Page(crawl_run_id=r.id, url=f"https://prune.test/{i}", status_code=200)
+        db.add(pg)
+        db.flush()
+        db.add(Issue(crawl_run_id=r.id, page_id=pg.id, check_id="missing_meta_description",
+                     severity="medium", details={"url": pg.url}))
+    running = _mkrun(db, p.id, status="running")
+    db.commit()
+
+    deleted = _prune_old_runs(db, p.id)
+    assert deleted == 8 - KEEP_COMPLETED_RUNS
+    from app.db.models import CrawlRun
+    remaining = db.query(CrawlRun).filter_by(project_id=p.id).order_by(CrawlRun.id).all()
+    assert len(remaining) == KEEP_COMPLETED_RUNS + 1  # 5 done + the running one
+    assert running in remaining
+    kept_ids = {r.id for r in remaining}
+    assert db.query(Page).count() == KEEP_COMPLETED_RUNS
+    assert db.query(Issue).count() == KEEP_COMPLETED_RUNS
+    assert all(pg.crawl_run_id in kept_ids for pg in db.query(Page).all())
+    assert all(i.crawl_run_id in kept_ids for i in db.query(Issue).all())
+
+
+def test_fetch_retries_429_then_succeeds():
+    import respx
+    from app.core.crawler import fetch as fetch_mod
+    fetch_mod._penalty[0] = 1.0
+    url = "https://ratelimited.test/"
+    with respx.mock:
+        route = respx.get(url).mock(side_effect=[
+            httpx.Response(429, headers={"Retry-After": "0"}),
+            httpx.Response(429),
+            httpx.Response(200, text="<html>ok</html>"),
+        ])
+        sleeps = []
+        orig_sleep = fetch_mod.time.sleep
+        fetch_mod.time.sleep = lambda s: sleeps.append(s)
+        try:
+            with httpx.Client() as client:
+                result = fetch_mod.fetch(client, url, rps=0)
+        finally:
+            fetch_mod.time.sleep = orig_sleep
+    assert route.call_count == 3
+    assert result["status"] == 200
+    assert result["error"] is None
+    assert len(sleeps) == 2  # one backoff sleep per 429
+    assert result["redirect_chain"] == [{"url": url, "status": 200}]
+
+
+def test_fetch_gives_up_on_persistent_429():
+    import respx
+    from app.core.crawler import fetch as fetch_mod
+    fetch_mod._penalty[0] = 1.0
+    url = "https://always429.test/"
+    with respx.mock:
+        route = respx.get(url).mock(return_value=httpx.Response(429, headers={"Retry-After": "0"}))
+        orig_sleep = fetch_mod.time.sleep
+        fetch_mod.time.sleep = lambda s: None
+        try:
+            with httpx.Client() as client:
+                result = fetch_mod.fetch(client, url, rps=0)
+        finally:
+            fetch_mod.time.sleep = orig_sleep
+    assert route.call_count == 4  # initial + 3 retries
+    assert result["status"] == 429
+
+
+def test_429_recorded_as_rate_limited_not_broken_link(db):
+    from app.core.crawler.crawl import _record_fetch_issue
+    r = _mkrun(db, 1)
+    db.commit()
+    _record_fetch_issue(db, r.id, "https://x.test/", {"status": 429, "error": None,
+                                                      "redirect_chain": []})
+    db.flush()
+    issue = db.query(Issue).one()
+    assert issue.check_id == "rate_limited"
+    assert issue.severity == "medium"

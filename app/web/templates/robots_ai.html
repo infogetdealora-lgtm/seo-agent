@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('robots.title') }}</h1>
+  <p class="sub"><a href="/projects/{{ project.id }}"><bdi>{{ project.name }}</bdi></a></p>
+</div>
+
+<div class="card">
+  <h3>{{ t('robots.controls') }}</h3>
+  <form method="post" action="/projects/{{ project.id }}/robots">
+    {% for key, token, pats, name_en, name_ar in bots %}
+    <label style="display:flex;align-items:center;gap:10px">
+      <input type="checkbox" name="block_{{ key }}" style="width:auto;display:inline-block;margin:0"
+             {% if key in blocked %}checked{% endif %}>
+      <span><bdi>{{ name_ar if lang == 'ar' else name_en }}</bdi> <code dir="ltr">{{ token }}</code></span>
+    </label>
+    {% endfor %}
+    <button type="submit" class="primary" style="margin-top:10px">{{ t('robots.generate') }}</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>{{ t('robots.snippet') }}</h3>
+  <p class="muted">{{ t('robots.snippet_hint') }}</p>
+  <pre id="zrb-out" dir="ltr" style="white-space:pre-wrap;word-break:break-word">{{ snippet }}</pre>
+  <button type="button" class="btn" onclick="navigator.clipboard.writeText(document.getElementById('zrb-out').innerText).then(()=>this.textContent='{{ t('schema.copied') }}')">{{ t('schema.copy') }}</button>
+</div>
+
+<div class="card">
+  <h3>{{ t('robots.beacon_title') }}</h3>
+  <p class="muted">{{ t('robots.beacon_desc') }}</p>
+  <pre id="zbc-out" dir="ltr" style="white-space:pre-wrap;word-break:break-word">&lt;script async src="{{ beacon_base }}/b/{{ project.bot_token }}.js"&gt;&lt;/script&gt;</pre>
+  <button type="button" class="btn" onclick="navigator.clipboard.writeText(document.getElementById('zbc-out').innerText).then(()=>this.textContent='{{ t('schema.copied') }}')">{{ t('schema.copy') }}</button>
+  <p class="hint">{{ t('robots.beacon_note') }}</p>
+</div>
+
+<div class="card">
+  <h3>{{ t('robots.stats') }}</h3>
+  {% if stats %}
+  <table class="tbl">
+    <thead><tr><th>{{ t('robots.col_bot') }}</th><th>{{ t('robots.col_7d') }}</th><th>{{ t('robots.col_30d') }}</th><th>{{ t('robots.col_last') }}</th></tr></thead>
+    <tbody>
+      {% for st in stats %}
+      <tr><td>{{ bot_names.get(st.bot, st.bot) }}</td><td>{{ st.n7 }}</td><td>{{ st.n30 }}</td>
+          <td>{% if st.last %}{{ fmt_dt(st.last) }}{% else %}—{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">{{ t('robots.no_visits') }}</p>{% endif %}
+</div>
+{% endblock %}

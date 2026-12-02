@@ -69,6 +69,7 @@ class Project(Base):
     country = Column(String(10), default="EG")
     user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     autonomy_level = Column(String(4), default="L1")  # L0-L3, per addendum A
+    bot_token = Column(String(40))  # public beacon capability token
     created_at = Column(DateTime, default=utcnow)
 
 
@@ -239,3 +240,14 @@ class PageSpeedResult(Base):
     error = Column(Text)
     created_at = Column(DateTime, default=utcnow)
     finished_at = Column(DateTime)
+
+
+class BotVisit(Base):
+    __tablename__ = "bot_visits"
+
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
+    bot = Column(String(60), nullable=False)
+    url = Column(String(500), default="")
+    ua = Column(String(300), default="")
+    ts = Column(DateTime, default=utcnow, index=True)

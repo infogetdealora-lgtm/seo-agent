@@ -19,6 +19,9 @@ def _migrate_accounts():
     if "user_id" not in [c["name"] for c in insp.get_columns("projects")]:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE projects ADD COLUMN user_id INTEGER"))
+    if "bot_token" not in [c["name"] for c in insp.get_columns("projects")]:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE projects ADD COLUMN bot_token VARCHAR(40)"))
     pcols = [c["name"] for c in insp.get_columns("pages")]
     if "extras" not in pcols:
         with engine.begin() as conn:
@@ -33,6 +36,11 @@ def _migrate_accounts():
                 conn.execute(text(f"ALTER TABLE users ADD COLUMN {name} {typ}"))
         conn.execute(text("UPDATE users SET email_confirmed = TRUE WHERE email_confirmed IS NULL"))
     session = SessionLocal()
+    import secrets as _sec
+    from app.db.models import Project as _P
+    for _pr in session.query(_P).filter((_P.bot_token.is_(None)) | (_P.bot_token == "")).all():
+        _pr.bot_token = _sec.token_hex(8)
+    session.commit()
     try:
         auth.seed_admin(session)
         from app.core import plans as plan_store

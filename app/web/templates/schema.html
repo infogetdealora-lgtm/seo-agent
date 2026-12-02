@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('schema.title') }}</h1>
+  <p class="sub"><a href="/projects/{{ project.id }}"><bdi>{{ project.name }}</bdi></a></p>
+</div>
+
+<div class="card">
+  <h3>{{ t('schema.auto') }}</h3>
+  {% if pages %}
+  <form method="get" action="/projects/{{ project.id }}/schema">
+    <label>{{ t('schema.select_page') }}
+      <select name="page_id">
+        {% for p in pages %}<option value="{{ p.id }}"><bdi>{{ p.url }}</bdi></option>{% endfor %}
+      </select></label>
+    <button type="submit" class="primary">{{ t('schema.generate') }}</button>
+  </form>
+  {% else %}<p class="muted">{{ t('schema.no_pages') }}</p>{% endif %}
+</div>
+
+<div class="card">
+  <h3>{{ t('schema.manual') }}</h3>
+  <form method="post" action="/projects/{{ project.id }}/schema">
+    <label>{{ t('schema.type') }}
+      <select name="type" id="zsc-type">
+        <option>Organization</option><option>Article</option><option>FAQPage</option>
+        <option>HowTo</option><option>Product</option>
+      </select></label>
+    <div class="zsc-f" data-t="Organization Article HowTo Product">
+      <label>{{ t('schema.f.name') }} <input name="name"></label>
+    </div>
+    <div class="zsc-f" data-t="Organization">
+      <label>{{ t('schema.f.url') }} <input name="url" dir="ltr" placeholder="{{ project.base_url }}"></label>
+      <label>{{ t('schema.f.logo') }} <input name="logo" dir="ltr"></label>
+      <label>{{ t('schema.f.same_as') }} <textarea name="same_as" rows="3" dir="ltr"></textarea></label>
+    </div>
+    <div class="zsc-f" data-t="Article">
+      <label>{{ t('schema.f.page_url') }} <input name="page_url" dir="ltr"></label>
+      <label>{{ t('schema.f.title') }} <input name="title"></label>
+      <label>{{ t('schema.f.dates') }}
+        <input name="date_published" dir="ltr" placeholder="2026-01-01"></label>
+      <label>{{ t('schema.f.datem') }} <input name="date_modified" dir="ltr" placeholder="2026-01-02"></label>
+      <label>{{ t('schema.f.author') }} <input name="author_name"></label>
+      <label>{{ t('schema.f.author_url') }} <input name="author_url" dir="ltr"></label>
+    </div>
+    <div class="zsc-f" data-t="Article HowTo Product">
+      <label>{{ t('schema.f.desc') }} <textarea name="description" rows="2"></textarea></label>
+    </div>
+    <div class="zsc-f" data-t="FAQPage">
+      <label>{{ t('schema.f.faq') }} <textarea name="faq_pairs" rows="6" dir="auto"></textarea></label>
+      <p class="hint">{{ t('schema.f.faq_hint') }}</p>
+    </div>
+    <div class="zsc-f" data-t="HowTo">
+      <label>{{ t('schema.f.steps') }} <textarea name="steps" rows="5"></textarea></label>
+    </div>
+    <div class="zsc-f" data-t="Product">
+      <label>{{ t('schema.f.brand') }} <input name="brand"></label>
+      <label>{{ t('schema.f.price') }} <input name="price" dir="ltr"></label>
+      <label>{{ t('schema.f.currency') }} <input name="currency" dir="ltr" placeholder="EGP"></label>
+    </div>
+    <button type="submit" class="primary">{{ t('schema.generate') }}</button>
+  </form>
+</div>
+
+{% if result %}
+<div class="card">
+  <h3>{{ t('schema.result') }}</h3>
+  {% if problems %}
+    <p class="notice-err"><b>{{ t('schema.problems') }}</b></p>
+    <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+  {% else %}<p class="notice-ok">{{ t('schema.valid') }}</p>{% endif %}
+  <pre id="zsc-out" dir="ltr" style="white-space:pre-wrap;word-break:break-word">&lt;script type="application/ld+json"&gt;
+{{ result | tojson(indent=2) }}
+&lt;/script&gt;</pre>
+  <button type="button" class="btn" onclick="navigator.clipboard.writeText(document.getElementById('zsc-out').innerText).then(()=>this.textContent='{{ t('schema.copied') }}')">{{ t('schema.copy') }}</button>
+</div>
+{% endif %}
+
+<script>
+(function(){
+  var sel=document.getElementById('zsc-type');if(!sel)return;
+  function upd(){
+    var v=sel.value;
+    document.querySelectorAll('.zsc-f').forEach(function(d){
+      d.style.display = d.dataset.t.split(' ').indexOf(v)>=0 ? '' : 'none';
+    });
+  }
+  sel.addEventListener('change',upd);upd();
+})();
+</script>
+{% endblock %}

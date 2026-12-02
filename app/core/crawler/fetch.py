@@ -9,6 +9,36 @@ USER_AGENT = "SEOAgentBot/0.1 (+https://seo-agent.local; respectful crawler)"
 
 _last_hit: list[float] = [0.0]
 _throttle_lock = threading.Lock()
+# Adaptive slowdown shared by all workers: 429s push the spacing up,
+# successful responses let it decay back toward 1x.
+_penalty: list[float] = [1.0]
+
+
+def _penalize():
+    with _throttle_lock:
+        _penalty[0] = min(_penalty[0] * 2.0, 20.0)
+
+
+def _reward():
+    with _throttle_lock:
+        _penalty[0] = max(1.0, _penalty[0] * 0.8)
+
+
+def _retry_after_seconds(resp: httpx.Response) -> float | None:
+    raw = resp.headers.get("retry-after")
+    if not raw:
+        return None
+    try:
+        return min(float(raw), 60.0)
+    except ValueError:
+        pass
+    try:
+        from email.utils import parsedate_to_datetime
+        import datetime as _dt
+        when = parsedate_to_datetime(raw)
+        return max(0.0, min((when - _dt.datetime.now(_dt.timezone.utc)).total_seconds(), 60.0))
+    except (TypeError, ValueError):
+        return None
 
 
 def _throttle(rps: float):
@@ -18,7 +48,7 @@ def _throttle(rps: float):
         return
     with _throttle_lock:
         now = time.monotonic()
-        wait = (1.0 / rps) - (now - _last_hit[0])
+        wait = (_penalty[0] / rps) - (now - _last_hit[0])
         if wait > 0:
             _last_hit[0] = now + wait
         else:
@@ -35,16 +65,31 @@ def fetch(client: httpx.Client, url: str, rps: float = 2.0,
     current = url
     start = time.monotonic()
     try:
-        for _hop in range(max_redirects + 1):
+        _attempt = 0
+        _hop = 0
+        while _hop <= max_redirects:
+            _hop += 1
             _throttle(rps)
             resp = client.get(current, follow_redirects=False,
                               headers={"User-Agent": USER_AGENT})
             chain.append({"url": current, "status": resp.status_code})
+            if resp.status_code == 429 and _attempt < 3:
+                # Rate-limited (shared hosts like Hostinger do this fast):
+                # slow everyone down, wait Retry-After or exponential backoff,
+                # then retry the same hop without consuming a redirect hop.
+                _penalize()
+                _attempt += 1
+                time.sleep(_retry_after_seconds(resp) or min(2.0 * (2 ** _attempt), 20.0))
+                chain.pop()
+                _hop -= 1  # a 429 retry is not a redirect hop
+                continue
             if resp.is_redirect and "location" in resp.headers:
                 current = httpx.URL(current).join(resp.headers["location"])
                 current = str(current)
                 continue
             _last_hit[0] = time.monotonic()
+            if resp.status_code != 429:
+                _reward()
             ctype = resp.headers.get("content-type", "")
             binary = any(t in ctype for t in ("image/", "video/", "audio/",
                          "octet-stream", "application/pdf", "font/"))

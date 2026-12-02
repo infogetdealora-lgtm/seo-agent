@@ -553,10 +553,11 @@ def create_project(request: Request, db: Session = Depends(get_db),
     count = db.query(Project).filter_by(user_id=user.id).count()
     if count >= plan_limits(user)["projects"]:
         return RedirectResponse("/?notice=project_limit", status_code=303)
+    import secrets as _sec
     p = Project(name=name, base_url=base_url.rstrip("/"), platform=platform,
                 default_language=language,
                 country=country if country in COUNTRY_CODES else DEFAULT_COUNTRY,
-                user_id=user.id)
+                user_id=user.id, bot_token=_sec.token_hex(8))
     db.add(p)
     db.commit()
     return RedirectResponse(f"/projects/{p.id}", status_code=303)
@@ -857,6 +858,164 @@ def edit_project(request: Request, pid: int, db: Session = Depends(get_db),
     project.country = country if country in COUNTRY_CODES else project.country
     db.commit()
     return RedirectResponse(f"/projects/{pid}", status_code=303)
+
+
+# ---- Phase 1: JSON-LD schema generator (per project) ----
+@router.get("/projects/{pid}/schema", response_class=HTMLResponse)
+def schema_page(request: Request, pid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    from app.main import templates
+    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+           .order_by(CrawlRun.id.desc()).first())
+    pages = []
+    if run:
+        pages = (db.query(Page.id, Page.url, Page.title)
+                 .filter(Page.crawl_run_id == run.id, Page.status_code == 200)
+                 .order_by(Page.id).limit(100).all())
+    result = problems = None
+    try:
+        page_id = int(request.query_params.get("page_id") or 0) or None
+    except ValueError:
+        page_id = None
+    if page_id:
+        from app.core import schema_gen
+        page = db.query(Page).filter_by(id=page_id, crawl_run_id=run.id if run else -1).first()
+        if page:
+            result = schema_gen.build_for_page(page, project)
+            if result:
+                problems = schema_gen.validate(result)
+    return templates.TemplateResponse(request, "schema.html",
+        ctx(request, db, project=project, pages=pages, result=result,
+            problems=problems, page_title=i18n.t("schema.title", lang_of(request))))
+
+
+@router.post("/projects/{pid}/schema", response_class=HTMLResponse)
+async def schema_generate(request: Request, pid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    from app.main import templates
+    from app.core import schema_gen
+    form = await request.form()
+    stype = form.get("type", "Organization")
+    g = lambda k: (form.get(k) or "").strip()
+    if stype == "Organization":
+        result = schema_gen.generate_organization(
+            g("name") or project.name, g("url") or project.base_url,
+            same_as=[u for u in g("same_as").splitlines() if u.strip()],
+            logo=g("logo"))
+    elif stype == "Article":
+        result = schema_gen.generate_article(
+            g("page_url"), g("title"), g("description"),
+            g("date_published"), g("date_modified"), g("author_name"), g("author_url"))
+    elif stype == "FAQPage":
+        pairs = []
+        for line in g("faq_pairs").splitlines():
+            if "|" in line:
+                q, a = line.split("|", 1)
+                pairs.append({"q": q.strip(), "a": a.strip()})
+        result = schema_gen.generate_faqpage(pairs)
+    elif stype == "HowTo":
+        result = schema_gen.generate_howto(
+            g("name"), [st.strip() for st in g("steps").splitlines() if st.strip()],
+            g("description"))
+    elif stype == "Product":
+        result = schema_gen.generate_product(
+            g("name"), g("description"), g("brand"), g("price"), g("currency"))
+    else:
+        result = None
+    problems = schema_gen.validate(result) if result else [i18n.t("schema.no_result", lang_of(request))]
+    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+           .order_by(CrawlRun.id.desc()).first())
+    pages = []
+    if run:
+        pages = (db.query(Page.id, Page.url, Page.title)
+                 .filter(Page.crawl_run_id == run.id, Page.status_code == 200)
+                 .order_by(Page.id).limit(100).all())
+    return templates.TemplateResponse(request, "schema.html",
+        ctx(request, db, project=project, pages=pages, result=result,
+            problems=problems, page_title=i18n.t("schema.title", lang_of(request))))
+
+
+# ---- Phase 1: AI bots robots.txt + visit beacon (per project) ----
+@router.api_route("/projects/{pid}/robots", methods=["GET", "POST"],
+                  response_class=HTMLResponse)
+async def robots_ai_page(request: Request, pid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    from app.main import templates
+    from app.core import ai_bots
+    from app.db.models import BotVisit
+    blocked = []
+    if request.method == "POST":
+        form = await request.form()
+        blocked = [b[0] for b in ai_bots.BOTS if form.get(f"block_{b[0]}")]
+    else:
+        qp = request.query_params.getlist("block")
+        blocked = [b for b in qp if b in {x[0] for x in ai_bots.BOTS}]
+    snippet = ai_bots.build_robots_snippet(blocked, lang_of(request))
+    since = dt.datetime.utcnow() - dt.timedelta(days=30)
+    rows = (db.query(BotVisit.bot, BotVisit.ts)
+            .filter(BotVisit.project_id == pid, BotVisit.ts >= since).all())
+    stats = {}
+    w7 = dt.datetime.utcnow() - dt.timedelta(days=7)
+    for bot, ts in rows:
+        st = stats.setdefault(bot, {"bot": bot, "n30": 0, "n7": 0, "last": None})
+        st["n30"] += 1
+        if ts and ts >= w7:
+            st["n7"] += 1
+        if ts and (st["last"] is None or ts > st["last"]):
+            st["last"] = ts
+    bot_names = {b[0]: (b[4] if lang_of(request) == "ar" else b[3]) for b in ai_bots.BOTS}
+    base = str(request.base_url).rstrip("/")
+    return templates.TemplateResponse(request, "robots_ai.html",
+        ctx(request, db, project=project, bots=ai_bots.BOTS, blocked=blocked,
+            snippet=snippet, stats=sorted(stats.values(), key=lambda x: -x["n30"]),
+            bot_names=bot_names, beacon_base=base,
+            page_title=i18n.t("robots.title", lang_of(request))))
+
+
+_GIF_1PX = bytes.fromhex("4749463839610100010080000000000000000021f90401000000002c00000000010001000002024401003b")
+
+
+@router.get("/b/{token}.gif")
+def bot_beacon_gif(request: Request, token: str, db: Session = Depends(get_db)):
+    """Public per-project beacon (token is the capability). Logs only known
+    AI-crawler UAs; everything else gets the pixel with no row written."""
+    from app.core import ai_bots
+    from app.db.models import BotVisit
+    ua = request.headers.get("user-agent", "")[:300]
+    bot = ai_bots.detect_bot(ua)
+    if bot:
+        project = db.query(Project).filter_by(bot_token=token).first()
+        if project:
+            url = (request.query_params.get("u") or "")[:500]
+            db.add(BotVisit(project_id=project.id, bot=bot, url=url, ua=ua))
+            db.commit()
+    return Response(content=_GIF_1PX, media_type="image/gif",
+                    headers={"Cache-Control": "no-store"})
+
+
+@router.get("/b/{token}.js")
+def bot_beacon_js(request: Request, token: str):
+    base = str(request.base_url).rstrip("/")
+    js = ("(function(){try{var u=location.href.split('#')[0];"
+          "var i=new Image();i.src='" + base + "/b/" + token + ".gif?u='+encodeURIComponent(u);"
+          "i.style.display='none';}catch(e){}})();")
+    return Response(content=js, media_type="application/javascript",
+                    headers={"Cache-Control": "no-store"})
 
 
 @router.post("/projects/{pid}/delete")

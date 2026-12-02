@@ -1,13 +1,15 @@
 """Duplicate + near-duplicate content (hash + shingle Jaccard)."""
 from ..base import register, Check
 
-NEAR_DUP_THRESHOLD = 0.85
+NEAR_DUP_THRESHOLD = 0.80  # template-stripped main content; shells alone score 0.75-0.82 cross-page
+MIN_WORDS_FOR_SIMILARITY = 30  # shell/thin pages: nothing meaningful to compare
 
 
 def run(ctx):
     out = []
     by_hash: dict[str, list] = {}
-    pages = sorted((p for p in ctx.ok_pages if (p.word_count or 0) > 0),
+    pages = sorted((p for p in ctx.ok_pages
+                    if (p.word_count or 0) >= MIN_WORDS_FOR_SIMILARITY),
                    key=lambda p: p.url or "")
     for p in pages:
         by_hash.setdefault(p.content_hash, []).append(p)

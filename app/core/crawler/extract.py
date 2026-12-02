@@ -51,14 +51,26 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
     for l in tree.css('link[rel="alternate"][hreflang]'):
         hreflangs.append({"hreflang": l.attributes.get("hreflang", ""),
                           "href": urljoin(url, l.attributes.get("href", ""))})
-    body = tree.css_first("body")
-    text = body.text(separator=" ", strip=True) if body else ""
+    # Content scope: near-duplicate/citability signals must compare the page
+    # BODY, not the shared chrome. Coupon sites ship 60-130KB of identical
+    # megamenu/header text; sampling the first ~1200 words of full <body>
+    # made every page a "near_duplicate 1.0" of every other (36k false
+    # positives on couponatkom, Hossam's review of crawl 19). Prefer
+    # main/article; otherwise strip chrome from body.
+    scope = tree.css_first("main, article, [role='main']")
+    if scope is None or len(scope.text(strip=True)) < 100:
+        for sel in ("nav", "footer", "aside", "form", "select", "button",
+                    "script", "style", "noscript", "iframe", "svg"):
+            for el in tree.css(sel):
+                el.decompose()
+        scope = tree.css_first("body")
+    text = scope.text(separator=" ", strip=True) if scope else ""
     words = _WORD_RE.findall(text)
     # citability (AEO/GEO) signals
-    paras = [p.text(strip=True) for p in tree.css("p")]
+    paras = [p.text(strip=True) for p in scope.css("p")] if scope else []
     paras = [pt for pt in paras if len(pt.split()) >= 3]
     first_paragraph = paras[0] if paras else ""
-    headings = [h.text(strip=True) for h in tree.css("h2, h3")]
+    headings = [h.text(strip=True) for h in (scope.css("h2, h3") if scope else [])]
     headings = [h for h in headings if h]
     question_headings = sum(1 for h in headings if h.rstrip().endswith(("?", "\u061f")))
     long_paras = sum(1 for pt in paras if len(pt.split()) > 60)

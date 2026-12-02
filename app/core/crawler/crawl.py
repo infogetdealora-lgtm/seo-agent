@@ -16,6 +16,10 @@ def _record_fetch_issue(db, run_id, url, result):
     if result["error"]:
         db.add(Issue(crawl_run_id=run_id, check_id="fetch_error", severity="high",
                      details={"url": url, "error": result["error"]}))
+    elif status == 429:
+        # Persistent rate-limit after backoff+retries: not a broken link.
+        db.add(Issue(crawl_run_id=run_id, check_id="rate_limited", severity="medium",
+                     details={"url": url, "status": status}))
     elif status and status >= 500:
         db.add(Issue(crawl_run_id=run_id, check_id="broken_link", severity="critical",
                      details={"url": url, "status": status}))
@@ -40,7 +44,29 @@ def _set_pages_count(db: Session, run: CrawlRun) -> None:
     run.pages_count = db.query(Page).filter_by(crawl_run_id=run.id).count()
 
 
-def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 8.0,
+# Keep only the newest completed runs per project: full crawls on real sites
+# store tens of thousands of issue rows each, and unbounded history blew past
+# the free Postgres quota once already.
+KEEP_COMPLETED_RUNS = 5
+
+
+def _prune_old_runs(db: Session, project_id: int, keep: int = KEEP_COMPLETED_RUNS) -> int:
+    """Delete pages/issues of completed runs beyond the newest `keep`.
+    Returns the number of runs deleted."""
+    runs = (db.query(CrawlRun)
+            .filter(CrawlRun.project_id == project_id, CrawlRun.status == "done")
+            .order_by(CrawlRun.id.desc()).all())
+    stale = runs[keep:]
+    for r in stale:
+        db.query(Issue).filter(Issue.crawl_run_id == r.id).delete(synchronize_session=False)
+        db.query(Page).filter(Page.crawl_run_id == r.id).delete(synchronize_session=False)
+        db.delete(r)
+    if stale:
+        db.commit()
+    return len(stale)
+
+
+def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
               use_js: bool = True, time_budget_s: int = 480,
               resume_run: CrawlRun | None = None, finalize: bool = True,
               workers: int = 6) -> CrawlRun:
@@ -196,4 +222,6 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 8.0,
     run.finished_at = dt.datetime.utcnow()
     _set_pages_count(db, run)
     db.commit()
+    if run.status == "done":
+        _prune_old_runs(db, project.id)
     return run
