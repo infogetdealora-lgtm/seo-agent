@@ -9,7 +9,7 @@
 {% for card in cards %}
 <div class="card">
   <div class="title-row">
-    <span class="ic">{% if card.type == 'gsc' %}🔎{% else %}🔗{% endif %}</span>
+    <span class="ic-tile">{% if card.type == 'gsc' %}<i class="zi zi-gsc"></i>{% else %}<i class="zi zi-link"></i>{% endif %}</span>
     <div>
       <h3>{{ card.name }}
         {% if card.connected %}<span class="chip on">✅ {{ t('conn.connected') }}</span>{% endif %}

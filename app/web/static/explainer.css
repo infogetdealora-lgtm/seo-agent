@@ -1,0 +1,60 @@
+/* First-visit explainer overlay ("welcome screens"). Gold accent, app theme vars. */
+
+#zxp{position:fixed;inset:0;z-index:1100}
+#zxp[hidden]{display:none}
+.zxp-back{position:absolute;inset:0;background:rgba(8,2,18,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+.zxp-card{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(430px,calc(100vw - 28px));
+  background:var(--bg2);color:var(--txt);
+  border:1px solid var(--stroke);border-radius:22px;padding:26px 24px 20px;
+  box-shadow:0 26px 70px rgba(5,1,15,.6),0 0 0 1px rgba(255,217,138,.06);
+  animation:zxp-in .28s ease;
+}
+@keyframes zxp-in{from{opacity:0;transform:translate(-50%,-47%)}to{opacity:1;transform:translate(-50%,-50%)}}
+
+.zxp-skip{
+  position:absolute;top:12px;inset-inline-end:14px;
+  background:none;border:none;color:var(--mut2);font-size:.82rem;cursor:pointer;
+  padding:6px 8px;font-family:inherit;border-radius:8px;
+}
+.zxp-skip:hover{color:var(--txt);background:var(--glass)}
+
+.zxp-stage{position:relative;overflow:hidden}
+.zxp-slide{display:none;text-align:center;padding:6px 4px 2px}
+.zxp-slide.on{display:block;animation:zxp-slide .25s ease}
+@keyframes zxp-slide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.zxp-art{width:100%;max-width:250px;height:auto;margin:0 auto 14px;display:block}
+.zxp-slide h3{margin:0 0 8px;font-size:1.18rem;font-weight:800}
+.zxp-slide p{margin:0 auto;color:var(--mut);font-size:.92rem;line-height:1.8;max-width:34ch}
+
+.zxp-nav{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;flex-wrap:wrap}
+.zxp-dots{display:flex;gap:6px;margin:0 6px}
+.zxp-dots i{width:7px;height:7px;border-radius:50%;background:var(--glass2);transition:.2s}
+.zxp-dots i.on{background:var(--acc);width:18px;border-radius:99px}
+
+.zxp-btn{
+  border:1px solid var(--stroke);background:var(--glass);color:var(--txt);
+  border-radius:11px;padding:8px 16px;font-size:.88rem;cursor:pointer;font-family:inherit;
+}
+.zxp-btn:hover{background:var(--glass2)}
+.zxp-btn[hidden]{display:none} /* app.css gives buttons display:inline-block, which beats UA [hidden] */
+.zxp-next,.zxp-tour{
+  background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
+  border:none;font-weight:800;color:var(--acc-ink);
+  box-shadow:0 4px 16px var(--acc-glow);
+}
+.zxp-next:hover,.zxp-tour:hover{filter:brightness(1.06);background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo))}
+.zxp-done{background:transparent}
+
+@media(max-width:640px){
+  .zxp-card{padding:22px 18px 16px;border-radius:18px}
+  .zxp-art{max-width:210px}
+  .zxp-slide h3{font-size:1.08rem}
+  .zxp-slide p{font-size:.88rem}
+  /* app.css forces button{width:100%} on small screens; keep the nav compact */
+  .zxp-btn{width:auto;margin-inline-end:0;margin-bottom:0}
+  .zxp-skip{width:auto;margin:0}
+}

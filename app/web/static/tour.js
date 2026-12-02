@@ -31,7 +31,8 @@
           key: d.getAttribute("data-step"),
           sel: d.getAttribute("data-sel") || "",
           title: (d.querySelector("h3") || {}).textContent || "",
-          body: (d.querySelector("p") || {}).textContent || ""
+          body: (d.querySelector("p") || {}).textContent || "",
+          xpl: (d.querySelector(".zt-xpl") || {}).outerHTML || ""
         });
       }
     } catch (e) { /* bad regex: ignore the step */ }
@@ -81,6 +82,7 @@
     target = currentTarget();
     elTitle.textContent = steps[idx].title;
     elBody.textContent = steps[idx].body;
+    document.getElementById("ztour-extra").innerHTML = steps[idx].xpl || "";
     elProg.textContent = (idx + 1) + " / " + steps.length;
     btnPrev.disabled = idx === 0;
     btnNext.textContent = idx === steps.length - 1 ? btnNext.getAttribute("data-done") : btnNext.getAttribute("data-next");

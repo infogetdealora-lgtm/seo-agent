@@ -29,3 +29,57 @@
   .zs-score b{font-size:2.6rem}
   .zs-row{flex-direction:column;gap:8px}
 }
+
+/* ============ design refresh: gold accent + custom icons ============ */
+:root{
+  --acc:#f2b73c;--acc-hi:#ffd98a;--acc-lo:#dd9718;--acc-ink:#3a2103;
+  --acc-glow:rgba(242,183,60,.35);
+}
+[data-theme="light"]{
+  --acc:#b45309;--acc-hi:#d97706;--acc-lo:#92400e;--acc-ink:#fff6e8;
+  --acc-glow:rgba(180,83,9,.25);
+}
+
+/* section titles get a small gold marker */
+h2::after{
+  content:"";display:block;width:54px;height:4px;border-radius:99px;
+  background:linear-gradient(90deg,var(--acc-lo),var(--acc-hi));margin:14px auto 0;
+}
+
+/* custom glyphs sit in gold tiles (the accent that breaks the purple) */
+.card .ic:has(.zi){
+  background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
+  box-shadow:0 4px 14px var(--acc-glow);
+}
+.card .ic .zi{width:24px;height:24px;background:var(--acc-ink);vertical-align:0}
+
+/* plan feature checks as custom glyphs */
+.plan-card li .zi{width:16px;height:16px;vertical-align:-3px;margin-inline-end:2px}
+.plan-card li .zi-check{background:var(--acc)}
+.plan-card li .zi-x{background:var(--mut2)}
+
+/* recommended plan: gold edge instead of purple glow */
+.plan-card.hl{border-color:var(--acc);box-shadow:0 0 26px var(--acc-glow)}
+
+/* compare table glyphs */
+.cmp .us.yes .zi{width:18px;height:18px;background:var(--acc)}
+.cmp .no .zi{width:15px;height:15px;background:#f87171;opacity:.85}
+
+/* case study: gold numbers */
+#case-study .stat b{
+  background:linear-gradient(90deg,var(--acc-hi),var(--acc-lo));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.step .n{background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));color:var(--acc-ink)}
+
+/* transparency: balanced 2x2 on wide screens (was a lone 4th card) */
+@media(min-width:900px){
+  #transparency .grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* the one gold primary action on the page */
+.btn.zs-gold{
+  background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
+  color:var(--acc-ink);box-shadow:0 10px 30px var(--acc-glow);
+}
+.btn.zs-gold:hover{filter:brightness(1.06)}

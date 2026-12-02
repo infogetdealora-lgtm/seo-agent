@@ -5,6 +5,7 @@
 <div id="ztour-data" hidden>
   <div data-step="welcome" data-path=".*" data-sel="">
     <h3>{{ t('tour.welcome.title') }}</h3><p>{{ t('tour.welcome.body') }}</p>
+    <button type="button" class="zt-xpl" onclick="window.zexplainer&&window.zexplainer.open()">{{ t('tour.explainer') }}</button>
   </div>
   <div data-step="add_project" data-path="^/$" data-sel='form[action="/projects"]'>
     <h3>{{ t('tour.add_project.title') }}</h3><p>{{ t('tour.add_project.body') }}</p>
@@ -39,6 +40,7 @@
   <div id="ztour-tip" role="dialog" aria-live="polite">
     <h3 id="ztour-title"></h3>
     <p id="ztour-body"></p>
+    <div id="ztour-extra"></div>
     <div class="ztour-bar">
       <span id="ztour-prog"></span>
       <span class="ztour-btns">

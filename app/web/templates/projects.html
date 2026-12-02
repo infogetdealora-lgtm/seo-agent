@@ -23,7 +23,7 @@
 {% for p in projects %}
   <li><a class="card-link" href="/projects/{{ p.id }}"><div class="card">
     <div class="title-row">
-      <span class="ic">🌐</span>
+      <span class="ic-tile"><i class="zi zi-globe"></i></span>
       <div>
         <h3><bdi>{{ p.name }}</bdi></h3>
         <div class="muted"><bdi>{{ p.base_url }}</bdi> · {{ platform_name(p.platform) }}</div>

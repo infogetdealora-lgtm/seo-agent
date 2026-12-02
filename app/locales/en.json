@@ -318,5 +318,18 @@
   "tour.health.title": "Site health score",
   "tour.health.body": "A score out of 100 computed from your real data: visibility, CTR and trend.",
   "tour.gsc.title": "Connect your Google account",
-  "tour.gsc.body": "Hit here, pick your account, approve the permission, and choose your site's property. It's secure and goes through Google itself."
+  "tour.gsc.body": "Hit here, pick your account, approve the permission, and choose your site's property. It's secure and goes through Google itself.",
+  "tour.explainer": "Quick explainer screens",
+  "xpl.aria": "Welcome screens",
+  "xpl.skip": "Skip",
+  "xpl.back": "Back",
+  "xpl.next": "Next",
+  "xpl.tour": "Start the guided tour",
+  "xpl.done": "Got it, let's go",
+  "xpl.s1.title": "Connect your site to Google",
+  "xpl.s1.body": "One step links Google Search Console, and Zuhoor pulls real impressions and clicks for every page.",
+  "xpl.s2.title": "A full scan and a clear score",
+  "xpl.s2.body": "A complete crawl of every page finds issues ranked by priority, plus a health score out of 100 you read at a glance.",
+  "xpl.s3.title": "Ready tasks and a pro report",
+  "xpl.s3.body": "Weekly tasks you can act on, a PDF report that explains everything, and a chart showing your progress week over week."
 }

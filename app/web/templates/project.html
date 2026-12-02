@@ -15,7 +15,7 @@
 <h2>{{ t('shortcuts.title') }}</h2>
 <div class="svc-grid">
   <div class="card svc">
-    <h3>🔎 {{ t('project.crawl') }}</h3>
+    <h3><span class="ic-tile"><i class="zi zi-scan"></i></span> {{ t('project.crawl') }}</h3>
     <p class="muted">{{ t('svc.crawl.desc') }}</p>
     <form method="post" action="/projects/{{ project.id }}/crawl{% if resumable %}?resume=1{% endif %}">
       <button type="submit" class="primary" {% if run and run.status == 'running' %}disabled{% endif %}>
@@ -26,29 +26,29 @@
     {% if resumable %}<p class="muted" style="margin-top:4px">{{ t('project.crawl_resume_note') }}</p>{% endif %}
   </div>
   <div class="card svc">
-    <h3>📊 {{ t('project.dashboard') }}</h3>
+    <h3><span class="ic-tile"><i class="zi zi-gauge"></i></span> {{ t('project.dashboard') }}</h3>
     <p class="muted">{{ t('svc.dashboard.desc') }}</p>
     <a class="btn" href="/projects/{{ project.id }}/dashboard">{{ t('project.dashboard') }}</a>
   </div>
   <div class="card svc">
-    <h3>🔗 {{ t('project.connections') }}</h3>
+    <h3><span class="ic-tile"><i class="zi zi-link"></i></span> {{ t('project.connections') }}</h3>
     <p class="muted">{{ t('svc.connections.desc') }}</p>
     <a class="btn" href="/projects/{{ project.id }}/connections">{{ t('project.connections') }}</a>
   </div>
   <div class="card svc">
-    <h3>🧾 {{ t('project.report') }}</h3>
+    <h3><span class="ic-tile"><i class="zi zi-report"></i></span> {{ t('project.report') }}</h3>
     <p class="muted">{{ t('svc.report.desc') }}</p>
     {% if run and run.status == 'done' %}
     <a class="btn" href="/projects/{{ project.id }}/report">{{ t('project.report') }}</a>
     {% else %}<span class="btn" disabled>{{ t('svc.after_scan') }}</span>{% endif %}
   </div>
   <div class="card svc">
-    <h3>💡 {{ t('svc.queries') }}</h3>
+    <h3><span class="ic-tile"><i class="zi zi-gem"></i></span> {{ t('svc.queries') }}</h3>
     <p class="muted">{{ t('svc.queries.desc') }}</p>
     <a class="btn" href="/projects/{{ project.id }}/dashboard#queries">{{ t('svc.queries.open') }}</a>
   </div>
   <div class="card svc">
-    <h3>📄 {{ t('project.download_pdf') }}</h3>
+    <h3><span class="ic-tile"><i class="zi zi-pdf"></i></span> {{ t('project.download_pdf') }}</h3>
     <p class="muted">{{ t('svc.pdf.desc') }}</p>
     {% if run and run.status == 'done' %}
       {% if limits.pdf %}<a class="btn" href="/projects/{{ project.id }}/report.pdf">{{ t('project.download_pdf') }}</a>

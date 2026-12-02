@@ -1,0 +1,75 @@
+/* Zuhoor design refresh — gold accent system, custom icon tiles, mobile polish.
+   Additive only: loads after app.css, never redefines base layout. */
+
+:root{
+  --acc:      #f2b73c;             /* the gold that breaks the purple */
+  --acc-hi:   #ffd98a;
+  --acc-lo:   #dd9718;
+  --acc-ink:  #3a2103;             /* glyph color on gold tiles */
+  --acc-glow: rgba(242,183,60,.35);
+}
+[data-theme="light"]{
+  --acc:    #b45309;
+  --acc-hi: #d97706;
+  --acc-lo: #92400e;
+  --acc-ink:#fff6e8;
+  --acc-glow: rgba(180,83,9,.25);
+}
+
+/* ---- icon tiles (gold tile, deep-purple glyph) ---- */
+.ic-tile{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
+  box-shadow:0 4px 14px var(--acc-glow);
+}
+.ic-tile .zi{background:var(--acc-ink);width:21px;height:21px;vertical-align:0}
+.ic-tile.ic-lg{width:46px;height:46px;border-radius:14px}
+.ic-tile.ic-lg .zi{width:25px;height:25px}
+
+/* small inline gold glyph (feature rows etc.) */
+.zi.zi-feat{width:17px;height:17px;vertical-align:-3px;background:var(--acc);margin-inline-end:2px}
+
+/* brand mark inside the purple dot */
+.brand .zi, .brand-big .zi{background:#fff;width:18px;height:18px;vertical-align:0}
+
+/* ---- section titles get a gold stem ---- */
+main h2{
+  border-inline-start:4px solid var(--acc);
+  padding-inline-start:10px;
+  border-radius:2px;
+}
+
+/* ---- shortcut cards: title row with a tile ---- */
+.svc-grid .svc h3{
+  display:flex;align-items:center;gap:10px;
+  font-size:1.02rem;
+}
+.svc-grid .svc{gap:10px}
+.svc-grid .svc .btn,.svc-grid .svc button{align-self:stretch}
+
+/* ---- feature list: aligned icon rows ---- */
+.feat-list li{display:flex;align-items:center;gap:8px}
+
+/* ---- links warm up to gold on hover ---- */
+a:hover{color:var(--acc-hi)}
+.topbar nav a:hover{color:var(--txt)}
+
+/* ---- upgrade / notice cards: gold edge ---- */
+.card.upgrade-card{border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+
+/* ---- title-row cards (projects, connections): tile replaces emoji ---- */
+.title-row{display:flex;align-items:center;gap:12px}
+.title-row .ic{font-size:1.4rem}
+
+/* ---- responsive polish ---- */
+@media (max-width: 640px){
+  .svc-grid{grid-template-columns:1fr;gap:12px}
+  .ic-tile{width:34px;height:34px;border-radius:11px}
+  .ic-tile .zi{width:19px;height:19px}
+  .ic-tile.ic-lg{width:40px;height:40px}
+  .ic-tile.ic-lg .zi{width:22px;height:22px}
+  main h2{font-size:1.15rem}
+  .feat-list{grid-template-columns:1fr;gap:6px}
+  .health-parts .part{flex:1 1 40%;padding:10px 12px}
+}
