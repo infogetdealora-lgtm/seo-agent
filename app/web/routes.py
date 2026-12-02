@@ -739,6 +739,8 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
                             resume_run=rrun, finalize=False)
             if run.status == "running":  # crawl phase finished without error
                 session.refresh(run)
+                run.last_activity_at = dt.datetime.utcnow()  # heartbeat: audit phase
+                session.commit()
                 run_audit(session, run, proj.base_url)
                 run.status = "done"  # flip only after issues are committed
                 session.commit()

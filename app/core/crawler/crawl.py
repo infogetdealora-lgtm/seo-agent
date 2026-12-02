@@ -210,9 +210,11 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                     elif result["status"]:
                         db.add(Page(crawl_run_id=run.id, url=url, status_code=result["status"],
                                     redirect_chain=result["redirect_chain"]))
-                    if len(seen) % 10 == 0:
-                        _set_pages_count(db, run)
-                        db.commit()
+                # per-batch watchdog heartbeat + progress commit (the old
+                # %10 conditional could skip every commit on small crawls)
+                run.last_activity_at = dt.datetime.utcnow()
+                _set_pages_count(db, run)
+                db.commit()
             pool.shutdown(wait=False)
         if finalize:
             run.status = "done"
@@ -220,6 +222,7 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
         run.status = "failed"
         run.error = str(e)[:500]
     run.finished_at = dt.datetime.utcnow()
+    run.last_activity_at = dt.datetime.utcnow()
     _set_pages_count(db, run)
     db.commit()
     if run.status == "done":

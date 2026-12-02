@@ -14,6 +14,7 @@ B) «404 داخلي جديد»: EVERY internal href on any page is verified; 404
 Both checks share ONE gentle probe pass (linkprobe) over the targets the
 crawl itself never fetched: 5-10s spacing, Retry-After respected.
 """
+import datetime as dt
 import re
 from urllib.parse import urlsplit, urlunsplit, unquote
 
@@ -74,9 +75,31 @@ def run(ctx):
     max_t = getattr(settings, "link_probe_max", 300) if settings else 300
     interval = getattr(settings, "link_probe_interval", 6.0) if settings else 6.0
     run_id = getattr(pages[0], "crawl_run_id", None) if pages else None
+
+    def _hb():
+        # Watchdog heartbeat during the (potentially long) probe pass: the
+        # run row stays "alive" so the 10-min watchdog never kills a healthy
+        # probe. Own short session; failures must never break the check.
+        if run_id is None:
+            return
+        try:
+            from app.db.session import SessionLocal
+            from app.db.models import CrawlRun
+            _s = SessionLocal()
+            try:
+                _s.query(CrawlRun).filter_by(id=run_id).update(
+                    {"last_activity_at": dt.datetime.utcnow()})
+                _s.commit()
+            finally:
+                _s.close()
+        except Exception:
+            pass
+
+    max_secs = getattr(settings, "link_probe_max_seconds", 1800) if settings else 1800
     probe = (linkprobe.probe_targets(probe_needed, interval=interval,
                                      max_targets=max_t, want_canonical=True,
-                                     rotate_key=run_id)
+                                     rotate_key=run_id, heartbeat=_hb,
+                                     max_seconds=max_secs)
              if probe_needed else {})
     skipped = probe.pop("__skipped__", 0)
 

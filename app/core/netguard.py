@@ -12,6 +12,30 @@ import ipaddress
 import socket
 from urllib.parse import urlparse
 
+# DNS resolution MUST be bounded: getaddrinfo has no timeout of its own, and
+# a hanging resolver used to freeze a crawl worker inside pool.map forever
+# (run 5 stall, 2026-12-02). On timeout we fail closed (unsafe/unverified),
+# never a 404 verdict.
+DNS_TIMEOUT_S = 5.0
+
+# py<3.11 raises concurrent.futures.TimeoutError, 3.11+ raises the builtin
+from concurrent.futures import TimeoutError as _FutureTimeoutError
+_DNS_ERRORS = (socket.gaierror, UnicodeError, OSError, TimeoutError,
+               _FutureTimeoutError)
+
+
+def _getaddrinfo(host, port):
+    return socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
+
+
+def _resolve(host, port):
+    from concurrent.futures import ThreadPoolExecutor, TimeoutError as _TOut
+    ex = ThreadPoolExecutor(max_workers=1)
+    try:
+        return ex.submit(_getaddrinfo, host, port).result(timeout=DNS_TIMEOUT_S)
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
+
 
 def safe_url(url: str) -> bool:
     """True only for http(s) URLs whose host resolves exclusively to
@@ -26,9 +50,8 @@ def safe_url(url: str) -> bool:
     if host in ("localhost",) or host.endswith((".local", ".internal")):
         return False
     try:
-        infos = socket.getaddrinfo(host, p.port or (443 if p.scheme == "https" else 80),
-                                   proto=socket.IPPROTO_TCP)
-    except (socket.gaierror, UnicodeError, OSError):
+        infos = _resolve(host, p.port or (443 if p.scheme == "https" else 80))
+    except _DNS_ERRORS:
         return False
     if not infos:
         return False

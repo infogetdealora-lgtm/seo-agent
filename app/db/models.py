@@ -88,6 +88,9 @@ class CrawlRun(Base):
     id = Column(Integer, primary_key=True)
     project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
     started_at = Column(DateTime, default=utcnow)
+    # Watchdog heartbeat: touched at every crawl batch / audit phase / probe
+    # target; fail_stalled_runs kills runs whose heartbeat goes quiet.
+    last_activity_at = Column(DateTime, default=utcnow)
     finished_at = Column(DateTime)
     status = Column(String(20), default="running")  # running|done|failed
     pages_count = Column(Integer, default=0)

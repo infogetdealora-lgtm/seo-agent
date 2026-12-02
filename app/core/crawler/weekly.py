@@ -24,7 +24,31 @@ from .crawl import run_crawl
 from ..audit.runner import run_audit
 
 STALE_RUNNING_HOURS = 3
+STALLED_MINUTES = 10
 _job_lock = threading.Lock()
+
+
+def fail_stalled_runs(session: Session,
+                      max_idle_minutes: int = STALLED_MINUTES) -> int:
+    """Watchdog (Kareem, 2026-12-02): a run whose heartbeat went quiet for
+    more than max_idle_minutes is stalled (hung fetch, dead worker) and can
+    never finish — mark it failed/__interrupted__ so the UI can re-crawl.
+    Heartbeat is last_activity_at; rows from before the column existed fall
+    back to started_at."""
+    from sqlalchemy import func
+    cutoff = dt.datetime.utcnow() - dt.timedelta(minutes=max_idle_minutes)
+    stalled = (session.query(CrawlRun)
+               .filter(CrawlRun.status == "running",
+                       func.coalesce(CrawlRun.last_activity_at,
+                                     CrawlRun.started_at) < cutoff)
+               .all())
+    for run in stalled:
+        run.status = "failed"
+        run.error = "__interrupted__"
+        run.finished_at = dt.datetime.utcnow()
+    if stalled:
+        session.commit()
+    return len(stalled)
 
 
 def cleanup_stale_runs(session: Session,

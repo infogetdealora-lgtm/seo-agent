@@ -36,7 +36,8 @@ def _retry_after_seconds(resp) -> float | None:
 
 
 def probe_targets(urls, interval: float = 6.0, max_targets: int = 300,
-                  want_canonical: bool = False, rotate_key=None) -> dict:
+                  want_canonical: bool = False, rotate_key=None,
+                  heartbeat=None, max_seconds: float = 1800.0) -> dict:
     """Probe each URL gently. Order is deterministic but ROTATES with
     rotate_key (the crawl run id — Kareem note 3): a capped run probes a
     different sample each week instead of the same fixed prefix, so every
@@ -67,8 +68,14 @@ def probe_targets(urls, interval: float = 6.0, max_targets: int = 300,
             time.sleep(wait)
         last[0] = time.monotonic()
 
+    t_start = time.monotonic()
     with httpx.Client(timeout=15, headers={"User-Agent": USER_AGENT}) as client:
-        for url in targets:
+        for idx, url in enumerate(targets):
+            # Total budget (Kareem): a probe pass must end; anything left is
+            # reported skipped and re-checked next run.
+            if max_seconds and (time.monotonic() - t_start) > max_seconds:
+                skipped += len(targets) - idx
+                break
             entry = {"status": None, "final_url": None, "canonical": None,
                      "unverified": False}
             current, hops = url, 0
@@ -119,6 +126,8 @@ def probe_targets(urls, interval: float = 6.0, max_targets: int = 300,
                             entry["canonical"] = urljoin(current, hm.group(1))
                 break
             results[url] = entry
+            if heartbeat is not None:
+                heartbeat()
     if skipped:
         results["__skipped__"] = skipped
     return results
