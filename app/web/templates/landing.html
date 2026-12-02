@@ -59,6 +59,22 @@ header{position:sticky;top:10px;z-index:50}
   box-shadow:0 6px 24px rgba(139,92,246,.45)}
 .btn.primary:hover{box-shadow:0 8px 30px rgba(139,92,246,.65)}
 .btn.big{padding:14px 30px;font-size:1.05rem;border-radius:14px}
+/* account menu (signed-in header) */
+.acct{position:relative;display:inline-flex}
+.acct-btn{width:42px;height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.acct-btn svg{display:block}
+.acct-menu{
+  display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:210px;max-width:calc(100vw - 16px);
+  flex-direction:column;gap:2px;padding:8px;
+  background:var(--bg2);border:1px solid var(--stroke);border-radius:16px;
+  box-shadow:0 16px 40px rgba(10,2,24,.45);z-index:70;text-align:start}
+[dir=rtl] .acct-menu{right:auto;left:0}
+.acct.open .acct-menu{display:flex}
+.acct-mail{font-size:.72rem;color:var(--mut);padding:6px 12px 9px;margin-bottom:5px;
+  border-bottom:1px solid var(--stroke);direction:ltr;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-menu a{display:block;padding:9px 12px;border-radius:10px;color:var(--txt);text-decoration:none;font-size:.9rem}
+.acct-menu a:hover{background:var(--glass2)}
+@media (max-width:480px){header .acts{gap:6px}header .acts .btn{padding:9px 12px;font-size:12px;white-space:nowrap}header .acts .lang{padding:8px 10px;font-size:12px}}
 /* hero */
 .hero{padding:88px 0 60px;text-align:center}
 .badge{display:inline-block;padding:6px 16px;border-radius:999px;background:var(--glass);
@@ -155,6 +171,16 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
       <button class="btn" id="langBtn" type="button"><span class="ar">English</span><span class="en">العربية</span></button>
       {% if user %}
       <a class="btn primary" href="/"><span class="ar">مشاريعي</span><span class="en">My projects</span></a>
+      <span class="acct" id="acctWrap">
+        <button class="btn acct-btn" id="acctBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="الحساب / Account">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
+        </button>
+        <span class="acct-menu" id="acctMenu" role="menu">
+          <span class="acct-mail">{{ user }}</span>
+          <a href="/" role="menuitem"><span class="ar">حسابي</span><span class="en">My account</span></a>
+          <a href="/logout" role="menuitem"><span class="ar">تسجيل الخروج</span><span class="en">Log out</span></a>
+        </span>
+      </span>
       {% else %}
       <a class="btn primary" href="/login"><span class="ar">تسجيل الدخول</span><span class="en">Sign in</span></a>
       {% endif %}
@@ -344,6 +370,19 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
     var l=document.documentElement.lang==='ar'?'en':'ar';
     document.location='/lang/'+l;
   });
+  // account menu
+  var aw=document.getElementById('acctWrap');
+  if(aw){
+    var ab=document.getElementById('acctBtn');
+    ab.addEventListener('click',function(e){
+      e.stopPropagation();
+      var open=aw.classList.toggle('open');
+      ab.setAttribute('aria-expanded',open?'true':'false');
+    });
+    document.addEventListener('click',function(e){
+      if(!aw.contains(e.target)){aw.classList.remove('open');ab.setAttribute('aria-expanded','false');}
+    });
+  }
 })();
 </script>
 <script src="/static/app.js" defer></script>
