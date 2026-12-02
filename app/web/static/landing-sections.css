@@ -185,3 +185,46 @@ h2::after{
   .zsd-bars rect{transform:scaleY(1)}
   .zsd-kw{opacity:1;transform:none}
 }
+
+/* ============ hero + header identity unification ============ */
+/* brand tile: custom eye glyph instead of the emoji, white on purple like the app header */
+.logo .dot .zi{width:18px;height:18px;background:#fff}
+
+/* hero badge picks up the gold accent (was purple-only) */
+.hero .badge{
+  border-color:rgba(242,183,60,.55);
+  box-shadow:0 0 0 1px rgba(242,183,60,.12),0 8px 26px rgba(242,183,60,.14);
+}
+[data-theme="light"] .hero .badge{border-color:rgba(180,83,9,.5)}
+
+/* headline gradient now runs purple into gold — the two identity colors in one line */
+.hero h1 .grad{
+  background:linear-gradient(90deg,var(--p4),var(--p3) 40%,var(--acc));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+/* hero stat numbers in gold, matching the case-study stats */
+.hero .stat b{
+  background:linear-gradient(90deg,var(--acc-hi),var(--acc-lo));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+/* live-audit fixes (tablet + mobile) */
+/* 1) lang spans inside a stat number must keep the number's size and gradient
+   (the inline ".stat span" rule was shrinking "أسبوعيًا/Weekly" and "~7 دقائق") */
+.stat b span{font-size:inherit;color:inherit}
+
+/* 2) hero stats: strict grid — 4 across on desktop, 2x2 on tablet/mobile, never 3+1 */
+.hero .stats{display:grid;grid-template-columns:repeat(4,1fr)}
+.hero .stat{min-width:0}
+@media(max-width:900px){
+  .hero .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:360px){
+  .hero .stats{grid-template-columns:1fr}
+}
+
+/* 3) mobile headline: keep the gradient line off the screen edges */
+@media(max-width:480px){
+  .hero h1{font-size:1.62rem;padding-inline:8px}
+}
