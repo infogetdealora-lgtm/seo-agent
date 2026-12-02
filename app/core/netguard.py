@@ -63,7 +63,8 @@ def url_check(url: str) -> str | None:
         except ValueError:
             return "blocked"
         if ip.is_private or ip.is_loopback or ip.is_link_local \
-                or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
+                or ip.is_multicast or ip.is_reserved or ip.is_unspecified \
+                or not ip.is_global:  # also covers CGNAT 100.64.0.0/10
             return "blocked"
     return None
 

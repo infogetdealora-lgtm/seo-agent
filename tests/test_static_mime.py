@@ -24,3 +24,12 @@ def test_bad_project_urls_show_a_message(monkeypatch):
     monkeypatch.setattr(netguard, "_resolve", lambda h, p: [(0, 0, 0, "", ("10.0.0.5", 0))])
     assert netguard.url_check("https://x.example") == "blocked"
     from app.i18n import t  # noqa
+
+
+def test_cgnat_and_other_nonglobal_blocked(monkeypatch):
+    from app.core import netguard
+    for ip in ("100.64.1.1", "100.127.255.254", "198.18.0.1", "192.0.0.1"):
+        monkeypatch.setattr(netguard, "_resolve", lambda h, p, ip=ip: [(0, 0, 0, "", (ip, 0))])
+        assert netguard.url_check("https://x.example") == "blocked", ip
+    monkeypatch.setattr(netguard, "_resolve", lambda h, p: [(0, 0, 0, "", ("93.184.216.34", 0))])
+    assert netguard.url_check("https://x.example") is None
