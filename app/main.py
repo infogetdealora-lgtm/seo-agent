@@ -43,7 +43,19 @@ def _migrate_accounts():
 
 _migrate_accounts()
 
-app = FastAPI(title="Zuhoor", docs_url=None, redoc_url=None)
+app = FastAPI(title="Zuhoor", docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@app.middleware("http")
+async def auth_before_validation(request, call_next):
+    """Unauthenticated POSTs to protected areas redirect to login instead of
+    failing body validation with a bare 422 (Kareem security review #2)."""
+    if request.method == "POST" and request.url.path.startswith(("/projects", "/admin")):
+        from app.web import auth
+        if not auth.current_user(request):
+            from fastapi.responses import RedirectResponse
+            return RedirectResponse("/login", status_code=303)
+    return await call_next(request)
 
 
 @app.middleware("http")
@@ -53,6 +65,12 @@ async def security_headers(request, call_next):
     resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")  # same-origin iframes allowed (embedded runner game)
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    resp.headers.setdefault("Content-Security-Policy",
+                            "default-src 'self'; img-src 'self' data:; "
+                            "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; "
+                            "font-src 'self'; connect-src 'self'; frame-ancestors 'self'; "
+                            "base-uri 'self'; form-action 'self'")
     return resp
 
 

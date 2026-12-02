@@ -62,6 +62,25 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
     headings = [h for h in headings if h]
     question_headings = sum(1 for h in headings if h.rstrip().endswith(("?", "\u061f")))
     long_paras = sum(1 for pt in paras if len(pt.split()) > 60)
+    faq_pairs = []
+    pending_q = None
+    for el in tree.css("h2, h3, p"):
+        tag = el.tag
+        txt = el.text(strip=True)
+        if not txt:
+            continue
+        if tag in ("h2", "h3"):
+            if pending_q and pending_q[1]:
+                faq_pairs.append({"q": pending_q[0], "a": pending_q[1]})
+            pending_q = [txt, ""] if txt.rstrip().endswith(("?", "\u061f")) else None
+        elif tag == "p" and pending_q is not None and not pending_q[1] and len(txt.split()) >= 8:
+            pending_q[1] = txt[:500]
+    if pending_q and pending_q[1]:
+        faq_pairs.append({"q": pending_q[0], "a": pending_q[1]})
+    faq_pairs = faq_pairs[:10]
+    mod_node = tree.css_first('meta[property="article:modified_time"], meta[name="last-modified"]')
+    pub_node = tree.css_first('meta[property="article:published_time"], meta[name="date"]')
+    time_node = tree.css_first("time[datetime]")
     extras = {
         "first_paragraph": first_paragraph[:300],
         "first_paragraph_words": len(first_paragraph.split()),
@@ -74,6 +93,10 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         "has_year": bool(re.search(r"\b(19|20)\d{2}\b", text)),
         "has_update_date": bool(tree.css_first(
             'meta[property="article:modified_time"], meta[name="last-modified"], time[datetime]')),
+        "date_modified": ((mod_node.attributes.get("content", "") if mod_node else "")
+                          or (time_node.attributes.get("datetime", "") if time_node else ""))[:40] or None,
+        "date_published": (pub_node.attributes.get("content", "")[:40] if pub_node else "") or None,
+        "faq_pairs": faq_pairs,
     }
     mixed = False
     for tag in tree.css("img[src], script[src], link[href], video[src], audio[src], iframe[src]"):
