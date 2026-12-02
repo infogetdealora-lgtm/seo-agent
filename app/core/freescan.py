@@ -30,7 +30,12 @@ _lock = threading.Lock()  # serialize scans on the single free-tier worker
 
 
 def client_ip(request) -> str:
-    # The trusted proxy (Render) APPENDS the real peer to X-Forwarded-For, so the
+    # Behind Cloudflare (in front of Render) CF-Connecting-IP is set by Cloudflare
+    # itself and replaces any client-sent value, so it is the real client address.
+    cf = (request.headers.get("cf-connecting-ip") or "").strip()
+    if cf:
+        return cf[:64]
+    # Fallback: the trusted proxy (Render) APPENDS the real peer to X-Forwarded-For, so the
     # LAST value is the one a client cannot forge; the first is client-supplied.
     fwd = request.headers.get("x-forwarded-for", "")
     if fwd:

@@ -45,6 +45,11 @@ def test_xff_uses_last_value_and_forged_header_cannot_dodge_limit():
         headers = {"x-forwarded-for": "6.6.6.6, 203.0.113.9"}
         client = None
     assert client_ip(R()) == "203.0.113.9"
+
+    class CF:
+        headers = {"cf-connecting-ip": "198.51.100.20", "x-forwarded-for": "6.6.6.6, 172.70.1.1"}
+        client = None
+    assert client_ip(CF()) == "198.51.100.20"
     authlimit.reset()
     c = TestClient(app, follow_redirects=False)
     import time
