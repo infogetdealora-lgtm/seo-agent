@@ -379,3 +379,38 @@ section{padding-block:72px}
 /* scan notices: dark-theme inline colors are unreadable on white */
 [data-theme="light"] #scan p[style*="#fef08a"]{color:#92400e !important}
 [data-theme="light"] #scan p[style*="#fecaca"]{color:#b91c1c !important}
+
+/* ============ tablet grid fix (2026-12-02) ============ */
+/* Root fix for the broken 2+1 row Ahmed flagged at ~869px: the base .grid rule in
+   landing.html (auto-fit minmax(280px,1fr)) lets the column count drift at
+   in-between widths, so a third card wrapped into a half-empty row and read as
+   broken. These content grids now own explicit columns per breakpoint: 3-up on
+   desktop, a balanced 2-up on tablet with the odd trailing card centered on its
+   own row, 1-up on phones (the max-width:640px rule above stays). One spacing
+   system everywhere: 20px gaps, 26px card padding, stretch-aligned rows. */
+@media(min-width:1024px){
+  #why .grid,#services .grid,#transparency .grid,#api-mcp .grid,#personas .grid{
+    grid-template-columns:repeat(3,1fr);
+  }
+  /* a trailing lone card (services #7, transparency #4) centers on its row */
+  #why .grid>*:last-child:nth-child(3n+1),
+  #services .grid>*:last-child:nth-child(3n+1),
+  #transparency .grid>*:last-child:nth-child(3n+1),
+  #api-mcp .grid>*:last-child:nth-child(3n+1),
+  #personas .grid>*:last-child:nth-child(3n+1){
+    grid-column:1/-1;justify-self:center;width:calc((100% - 40px)/3);
+  }
+}
+@media(min-width:641px) and (max-width:1023px){
+  #why .grid,#services .grid,#transparency .grid,#api-mcp .grid,#personas .grid{
+    grid-template-columns:repeat(2,1fr);
+  }
+  /* odd card count: center the trailing card, no half-empty row */
+  #why .grid>*:last-child:nth-child(odd),
+  #services .grid>*:last-child:nth-child(odd),
+  #transparency .grid>*:last-child:nth-child(odd),
+  #api-mcp .grid>*:last-child:nth-child(odd),
+  #personas .grid>*:last-child:nth-child(odd){
+    grid-column:1/-1;justify-self:center;width:calc(50% - 10px);
+  }
+}
