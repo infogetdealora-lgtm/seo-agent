@@ -572,6 +572,23 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
         cap = plan_limits(user)["report_issues"]
         issues = rows[:cap] if cap else rows
         diff = diff_with_previous(db, run)
+    crawl_progress = None
+    if run and run.status == "running" and run.started_at:
+        s = get_settings()
+        cap = min(s.max_crawl_pages, plan_limits(user)["crawl_cap"])
+        done = run.pages_count or 0
+        elapsed = max(1, int((dt.datetime.utcnow() - run.started_at).total_seconds()))
+        rate = done / elapsed if done else 0
+        eta_s = int((cap - done) / rate) if rate > 0 and done < cap else None
+        lang = lang_of(request)
+        eta_text = (i18n.t("progress.eta", lang, m=eta_s // 60 + 1)
+                    if eta_s is not None else i18n.t("progress.eta_soon", lang))
+        elapsed_text = i18n.t("progress.elapsed", lang, m=elapsed // 60,
+                              s=f"{elapsed % 60:02d}")
+        crawl_progress = {"done": done, "cap": cap,
+                          "pct": min(99, round(done * 100 / cap)) if cap else 0,
+                          "elapsed": elapsed, "eta": eta_s,
+                          "eta_text": eta_text, "elapsed_text": elapsed_text}
     from app.core.audit.base import REGISTRY
     lang = lang_of(request)
     issue_titles = {cid: (c.title_ar if lang == "ar" else c.title_en)
@@ -591,6 +608,8 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
                                           issues_total=issues_total,
                                           issue_titles=issue_titles,
                                           countries=COUNTRIES,
+                                          crawl_progress=crawl_progress,
+                                          page_title=project.name,
                                           plan_name=plan_name))
 
 

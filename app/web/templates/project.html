@@ -40,6 +40,11 @@
     {% else %}<span class="btn" disabled>{{ t('svc.after_scan') }}</span>{% endif %}
   </div>
   <div class="card svc">
+    <h3>💡 {{ t('svc.queries') }}</h3>
+    <p class="muted">{{ t('svc.queries.desc') }}</p>
+    <a class="btn" href="/projects/{{ project.id }}/dashboard#queries">{{ t('svc.queries.open') }}</a>
+  </div>
+  <div class="card svc">
     <h3>📄 {{ t('project.download_pdf') }}</h3>
     <p class="muted">{{ t('svc.pdf.desc') }}</p>
     {% if run and run.status == 'done' %}
@@ -71,11 +76,23 @@
       <div class="muted">{{ fmt_dt(run.started_at) }} — {{ t('project.status.' + run.status) }} — {{ run.pages_count }} {{ t('project.pages') }}</div>
     </div>
   </div>
-  {% if run.status == 'running' %}
-  <p class="muted">⏳ {{ t('project.crawl_progress') }} {{ run.pages_count }} {{ t('project.pages') }}</p>
-  {% elif run.status == 'failed' %}
+  {% if run.status == 'running' and crawl_progress %}
+  <div class="progress-wrap" style="margin:.7rem 0 .3rem">
+    <div style="display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:.3rem">
+      <span><b>{{ crawl_progress.pct }}%</b> · {{ crawl_progress.done }}/{{ crawl_progress.cap }} {{ t('project.pages') }}</span>
+      <span class="muted">{{ crawl_progress.eta_text }} · {{ crawl_progress.elapsed_text }}</span>
+    </div>
+    <div style="height:10px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden">
+      <div style="height:100%;width:{{ crawl_progress.pct }}%;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#a855f7);transition:width .6s"></div>
+    </div>
+  </div>
+  {% endif %}
+  {% if run.status == 'failed' %}
   <p class="err">{{ t('project.crawl_failed') }}
     {{ t('project.crawl_interrupted') if run.error == '__interrupted__' else (run.error or '') }}</p>
+  {% endif %}
+  {% if run.status == 'done' and run.error == '__time_budget__' %}
+  <p class="muted">{{ t('project.time_budget') }}</p>
   {% endif %}
   {% if run.status == 'done' and (diff.new or diff.fixed) %}
   <p>{% if diff.new %}<span class="chip">🆕 {{ t('issues.diff.new') }}: {{ diff.new|length }}</span>{% endif %}

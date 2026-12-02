@@ -13,7 +13,9 @@ from app.core.opportunities.finders import collect as collect_opportunities
 from app.core.planner.weekly import generate_weekly_tasks, iso_week
 from app.core.planner.dashboard import health_score, daily_series
 from . import auth
-from .routes import ctx, require_user, owned_project, plan_limits, is_free_user
+from app import i18n
+from .routes import (ctx, require_user, owned_project, plan_limits,
+                     is_free_user, lang_of)
 
 router = APIRouter()
 
@@ -183,6 +185,7 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
         request, "dashboard.html",
         ctx(request, db, project=project, connection=conn, tasks=tasks,
             top_queries=top_queries, locked_tasks=not limits["tasks"],
+            page_title=i18n.t("dash.title", lang_of(request)),
             health=health_score(db, pid), series=daily_series(db, pid)))
 
 
@@ -231,6 +234,8 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
         cards.append(card)
     return templates.TemplateResponse(request, "connections.html",
                                       ctx(request, db, project=project, cards=cards,
+                                          page_title=i18n.t("project.connections",
+                                                            lang_of(request)),
                                           error=request.query_params.get("err")))
 
 

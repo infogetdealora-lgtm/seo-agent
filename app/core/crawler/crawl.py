@@ -32,10 +32,11 @@ def _record_fetch_issue(db, run_id, url, result):
 
 
 def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
-              use_js: bool = True) -> CrawlRun:
+              use_js: bool = True, time_budget_s: int = 480) -> CrawlRun:
     run = CrawlRun(project_id=project.id, status="running")
     db.add(run)
     db.commit()
+    t0 = dt.datetime.utcnow()
     base = project.base_url.rstrip("/")
     seen: set[str] = set()
     queue: list[str] = [base + "/"]
@@ -79,6 +80,9 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
             queue.extend(u for u in sorted(sitemap_urls) if u not in queue)
 
             while queue and len(seen) < max_pages:
+                if (dt.datetime.utcnow() - t0).total_seconds() > time_budget_s:
+                    run.error = "__time_budget__"
+                    break
                 url = normalize_url(queue.pop(0))
                 if url in seen or not same_host(url, base):
                     continue
@@ -117,7 +121,7 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                 elif result["status"]:
                     db.add(Page(crawl_run_id=run.id, url=url, status_code=result["status"],
                                 redirect_chain=result["redirect_chain"]))
-                if len(seen) % 25 == 0:
+                if len(seen) % 10 == 0:
                     run.pages_count = db.query(Page).filter_by(crawl_run_id=run.id).count()
                     db.commit()
         run.status = "done"

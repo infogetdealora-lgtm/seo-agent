@@ -277,5 +277,12 @@
   "privacy.s8h": "Data controller and processing location",
   "privacy.s8p": "The controller of your data is the Couponatkom brand, based in Cairo, Egypt. The service is hosted on cloud infrastructure (Render for the app, Neon for the database), so your data may be processed on servers outside your country of residence with appropriate safeguards.",
   "privacy.s9h": "Your rights",
-  "privacy.s9p": "You may at any time: request a copy of your data, correct it, permanently delete your account and its data, or object to any processing. Email us from your registered address and we will fulfill your request within 30 days."
+  "privacy.s9p": "You may at any time: request a copy of your data, correct it, permanently delete your account and its data, or object to any processing. Email us from your registered address and we will fulfill your request within 30 days.",
+  "progress.eta": "about {m} min left",
+  "progress.eta_soon": "estimating time left…",
+  "progress.elapsed": "{m}:{s} min elapsed",
+  "project.time_budget": "The crawl stopped at the server time limit; results below are complete for the scanned pages. Re-scan to cover the rest.",
+  "svc.queries": "Smart queries",
+  "svc.queries.desc": "Your real Google search keywords: impressions, clicks and average position.",
+  "svc.queries.open": "Open queries"
 }

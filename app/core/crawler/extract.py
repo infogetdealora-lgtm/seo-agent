@@ -79,5 +79,5 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         "text": text,
         "content_hash": hashlib.sha256(re.sub(r"\s+", " ", text).encode()).hexdigest(),
         "shingles": sorted({hashlib.md5(" ".join(words[i:i+5]).encode()).hexdigest()[:12]
-                            for i in range(0, max(0, len(words) - 4), 3)}),
+                            for i in range(0, min(max(0, len(words) - 4), 1200), 3)}),
     }

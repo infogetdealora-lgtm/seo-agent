@@ -54,8 +54,12 @@ async def security_headers(request, call_next):
 
 @app.exception_handler(404)
 async def not_found(request, exc):
-    from app.web.routes import ctx
-    return templates.TemplateResponse(request, "404.html", ctx(request), status_code=404)
+    from app.web.routes import ctx, lang_of
+    from app import i18n
+    lang = lang_of(request)
+    return templates.TemplateResponse(
+        request, "404.html",
+        ctx(request, page_title=i18n.t("notfound.title", lang)), status_code=404)
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "web" / "templates"))
 import json as _json

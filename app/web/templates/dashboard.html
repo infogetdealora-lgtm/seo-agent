@@ -66,6 +66,7 @@
 <h2>{{ t('dash.tasks') }} ({{ tasks|length }})</h2>
 {% if not tasks %}
 {% if top_queries %}
+<span id="queries"></span>
 <p class="muted">{{ t('dash.lowdata.note') }}</p>
 <h3>{{ t('dash.lowdata.title') }}</h3>
 <div class="table-wrap">

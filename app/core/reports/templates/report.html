@@ -98,8 +98,13 @@
 </style>
 </head>
 <body>
-<div class="brandbar"><div class="wrap">
-  <span class="dot">🔍</span> <b>{{ 'ظهور' if rtl else 'Zuhoor' }}</b>
+<div class="brandbar"><div class="wrap" style="display:flex;justify-content:space-between;align-items:center">
+  <span><span class="dot">🔍</span> <b>{{ 'ظهور' if rtl else 'Zuhoor' }}</b></span>
+  <nav style="display:flex;gap:14px;font-size:.9rem">
+    {% if project.id %}<a href="/" style="color:#e9d5ff;text-decoration:none">{{ 'المشاريع' if rtl else 'Projects' }}</a>{% endif %}
+    <a href="/lang/{{ 'en' if rtl else 'ar' }}" style="color:#e9d5ff;text-decoration:none">{{ 'English' if rtl else 'العربية' }}</a>
+    {% if project.id %}<a href="/logout" style="color:#e9d5ff;text-decoration:none">{{ 'تسجيل الخروج' if rtl else 'Sign out' }}</a>{% endif %}
+  </nav>
 </div></div>
 <div class="wrap">
 <header class="rp">
