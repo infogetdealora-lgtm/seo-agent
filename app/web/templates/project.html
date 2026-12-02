@@ -40,6 +40,7 @@
     <p class="muted">{{ t('svc.report.desc') }}</p>
     {% if run and run.status == 'done' %}
     <a class="btn" href="/projects/{{ project.id }}/report">{{ t('project.report') }}</a>
+    <a class="btn" href="/projects/{{ project.id }}/client-report">{{ t('project.client_report') }}</a>
     {% else %}<span class="btn" disabled>{{ t('svc.after_scan') }}</span>{% endif %}
   </div>
   <div class="card svc">

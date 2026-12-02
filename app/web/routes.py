@@ -12,7 +12,7 @@ from app.core.countries import COUNTRIES, COUNTRY_CODES, DEFAULT_COUNTRY
 from app.core.crawler.crawl import run_crawl
 from app.core.crawler.detect import detect_platform
 from app.core.audit.runner import run_audit, diff_with_previous
-from app.core.reports.report import build_report, html_to_pdf
+from app.core.reports.report import build_report, build_client_report, html_to_pdf
 from app.config import get_settings
 from app import i18n
 from . import auth, mailer
@@ -932,6 +932,56 @@ def report_pdf(request: Request, pid: int, db: Session = Depends(get_db)):
         return FileResponse(out, media_type="application/pdf",
                             filename=f"seo-report-{run.id}.pdf")
     return HTMLResponse(html)  # fallback: printable HTML
+
+
+def _client_report_html(request, db, pid, user):
+    project = owned_project(db, pid, request)
+    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+           .order_by(CrawlRun.id.desc()).first())
+    if not project or not run:
+        return None, None
+    issues = (db.query(Issue, Page).outerjoin(Page, Issue.page_id == Page.id)
+              .filter(Issue.crawl_run_id == run.id).all())
+    has_prev = db.query(CrawlRun.id).filter(
+        CrawlRun.project_id == pid, CrawlRun.id < run.id,
+        CrawlRun.status == "done").first() is not None
+    html = build_client_report(project, run, issues, diff_with_previous(db, run),
+                               lang=lang_of(request),
+                               by=request.query_params.get("by", ""),
+                               has_prev=has_prev)
+    return html, run
+
+
+@router.get("/projects/{pid}/client-report", response_class=HTMLResponse)
+def client_report_page(request: Request, pid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    user = auth.current_user_obj(request, db)
+    if not plan_limits(user)["pdf"]:
+        return RedirectResponse(f"/projects/{pid}?notice=upgrade_pdf", status_code=303)
+    html, run = _client_report_html(request, db, pid, user)
+    if html is None:
+        return RedirectResponse(f"/projects/{pid}", status_code=303)
+    return HTMLResponse(html)
+
+
+@router.get("/projects/{pid}/client-report.pdf")
+def client_report_pdf(request: Request, pid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    user = auth.current_user_obj(request, db)
+    if not plan_limits(user)["pdf"]:
+        return RedirectResponse(f"/projects/{pid}?notice=upgrade_pdf", status_code=303)
+    html, run = _client_report_html(request, db, pid, user)
+    if html is None:
+        return RedirectResponse(f"/projects/{pid}", status_code=303)
+    out = f"/tmp/seo-agent-client-report-{pid}-{run.id}.pdf"
+    if html_to_pdf(html, out):
+        return FileResponse(out, media_type="application/pdf",
+                            filename=f"client-report-{run.id}.pdf")
+    return HTMLResponse(html)
 
 
 @router.post("/projects/{pid}/edit")

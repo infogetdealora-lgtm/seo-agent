@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ 'تقرير تحسين الظهور في البحث' if rtl else 'Search Visibility Report' }} — {{ project.name }}</title>
+<style>
+{{ fonts_css }}
+*{box-sizing:border-box}
+body{font-family:var(--font-body,'IBM Plex Sans Arabic',system-ui,sans-serif);margin:0;color:#221340;background:#fff;line-height:1.8}
+.wrap{max-width:820px;margin:0 auto;padding:32px 24px 48px}
+header{border-bottom:3px solid #7c3aed;padding-bottom:16px;margin-bottom:24px}
+h1{font-size:1.7rem;margin:0 0 4px}
+h2{font-size:1.2rem;margin:28px 0 10px;color:#4c1d95}
+.sub{color:#5b4a86;font-size:.92rem}
+.score{display:flex;align-items:center;gap:20px;background:#f6f3fc;border-radius:16px;padding:18px 22px;margin:10px 0}
+.score b{font-size:3rem;line-height:1;color:#7c3aed}
+.sev{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.sev div{border:1px solid #ddd2f2;border-radius:12px;padding:10px;text-align:center}
+.sev b{display:block;font-size:1.5rem}
+.item{border:1px solid #ddd2f2;border-radius:14px;padding:14px 18px;margin:12px 0;break-inside:avoid}
+.item h3{margin:0 0 4px;font-size:1.05rem}
+.tag{display:inline-block;font-size:.75rem;border-radius:99px;padding:1px 10px;border:1px solid currentColor;margin-inline-start:6px}
+.critical{color:#e11d48}.high{color:#ea580c}.medium{color:#b45309}.low{color:#4d7c0f}.info{color:#7c3aed}
+.fix{background:#f6f3fc;border-radius:10px;padding:8px 12px;margin-top:8px}
+footer{margin-top:36px;padding-top:12px;border-top:1px solid #ddd2f2;color:#7c6aa3;font-size:.82rem}
+@media print{.wrap{padding:0}}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <h1>{{ 'تقرير تحسين الظهور في البحث' if rtl else 'Search Visibility Report' }}</h1>
+  <div class="sub"><bdi>{{ project.name }}</bdi> · <bdi dir="ltr">{{ project.base_url }}</bdi></div>
+  <div class="sub">{{ 'تاريخ الفحص' if rtl else 'Scan date' }}: {{ crawl_at }}{% if by %} · {{ 'أعدّه' if rtl else 'Prepared by' }}: <bdi>{{ by }}</bdi>{% endif %}</div>
+</header>
+
+<h2>{{ 'الملخص' if rtl else 'Summary' }}</h2>
+<div class="score"><b>{{ score }}</b>
+  <div>{{ 'درجة الصحة التقنية من 100' if rtl else 'Technical health score out of 100' }}<br>
+  <span class="sub">{{ ('فحصنا %d صفحة من موقعك ووجدنا %d ملاحظة.' % (pages_count, total_issues)) if rtl else ('We checked %d pages of your site and found %d findings.' % (pages_count, total_issues)) }}</span></div>
+</div>
+<div class="sev">
+  {% for s in sev_order %}{% if by_sev.get(s) %}<div class="{{ s }}"><b>{{ by_sev[s] }}</b>{{ sev_labels[s] }}</div>{% endif %}{% endfor %}
+</div>
+
+{% if has_prev %}
+<h2>{{ 'التقدم منذ الفحص السابق' if rtl else 'Progress since the last scan' }}</h2>
+<p>{{ ('تم إصلاح %d مشكلة، وظهرت %d مشكلة جديدة.' % (diff.fixed|length, diff.new|length)) if rtl else ('%d issues fixed, %d new issues found.' % (diff.fixed|length, diff.new|length)) }}</p>
+{% endif %}
+
+<h2>{{ 'أهم الأولويات (ابدأ من هنا)' if rtl else 'Top priorities (start here)' }}</h2>
+{% if not top %}<p>{{ 'لا توجد ملاحظات في هذا الفحص.' if rtl else 'No findings in this scan.' }}</p>{% endif %}
+{% for it in top %}
+<div class="item">
+  <h3>{{ loop.index }}. {{ it.title }}<span class="tag {{ it.severity }}">{{ sev_labels.get(it.severity, it.severity) }}</span></h3>
+  <div class="sub">{{ ('عدد الصفحات المتأثرة: %d' % it.count) if rtl else ('Affected pages: %d' % it.count) }}</div>
+  {% if it.explain %}<p>{{ it.explain }}</p>{% endif %}
+  {% if it.fix %}<div class="fix"><b>{{ 'الحل:' if rtl else 'Fix:' }}</b> {{ it.fix }}</div>{% endif %}
+</div>
+{% endfor %}
+{% if more %}<p class="sub">{{ ('وهناك %d نوعًا آخر من الملاحظات الأقل أولوية في التقرير التفصيلي.' % more) if rtl else ('%d more types of lower-priority findings are in the detailed report.' % more) }}</p>{% endif %}
+
+<footer>{{ 'أُعدّ بواسطة ظهور (Zuhoor)' if rtl else 'Prepared with Zuhoor' }} · {{ generated_at }}</footer>
+</div></body></html>

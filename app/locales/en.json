@@ -424,5 +424,6 @@
   "onb.scan": "Run your first scan",
   "onb.scan.why": "Crawls your pages and lists technical issues by priority.",
   "onb.gsc": "Connect Google Search Console",
-  "onb.gsc.why": "See the real search queries, impressions and clicks."
+  "onb.gsc.why": "See the real search queries, impressions and clicks.",
+  "project.client_report": "Client report (ready to send)"
 }

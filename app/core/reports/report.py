@@ -2,6 +2,7 @@
 import datetime as dt
 from zoneinfo import ZoneInfo
 from pathlib import Path
+from markupsafe import Markup
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from app.core.audit.base import REGISTRY
 from app.core.audit import checks  # noqa: F401
@@ -90,7 +91,7 @@ def build_report(project, run, issues, diff, lang: str = "ar",
     sev_labels = SEVERITY_AR if lang == "ar" else SEVERITY_EN
     tpl = _env.get_template("report.html")
     return tpl.render(
-        fonts_css=_embedded_fonts_css(),
+        fonts_css=Markup(_embedded_fonts_css()),
         locked=locked,
         platform_label=(platform_label(platform, lang) if platform else ""),
         lang=lang, rtl=(lang == "ar"), project=project, run=run,
@@ -105,6 +106,46 @@ def build_report(project, run, issues, diff, lang: str = "ar",
         pages_count=pages_count,
         max_pages=(max_pages if max_pages is not None
                    else get_settings().max_crawl_pages))
+
+
+def build_client_report(project, run, issues, diff, lang: str = "ar",
+                       by: str = "", top_n: int = 5, has_prev: bool = False) -> str:
+    """Client-ready summary: score, severity counts, progress, and the top
+    priorities in plain language. Only real scan data; no per-URL tables."""
+    by_sev = {s: 0 for s in SEVERITY_ORDER}
+    groups: dict[tuple, int] = {}
+    for issue, _page in issues:
+        by_sev[issue.severity] = by_sev.get(issue.severity, 0) + 1
+        groups[(issue.check_id, issue.severity)] = groups.get((issue.check_id, issue.severity), 0) + 1
+    ranked = sorted(groups.items(), key=lambda kv: (
+        SEVERITY_ORDER.index(kv[0][1]) if kv[0][1] in SEVERITY_ORDER else 99, -kv[1]))
+    top = []
+    for (cid, sev), n in ranked:
+        if sev == "info" or len(top) >= top_n:
+            continue
+        c = REGISTRY.get(cid)
+        ar = lang == "ar"
+        top.append({"title": (c.title_ar if ar else c.title_en) if c else cid,
+                    "explain": ((c.explain_ar if ar else c.explain_en) if c else ""),
+                    "fix": ((c.fix_ar if ar else c.fix_en) if c else ""),
+                    "severity": sev, "count": n})
+    shown = len(top)
+    more = max(0, len([1 for (cid, sev), _ in ranked if sev != "info"]) - shown)
+    started = getattr(run, "started_at", None)
+    cairo = ZoneInfo("Africa/Cairo")
+    tz_label = " (بتوقيت القاهرة)" if lang == "ar" else " (Cairo time)"
+    crawl_at = ""
+    if started:
+        st = started.replace(tzinfo=dt.timezone.utc) if started.tzinfo is None else started
+        crawl_at = st.astimezone(cairo).strftime("%Y-%m-%d %H:%M") + tz_label
+    return _env.get_template("client_report.html").render(
+        fonts_css=Markup(_embedded_fonts_css()), lang=lang, rtl=(lang == "ar"),
+        project=project, by=(by or "").strip()[:80], score=health_score(by_sev),
+        by_sev=by_sev, sev_order=SEVERITY_ORDER,
+        sev_labels=SEVERITY_AR if lang == "ar" else SEVERITY_EN,
+        total_issues=sum(by_sev.values()), pages_count=getattr(run, "pages_count", 0) or 0,
+        diff=diff, has_prev=has_prev, top=top, more=more, crawl_at=crawl_at,
+        generated_at=dt.datetime.now(dt.timezone.utc).astimezone(cairo).strftime("%Y-%m-%d %H:%M") + tz_label)
 
 
 def html_to_pdf(html: str, out_path: str) -> bool:

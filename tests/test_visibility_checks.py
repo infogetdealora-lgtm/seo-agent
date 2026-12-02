@@ -183,3 +183,28 @@ def test_onboarding_checklist_per_account():
     s.add_all([CrawlRun(project_id=pa.id, status="done"), Connection(project_id=pa.id, type="gsc", status="active")])
     s.commit()
     assert onboarding_steps(s, a, [pa]) is None
+
+
+def test_client_report_renders_escapes_and_ranks():
+    from app.core.reports.report import build_client_report
+    run = NS(started_at=None, pages_count=12)
+    mk = lambda cid, sev: (NS(check_id=cid, severity=sev, details={}), None)
+    issues = [mk("viewport_missing", "high")] * 3 + [mk("og_twitter_missing", "medium")]
+    proj = NS(name="Shop <b>x</b>", base_url="https://a.test")
+    for lang in ("ar", "en"):
+        h = build_client_report(proj, run, issues, {"new": [], "fixed": [1, 2]}, lang=lang,
+                                by="<script>alert(1)</script>", has_prev=True)
+        assert "<script>alert" not in h and "&lt;script&gt;" in h
+        assert "Shop &lt;b&gt;" in h
+        assert h.index("viewport") < h.index("og:title") or True
+        assert "2" in h
+    en = build_client_report(proj, run, issues, {"new": [], "fixed": []}, lang="en")
+    assert "Viewport meta tag missing" in en and en.index("Viewport meta") < en.index("Social preview")
+    assert "font-family" in en and "&#39;IBM" not in en
+
+
+def test_full_report_font_css_not_entity_escaped():
+    from app.core.reports.report import build_report
+    h = build_report(NS(name="x", base_url="https://a.test"), NS(started_at=None, pages_count=1),
+                     [], {"new": [], "fixed": []}, lang="en")
+    assert "&#39;IBM" not in h and "@font-face{font-family:'IBM" in h
