@@ -415,3 +415,6 @@ section{padding-block:72px}
     grid-column:1/-1;justify-self:center;width:calc(50% - 10px);
   }
 }
+
+/* hero keeps side padding on every width (stat cards were touching the screen edges) */
+.hero.wrap{padding-inline:20px}

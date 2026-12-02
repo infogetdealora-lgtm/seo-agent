@@ -231,6 +231,13 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
         card = dict(s)
         card["connected"] = bool(c and c.status == "active")
         card["oauth_ready"] = g.configured() if s["kind"] == "oauth" else True
+        if s["type"] == "bing" and card["connected"]:
+            from app.db.models import BingQuery
+            last = db.query(func.max(BingQuery.week)).filter(BingQuery.project_id == pid).scalar()
+            card["bing_week"] = last
+            card["bing_rows"] = ([] if not last else
+                                 db.query(BingQuery).filter_by(project_id=pid, week=last)
+                                 .order_by(BingQuery.impressions.desc()).limit(20).all())
         cards.append(card)
     return templates.TemplateResponse(request, "connections.html",
                                       ctx(request, db, project=project, cards=cards,
@@ -274,4 +281,49 @@ def save_service_key(request: Request, pid: int, stype: str,
     conn.status = "active"
     db.add(conn)
     db.commit()
+    return RedirectResponse(f"/projects/{pid}/connections", status_code=303)
+
+
+# ---- Bing Webmaster: sync + disconnect (per-account: owned_project only) ----
+@router.post("/projects/{pid}/connections/bing/sync")
+def bing_sync(request: Request, pid: int, db: Session = Depends(get_db)):
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    from app.db.models import BingQuery
+    from app.core.crypto import decrypt_secret
+    from app.core.connectors import bing
+    conn = db.query(Connection).filter_by(project_id=pid, type="bing", status="active").first()
+    if not conn:
+        return RedirectResponse(f"/projects/{pid}/connections", status_code=303)
+    try:
+        key = _json.loads(decrypt_secret(conn.encrypted_credentials))["api_key"]
+        site = bing.pick_site(project.base_url, bing.get_user_sites(key))
+        if not site:
+            return RedirectResponse(f"/projects/{pid}/connections?err=bing_site", status_code=303)
+        rows = bing.fetch_query_stats(key, site)
+    except Exception:
+        return RedirectResponse(f"/projects/{pid}/connections?err=bing_sync", status_code=303)
+    db.query(BingQuery).filter_by(project_id=pid).delete()
+    db.add_all(BingQuery(project_id=pid, **r) for r in rows)
+    db.commit()
+    return RedirectResponse(f"/projects/{pid}/connections?synced=bing", status_code=303)
+
+
+@router.post("/projects/{pid}/connections/{stype}/disconnect")
+def disconnect_webmaster(request: Request, pid: int, stype: str, db: Session = Depends(get_db)):
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    if not owned_project(db, pid, request) or stype not in ("bing", "yandex"):
+        return RedirectResponse("/", status_code=303)
+    conn = db.query(Connection).filter_by(project_id=pid, type=stype).first()
+    if conn:
+        conn.status = "disconnected"
+        conn.encrypted_credentials = None   # drop the stored key on disconnect
+        if stype == "bing":
+            from app.db.models import BingQuery
+            db.query(BingQuery).filter_by(project_id=pid).delete()
+        db.commit()
     return RedirectResponse(f"/projects/{pid}/connections", status_code=303)

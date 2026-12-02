@@ -14,7 +14,7 @@
       <h3>{{ card.name }}
         {% if card.connected %}<span class="chip on"><i class="zi zi-check"></i> {{ t('conn.connected') }}</span>{% endif %}
       </h3>
-      {% if card.type in ('bing', 'yandex') %}
+      {% if card.type == 'yandex' %}
       <div class="muted">{{ t('conn.coming_soon_note') }}</div>
       {% endif %}
     </div>
@@ -33,7 +33,33 @@
     {% else %}
       <p class="muted">{{ t('conn.oauth_pending') }}</p>
     {% endif %}
-  {% elif card.type in ('bing', 'yandex') %}
+  {% elif card.type == 'bing' %}
+    {% if card.connected %}
+      <div class="action-bar">
+        <form method="post" action="/projects/{{ project.id }}/connections/bing/sync" style="display:inline">
+          <button type="submit" class="primary">{{ t('conn.bing.sync') }}</button>
+        </form>
+        <form method="post" action="/projects/{{ project.id }}/connections/bing/disconnect" style="display:inline"
+              onsubmit="return confirm('{{ t('conn.disconnect_confirm') }}')">
+          <button type="submit" class="btn-danger">{{ t('conn.disconnect') }}</button>
+        </form>
+      </div>
+      {% if request.query_params.get('synced') == 'bing' %}<p class="notice-ok">{{ t('conn.bing.synced') }}</p>{% endif %}
+      {% if card.bing_rows %}
+      <h4>{{ t('conn.bing.top') }}{% if card.bing_week %} <span class="muted">({{ card.bing_week.strftime('%Y-%m-%d') }})</span>{% endif %}</h4>
+      <div style="overflow-x:auto"><table class="tbl">
+        <thead><tr><th>{{ t('conn.bing.query') }}</th><th>{{ t('conn.bing.impr') }}</th><th>{{ t('conn.bing.clicks') }}</th><th>{{ t('conn.bing.pos') }}</th></tr></thead>
+        <tbody>{% for r in card.bing_rows %}<tr><td><bdi>{{ r.query }}</bdi></td><td>{{ r.impressions }}</td><td>{{ r.clicks }}</td><td>{{ '%.1f'|format(r.position) }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<p class="muted">{{ t('conn.bing.empty') }}</p>{% endif %}
+    {% else %}
+      <p class="muted">{{ t('conn.bing.help') }}</p>
+      <form method="post" action="/projects/{{ project.id }}/connections/bing" autocomplete="off">
+        <label>{{ t('conn.bing.key') }} <input type="password" name="api_key" required dir="ltr" autocomplete="off"></label>
+        <button type="submit" class="primary">{{ t('conn.connect') }}</button>
+      </form>
+    {% endif %}
+  {% elif card.type == 'yandex' %}
     <p><span class="chip">{{ t('conn.coming_soon') }}</span></p>
   {% endif %}
 </div>

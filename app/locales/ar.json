@@ -425,5 +425,17 @@
   "onb.scan.why": "يفحص صفحاتك ويطلع المشاكل التقنية مرتبة بالأولوية.",
   "onb.gsc": "اربط Google Search Console",
   "onb.gsc.why": "عشان تشوف كلمات البحث الحقيقية وعدد الظهور والنقرات.",
-  "project.client_report": "تقرير العميل (ملخص جاهز للإرسال)"
+  "project.client_report": "تقرير العميل (ملخص جاهز للإرسال)",
+  "conn.bing.help": "افتح Bing Webmaster Tools، وتأكد إن موقعك موثّق، ثم من الإعدادات > API Access أنشئ مفتاح API والصقه هنا. المفتاح بيتخزن مشفّرًا وبيتحذف لما تفصل الربط.",
+  "conn.bing.key": "مفتاح Bing API",
+  "conn.bing.sync": "سحب بيانات Bing الآن",
+  "conn.bing.synced": "تم سحب بيانات Bing.",
+  "conn.bing.top": "أهم كلمات البحث في Bing (آخر أسبوع)",
+  "conn.bing.query": "الكلمة",
+  "conn.bing.impr": "الظهور",
+  "conn.bing.clicks": "النقرات",
+  "conn.bing.pos": "متوسط الترتيب",
+  "conn.bing.empty": "لسه مفيش بيانات. اضغط سحب بيانات Bing.",
+  "conn.error.bing_site": "موقع المشروع مش موثّق في حساب Bing ده. وثّقه في Bing Webmaster Tools أولًا.",
+  "conn.error.bing_sync": "تعذر سحب بيانات Bing دلوقتي. حاول تاني بعد شوية."
 }

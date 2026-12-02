@@ -166,6 +166,18 @@ class GscQuery(Base):
     position = Column(Float, default=0)
 
 
+class BingQuery(Base):
+    """Bing Webmaster weekly query stats (one row per week x query), per project."""
+    __tablename__ = "bing_queries"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
+    week = Column(DateTime)
+    query = Column(String(500))
+    clicks = Column(Integer, default=0)
+    impressions = Column(Integer, default=0)
+    position = Column(Float, default=0)
+
+
 class Opportunity(Base):
     __tablename__ = "opportunities"
     id = Column(Integer, primary_key=True)

@@ -108,12 +108,18 @@ def is_free_user(user) -> bool:
 
 @router.get("/lang/{lang}")
 def set_lang(lang: str, request: Request):
-    target = request.headers.get("referer") or "/"
     from urllib.parse import urlsplit
-    _path = urlsplit(target).path
-    # the public landing has one indexable URL per language: / (Arabic) and /en
-    if _path in ("/", "/en") and not urlsplit(target).query:
-        target = "/en" if lang == "en" else "/"
+    # Same-site relative path only: never redirect to an external Referer
+    # (open-redirect hardening). Anything off-site or odd falls back to "/".
+    target = "/"
+    ref = request.headers.get("referer") or ""
+    sp = urlsplit(ref)
+    host = request.headers.get("host", "")
+    if ref and sp.netloc == host and sp.path.startswith("/") and not sp.path.startswith("//"):
+        target = sp.path + (("?" + sp.query) if sp.query else "")
+        # the public landing has one indexable URL per language: / (Arabic) and /en
+        if sp.path in ("/", "/en") and not sp.query:
+            target = "/en" if lang == "en" else "/"
     resp = RedirectResponse(target, status_code=303)
     if lang in i18n.SUPPORTED:
         resp.set_cookie("sa_lang", lang, max_age=365 * 86400)
@@ -208,6 +214,8 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
     from app.main import templates
     user = auth.current_user_obj(request, db)
     if not user:
+        if lang_of(request) == "en" and not getattr(request.state, "force_lang", None):
+            return RedirectResponse("/en", status_code=303)
         return templates.TemplateResponse(
             request, "landing.html",
             ctx(request, plans=plan_store.all_plans(active_only=True),

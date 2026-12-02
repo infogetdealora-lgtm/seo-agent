@@ -425,5 +425,17 @@
   "onb.scan.why": "Crawls your pages and lists technical issues by priority.",
   "onb.gsc": "Connect Google Search Console",
   "onb.gsc.why": "See the real search queries, impressions and clicks.",
-  "project.client_report": "Client report (ready to send)"
+  "project.client_report": "Client report (ready to send)",
+  "conn.bing.help": "Open Bing Webmaster Tools, make sure your site is verified, then create an API key under Settings > API Access and paste it here. The key is stored encrypted and deleted when you disconnect.",
+  "conn.bing.key": "Bing API key",
+  "conn.bing.sync": "Sync Bing data now",
+  "conn.bing.synced": "Bing data synced.",
+  "conn.bing.top": "Top Bing search queries (latest week)",
+  "conn.bing.query": "Query",
+  "conn.bing.impr": "Impressions",
+  "conn.bing.clicks": "Clicks",
+  "conn.bing.pos": "Avg. position",
+  "conn.bing.empty": "No data yet. Press Sync Bing data.",
+  "conn.error.bing_site": "This project's site is not verified in that Bing account. Verify it in Bing Webmaster Tools first.",
+  "conn.error.bing_sync": "Could not pull Bing data right now. Try again shortly."
 }

@@ -156,8 +156,15 @@ def test_en_landing_indexable_with_hreflang_and_sitemap():
     sm = c.get("/sitemap.xml").text
     assert "/en</loc>" in sm and 'hreflang="en"' in sm
     # language switch from the landing lands on the language URL
-    assert c.get("/lang/en", headers={"referer": "http://x/"}).headers["location"] == "/en"
-    assert c.get("/lang/ar", headers={"referer": "http://x/en"}).headers["location"] == "/"
+    assert c.get("/lang/en", headers={"referer": "http://testserver/"}).headers["location"] == "/en"
+    assert c.get("/lang/ar", headers={"referer": "http://testserver/en"}).headers["location"] == "/"
+    # external / protocol-relative referers never become the redirect target
+    assert c.get("/lang/en", headers={"referer": "https://evil.test/x"}).headers["location"] == "/"
+    assert c.get("/lang/en", headers={"referer": "http://testserver//evil.test"}).headers["location"] == "/"
+    # cookie=en on / goes to /en (one canonical URL per language)
+    r = c.get("/", cookies={"sa_lang": "en"})
+    assert r.status_code == 303 and r.headers["location"] == "/en"
+    assert c.get("/en", cookies={"sa_lang": "ar"}).status_code == 200
 
 
 def test_onboarding_checklist_per_account():
@@ -208,3 +215,22 @@ def test_full_report_font_css_not_entity_escaped():
     h = build_report(NS(name="x", base_url="https://a.test"), NS(started_at=None, pages_count=1),
                      [], {"new": [], "fixed": []}, lang="en")
     assert "&#39;IBM" not in h and "@font-face{font-family:'IBM" in h
+
+
+def test_bing_parse_pick_site_and_isolated_routes(monkeypatch):
+    from app.core.connectors import bing
+    payload = {"d": [
+        {"Query": "كوبون", "Date": "\\/Date(1399100400000)\\/", "Clicks": 2, "Impressions": 50, "AvgImpressionPosition": 7},
+        {"Query": "old", "Date": "\\/Date(1300000000000)\\/", "Clicks": 0, "Impressions": 1, "AvgImpressionPosition": 40},
+        {"Query": "", "Date": "\\/Date(1399100400000)\\/", "Clicks": 1, "Impressions": 1}]}
+    rows = bing.parse_query_stats(payload)
+    assert [r["query"] for r in rows] == ["كوبون", "old"] and rows[0]["position"] == 7.0
+    sites = [{"Url": "https://www.shop.test/", "IsVerified": True}, {"Url": "https://other.test/", "IsVerified": True}]
+    assert bing.pick_site("https://shop.test", sites) == "https://www.shop.test/"
+    assert bing.pick_site("https://missing.test", sites) is None
+    # anonymous callers cannot sync or disconnect (and nobody reaches other accounts' projects)
+    from fastapi.testclient import TestClient
+    from app.main import app
+    c = TestClient(app, follow_redirects=False)
+    assert c.post("/projects/1/connections/bing/sync").headers["location"] == "/login"
+    assert c.post("/projects/1/connections/bing/disconnect").headers["location"] == "/login"
