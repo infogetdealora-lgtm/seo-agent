@@ -112,7 +112,16 @@ async def not_found(request, exc):
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "web" / "templates"))
 import json as _json
 templates.env.filters.setdefault("tojson", lambda v, indent=None: _json.dumps(v, ensure_ascii=False, indent=indent, default=str))
-app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "web" / "static")),
+class _CachedStatic(StaticFiles):
+    """Static assets: public, 1 day (images/CSS rarely change; cuts repeat-visit weight)."""
+    async def get_response(self, path, scope):
+        resp = await super().get_response(path, scope)
+        if resp.status_code == 200:
+            resp.headers["Cache-Control"] = "public, max-age=86400"
+        return resp
+
+
+app.mount("/static", _CachedStatic(directory=str(Path(__file__).parent / "web" / "static")),
           name="static")
 app.include_router(router)
 app.include_router(gsc_router)

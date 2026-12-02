@@ -121,3 +121,10 @@ def test_home_detected_when_url_redirects_to_root():
     p = pg(1, "https://a.test/index.html", dict(FULL, schema_types=[]))
     p.final_url = "https://a.test/"
     assert len(run("sameas_missing", [p])) == 1
+
+
+def test_static_cache_header_and_webp_present():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    r = TestClient(app).get("/static/img/app-shot-dark.webp")
+    assert r.status_code == 200 and r.headers["cache-control"] == "public, max-age=86400"
