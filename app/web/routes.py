@@ -165,6 +165,34 @@ def landing_page(request: Request):
             scan_notice=request.query_params.get("scan_notice")))
 
 
+def onboarding_steps(db, user, projects):
+    """First-run checklist, derived only from THIS account's own data
+    (per-account isolation). Returns None once every step is done."""
+    from app.db.models import Connection
+    ids = [p.id for p in projects]
+    scanned = bool(ids) and db.query(CrawlRun.id).filter(
+        CrawlRun.project_id.in_(ids), CrawlRun.status == "done").first() is not None
+    gsc = bool(ids) and db.query(Connection.id).filter(
+        Connection.project_id.in_(ids), Connection.type == "gsc",
+        Connection.status == "active").first() is not None
+    first = ids[-1] if ids else None  # projects are listed newest-first
+    steps = [
+        {"key": "confirm", "done": bool(user.email_confirmed), "href": None},
+        {"key": "project", "done": bool(ids), "href": "#add-project"},
+        {"key": "scan", "done": scanned, "href": f"/projects/{first}" if first else None},
+        {"key": "gsc", "done": gsc, "href": f"/projects/{first}/connections" if first else None},
+        {"key": "report", "done": False if not scanned else None,
+         "href": f"/projects/{first}/report" if first and scanned else None},
+    ]
+    core = [x for x in steps if x["key"] != "report"]
+    if all(x["done"] for x in core):
+        return None
+    steps = [x for x in steps if x["key"] != "report"]
+    n_done = sum(1 for x in steps if x["done"])
+    return {"steps": steps, "done": n_done, "total": len(steps),
+            "pct": int(100 * n_done / len(steps))}
+
+
 @router.get("/en", response_class=HTMLResponse)
 def landing_en(request: Request, db: Session = Depends(get_db)):
     """Indexable English landing (the language is in the URL, not only the
@@ -192,6 +220,7 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
     return templates.TemplateResponse(
         request, "projects.html",
         ctx(request, db, projects=projects,
+            onboarding=onboarding_steps(db, user, projects),
             notice=request.query_params.get("notice"),
             can_add=can_add,
             needs_confirm=not user.email_confirmed,

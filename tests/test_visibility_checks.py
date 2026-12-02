@@ -158,3 +158,28 @@ def test_en_landing_indexable_with_hreflang_and_sitemap():
     # language switch from the landing lands on the language URL
     assert c.get("/lang/en", headers={"referer": "http://x/"}).headers["location"] == "/en"
     assert c.get("/lang/ar", headers={"referer": "http://x/en"}).headers["location"] == "/"
+
+
+def test_onboarding_checklist_per_account():
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.pool import StaticPool
+    from app.db.models import Base, Project, CrawlRun, User, Connection
+    from app.web.routes import onboarding_steps
+    eng = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(eng)
+    s = sessionmaker(bind=eng)()
+    a = User(email="a@x.test", password_hash="x", email_confirmed=True)
+    b = User(email="b@x.test", password_hash="x", email_confirmed=True)
+    s.add_all([a, b]); s.commit()
+    assert [x["done"] for x in onboarding_steps(s, a, [])["steps"]] == [True, False, False, False]
+    pa = Project(name="a", base_url="https://a.test", user_id=a.id)
+    pb = Project(name="b", base_url="https://b.test", user_id=b.id)
+    s.add_all([pa, pb]); s.commit()
+    s.add_all([CrawlRun(project_id=pb.id, status="done"), Connection(project_id=pb.id, type="gsc", status="active")])
+    s.commit()
+    # B's progress never leaks into A's checklist
+    assert [x["done"] for x in onboarding_steps(s, a, [pa])["steps"]] == [True, True, False, False]
+    s.add_all([CrawlRun(project_id=pa.id, status="done"), Connection(project_id=pa.id, type="gsc", status="active")])
+    s.commit()
+    assert onboarding_steps(s, a, [pa]) is None

@@ -13,6 +13,19 @@
     <button type="submit" class="primary">{{ t('confirm.resend') }}</button>
   </form>
 </div>{% endif %}
+{% if onboarding %}<div class="card onboard" id="onboarding">
+  <h3>{{ t('onb.title') }} <span class="muted">({{ onboarding.done }}/{{ onboarding.total }})</span></h3>
+  <div class="onb-bar" role="progressbar" aria-valuenow="{{ onboarding.pct }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ onboarding.pct }}%"></span></div>
+  <ol class="onb-steps">
+  {% for st in onboarding.steps %}
+    <li class="{{ 'done' if st.done else '' }}">
+      <i class="zi {{ 'zi-check' if st.done else 'zi-scan' }}"></i>
+      <span><b>{{ t('onb.' + st.key) }}</b> <span class="muted">{{ t('onb.' + st.key + '.why') }}</span></span>
+      {% if not st.done and st.href %}<a class="btn" href="{{ st.href }}">{{ t('onb.go') }}</a>{% endif %}
+    </li>
+  {% endfor %}
+  </ol>
+</div>{% endif %}
 {% if is_free %}<div class="card upgrade-card">
   <p><b>{{ t('upgrade.title') }}</b> {{ t('upgrade.body') }}</p>
   <p class="hint">{{ t('upgrade.soon') }}</p>
@@ -37,7 +50,7 @@
 {% endfor %}
 </ul>
 {% if can_add %}
-<h2>{{ t('projects.add') }}</h2>
+<h2 id="add-project">{{ t('projects.add') }}</h2>
 <form method="post" action="/projects" class="card">
   <div class="form-grid">
     <label>{{ t('projects.name') }} <input name="name" required maxlength="120" placeholder="{{ t('projects.name_ph') }}"></label>

@@ -115,3 +115,12 @@ a:hover{color:var(--acc-hi)}
 .rescan-bar{margin:-6px 0 20px}
 /* tablet: balanced two-column grid (no orphan card) */
 @media (min-width:721px) and (max-width:1100px){.svc-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* onboarding checklist */
+.onboard .onb-bar{height:8px;border-radius:99px;background:var(--glass);overflow:hidden;margin:8px 0 14px}
+.onboard .onb-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--acc-hi,#ffd98a),var(--acc-lo,#dd9718))}
+.onb-steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.onb-steps li{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.onb-steps li>span{flex:1;min-width:200px}
+.onb-steps li.done{opacity:.6}
+.onb-steps li.done .zi{color:#34d399}
