@@ -582,24 +582,51 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
     diff = {"new": [], "fixed": [], "new_neardup": 0, "fixed_neardup": 0}
     issues_total = 0
     issue_groups = []
-    if run:
+    if run and run.status == "done":
+        # OOM fix: never load full Page rows (shingles/extras) for issue
+        # display - every issue carries details.url, so Issue columns alone
+        # are enough. Counts come from a DB aggregate; display rows are
+        # capped per group. (37k near-dup rows on coupon sites OOM'd the
+        # 512MB instance when the full join was loaded.)
         from app.core.reports.report import SEVERITY_ORDER
-        rows = (db.query(Issue, Page).outerjoin(Page, Issue.page_id == Page.id)
-                .filter(Issue.crawl_run_id == run.id).all())
-        rows.sort(key=lambda r: (SEVERITY_ORDER.index(r[0].severity)
-                                 if r[0].severity in SEVERITY_ORDER else 99))
-        issues_total = len(rows)
+        from sqlalchemy import func
+        issues_total = (db.query(func.count(Issue.id))
+                        .filter(Issue.crawl_run_id == run.id).scalar()) or 0
+        counts = (db.query(Issue.check_id, Issue.severity,
+                           func.count(Issue.id))
+                  .filter(Issue.crawl_run_id == run.id)
+                  .group_by(Issue.check_id, Issue.severity).all())
+        counts.sort(key=lambda r: (SEVERITY_ORDER.index(r[1])
+                                   if r[1] in SEVERITY_ORDER else 99))
         cap = plan_limits(user)["report_issues"]
-        issues = rows[:cap] if cap else rows
-        if run.status == "done":
-            diff = diff_with_previous(db, run)
+        diff = diff_with_previous(db, run)
+        GROUP_SHOW = 50
         gmap = {}
-        for issue, page in rows:
-            g = gmap.setdefault(issue.check_id,
-                                {"check_id": issue.check_id,
-                                 "severity": issue.severity, "rows": []})
-            g["rows"].append((issue, page))
-        issue_groups = list(gmap.values())
+        for check_id, severity, cnt in counts:
+            gmap[check_id] = {"check_id": check_id, "severity": severity,
+                              "rows": [], "total": cnt}
+        shown = 0
+        per_group_counts = {cid: 0 for cid, _, _ in counts}
+        rows = (db.query(Issue.check_id, Issue.severity, Issue.details)
+                .filter(Issue.crawl_run_id == run.id).all())
+        sev_rank = {v: i for i, v in enumerate(SEVERITY_ORDER)}
+        rows.sort(key=lambda r: sev_rank.get(r[1], 99))
+        for check_id, severity, details in rows:
+            if cap and shown >= cap:
+                break
+            if per_group_counts[check_id] >= GROUP_SHOW:
+                continue
+            per_group_counts[check_id] += 1
+            shown += 1
+
+            class _Iss:  # template expects issue.details / issue.check_id
+                __slots__ = ("check_id", "severity", "details")
+
+            iss = _Iss()
+            iss.check_id, iss.severity, iss.details = check_id, severity, details
+            gmap[check_id]["rows"].append((iss, None))
+        issues = [iss for g in gmap.values() for iss in g["rows"]]
+        issue_groups = [g for g in gmap.values() if g["rows"] or g["total"]]
     crawl_progress = None
     if run and run.status == "running" and run.started_at:
         s = get_settings()
@@ -648,6 +675,28 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
                                                      .first()),
                                           page_title=project.name,
                                           plan_name=plan_name))
+
+
+@router.get("/projects/{pid}/status")
+def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Lightweight crawl-progress poll for the waiting game (replaces
+    refetching the whole project page every 5s, which OOM'd small
+    instances on big crawls)."""
+    from fastapi.responses import JSONResponse
+    if not auth.current_user(request):
+        return JSONResponse({"detail": "auth"}, status_code=401)
+    project = owned_project(db, pid, request)
+    if not project:
+        return JSONResponse({"detail": "not_found"}, status_code=404)
+    run = (db.query(CrawlRun.status, CrawlRun.pages_count)
+           .filter_by(project_id=pid).order_by(CrawlRun.id.desc()).first())
+    if not run:
+        return JSONResponse({"status": "none", "done": 0, "cap": 0, "pct": 0})
+    user = auth.current_user_obj(request, db)
+    cap = min(get_settings().max_crawl_pages, plan_limits(user)["crawl_cap"])
+    done = run.pages_count or 0
+    return JSONResponse({"status": run.status, "done": done, "cap": cap,
+                         "pct": min(99, round(done * 100 / cap)) if cap else 0})
 
 
 @router.post("/projects/{pid}/crawl")

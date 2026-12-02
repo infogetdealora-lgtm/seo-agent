@@ -118,15 +118,15 @@
   <summary>
     <span class="sev sev-{{ g.severity }}">{{ t('issues.severity.' + g.severity) }}</span>
     <span class="ig-title">{{ issue_titles.get(g.check_id, g.check_id) }}</span>
-    <span class="ig-count">{{ g.rows|length }}</span>
+    <span class="ig-count">{{ g.total }}</span>
   </summary>
   <div class="table-wrap">
   <table>
-    {% for issue, page in g.rows[:50] %}
+    {% for issue, page in g.rows %}
     <tr><td class="url-cell"><bdi>{{ (issue.details or {}).get('url') or (page.url if page) or '' }}</bdi></td></tr>
     {% endfor %}
   </table>
-  {% if g.rows|length > 50 %}<p class="muted" style="margin:6px 2px 0">{{ t('issues.group.more', n=g.rows|length - 50) }}</p>{% endif %}
+  {% if g.total > g.rows|length %}<p class="muted" style="margin:6px 2px 0">{{ t('issues.group.more', n=g.total - g.rows|length) }}</p>{% endif %}
   </div>
 </details>
 {% endfor %}

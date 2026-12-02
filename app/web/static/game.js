@@ -42,8 +42,8 @@
   /* ---------- crawl progress poller (replaces meta refresh) ---------- */
   var doneRe=false;
   setInterval(function(){
-    fetch(location.href,{credentials:'same-origin'}).then(function(r){return r.text()}).then(function(t2){
-      if(/— (مكتمل|فشل|completed|failed) —/.test(t2)){
+    fetch(location.pathname+'/status',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(st){
+      if(st.status==='done'||st.status==='failed'){
         if(doneRe)return;doneRe=true;
         var note=document.createElement('div');
         note.className='zr-done';
@@ -52,12 +52,11 @@
         setTimeout(function(){location.reload()},1600);
         return;
       }
-      var m=t2.match(/(\d+)%\s*<\/b>\s*·\s*(\d+)\/(\d+)/);
-      if(!m)return;
+      if(typeof st.pct!=='number')return;
       var bar=document.querySelector('.progress-wrap div[style*=linear-gradient]');
-      if(bar)bar.style.width=m[1]+'%';
+      if(bar)bar.style.width=st.pct+'%';
       var lbl=document.querySelector('.progress-wrap b');
-      if(lbl&&lbl.parentElement)lbl.parentElement.innerHTML='<b>'+m[1]+'%</b> · '+m[2]+'/'+m[3]+' ';
+      if(lbl&&lbl.parentElement)lbl.parentElement.innerHTML='<b>'+st.pct+'%</b> · '+st.done+'/'+st.cap+' ';
     }).catch(function(){});
   },5000);
 })();

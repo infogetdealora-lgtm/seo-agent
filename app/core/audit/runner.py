@@ -43,20 +43,19 @@ def diff_with_previous(db: Session, run: CrawlRun) -> dict:
         return empty
 
     def keys(run_id):
-        rows = (db.query(Issue, Page)
-                .outerjoin(Page, Issue.page_id == Page.id)
+        # Light columns only: full Issue+Page rows (shingles/extras) OOM'd the
+        # 512MB instance on coupon sites with ~37k near-dup issues. Every
+        # issue carries details.url, so the Page join is unnecessary.
+        rows = (db.query(Issue.check_id, Issue.details)
                 .filter(Issue.crawl_run_id == run_id).all())
-        out = set()
-        for issue, page in rows:
-            url = (issue.details or {}).get("url") or (page.url if page else "")
-            out.add((issue.check_id, url))
-        return out
+        return {(check_id, (details or {}).get("url") or "")
+                for check_id, details in rows}
 
     def page_urls(run_id, ok_only):
-        q = db.query(Page).filter(Page.crawl_run_id == run_id)
+        q = db.query(Page.url).filter(Page.crawl_run_id == run_id)
         if ok_only:
             q = q.filter(Page.status_code == 200)
-        return {p.url for p in q.all() if p.url}
+        return {u for (u,) in q.all() if u}
 
     cur, old = keys(run.id), keys(prev.id)
     ok_cur, ok_old = page_urls(run.id, True), page_urls(prev.id, True)
