@@ -57,3 +57,26 @@ def test_detect_woocommerce_needs_markup_not_plain_text():
     c = C()
     assert detect_platform("https://x.test", client=c, homepage_html="<p>We support WordPress and WooCommerce</p>") == "generic"
     assert detect_platform("https://x.test", client=c, homepage_html='<link href="/wp-content/plugins/woocommerce/a.css">') == "woocommerce"
+
+
+WOO_HTML = """<!doctype html><html><head>
+<link rel='stylesheet' id='woocommerce-general-css' href='https://shop.example/wp-content/plugins/woocommerce/assets/css/woocommerce.css?ver=8.9' />
+<script>var woocommerce_params={"ajax_url":"/wp-admin/admin-ajax.php"};</script></head>
+<body class="home page-template woocommerce woocommerce-page"><div class="wc-block-grid"></div></body></html>"""
+
+
+def test_detect_real_woocommerce_html_and_zuhoor_landing():
+    import httpx
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.core.crawler.detect import detect_platform
+
+    class C(httpx.Client):
+        def get(self, *a, **k):
+            return httpx.Response(404, request=httpx.Request("GET", a[0]))
+    c = C()
+    assert detect_platform("https://shop.example", client=c, homepage_html=WOO_HTML) == "woocommerce"
+    for path in ("/landing", "/en"):
+        html = TestClient(app).get(path).text
+        assert "WooCommerce" in html  # the word is on the page (supported-platforms list)
+        assert detect_platform("https://zuhoor.example", client=c, homepage_html=html) == "generic"
