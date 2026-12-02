@@ -603,7 +603,7 @@ p {
 
 .difficulty-info {
     flex: 1;
-    text-align: left;
+    text-align: center;
 }
 
 .difficulty-name {
@@ -1072,7 +1072,7 @@ p {
     padding: var(--space-16);
     background: linear-gradient(135deg, rgba(144, 238, 144, 0.1), rgba(176, 224, 230, 0.1));
     border-radius: var(--radius-lg);
-    text-align: left;
+    text-align: start;
 }
 
 .pause-controls-reminder h3 {
@@ -1184,7 +1184,7 @@ p {
 
 /* ---------- tutorial ---------- */
 .tutorial-content {
-    text-align: left;
+    text-align: start;
     max-width: 600px;
     margin: 0 auto;
     padding: var(--space-16) 0;
@@ -2077,4 +2077,16 @@ p {
     .screen.hidden {
         transform: none;
     }
+}
+
+/* ---------- RTL (Arabic) typography: letter-spacing breaks Arabic joining ---------- */
+[dir=rtl] body, [dir=rtl] button, [dir=rtl] .btn, [dir=rtl] h1, [dir=rtl] h2, [dir=rtl] h3,
+[dir=rtl] .difficulty-name, [dir=rtl] .game-title, [dir=rtl] .stat-label, [dir=rtl] span {
+    letter-spacing: 0 !important;
+}
+[dir=rtl] .menu-content, [dir=rtl] .tutorial-content, [dir=rtl] .difficulty-desc {
+    line-height: 1.8;
+}
+[dir=rtl] .btn, [dir=rtl] .difficulty-title, [dir=rtl] .game-title {
+    font-weight: 700;
 }
