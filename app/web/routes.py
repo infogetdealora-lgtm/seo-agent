@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse, Plai
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.db.models import Project, CrawlRun, Issue, Page, FreeScan
+from app.core.countries import COUNTRIES, COUNTRY_CODES, DEFAULT_COUNTRY
 from app.core.crawler.crawl import run_crawl
 from app.core.crawler.detect import detect_platform
 from app.core.audit.runner import run_audit, diff_with_previous
@@ -156,6 +157,7 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
             notice=request.query_params.get("notice"),
             can_add=can_add,
             needs_confirm=not user.email_confirmed,
+            countries=COUNTRIES, default_country=DEFAULT_COUNTRY,
             page_title=i18n.t("nav.projects", lang_of(request))))
 
 
@@ -518,7 +520,7 @@ def free_scan_page(request: Request, token: str, db: Session = Depends(get_db)):
 def create_project(request: Request, db: Session = Depends(get_db),
                    name: str = Form(...), base_url: str = Form(...),
                    platform: str = Form("auto"), language: str = Form("ar"),
-                   country: str = Form("EG")):
+                   country: str = Form(DEFAULT_COUNTRY)):
     user = auth.current_user_obj(request, db)
     if not user:
         return RedirectResponse("/login", status_code=303)
@@ -533,7 +535,9 @@ def create_project(request: Request, db: Session = Depends(get_db),
     if count >= plan_limits(user)["projects"]:
         return RedirectResponse("/?notice=project_limit", status_code=303)
     p = Project(name=name, base_url=base_url.rstrip("/"), platform=platform,
-                default_language=language, country=country, user_id=user.id)
+                default_language=language,
+                country=country if country in COUNTRY_CODES else DEFAULT_COUNTRY,
+                user_id=user.id)
     db.add(p)
     db.commit()
     return RedirectResponse(f"/projects/{p.id}", status_code=303)
@@ -586,6 +590,7 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
                                           issues=issues, diff=diff,
                                           issues_total=issues_total,
                                           issue_titles=issue_titles,
+                                          countries=COUNTRIES,
                                           plan_name=plan_name))
 
 
@@ -685,7 +690,7 @@ def edit_project(request: Request, pid: int, db: Session = Depends(get_db),
     project.name = name.strip() or project.name
     project.base_url = base_url.strip().rstrip("/") or project.base_url
     project.default_language = language
-    project.country = country.upper()[:2]
+    project.country = country if country in COUNTRY_CODES else project.country
     db.commit()
     return RedirectResponse(f"/projects/{pid}", status_code=303)
 

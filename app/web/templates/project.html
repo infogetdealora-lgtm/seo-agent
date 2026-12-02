@@ -122,7 +122,12 @@
           <option value="ar" {% if project.default_language == 'ar' %}selected{% endif %}>العربية</option>
           <option value="en" {% if project.default_language == 'en' %}selected{% endif %}>English</option>
         </select></label>
-      <label>{{ t('project.edit_country') }} <input name="country" value="{{ project.country }}" maxlength="2"></label>
+      <label>{{ t('project.edit_country') }}
+        <select name="country">
+          {% for code, name_ar, name_en in countries %}
+          <option value="{{ code }}"{% if code == project.country %} selected{% endif %}>{{ name_ar if lang == 'ar' else name_en }}</option>
+          {% endfor %}
+        </select></label>
     </div>
     <button type="submit" class="primary">{{ t('project.save') }}</button>
   </form>

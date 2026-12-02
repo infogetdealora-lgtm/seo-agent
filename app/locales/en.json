@@ -17,7 +17,7 @@
   "projects.platform": "Platform",
   "projects.platform.auto": "Auto-detect",
   "projects.language": "Content language",
-  "projects.country": "Country (2-letter code)",
+  "projects.country": "Country",
   "projects.create": "Create",
   "projects.empty": "No projects yet. Add your first project.",
   "project.crawl": "Start new crawl",

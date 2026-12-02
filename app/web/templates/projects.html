@@ -47,7 +47,12 @@
       </select></label>
     <label>{{ t('projects.language') }}
       <select name="language"><option value="ar">العربية</option><option value="en">English</option></select></label>
-    <label>{{ t('projects.country') }} <input name="country" value="SA" maxlength="2"></label>
+    <label>{{ t('projects.country') }}
+      <select name="country">
+        {% for code, name_ar, name_en in countries %}
+        <option value="{{ code }}"{% if code == default_country %} selected{% endif %}>{{ name_ar if lang == 'ar' else name_en }}</option>
+        {% endfor %}
+      </select></label>
   </div>
   <button type="submit" class="primary">{{ t('projects.create') }}</button>
 </form>
