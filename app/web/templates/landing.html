@@ -143,8 +143,8 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 <link rel="preload" href="/static/fonts/plex-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/plex-arabic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/fonts.css">
-<link rel="stylesheet" href="/static/z-icons.css">
 <link rel="stylesheet" href="/static/landing-sections.css">
+<link rel="stylesheet" href="/static/z-icons.css">
 </head>
 <body>
 <header>
@@ -202,27 +202,27 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
   <p class="sub"><span class="ar">كل ما تحتاجه لمعرفة ترتيب موقعك في نتائج البحث وما يجب فعله هذا الأسبوع.</span>
      <span class="en">Everything you need to know where your site stands in search, and what to do this week.</span></p>
   <div class="grid">
-    <div class="card"><div class="ic">🔗</div>
+    <div class="card"><div class="ic"><i class="zi zi-link"></i></div>
       <h3><span class="ar">ربط Google Search Console</span><span class="en">Google Search Console connect</span></h3>
       <p><span class="ar">ربط آمن بحساب جوجل، ويسحب التطبيق الظهور والنقرات والكلمات ومتوسط الترتيب، أرقام حقيقية من جوجل لا تخمين.</span>
          <span class="en">Secure Google sign-in, then the app pulls impressions, clicks, queries and average position — real numbers from Google, not guesses.</span></p></div>
-    <div class="card"><div class="ic">🧭</div>
+    <div class="card"><div class="ic"><i class="zi zi-scan"></i></div>
       <h3><span class="ar">فحص شامل للموقع</span><span class="en">Full site crawl</span></h3>
       <p><span class="ar">يفحص مئات الصفحات ويكتشف مشاكل العناوين والوصف والسرعة والروابط، مع متابعة تقدم الفحص لحظة بلحظة.</span>
          <span class="en">Crawls hundreds of pages and finds title, description, speed and link issues, with live progress while it works.</span></p></div>
-    <div class="card"><div class="ic">✅</div>
+    <div class="card"><div class="ic"><i class="zi zi-cal"></i></div>
       <h3><span class="ar">مهام أسبوعية ذكية</span><span class="en">Smart weekly tasks</span></h3>
       <p><span class="ar">مهام جاهزة مرتبة بالأولوية والتأثير المتوقع: كلمات قريبة من الصفحة الأولى، وصفحات تحتاج تحسينًا، ومشاكل يجب إصلاحها.</span>
          <span class="en">Ready tasks ranked by priority and expected impact: keywords near page one, pages to improve, and issues to fix.</span></p></div>
-    <div class="card"><div class="ic">📊</div>
+    <div class="card"><div class="ic"><i class="zi zi-gauge"></i></div>
       <h3><span class="ar">لوحة متابعة وصحة الموقع</span><span class="en">Dashboard and site health</span></h3>
       <p><span class="ar">نتيجة صحة من 100 محسوبة من بياناتك الفعلية، مع رسم بياني لتطور الظهور والضغطات فترة بفترة.</span>
          <span class="en">A health score out of 100 computed from your real data, with a chart of impressions and clicks over time.</span></p></div>
-    <div class="card"><div class="ic">📄</div>
+    <div class="card"><div class="ic"><i class="zi zi-pdf"></i></div>
       <h3><span class="ar">تقارير PDF</span><span class="en">PDF reports</span></h3>
       <p><span class="ar">تقرير منظم بكل ما فُحص والمشاكل والتوصيات، جاهز للتحميل أو المشاركة مع فريقك.</span>
          <span class="en">A structured report of everything crawled, issues and recommendations, ready to download or share.</span></p></div>
-    <div class="card"><div class="ic">🌍</div>
+    <div class="card"><div class="ic"><i class="zi zi-globe"></i></div>
       <h3><span class="ar">عربي وإنجليزي + منصات متعددة</span><span class="en">Arabic and English, multi-platform</span></h3>
       <p><span class="ar">واجهة كاملة بالعربي والإنجليزي، ودعم لـ WordPress وWooCommerce وSalla وZid وShopify مع اكتشاف تلقائي للمنصة.</span>
          <span class="en">A full Arabic and English interface, with WordPress, WooCommerce, Salla, Zid and Shopify support plus auto-detection.</span></p></div>
@@ -312,7 +312,7 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
           {% set fv = p['features'].get(fkey) %}
         <li>
           {% if kind == 'bool' %}
-            {% if fv %}✅{% else %}<span style="opacity:.45">✖️</span>{% endif %}
+            {% if fv %}<i class="zi zi-check"></i>{% else %}<span style="opacity:.45"><i class="zi zi-x"></i></span>{% endif %}
             <span {% if not fv %}style="opacity:.55"{% endif %}>{{ t('feat.' + fkey) }}</span>
           {% else %}
             {{ t('feat.' + fkey) }}: <bdi>{{ fv if fv is not none else '∞' }}</bdi>

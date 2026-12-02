@@ -43,7 +43,7 @@
     {% else %}<span class="btn" disabled>{{ t('svc.after_scan') }}</span>{% endif %}
   </div>
   <div class="card svc">
-    <h3><span class="ic-tile"><i class="zi zi-gem"></i></span> {{ t('svc.queries') }}</h3>
+    <h3><span class="ic-tile"><i class="zi zi-spark"></i></span> {{ t('svc.queries') }}</h3>
     <p class="muted">{{ t('svc.queries.desc') }}</p>
     <a class="btn" href="/projects/{{ project.id }}/dashboard#queries">{{ t('svc.queries.open') }}</a>
   </div>
@@ -52,7 +52,7 @@
     <p class="muted">{{ t('svc.pdf.desc') }}</p>
     {% if run and run.status == 'done' %}
       {% if limits.pdf %}<a class="btn" href="/projects/{{ project.id }}/report.pdf">{{ t('project.download_pdf') }}</a>
-      {% else %}<a class="btn" href="/projects/{{ project.id }}/report.pdf" title="{{ t('upgrade.pdf') }}">🔒 {{ t('project.download_pdf') }}</a>{% endif %}
+      {% else %}<a class="btn" href="/projects/{{ project.id }}/report.pdf" title="{{ t('upgrade.pdf') }}"><i class="zi zi-lock zi-feat"></i> {{ t('project.download_pdf') }}</a>{% endif %}
     {% else %}<span class="btn" disabled>{{ t('svc.after_scan') }}</span>{% endif %}
   </div>
 </div>
@@ -61,12 +61,12 @@
 <div class="card">
   <h3>{{ t('services.title') }}: {{ plan_name }}</h3>
   <ul class="feat-list">
-    <li>🗂️ {{ t('feat.projects') }}: <b>{{ limits.projects }}</b></li>
-    <li>🔎 {{ t('feat.crawl_cap') }}: <b>{{ limits.crawl_cap }}</b></li>
-    <li>🧾 {{ t('feat.report_issues') }}: <b>{{ limits.report_issues if limits.report_issues is not none else t('feat.unlimited') }}</b></li>
-    <li>💬 {{ t('feat.queries') }}: <b>{{ limits.queries if limits.queries is not none else t('feat.unlimited') }}</b></li>
-    <li>🗓️ {{ t('feat.tasks') }}: <b>{{ t('feat.included') if limits.tasks else t('feat.not_included') }}</b></li>
-    <li>📄 {{ t('feat.pdf') }}: <b>{{ t('feat.included') if limits.pdf else t('feat.not_included') }}</b></li>
+    <li><i class="zi zi-folder zi-feat"></i> {{ t('feat.projects') }}: <b>{{ limits.projects }}</b></li>
+    <li><i class="zi zi-scan zi-feat"></i> {{ t('feat.crawl_cap') }}: <b>{{ limits.crawl_cap }}</b></li>
+    <li><i class="zi zi-report zi-feat"></i> {{ t('feat.report_issues') }}: <b>{{ limits.report_issues if limits.report_issues is not none else t('feat.unlimited') }}</b></li>
+    <li><i class="zi zi-chat zi-feat"></i> {{ t('feat.queries') }}: <b>{{ limits.queries if limits.queries is not none else t('feat.unlimited') }}</b></li>
+    <li><i class="zi zi-cal zi-feat"></i> {{ t('feat.tasks') }}: <b>{{ t('feat.included') if limits.tasks else t('feat.not_included') }}</b></li>
+    <li><i class="zi zi-pdf zi-feat"></i> {{ t('feat.pdf') }}: <b>{{ t('feat.included') if limits.pdf else t('feat.not_included') }}</b></li>
   </ul>
 </div>
 
