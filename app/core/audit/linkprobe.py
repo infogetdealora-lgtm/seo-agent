@@ -37,7 +37,7 @@ def _retry_after_seconds(resp) -> float | None:
 
 def probe_targets(urls, interval: float = 6.0, max_targets: int = 300,
                   want_canonical: bool = False, rotate_key=None,
-                  heartbeat=None, max_seconds: float = 1800.0) -> dict:
+                  heartbeat=None, max_seconds: float = 1800.0, progress=None) -> dict:
     """Probe each URL gently. Order is deterministic but ROTATES with
     rotate_key (the crawl run id — Kareem note 3): a capped run probes a
     different sample each week instead of the same fixed prefix, so every
@@ -69,6 +69,8 @@ def probe_targets(urls, interval: float = 6.0, max_targets: int = 300,
         last[0] = time.monotonic()
 
     t_start = time.monotonic()
+    if progress is not None:
+        progress(0, len(targets))
     with httpx.Client(timeout=15, headers={"User-Agent": USER_AGENT}) as client:
         for idx, url in enumerate(targets):
             # Total budget (Kareem): a probe pass must end; anything left is
@@ -128,6 +130,8 @@ def probe_targets(urls, interval: float = 6.0, max_targets: int = 300,
             results[url] = entry
             if heartbeat is not None:
                 heartbeat()
+            if progress is not None:
+                progress(idx + 1, len(targets))
     if skipped:
         results["__skipped__"] = skipped
     return results

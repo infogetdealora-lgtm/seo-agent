@@ -756,8 +756,15 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
         rate = done / elapsed if done else 0
         eta_s = int((cap - done) / rate) if rate > 0 and done < cap else None
         lang = lang_of(request)
-        eta_text = (i18n.t("progress.eta", lang, m=eta_s // 60 + 1)
-                    if eta_s is not None else i18n.t("progress.eta_soon", lang))
+        from app.core import progress as _pg
+        _ph = _pg.get(run.id)
+        if _ph:
+            eta_text = i18n.t("progress.links", lang, d=_ph["done"], t=_ph["total"])
+        elif done >= cap:
+            eta_text = i18n.t("progress.analyzing", lang)
+        else:
+            eta_text = (i18n.t("progress.eta", lang, m=eta_s // 60 + 1)
+                        if eta_s is not None else i18n.t("progress.eta_soon", lang))
         elapsed_text = i18n.t("progress.elapsed", lang, m=elapsed // 60,
                               s=f"{elapsed % 60:02d}")
         crawl_progress = {"done": done, "cap": cap,
@@ -808,15 +815,25 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return JSONResponse({"detail": "not_found"}, status_code=404)
-    run = (db.query(CrawlRun.status, CrawlRun.pages_count)
+    run = (db.query(CrawlRun.id, CrawlRun.status, CrawlRun.pages_count)
            .filter_by(project_id=pid).order_by(CrawlRun.id.desc()).first())
     if not run:
         return JSONResponse({"status": "none", "done": 0, "cap": 0, "pct": 0})
     user = auth.current_user_obj(request, db)
     cap = min(get_settings().max_crawl_pages, plan_limits(user)["crawl_cap"])
     done = run.pages_count or 0
-    return JSONResponse({"status": run.status, "done": done, "cap": cap,
-                         "pct": min(99, round(done * 100 / cap)) if cap else 0})
+    out = {"status": run.status, "done": done, "cap": cap,
+           "pct": min(99, round(done * 100 / cap)) if cap else 0}
+    if run.status == "running":
+        from app.core import progress as _pg
+        ph = _pg.get(run.id)
+        lg = lang_of(request)
+        if ph:
+            out.update({"phase": "links", "links_done": ph["done"], "links_total": ph["total"],
+                        "phase_text": i18n.t("progress.links", lg, d=ph["done"], t=ph["total"])})
+        elif done >= cap:
+            out.update({"phase": "audit", "phase_text": i18n.t("progress.analyzing", lg)})
+    return JSONResponse(out)
 
 
 @router.post("/projects/{pid}/crawl")
@@ -857,7 +874,7 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
                 run.last_activity_at = dt.datetime.utcnow()  # heartbeat: audit phase
                 session.commit()
                 try:
-                    run_audit(session, run, proj.base_url)
+                    run_audit(session, run, proj.base_url, mode="manual")
                     # flip only after issues are committed — and only over
                     # 'running' (Kareem note 4): a watchdog verdict must stick
                     (session.query(CrawlRun)

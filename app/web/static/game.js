@@ -57,6 +57,7 @@
       if(bar)bar.style.width=st.pct+'%';
       var lbl=document.querySelector('.progress-wrap b');
       if(lbl&&lbl.parentElement)lbl.parentElement.innerHTML='<b>'+st.pct+'%</b> · '+st.done+'/'+st.cap+' ';
+      if(st.phase_text){var mu=document.querySelector('.progress-wrap .muted');if(mu)mu.textContent=st.phase_text;}
     }).catch(function(){});
   },5000);
 })();

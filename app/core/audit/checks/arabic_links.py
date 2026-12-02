@@ -112,6 +112,7 @@ def run(ctx):
     probe = (linkprobe.probe_targets({probe_rep[k] for k in probe_needed}, interval=interval,
                                      max_targets=max_t, want_canonical=True,
                                      rotate_key=run_id, heartbeat=_hb,
+                                     progress=((lambda d, t: __import__('app.core.progress', fromlist=['x']).set_links(run_id, d, t)) if run_id else None),
                                      max_seconds=max_secs)
              if probe_needed else {})
     skipped = probe.pop("__skipped__", 0)

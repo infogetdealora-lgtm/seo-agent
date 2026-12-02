@@ -447,5 +447,7 @@
   "signup.error.locked": "محاولات كتيرة. استنى 15 دقيقة وجرّب تاني.",
   "conn.gsc.readonly": "هنطلب صلاحية قراءة فقط. ظهور لا يغيّر أي شيء في حسابك على Search Console.",
   "report.back": "رجوع للمشروع",
-  "report.pdf": "تحميل PDF"
+  "report.pdf": "تحميل PDF",
+  "progress.links": "جاري فحص الروابط {d}/{t}",
+  "progress.analyzing": "تم زحف الصفحات. جاري التحليل وفحص الروابط…"
 }

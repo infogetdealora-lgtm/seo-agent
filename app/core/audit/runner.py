@@ -6,10 +6,17 @@ from . import checks  # noqa: F401  (registers everything)
 from app.config import get_settings
 
 
-def run_audit(db: Session, run: CrawlRun, base_url: str) -> int:
+def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -> int:
+    """mode='manual' (user pressed "scan"): short link-probe budget so the
+    result lands in minutes; the polite full pass stays in the weekly run."""
     all_pages = db.query(Page).filter_by(crawl_run_id=run.id).all()
+    settings = get_settings()
+    if mode == "manual":
+        settings = settings.model_copy(update={
+            "link_probe_max": min(settings.link_probe_max, settings.link_probe_max_manual),
+            "link_probe_max_seconds": settings.link_probe_max_seconds_manual})
     ctx = Ctx(pages=[p for p in all_pages if p.status_code == 200],
-              all_pages=all_pages, base_url=base_url, settings=get_settings())
+              all_pages=all_pages, base_url=base_url, settings=settings)
     count = 0
     for check in REGISTRY.values():
         for issue in check.issues(ctx):
