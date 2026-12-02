@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if lang == 'ar' %}نتيجة الفحص المجاني — ظهور{% else %}Free scan result — Zuhoor{% endif %}</title>
+<meta name="robots" content="noindex">
+{% if scan.status == 'running' %}<meta http-equiv="refresh" content="4">{% endif %}
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔍</text></svg>">
+<style>
+:root{
+  --p2:#7c3aed; --p3:#a855f7; --p4:#c084fc; --p5:#e9d5ff;
+  --bg:#150826; --bg2:#1e0b36;
+  --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.10);
+  --stroke:rgba(255,255,255,.16); --txt:#f3eefe; --mut:#c9b8e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+  background:radial-gradient(1100px 600px at 85% -10%,rgba(168,85,247,.35),transparent 60%),
+             linear-gradient(180deg,var(--bg),var(--bg2));
+  color:var(--txt);min-height:100vh;line-height:1.7}
+.en{display:none}
+html[lang="en"] .en{display:inline}
+html[lang="en"] .ar{display:none}
+.wrap{max-width:900px;margin:0 auto;padding:24px 20px 60px}
+a{color:var(--p4)}
+header.hd{display:flex;justify-content:space-between;align-items:center;padding:14px 0 26px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;color:var(--txt);text-decoration:none}
+.logo .dot{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--p2),var(--p3));
+  display:flex;align-items:center;justify-content:center}
+.btn{display:inline-block;border:1px solid var(--stroke);background:var(--glass);color:var(--txt);
+  padding:9px 18px;border-radius:12px;text-decoration:none;font-size:.92rem;cursor:pointer;font-family:inherit}
+.btn.primary{background:linear-gradient(135deg,var(--p2),var(--p3));border:none;font-weight:700;
+  box-shadow:0 6px 24px rgba(139,92,246,.45)}
+.card{background:var(--glass);border:1px solid var(--stroke);border-radius:18px;padding:22px 24px;
+  margin-bottom:16px;backdrop-filter:blur(10px)}
+.score-row{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.score-num{font-size:2.6rem;font-weight:800;color:var(--p4)}
+.score-num small{font-size:1rem;color:var(--mut)}
+.mut{color:var(--mut);font-size:.9rem}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.75rem;margin-inline-start:8px}
+.sev-critical{background:rgba(239,68,68,.25);color:#fecaca}
+.sev-high{background:rgba(249,115,22,.25);color:#fed7aa}
+.sev-medium{background:rgba(234,179,8,.22);color:#fef08a}
+.sev-low{background:rgba(59,130,246,.22);color:#bfdbfe}
+.sev-info{background:var(--glass2);color:var(--mut)}
+h1{font-size:1.5rem;margin-bottom:6px}
+h2{font-size:1.15rem;margin-bottom:6px}
+ul.urls{margin:.5rem 0;padding-inline-start:1.1rem;font-size:.88rem}
+ul.urls li{word-break:break-all;color:var(--mut)}
+.fix{background:rgba(52,211,153,.12);border-inline-start:4px solid #34d399;padding:.5rem 1rem;border-radius:8px;margin-top:.5rem;font-size:.92rem}
+.pfix{background:rgba(168,85,247,.10);border-inline-start-color:#a855f7}
+.cta-box{text-align:center;padding:34px 20px;background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(168,85,247,.12));
+  border:1px solid rgba(192,132,252,.45);border-radius:20px;margin-top:26px}
+.spin{display:inline-block;width:38px;height:38px;border:4px solid var(--glass2);border-top-color:var(--p3);
+  border-radius:50%;animation:sp 1s linear infinite;margin:20px 0}
+@keyframes sp{to{transform:rotate(360deg)}}
+table.pgs{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:.4rem}
+table.pgs td,table.pgs th{padding:6px 8px;border-bottom:1px solid var(--stroke);text-align:start}
+table.pgs td{word-break:break-all;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hd">
+  <a class="logo" href="/"><span class="dot">🔍</span> <span class="ar">ظهور</span><span class="en">Zuhoor</span></a>
+  <a class="btn primary" href="/signup"><span class="ar">أنشئ حسابًا مجانيًا</span><span class="en">Create a free account</span></a>
+</header>
+
+<h1><span class="ar">نتيجة الفحص المجاني</span><span class="en">Your free scan result</span></h1>
+<p class="mut"><bdi>{{ scan.url }}</bdi>{% if platform_label %} · {{ platform_label }}{% endif %}</p>
+
+{% if scan.status == 'running' %}
+<div class="card" style="text-align:center">
+  <div class="spin"></div>
+  <p><span class="ar">جارٍ فحص الصفحة الرئيسية وأهم الصفحات الداخلية… تُحدَّث الصفحة تلقائيًا.</span>
+     <span class="en">Scanning the homepage and key internal pages… this page refreshes automatically.</span></p>
+</div>
+{% elif scan.status == 'failed' %}
+<div class="card">
+  <h2><span class="ar">تعذر الوصول للموقع</span><span class="en">We couldn't reach the site</span></h2>
+  <p class="mut"><span class="ar">تأكد من الرابط وأن الموقع يعمل، ثم حاول مرة أخرى.</span>
+     <span class="en">Check the URL and that the site is up, then try again.</span></p>
+  <p style="margin-top:.8rem"><a class="btn" href="/#scan"><span class="ar">حاول مرة أخرى</span><span class="en">Try again</span></a></p>
+</div>
+{% else %}
+<div class="card">
+  <div class="score-row">
+    <div class="score-num">{{ scan.score }}<small>/100</small></div>
+    <div>
+      <b><span class="ar">الصحة التقنية للموقع</span><span class="en">Site technical health</span></b>
+      <div class="mut"><span class="ar">درجة من 100 محسوبة من المشاكل التقنية المكتشفة في {{ scan.pages_count }} صفحات مفحوصة.</span>
+         <span class="en">A score out of 100 computed from technical issues found across {{ scan.pages_count }} scanned pages.</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="ar">الصفحات المفحوصة</span><span class="en">Pages scanned</span></h2>
+  <table class="pgs">
+    <tr><th><span class="ar">الصفحة</span><span class="en">Page</span></th><th><span class="ar">الحالة</span><span class="en">Status</span></th><th><span class="ar">الكلمات</span><span class="en">Words</span></th><th><span class="ar">التحميل</span><span class="en">Load</span></th></tr>
+    {% for p in scan.pages %}
+    <tr><td><bdi>{{ p.url }}</bdi></td><td>{{ p.status_code }}</td><td>{{ p.word_count }}</td><td>{{ p.load_ms }}ms</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% if not sections %}
+<div class="card">
+  <h2><span class="ar">لم نكتشف مشاكل تقنية في الصفحات المفحوصة 🎉</span><span class="en">No technical issues found in the scanned pages 🎉</span></h2>
+</div>
+{% endif %}
+
+{% for s in sections %}
+<div class="card">
+  <h2>{{ s.title }}<span class="tag sev-{{ s.severity }}">{{ {'critical':'حرجة','high':'عالية','medium':'متوسطة','low':'منخفضة','info':'معلومة'}[s.severity] if lang == 'ar' else s.severity }}</span>
+      <span class="mut">({{ s.rows|length }})</span></h2>
+  <p class="mut">{{ s.explain }}</p>
+  <div class="fix"><b><span class="ar">طريقة الإصلاح</span><span class="en">How to fix</span>:</b> {{ s.fix }}</div>
+  {% if s.platform_fix %}
+  <div class="fix pfix"><b>🛠️ <span class="ar">خطوات الإصلاح على {{ platform_label }}</span><span class="en">Fix steps on {{ platform_label }}</span>:</b> {{ s.platform_fix }}</div>
+  {% endif %}
+  <ul class="urls">
+    {% for r in s.rows[:5] %}<li><bdi>{{ r.details.get('url', '') }}</bdi></li>{% endfor %}
+    {% if s.rows|length > 5 %}<li>+{{ s.rows|length - 5 }}</li>{% endif %}
+  </ul>
+</div>
+{% endfor %}
+
+<div class="cta-box">
+  <h2><span class="ar">هذا فحص تجريبي لـ {{ scan.pages_count }} صفحات فقط</span><span class="en">This is a sample scan of {{ scan.pages_count }} pages only</span></h2>
+  <p class="mut" style="max-width:560px;margin:.4rem auto 1.2rem">
+    <span class="ar">أنشئ حسابًا مجانيًا لتحصل على فحص شامل حتى 25 صفحة، وربط Google Search Console، وخطة عمل أسبوعية مرتبة بالأثر — والخطط المدفوعة تفتح التقرير الكامل وخطوات الإصلاح لكل منصة وتصدير PDF.</span>
+    <span class="en">Create a free account for a full 25-page crawl, Google Search Console connect, and a weekly impact-ranked action plan — paid plans unlock the full report, per-platform fix steps and PDF export.</span></p>
+  <a class="btn primary" href="/signup" style="padding:13px 30px;font-size:1.02rem"><span class="ar">أنشئ حسابًا مجانيًا الآن</span><span class="en">Create your free account</span></a>
+</div>
+{% endif %}
+
+<p class="mut" style="text-align:center;margin-top:26px">
+  <span class="ar">الفحص المجاني محدود بـ {{ scan.pages_count or 5 }} صفحات وبمعدل 3 فحوص يوميًا.</span>
+  <span class="en">The free scan is limited to {{ scan.pages_count or 5 }} pages and 3 scans per day.</span></p>
+</div>
+</body>
+</html>

@@ -6,7 +6,7 @@ from fastapi import APIRouter, Request, Depends, Form, Response
 from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse, PlainTextResponse
 from sqlalchemy.orm import Session
 from app.db.session import get_db
-from app.db.models import Project, CrawlRun, Issue, Page
+from app.db.models import Project, CrawlRun, Issue, Page, FreeScan
 from app.core.crawler.crawl import run_crawl
 from app.core.crawler.detect import detect_platform
 from app.core.audit.runner import run_audit, diff_with_previous
@@ -144,7 +144,8 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
         return templates.TemplateResponse(
             request, "landing.html",
             ctx(request, plans=plan_store.all_plans(active_only=True),
-                feature_defs=plan_store.FEATURE_DEFS))
+                feature_defs=plan_store.FEATURE_DEFS,
+                scan_notice=request.query_params.get("scan_notice")))
     projects = (db.query(Project).filter_by(user_id=user.id)
                 .order_by(Project.id.desc()).all())
     can_add = (user.email_confirmed
@@ -455,6 +456,64 @@ def do_reset(request: Request, token: str, password: str = Form(...),
     return RedirectResponse("/login?reset=1", status_code=303)
 
 
+@router.post("/scan")
+def free_scan_start(request: Request, url: str = Form(...),
+                    db: Session = Depends(get_db)):
+    from app.core import freescan
+    target = freescan.normalize_target(url)
+    if not target:
+        return RedirectResponse("/?scan_notice=invalid#scan", status_code=303)
+    ip = freescan.client_ip(request)
+    if freescan.ip_hit_limit(db, ip):
+        return RedirectResponse("/?scan_notice=limit#scan", status_code=303)
+    scan = freescan.start_scan(db, target, ip)
+
+    def job(scan_id=scan.id):
+        from app.db.session import SessionLocal
+        session = SessionLocal()
+        try:
+            freescan.run_scan(session, scan_id)
+        finally:
+            session.close()
+
+    threading.Thread(target=job, daemon=True).start()
+    return RedirectResponse(f"/scan/{scan.token}", status_code=303)
+
+
+@router.get("/scan/{token}", response_class=HTMLResponse)
+def free_scan_page(request: Request, token: str, db: Session = Depends(get_db)):
+    from app.main import templates
+    from app.core.audit.base import REGISTRY
+    from app.core.audit import checks  # noqa: F401
+    from app.core.audit.platform_fixes import platform_fix, platform_label
+    scan = db.query(FreeScan).filter_by(token=token).first()
+    if not scan:
+        return RedirectResponse("/#scan", status_code=303)
+    lang = lang_of(request)
+    sections = []
+    if scan.status == "done":
+        grouped: dict[str, list] = {}
+        for issue in (scan.issues or []):
+            grouped.setdefault(issue["check_id"], []).append(issue)
+        order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
+        for check_id, rows in sorted(grouped.items(),
+                                     key=lambda kv: order.get(REGISTRY[kv[0]].severity, 9)
+                                     if kv[0] in REGISTRY else 9):
+            check = REGISTRY.get(check_id)
+            if check:
+                sections.append({
+                    "title": check.title_ar if lang == "ar" else check.title_en,
+                    "explain": check.explain_ar if lang == "ar" else check.explain_en,
+                    "fix": check.fix_ar if lang == "ar" else check.fix_en,
+                    "platform_fix": platform_fix(check_id, scan.platform or "", lang),
+                    "severity": check.severity, "rows": rows})
+    return templates.TemplateResponse(
+        request, "free_scan.html",
+        ctx(request, scan=scan, sections=sections,
+            platform_label=platform_label(scan.platform or "", lang),
+            page_title="فحص مجاني" if lang == "ar" else "Free scan"))
+
+
 @router.post("/projects")
 def create_project(request: Request, db: Session = Depends(get_db),
                    name: str = Form(...), base_url: str = Form(...),
@@ -578,20 +637,12 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
     lang = lang_of(request)
     user = auth.current_user_obj(request, db)
     limits = plan_limits(user)
-    total = len(issues)
-    shown = issues[:limits["report_issues"]] if limits["report_issues"] else issues
-    html = build_report(project, run, shown, diff, lang=lang,
-                        max_pages=limits["crawl_cap"])
-    if total > len(shown):
-        banner = ('<div style="max-width:900px;margin:1rem auto;padding:1rem 1.2rem;'
-                  'border:1px solid rgba(192,132,252,.45);border-radius:14px;'
-                  'background:linear-gradient(135deg,rgba(124,58,237,.22),rgba(168,85,247,.12));'
-                  'color:#f3eefe;font-family:inherit">'
-                  f"<b>{i18n.t('report.limited.title', lang)}</b> "
-                  + i18n.t("report.limited.body", lang,
-                           shown=len(shown), total=total)
-                  + "</div>")
-        html = html.replace("</body>", banner + "</body>")
+    # Free plan: every issue stays visible, but the fix steps are locked
+    # behind the upgrade note (Ahmed's free-plan rule).
+    locked = is_free_user(user)
+    html = build_report(project, run, issues, diff, lang=lang,
+                        max_pages=limits["crawl_cap"], locked=locked,
+                        platform=project.platform or "")
     return HTMLResponse(html)
 
 
@@ -613,7 +664,8 @@ def report_pdf(request: Request, pid: int, db: Session = Depends(get_db)):
               .filter(Issue.crawl_run_id == run.id).all())
     html = build_report(project, run, issues, diff_with_previous(db, run),
                         lang=lang_of(request),
-                        max_pages=plan_limits(user)["crawl_cap"])
+                        max_pages=plan_limits(user)["crawl_cap"],
+                        platform=project.platform or "")
     out = f"/tmp/seo-agent-report-{pid}-{run.id}.pdf"
     if html_to_pdf(html, out):
         return FileResponse(out, media_type="application/pdf",

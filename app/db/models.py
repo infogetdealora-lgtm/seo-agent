@@ -119,6 +119,25 @@ class Page(Base):
     js_rendered = Column(Boolean, default=False)
 
 
+class FreeScan(Base):
+    """Public no-signup scan from the landing page. Self-contained: pages
+    and issues are stored as JSON, rate-limited per IP."""
+    __tablename__ = "free_scans"
+    id = Column(Integer, primary_key=True)
+    token = Column(String(40), unique=True, nullable=False)
+    url = Column(String(500), nullable=False)
+    ip = Column(String(64), default="")
+    status = Column(String(20), default="running")  # running|done|failed
+    platform = Column(String(50), default="")
+    score = Column(Integer)
+    pages_count = Column(Integer, default=0)
+    issues = Column(JSON)
+    pages = Column(JSON)
+    error = Column(Text)
+    created_at = Column(DateTime, default=utcnow)
+    finished_at = Column(DateTime)
+
+
 class Issue(Base):
     __tablename__ = "issues"
     id = Column(Integer, primary_key=True)

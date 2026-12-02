@@ -5,6 +5,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from app.core.audit.base import REGISTRY
 from app.core.audit import checks  # noqa: F401
+from app.core.audit.platform_fixes import platform_fix, platform_label
 from app.config import get_settings
 
 SEVERITY_ORDER = ["critical", "high", "medium", "low", "info"]
@@ -30,7 +31,10 @@ def health_score(issues_by_sev: dict[str, int]) -> int:
 
 
 def build_report(project, run, issues, diff, lang: str = "ar",
-                 max_pages: int | None = None) -> str:
+                 max_pages: int | None = None, locked: bool = False,
+                 platform: str = "") -> str:
+    """locked=True (free plan): every issue is listed but the fix steps are
+    replaced by an upgrade note. platform feeds per-platform fix steps."""
     by_sev = {s: 0 for s in SEVERITY_ORDER}
     grouped: dict[str, list] = {}
     for issue, page in issues:
@@ -49,13 +53,17 @@ def build_report(project, run, issues, diff, lang: str = "ar",
         else:
             title, explain, fix = check_id, "", ""
             severity = rows[0][0].severity
+        pfix = platform_fix(check_id, platform, lang) if platform else ""
         sections.append({"check_id": check_id, "title": title, "explain": explain,
-                         "fix": fix, "severity": severity, "rows": rows})
+                         "fix": fix, "platform_fix": pfix,
+                         "severity": severity, "rows": rows})
     run_started = getattr(run, "started_at", None)
     pages_count = getattr(run, "pages_count", 0) or 0
     sev_labels = SEVERITY_AR if lang == "ar" else SEVERITY_EN
     tpl = _env.get_template("report.html")
     return tpl.render(
+        locked=locked,
+        platform_label=(platform_label(platform, lang) if platform else ""),
         lang=lang, rtl=(lang == "ar"), project=project, run=run,
         score=health_score(by_sev), by_sev=by_sev, sections=sections,
         sev_labels=sev_labels, diff=diff,

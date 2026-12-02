@@ -142,6 +142,25 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
   </div>
 </section>
 
+<section id="scan" class="wrap" style="padding-top:0">
+  <div class="card" style="max-width:760px;margin:0 auto;text-align:center;padding:34px 26px">
+    <h2 style="margin-bottom:6px"><span class="ar">افحص موقعك الآن مجانًا</span><span class="en">Scan your site now, free</span></h2>
+    <p class="sub" style="margin-bottom:18px"><span class="ar">بدون تسجيل: درجة الصحة التقنية وأهم المشاكل في الصفحة الرئيسية وأهم الصفحات الداخلية، خلال لحظات.</span>
+       <span class="en">No sign-up: your technical health score and top issues on your homepage and key internal pages, in moments.</span></p>
+    <form method="post" action="/scan" style="display:flex;gap:10px;max-width:560px;margin:0 auto;flex-wrap:wrap;justify-content:center">
+      <input type="text" name="url" required dir="ltr" placeholder="https://example.com"
+        style="flex:1;min-width:240px;padding:13px 16px;border-radius:12px;border:1px solid var(--stroke);background:rgba(21,8,38,.55);color:var(--txt);font-size:1rem;font-family:inherit">
+      <button class="btn primary" type="submit" style="padding:13px 26px"><span class="ar">افحص مجانًا</span><span class="en">Scan free</span></button>
+    </form>
+    {% if scan_notice == 'limit' %}
+    <p style="margin-top:12px;color:#fef08a"><span class="ar">وصلت للحد اليومي للفحص المجاني (3 فحوص). أنشئ حسابًا مجانيًا لفحص كامل بلا حدود يومية.</span><span class="en">You hit the daily free-scan limit (3 scans). Create a free account for a full scan without daily limits.</span></p>
+    {% elif scan_notice == 'invalid' %}
+    <p style="margin-top:12px;color:#fecaca"><span class="ar">الرابط غير صالح أو لا يمكن الوصول إليه. تأكد من كتابة رابط موقعك العام.</span><span class="en">That URL is invalid or unreachable. Please enter your site's public URL.</span></p>
+    {% endif %}
+    <p class="sub" style="margin:12px 0 0;font-size:.82rem"><span class="ar">يفحص حتى 5 صفحات · 3 فحوص يوميًا · لا نطلب أي تسجيل</span><span class="en">Scans up to 5 pages · 3 scans a day · no sign-up asked</span></p>
+  </div>
+</section>
+
 <section id="services" class="wrap">
   <h2><span class="ar">الخدمات التي يقدمها التطبيق</span><span class="en">What the app does for you</span></h2>
   <p class="sub"><span class="ar">كل ما تحتاجه لمعرفة ترتيب موقعك في نتائج البحث وما يجب فعله هذا الأسبوع.</span>
@@ -205,7 +224,14 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
          <span class="en">After any completed crawl, open the "Report" or download a PDF version ready to show your team or client.</span></p></div></div>
   </div>
 
-  <p class="mock-label"><span class="ar">مثال توضيحي من داخل التطبيق</span><span class="en">Illustrative example from inside the app</span></p>
+  <p class="mock-label" style="margin-top:44px"><span class="ar">لقطة حقيقية من داخل التطبيق</span><span class="en">A real screenshot from inside the app</span></p>
+  <div class="mock" style="padding:10px">
+    <div class="bar" style="margin:4px 0 10px"><i></i><i></i><i></i></div>
+    <img src="/static/img/app-real-shot.png" alt="{% if lang == 'ar' %}لقطة حقيقية من لوحة مشروع في ظهور{% else %}Real screenshot of a Zuhoor project page{% endif %}" loading="lazy"
+      style="width:100%;border-radius:14px;display:block;border:1px solid var(--stroke)">
+  </div>
+
+  <p class="mock-label" style="margin-top:34px"><span class="ar">مثال توضيحي لمهام الأسبوع</span><span class="en">Illustrative example of weekly tasks</span></p>
   <div class="mock">
     <div class="bar"><i></i><i></i><i></i></div>
     <div class="task"><div><b><span class="ar">حسّن عنوان صفحة «كود خصم أجمل»</span><span class="en">Improve the "promo code" page title</span></b>
