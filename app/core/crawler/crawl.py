@@ -11,6 +11,18 @@ from .fetch import fetch, looks_empty, render_with_playwright, USER_AGENT
 from .extract import extract_page, same_host, normalize_url
 
 
+def _clip(s, n=1000):
+    """Fit a URL into its VARCHAR(n) column: real-world redirect targets
+    (OAuth flows like /auth/google landing on accounts.google.com with
+    1500+ chars of state) overflow Page.url/final_url/canonical (1000) and
+    their INSERT aborts the whole batch — poisoning the session and losing
+    every page in it. A clipped URL keeps the row; the tail was mostly
+    one-time tokens anyway."""
+    if s and len(s) > n:
+        return s[:n]
+    return s
+
+
 def _record_fetch_issue(db, run_id, url, result):
     status = result["status"]
     if result["error"]:
@@ -74,18 +86,39 @@ def _finalize_run(db: Session, run: CrawlRun, status: str,
     over 'failed'. The outcome arrives as a plain value (never a pending
     attribute on run, which autoflush would push before the conditional
     UPDATE and defeat it). Returns True when this thread's verdict landed;
-    on False the run object is refreshed with the real verdict."""
+    on False the run object is refreshed with the real verdict.
+
+    Entry rollback is deliberate: on a failed crawl the session may hold an
+    aborted flush (PendingRollbackError), and without clearing it even the
+    verdict UPDATE dies — the thread then escapes with the run pinned
+    'running' until the watchdog. A poisoned-session retry uses a fresh
+    session so the verdict lands even when the crawl session is unfit."""
+    db.rollback()  # discard any uncommitted partial batch; committed rows stay
     target = {"finished_at": dt.datetime.utcnow(),
               "last_activity_at": dt.datetime.utcnow(),
               "pages_count": db.query(Page).filter_by(crawl_run_id=run.id).count(),
               "status": status}
     if error is not None:
         target["error"] = error
-    with db.no_autoflush:
-        n = (db.query(CrawlRun)
-             .filter(CrawlRun.id == run.id, CrawlRun.status == "running")
-             .update(target, synchronize_session=False))
-    db.commit()
+
+    def _flip(session) -> int:
+        with session.no_autoflush:
+            n = (session.query(CrawlRun)
+                 .filter(CrawlRun.id == run.id, CrawlRun.status == "running")
+                 .update(target, synchronize_session=False))
+        session.commit()
+        return n
+
+    try:
+        n = _flip(db)
+    except Exception:
+        db.rollback()
+        from app.db.session import SessionLocal
+        fresh = SessionLocal()
+        try:
+            n = _flip(fresh)
+        finally:
+            fresh.close()
     db.refresh(run)
     return bool(n)
 
@@ -213,10 +246,11 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                     if result["status"] == 200 and html:
                         data = extract_page(html, result["final_url"], base)
                         page = Page(
-                            crawl_run_id=run.id, url=url, final_url=result["final_url"],
+                            crawl_run_id=run.id, url=_clip(url),
+                            final_url=_clip(result["final_url"]),
                             status_code=result["status"], title=data["title"],
                             meta_description=data["meta_description"], h1=data["h1"],
-                            h1_count=data["h1_count"], canonical=data["canonical"],
+                            h1_count=data["h1_count"], canonical=_clip(data["canonical"]),
                             robots_meta=data["robots_meta"], word_count=data["word_count"],
                             lang=data["lang"], load_ms=result["load_ms"],
                             schema_json={"items": data["schema_json"], "valid": data["schema_valid"],
@@ -233,7 +267,7 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                             if nl not in seen and nl not in queue:
                                 queue.append(nl)
                     elif result["status"]:
-                        db.add(Page(crawl_run_id=run.id, url=url, status_code=result["status"],
+                        db.add(Page(crawl_run_id=run.id, url=_clip(url), status_code=result["status"],
                                     redirect_chain=result["redirect_chain"]))
                 # per-batch watchdog heartbeat + progress commit (the old
                 # %10 conditional could skip every commit on small crawls)

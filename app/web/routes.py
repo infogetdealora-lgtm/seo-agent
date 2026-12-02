@@ -741,17 +741,30 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
                 session.refresh(run)
                 run.last_activity_at = dt.datetime.utcnow()  # heartbeat: audit phase
                 session.commit()
-                run_audit(session, run, proj.base_url)
-                # flip only after issues are committed — and only over
-                # 'running' (Kareem note 4): a watchdog verdict must stick
-                (session.query(CrawlRun)
-                 .filter(CrawlRun.id == run.id, CrawlRun.status == "running")
-                 .update({"status": "done",
-                          "finished_at": dt.datetime.utcnow(),
-                          "last_activity_at": dt.datetime.utcnow()},
-                         synchronize_session=False))
-                session.commit()
-                session.refresh(run)
+                try:
+                    run_audit(session, run, proj.base_url)
+                    # flip only after issues are committed — and only over
+                    # 'running' (Kareem note 4): a watchdog verdict must stick
+                    (session.query(CrawlRun)
+                     .filter(CrawlRun.id == run.id, CrawlRun.status == "running")
+                     .update({"status": "done",
+                              "finished_at": dt.datetime.utcnow(),
+                              "last_activity_at": dt.datetime.utcnow()},
+                             synchronize_session=False))
+                    session.commit()
+                    session.refresh(run)
+                except Exception as e:
+                    # Audit failure must never pin the run 'running' until the
+                    # watchdog: record the verdict (conditionally — a watchdog
+                    # flip still wins) with the real error for the UI.
+                    session.rollback()
+                    (session.query(CrawlRun)
+                     .filter(CrawlRun.id == run.id, CrawlRun.status == "running")
+                     .update({"status": "failed", "error": str(e)[:500],
+                              "finished_at": dt.datetime.utcnow(),
+                              "last_activity_at": dt.datetime.utcnow()},
+                             synchronize_session=False))
+                    session.commit()
         finally:
             session.close()
 
