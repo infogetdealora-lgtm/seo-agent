@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1><bdi>{{ project.name }}</bdi> — {{ t('client.title') }}</h1>
+  <p class="sub">{{ t('client.subtitle') }}</p>
+</div>
+{% if saved %}<p class="notice-ok" role="status">{{ t('client.saved') }}</p>{% endif %}
+{% if bad %}<p class="notice-err" role="alert">{{ t('client.bad_domains', n=bad) }}</p>{% endif %}
+
+<div class="card">
+  <h3>{{ t('client.profile') }} <span class="chip">{{ pct }}%</span></h3>
+  <div style="height:8px;border-radius:999px;background:rgba(124,58,237,.15);overflow:hidden;margin-bottom:12px">
+    <div style="height:100%;width:{{ pct }}%;background:linear-gradient(90deg,#7c3aed,#a855f7)"></div></div>
+  <form method="post" action="/projects/{{ project.id }}/client">
+    <fieldset><legend>{{ t('client.markets') }}</legend>
+      {% for c in countries %}<label class="chk"><input type="checkbox" name="markets" value="{{ c[0] }}"
+        {% if prof and c[0] in (prof.markets or []) %}checked{% endif %}> {{ c[3] }} {{ c[1] if lang == 'ar' else c[2] }}</label> {% endfor %}
+    </fieldset>
+    <label>{{ t('client.industry') }}
+      <select name="industry"><option value="">—</option>
+        {% for i in industries %}<option value="{{ i }}" {% if prof and prof.industry == i %}selected{% endif %}>{{ t('client.ind.' + i) }}</option>{% endfor %}
+      </select></label>
+    <label>{{ t('client.competitors') }}
+      <textarea name="competitors" rows="4" dir="ltr" placeholder="noon.com&#10;amazon.sa">{{ (prof.competitors or [])|join('\n') if prof else '' }}</textarea></label>
+    <p class="hint">{{ t('client.competitors.hint') }}</p>
+    <fieldset><legend>{{ t('client.channels') }}</legend>
+      {% for ch in channels %}<label class="chk"><input type="checkbox" name="channels" value="{{ ch }}"
+        {% if prof and ch in (prof.channels or []) %}checked{% endif %}> {{ t('client.ch.' + ch) }}</label> {% endfor %}
+    </fieldset>
+    <label>{{ t('client.goals') }}
+      <textarea name="goals" rows="3" maxlength="1000">{{ prof.goals if prof and prof.goals else '' }}</textarea></label>
+    <button type="submit" class="primary">{{ t('client.save') }}</button>
+    <a class="btn" href="/projects/{{ project.id }}">{{ t('client.back') }}</a>
+  </form>
+</div>
+
+<div class="card">
+  <h3>{{ t('client.timeline') }}</h3>
+  <ul class="timeline" style="list-style:none;padding:0;margin:0">
+  {% for e in events %}
+    <li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+      <span class="muted" dir="ltr">{{ e.at.strftime('%Y-%m-%d %H:%M') }}</span> —
+      {{ t('client.ev.' + e.kind, d=e.detail) }}</li>
+  {% endfor %}
+  </ul>
+</div>
+{% endblock %}

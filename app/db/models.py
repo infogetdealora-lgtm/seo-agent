@@ -288,3 +288,28 @@ def _clip_string_columns(mapper, connection, target):
 
 _event.listen(Base, "before_insert", _clip_string_columns, propagate=True)
 _event.listen(Base, "before_update", _clip_string_columns, propagate=True)
+
+
+class ClientProfile(Base):
+    """Phase 2 client intake: who the client is and who they compete with.
+    One row per project; created by create_all (no ALTER)."""
+    __tablename__ = "client_profiles"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, unique=True)
+    markets = Column(JSON, default=list)       # ISO country codes
+    industry = Column(String(100))
+    competitors = Column(JSON, default=list)   # bare domains, max 10
+    channels = Column(JSON, default=list)      # keys from client_profile.CHANNELS
+    goals = Column(Text)
+    updated_at = Column(DateTime, default=utcnow)
+
+
+class ClientEvent(Base):
+    """Timeline entries written by the app (profile saved, ...). Crawls and
+    connections are read live from their own tables, never duplicated here."""
+    __tablename__ = "client_events"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
+    kind = Column(String(40), nullable=False)
+    detail = Column(String(300))
+    created_at = Column(DateTime, default=utcnow)

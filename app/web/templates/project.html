@@ -56,6 +56,11 @@
     <a class="btn" href="/projects/{{ project.id }}/schema">{{ t('project.schema') }}</a>
   </div>
   <div class="card svc">
+    <h3><span class="ic-tile"><i class="zi zi-spark"></i></span> {{ t('svc.client') }}</h3>
+    <p class="muted">{{ t('svc.client.desc') }}</p>
+    <a class="btn" href="/projects/{{ project.id }}/client">{{ t('client.open') }}</a>
+  </div>
+  <div class="card svc">
     <h3><span class="ic-tile"><i class="zi zi-shield"></i></span> {{ t('project.bots') }}</h3>
     <p class="muted">{{ t('svc.bots.desc') }}</p>
     <a class="btn" href="/projects/{{ project.id }}/robots">{{ t('project.bots') }}</a>
