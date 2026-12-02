@@ -143,7 +143,8 @@ def _do_scan(db: Session, scan: FreeScan) -> None:
                 images_without_alt=d["images_without_alt"],
                 content_hash=d["content_hash"], shingles=d["shingles"],
                 from_sitemap=False, redirect_chain=res["redirect_chain"],
-                js_rendered=False))
+                js_rendered=False,
+                extras=d.get("extras")))
             rows.append({"url": url, "status_code": 200, "title": d["title"],
                          "word_count": d["word_count"], "load_ms": res["load_ms"]})
             for link in d["internal_links"]:
