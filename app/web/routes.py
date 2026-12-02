@@ -490,11 +490,21 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
     lang = lang_of(request)
     issue_titles = {cid: (c.title_ar if lang == "ar" else c.title_en)
                     for cid, c in REGISTRY.items()}
+    plans = plan_store.all_plans()
+    if user and user.is_admin:
+        eff_plan = max(plans, key=lambda p: p["order"], default=None)
+    else:
+        eff_plan = next((p for p in plans
+                         if p["key"] == (getattr(user, "plan", None) or "free")),
+                        None)
+    plan_name = (eff_plan["name_ar"] if lang == "ar" else eff_plan["name_en"]) \
+        if eff_plan else ""
     return templates.TemplateResponse(request, "project.html",
                                       ctx(request, db, project=project, run=run,
                                           issues=issues, diff=diff,
                                           issues_total=issues_total,
-                                          issue_titles=issue_titles))
+                                          issue_titles=issue_titles,
+                                          plan_name=plan_name))
 
 
 @router.post("/projects/{pid}/crawl")

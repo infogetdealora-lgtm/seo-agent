@@ -250,3 +250,11 @@ details summary { cursor: pointer; }
   .action-bar button, .action-bar .btn { width: auto; flex: 1 1 45%; }
   .auth-wrap { margin: 24px auto; }
 }
+
+/* services & shortcuts grid (project page) */
+.svc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.svc-grid .svc { display: flex; flex-direction: column; gap: 8px; }
+.svc-grid .svc h3 { margin: 0; }
+.svc-grid .svc p { margin: 0; flex: 1; }
+.feat-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 18px; list-style: none; padding: 0; margin: 10px 0 0; }
+.btn[disabled], span.btn[disabled] { opacity: .5; pointer-events: none; }
