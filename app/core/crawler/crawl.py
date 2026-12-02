@@ -34,7 +34,7 @@ def _record_fetch_issue(db, run_id, url, result):
 def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 8.0,
               use_js: bool = True, time_budget_s: int = 480,
               resume_run: CrawlRun | None = None, finalize: bool = True,
-              workers: int = 4) -> CrawlRun:
+              workers: int = 6) -> CrawlRun:
     """Concurrent crawl (threads share one httpx.Client; a global locked
     throttle keeps total request rate at rps). With resume_run, continues a
     failed/partial run: pages already stored are kept and skipped."""
@@ -66,7 +66,7 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 8.0,
     robots_text = ""
 
     try:
-        with httpx.Client(timeout=20) as client:
+        with httpx.Client(timeout=12) as client:
             # robots.txt
             r = fetch(client, robots_url(base), rps)
             robots_ok = r["status"] == 200
