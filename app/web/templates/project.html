@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block head %}
-{% if run and run.status == 'running' %}<meta http-equiv="refresh" content="15">{% endif %}
+
 {% endblock %}
 {% block content %}
 <div class="page-head">
@@ -89,6 +89,9 @@
       <div style="height:100%;width:{{ crawl_progress.pct }}%;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#a855f7);transition:width .6s"></div>
     </div>
   </div>
+  <div class="card" id="zrun" data-key="zrun-p{{ project.id }}" style="margin-top:10px"></div>
+  <link rel="stylesheet" href="/static/game.css">
+  <script src="/static/game.js"></script>
   {% endif %}
   {% if run.status == 'failed' %}
   <p class="err">{{ t('project.crawl_failed') }}
