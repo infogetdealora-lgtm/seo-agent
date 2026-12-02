@@ -598,7 +598,7 @@ def free_scan_page(request: Request, token: str, db: Session = Depends(get_db)):
 
 @router.post("/projects")
 def create_project(request: Request, db: Session = Depends(get_db),
-                   name: str = Form(...), base_url: str = Form(...),
+                   name: str = Form(""), base_url: str = Form(""),
                    platform: str = Form("auto"), language: str = Form("ar"),
                    country: str = Form(DEFAULT_COUNTRY)):
     user = auth.current_user_obj(request, db)
@@ -606,9 +606,10 @@ def create_project(request: Request, db: Session = Depends(get_db),
         return RedirectResponse("/login", status_code=303)
     if not user.email_confirmed:
         return RedirectResponse("/?notice=confirm_first", status_code=303)
-    from app.core.netguard import safe_url
-    if not safe_url(base_url.strip()):
-        return RedirectResponse("/?notice=unsafe_url", status_code=303)
+    from app.core.netguard import url_check
+    why = url_check(base_url.strip())
+    if why:
+        return RedirectResponse(f"/?notice=url_{why}", status_code=303)
     if platform == "auto":
         try:
             platform = detect_platform(base_url)
@@ -1003,7 +1004,7 @@ def client_report_pdf(request: Request, pid: int, db: Session = Depends(get_db))
 
 @router.post("/projects/{pid}/edit")
 def edit_project(request: Request, pid: int, db: Session = Depends(get_db),
-                 name: str = Form(...), base_url: str = Form(...),
+                 name: str = Form(""), base_url: str = Form(""),
                  language: str = Form("ar"), country: str = Form("EG")):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
@@ -1012,9 +1013,10 @@ def edit_project(request: Request, pid: int, db: Session = Depends(get_db),
         return RedirectResponse("/?notice=not_found", status_code=303)
     new_base = base_url.strip().rstrip("/")
     if new_base:
-        from app.core.netguard import safe_url
-        if not safe_url(new_base):
-            return RedirectResponse(f"/projects/{pid}?notice=unsafe_url", status_code=303)
+        from app.core.netguard import url_check
+        why = url_check(new_base)
+        if why:
+            return RedirectResponse(f"/projects/{pid}?notice=url_{why}", status_code=303)
     project.name = name.strip() or project.name
     project.base_url = new_base or project.base_url
     project.default_language = language

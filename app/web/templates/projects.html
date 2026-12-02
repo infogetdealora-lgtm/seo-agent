@@ -6,6 +6,7 @@
 {% if notice == 'not_found' %}<p class="notice-err">{{ t('projects.not_found') }}</p>{% endif %}
 {% if notice == 'confirm_sent' %}<p class="notice-ok">{{ t('confirm.sent') }}</p>{% endif %}
 {% if notice == 'confirm_first' %}<p class="notice-err">{{ t('confirm.required') }}</p>{% endif %}
+{% for k in ('url_invalid','url_unresolved','url_blocked') %}{% if notice == k %}<p class="notice-err" role="alert">{{ t('projects.' + k) }}</p>{% endif %}{% endfor %}
 {% if notice == 'project_limit' %}<p class="notice-err">{{ t('upgrade.project_limit') }}</p>{% endif %}
 {% if needs_confirm %}<div class="card upgrade-card">
   <p><b>{{ t('confirm.banner') }}</b> {{ t('confirm.required') }}</p>

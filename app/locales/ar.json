@@ -439,5 +439,8 @@
   "conn.error.bing_site": "موقع المشروع مش موثّق في حساب Bing ده. وثّقه في Bing Webmaster Tools أولًا.",
   "conn.error.bing_sync": "تعذر سحب بيانات Bing دلوقتي. حاول تاني بعد شوية.",
   "conn.error.bing_rate": "تم سحب بيانات Bing قبل قليل. جرّب بعد 10 دقايق.",
-  "signup.email_placeholder": "name@example.com"
+  "signup.email_placeholder": "name@example.com",
+  "projects.url_invalid": "اكتب رابط موقع عام يبدأ بـ https:// (مثال: https://example.com).",
+  "projects.url_unresolved": "النطاق ده مش بيتحل على الإنترنت. راجع الكتابة وتأكد إن الموقع شغال.",
+  "projects.url_blocked": "الرابط ده مش مسموح (عنوان داخلي أو خاص). استخدم رابط موقع عام."
 }

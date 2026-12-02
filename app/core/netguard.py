@@ -39,30 +39,36 @@ def _resolve(host, port):
     return _DNS_POOL.submit(_getaddrinfo, host, port).result(timeout=DNS_TIMEOUT_S)
 
 
-def safe_url(url: str) -> bool:
-    """True only for http(s) URLs whose host resolves exclusively to
-    public routable addresses."""
+def url_check(url: str) -> str | None:
+    """None when safe; else why not: 'invalid' (not an http(s) URL / local name),
+    'unresolved' (DNS does not resolve) or 'blocked' (non-public address)."""
     try:
         p = urlparse(url or "")
     except ValueError:
-        return False
+        return "invalid"
     if p.scheme not in ("http", "https") or not p.hostname:
-        return False
+        return "invalid"
     host = p.hostname.lower()
     if host in ("localhost",) or host.endswith((".local", ".internal")):
-        return False
+        return "blocked"
     try:
         infos = _resolve(host, p.port or (443 if p.scheme == "https" else 80))
     except _DNS_ERRORS:
-        return False
+        return "unresolved"
     if not infos:
-        return False
+        return "unresolved"
     for info in infos:
         try:
             ip = ipaddress.ip_address(info[4][0])
         except ValueError:
-            return False
+            return "blocked"
         if ip.is_private or ip.is_loopback or ip.is_link_local \
                 or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
-            return False
-    return True
+            return "blocked"
+    return None
+
+
+def safe_url(url: str) -> bool:
+    """True only for http(s) URLs whose host resolves exclusively to
+    public routable addresses."""
+    return url_check(url) is None

@@ -439,5 +439,8 @@
   "conn.error.bing_site": "This project's site is not verified in that Bing account. Verify it in Bing Webmaster Tools first.",
   "conn.error.bing_sync": "Could not pull Bing data right now. Try again shortly.",
   "conn.error.bing_rate": "Bing was synced a moment ago. Try again in 10 minutes.",
-  "signup.email_placeholder": "name@example.com"
+  "signup.email_placeholder": "name@example.com",
+  "projects.url_invalid": "Enter a public website address starting with https:// (for example https://example.com).",
+  "projects.url_unresolved": "That domain does not resolve on the internet. Check the spelling and that the site is live.",
+  "projects.url_blocked": "That address is not allowed (internal or private). Use a public website address."
 }
