@@ -244,5 +244,20 @@
   "feat.inherit": "Plan default",
   "feat.unlimited": "Unlimited",
   "login.google": "Continue with Google",
-  "login.error.oauth": "Google sign-in failed. Try again or use a verification code."
+  "login.error.oauth": "Google sign-in failed. Try again or use a verification code.",
+  "privacy.title": "Privacy Policy",
+  "privacy.updated": "Last updated: December 2026",
+  "privacy.back": "Back to home",
+  "privacy.s1h": "Who we are",
+  "privacy.s1p": "Zuhoor is a search-visibility analysis and tracking tool operated under the Couponatkom brand. This page explains what data we collect and how we use it when you use the site and app.",
+  "privacy.s2h": "Data we collect",
+  "privacy.s2p": "Your email address (to create your account and sign you in), the site URLs you add as projects and their related performance data (such as scan results and impressions/clicks data), and if you choose Sign in with Google we receive only your name and email address from Google.",
+  "privacy.s3h": "How we use data",
+  "privacy.s3p": "We use your data to run the service: create your account, scan your sites, show reports and dashboards, and send login codes and alerts to your email. We do not sell your data and do not share it with advertisers.",
+  "privacy.s4h": "Third-party services",
+  "privacy.s4p": "We rely on Google Sign-In for optional authentication, on Google Search Console (with your consent) to read your site's search performance, and on an email provider to deliver messages. These services are governed by their own privacy policies.",
+  "privacy.s5h": "Retention and deletion",
+  "privacy.s5p": "We keep your data while your account is active. You can request deletion of your account and all its data at any time by emailing us; we complete deletion within 30 days.",
+  "privacy.s6h": "Contact",
+  "privacy.s6p": "For any privacy question, email us at: info.getdealora@gmail.com"
 }

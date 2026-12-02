@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-wrap" style="max-width:760px">
+  <div class="brand-big"><span class="dot">🔍</span>
+    <h1 style="margin:0">{{ t('privacy.title') }}</h1>
+  </div>
+  <p class="muted">{{ t('privacy.updated') }}</p>
+  <div class="card" style="text-align:start">
+    <h3>{{ t('privacy.s1h') }}</h3>
+    <p>{{ t('privacy.s1p') }}</p>
+    <h3>{{ t('privacy.s2h') }}</h3>
+    <p>{{ t('privacy.s2p') }}</p>
+    <h3>{{ t('privacy.s3h') }}</h3>
+    <p>{{ t('privacy.s3p') }}</p>
+    <h3>{{ t('privacy.s4h') }}</h3>
+    <p>{{ t('privacy.s4p') }}</p>
+    <h3>{{ t('privacy.s5h') }}</h3>
+    <p>{{ t('privacy.s5p') }}</p>
+    <h3>{{ t('privacy.s6h') }}</h3>
+    <p>{{ t('privacy.s6p') }}</p>
+  </div>
+  <p class="auth-links muted"><a href="/">{{ t('privacy.back') }}</a></p>
+</div>
+{% endblock %}
