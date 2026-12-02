@@ -1,0 +1,72 @@
+/* Landing polish: section rhythm, bidi, depth, scroll reveal, micro-motion.
+   Everything motion-related is gated by html.fx (set by landing-fx.js) and
+   disabled under prefers-reduced-motion. */
+
+/* 1) Section rhythm. `.wrap{padding:0 20px}` was beating `section{padding-block}`
+   (class > element), so sections had 0 vertical padding. */
+section.wrap{padding-block:clamp(44px,6vw,84px)}
+section.hero.wrap{padding-top:clamp(56px,7vw,96px);padding-bottom:clamp(28px,4vw,48px)}
+section#scan.wrap{padding-top:0;padding-bottom:clamp(40px,5vw,64px)}
+section.foot-cta.wrap{padding-block:clamp(48px,6vw,84px)}
+section.wrap>h2{margin-bottom:10px}
+section.wrap>.sub{margin-bottom:clamp(22px,3.5vw,38px)}
+
+/* 2) Text: balanced headings, no ugly orphans, Latin names isolated in RTL */
+h1,h2,h3{text-wrap:balance}
+p,li,.sub{text-wrap:pretty}
+bdi{unicode-bidi:isolate}
+.card,.step{min-width:0}
+.card p,.step p,.card h3,.step h3{overflow-wrap:anywhere}
+
+/* 3) Depth and a designed composition instead of a flat grid */
+.card{position:relative;overflow:hidden;isolation:isolate;
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -24px rgba(0,0,0,.55);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s,background .35s}
+.card::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;opacity:0;transition:opacity .35s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(168,85,247,.28),transparent 60%)}
+.card:hover::before{opacity:1}
+.card:hover{box-shadow:0 26px 50px -22px rgba(124,58,237,.55)}
+.card .ic{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ic{transform:translateY(-3px) rotate(-6deg) scale(1.06)}
+.card .ic .zi{width:24px;height:24px}
+.step{transition:transform .3s,border-color .3s,box-shadow .3s}
+.step:hover{transform:translateX(-4px);border-color:rgba(192,132,252,.4);box-shadow:0 18px 36px -24px rgba(124,58,237,.5)}
+[dir="ltr"] .step:hover,html[lang="en"] .step:hover{transform:translateX(4px)}
+.step .n{box-shadow:0 0 0 6px rgba(168,85,247,.12);transition:box-shadow .3s,transform .3s}
+.step:hover .n{box-shadow:0 0 0 10px rgba(168,85,247,.16);transform:scale(1.06)}
+@media(min-width:900px){
+  #services .grid>.card:nth-child(3n+2){translate:0 18px}
+  #services .grid>.card:nth-child(3n+2):hover{translate:0 14px}
+  #services .grid{padding-bottom:18px}
+}
+/* floating glow orbs behind the hero */
+.hero{position:relative}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(70px);pointer-events:none}
+.hero::before{width:340px;height:340px;top:-40px;inset-inline-end:2%;background:rgba(168,85,247,.28)}
+.hero::after{width:260px;height:260px;bottom:-30px;inset-inline-start:4%;background:rgba(56,189,248,.16)}
+#scan .card,#scan form{transition:box-shadow .3s}
+
+/* 4) Scroll reveal + ambient micro-motion (only when JS confirmed and motion allowed) */
+@media(prefers-reduced-motion:no-preference){
+  html.fx .rv{opacity:0;transform:translateY(26px) scale(.985);
+    transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);
+    transition-delay:var(--d,0ms);will-change:opacity,transform}
+  html.fx .rv.in{opacity:1;transform:none}
+  .hero::before{animation:fxfloat 9s ease-in-out infinite alternate}
+  .hero::after{animation:fxfloat 11s ease-in-out infinite alternate-reverse}
+  .card .ic{animation:fxbob 5s ease-in-out infinite}
+  .card:nth-child(2n) .ic{animation-delay:-1.6s}
+  .card:nth-child(3n) .ic{animation-delay:-3.1s}
+  .step .n{animation:fxpulse 3.6s ease-in-out infinite}
+  .btn.primary{background-size:200% 100%;transition:filter .2s,transform .2s,box-shadow .2s}
+  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px rgba(168,85,247,.7)}
+  .btn.primary:active{transform:translateY(0)}
+}
+@keyframes fxfloat{from{transform:translate3d(0,0,0)}to{transform:translate3d(-24px,22px,0)}}
+@keyframes fxbob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes fxpulse{0%,100%{box-shadow:0 0 0 6px rgba(168,85,247,.12)}50%{box-shadow:0 0 0 11px rgba(168,85,247,.04)}}
+@media(max-width:640px){
+  .hero::before,.hero::after{display:none}
+  .card .ic{animation:none}
+  #services .grid>.card:nth-child(3n+2){translate:none}
+}
