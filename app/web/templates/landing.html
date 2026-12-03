@@ -111,6 +111,28 @@ header{position:sticky;top:10px;z-index:50}
 .acct-menu a{display:block;padding:9px 12px;border-radius:10px;color:var(--txt);text-decoration:none;font-size:.9rem}
 .acct-menu a:hover{background:var(--glass2)}
 @media (max-width:480px){header .acts{gap:6px}header .acts .btn{padding:9px 12px;font-size:12px;white-space:nowrap}header .acts .lang{padding:8px 10px;font-size:12px}}
+/* phone: collapse the header actions into a hamburger */
+.hd-burger{display:none;width:42px;height:42px;padding:0;align-items:center;justify-content:center;flex:0 0 auto}
+.hd-burger i{display:block;width:18px;height:2px;background:currentColor;border-radius:2px;position:relative;transition:.2s}
+.hd-burger i::before,.hd-burger i::after{content:"";position:absolute;left:0;width:18px;height:2px;background:currentColor;border-radius:2px;transition:.2s}
+.hd-burger i::before{top:-6px}
+.hd-burger i::after{top:6px}
+.hd-burger[aria-expanded=true] i{background:transparent}
+.hd-burger[aria-expanded=true] i::before{top:0;transform:rotate(45deg)}
+.hd-burger[aria-expanded=true] i::after{top:0;transform:rotate(-45deg)}
+@media (max-width:640px){
+  header .hd{position:relative;flex-wrap:nowrap}
+  .hd-burger{display:inline-flex}
+  header .hd .acts{display:none}
+  header .hd .acts.open{display:flex;position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:80;
+    flex-direction:column;align-items:stretch;gap:8px;min-width:210px;padding:10px;
+    background:var(--bg2);border:1px solid var(--stroke);border-radius:16px;
+    box-shadow:0 16px 40px rgba(10,2,24,.45)}
+  header .hd .acts.open .btn{width:100%;justify-content:center;text-align:center;padding:10px 14px;font-size:14px}
+  header .hd .acts.open .acct{width:100%;display:block}
+  header .hd .acts.open .acct-btn{width:100%}
+  header .hd .acts.open .acct-menu{position:static;display:flex;box-shadow:none;border:none;background:transparent;padding:0;margin-top:8px;min-width:0;max-width:none}
+}
 /* hero */
 .hero{padding:88px 0 60px;text-align:center}
 .hero-scan input{background:var(--glass2);color:var(--txt)}
@@ -208,7 +230,8 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 <header>
   <div class="wrap hd">
     <a class="logo" href="/"><span class="dot"><i class="zi zi-eye"></i></span> <span class="ar">ظهور</span><span class="en">Zuhoor</span></a>
-    <div class="acts">
+    <button class="btn hd-burger" id="hdBurger" type="button" aria-expanded="false" aria-controls="hdActs" aria-label="القائمة / Menu"><i></i></button>
+    <div class="acts" id="hdActs">
       <button class="btn theme-toggle" type="button" aria-label="Theme" title="Theme"></button>
       <button class="btn" id="langBtn" type="button"><span class="ar">English</span><span class="en">العربية</span></button>
       {% if user %}
@@ -443,6 +466,22 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
     document.location='/lang/'+l;
   });
   // account menu
+  var hb=document.getElementById('hdBurger'), ha=document.getElementById('hdActs');
+  if(hb&&ha){
+    hb.addEventListener('click',function(e){
+      e.stopPropagation();
+      var open=ha.classList.toggle('open');
+      hb.setAttribute('aria-expanded',open?'true':'false');
+    });
+    document.addEventListener('click',function(e){
+      if(!ha.contains(e.target)&&!hb.contains(e.target)){
+        ha.classList.remove('open');hb.setAttribute('aria-expanded','false');
+      }
+    });
+    window.addEventListener('resize',function(){
+      if(window.innerWidth>640){ha.classList.remove('open');hb.setAttribute('aria-expanded','false');}
+    });
+  }
   var aw=document.getElementById('acctWrap');
   if(aw){
     var ab=document.getElementById('acctBtn');
