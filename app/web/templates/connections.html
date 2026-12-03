@@ -24,6 +24,12 @@
   </div>
   {% if card.type == 'gsc' %}
     {% if card.connected %}
+      {% if card.account_email %}
+      <p class="muted">{{ t('conn.gsc.account') }}: <bdi dir="ltr">{{ card.account_email }}</bdi></p>
+      {% endif %}
+      {% if card.property %}
+      <p class="muted">{{ t('conn.gsc.property') }}: <bdi dir="ltr">{{ card.property }}</bdi></p>
+      {% endif %}
       {% if card.sync_attempted_at %}
       <p class="muted">{{ t('conn.gsc.last_sync') }}: {{ card.sync_attempted_at.strftime('%Y-%m-%d %H:%M') }} UTC — {{ t('conn.gsc.rows') }}: {{ card.sync_rows }}</p>
       {% else %}
@@ -31,6 +37,7 @@
       {% endif %}
       {% if card.sync_error %}<p class="notice-err" role="alert">{{ t('conn.gsc.sync_failed') }}: {{ card.sync_error }}</p>{% endif %}
       <div class="action-bar">
+        <a class="btn" href="/projects/{{ project.id }}/connections/gsc/properties">{{ t('conn.gsc.change_property') }}</a>
         <a class="btn" href="/projects/{{ project.id }}/connect/google">{{ t('conn.reconnect') }}</a>
         <form method="post" action="/projects/{{ project.id }}/connections/gsc/disconnect" style="display:inline"
               onsubmit="return confirm('{{ t('conn.disconnect_confirm') }}')">
