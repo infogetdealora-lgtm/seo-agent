@@ -177,11 +177,14 @@ PLATFORM_NAMES = {
     "wordpress": ("ووردبريس", "WordPress"),
     "woocommerce": ("ووردبريس (ووكومرس)", "WordPress (WooCommerce)"),
     "shopify": ("شوبيفاي", "Shopify"),
+    "generic": ("موقع عام", "Generic site"),
+    "auto": ("اكتشاف تلقائي", "Auto detect"),
 }
+_FALLBACK = ("موقع عام", "Generic site")
 
 
 def platform_label(platform: str, lang: str) -> str:
-    pair = PLATFORM_NAMES.get(platform)
-    if not pair:
-        return platform
+    """Human label for a platform slug. Never returns the raw slug: an
+    unknown value would leak English internals into the Arabic report."""
+    pair = PLATFORM_NAMES.get((platform or "").lower(), _FALLBACK)
     return pair[0] if lang == "ar" else pair[1]
