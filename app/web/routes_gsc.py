@@ -9,7 +9,7 @@ from app.db.session import get_db, SessionLocal
 from app.db.models import Project, Connection, Task, CrawlRun, Issue
 from app.config import get_settings
 from app.core.gsc import google as g
-from app.core.gsc.sync import sync_project
+from app.core.gsc.sync import attempt_sync, sync_project
 from app.core.opportunities.finders import collect as collect_opportunities
 from app.core.planner.weekly import generate_weekly_tasks, iso_week
 from app.core.planner.dashboard import health_score, daily_series
@@ -143,9 +143,12 @@ def sync_now(request: Request, pid: int, db: Session = Depends(get_db)):
             project = session.get(Project, pid)
             conn = _gsc_connection(session, pid)
             if conn and conn.status == "active":
-                sync_project(session, project, conn)
-                collect_opportunities(session, pid)
-                generate_weekly_tasks(session, pid)
+                attempt_sync(session, pid)
+                try:
+                    collect_opportunities(session, pid)
+                    generate_weekly_tasks(session, pid)
+                except Exception:  # noqa: BLE001 - sync result is already recorded
+                    session.rollback()
         finally:
             session.close()
 
@@ -287,6 +290,10 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
         card = dict(s)
         card["connected"] = bool(c and c.status == "active")
         card["oauth_ready"] = g.configured() if s["kind"] == "oauth" else True
+        if s["type"] == "gsc" and card["connected"]:
+            card["sync_attempted_at"] = c.sync_attempted_at
+            card["sync_rows"] = c.sync_rows or 0
+            card["sync_error"] = c.sync_error
         if s["type"] == "bing" and card["connected"]:
             from app.db.models import BingQuery
             last = db.query(func.max(BingQuery.week)).filter(BingQuery.project_id == pid).scalar()
