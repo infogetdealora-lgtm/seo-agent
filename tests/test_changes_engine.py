@@ -111,8 +111,10 @@ def test_wordpress_get_entity_reads_yoast_meta():
         return httpx.Response(200, json={"id": 12, "title": {"raw": "T"},
                                          "excerpt": {"raw": "E"},
                                          "meta": {"_yoast_wpseo_metadesc": "MD"}})
-    assert _wp(handler).get_entity(12) == {"id": 12, "title": "T", "excerpt": "E",
-                                           "meta_description": "MD", "seo_title": ""}
+    got = _wp(handler).get_entity(12)
+    assert {k: got[k] for k in ("id", "title", "excerpt", "meta_description")} == {
+        "id": 12, "title": "T", "excerpt": "E", "meta_description": "MD"}
+    assert got["seo_title"] == "" and got["slug"] == "" and got["content"] == ""
 
 
 def test_wordpress_get_entity_reads_aioseo_title():
@@ -169,4 +171,24 @@ def test_wordpress_title_write_round_trip():
 
 def test_wordpress_rejects_unknown_field():
     with pytest.raises(WordPressError):
-        _wp(lambda req: httpx.Response(200, json={})).update_entity(12, {"slug": "x"})
+        _wp(lambda req: httpx.Response(200, json={})).update_entity(12, {"canonical": "x"})
+
+
+def test_wordpress_writes_slug_and_content_and_verifies():
+    """Slug and body content are writable, and verify() reads them back."""
+    state = {"slug": "old-slug", "content": "<p>old</p>"}
+
+    def handler(req):
+        if req.method == "POST":
+            body = _json.loads(req.read().decode())
+            state.update({k: body[k] for k in ("slug", "content") if k in body})
+            return httpx.Response(200, json={"id": 12})
+        return httpx.Response(200, json={"id": 12, "title": {"raw": "T"},
+                                         "excerpt": {"raw": ""}, "meta": {},
+                                         "slug": state["slug"],
+                                         "content": {"raw": state["content"]}})
+    wp = _wp(handler)
+    wp.update_entity(12, {"slug": "new-slug", "content": "<p>new</p>"})
+    got = wp.get_entity(12)
+    assert got["slug"] == "new-slug"
+    assert got["content"] == "<p>new</p>"

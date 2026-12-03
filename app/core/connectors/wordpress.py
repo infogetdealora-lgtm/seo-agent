@@ -98,7 +98,7 @@ class WordPressConnector(Connector):
         return {"ok": True, "user": data.get("name") or data.get("slug") or ""}
 
     def capabilities(self) -> dict:
-        return {"fields": ["title", "excerpt", "meta_description", "seo_title"],
+        return {"fields": ["title", "excerpt", "slug", "content", "meta_description", "seo_title"],
                 "meta_description": "plugin-dependent"}
 
     def list_entities(self, type: str = "post", per_page: int = 20) -> list:
@@ -120,6 +120,8 @@ class WordPressConnector(Connector):
         out = {"id": d.get("id"),
                "title": (d.get("title") or {}).get("raw", ""),
                "excerpt": (d.get("excerpt") or {}).get("raw", ""),
+               "slug": d.get("slug") or "",
+               "content": (d.get("content") or {}).get("raw", ""),
                "meta_description": "", "seo_title": ""}
         for k in META_KEYS:
             if meta.get(k):
@@ -169,6 +171,10 @@ class WordPressConnector(Connector):
                 payload["title"] = value
             elif field == "excerpt":
                 payload["excerpt"] = value
+            elif field == "slug":
+                payload["slug"] = value
+            elif field == "content":
+                payload["content"] = value
             elif field == "alt":
                 return self.update_media_alt(str(entity_id), value)
             elif field == "seo_title":

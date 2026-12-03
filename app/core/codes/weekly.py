@@ -228,7 +228,7 @@ def run_code_audit(session: Session, project, run: CodeCheckRun,
                 html = page_html.get(o["page"].url, "")
                 text_ok = checks.code_is_text(html, rec["code"]) if html else False
 
-                age = evidence.age_days(when, now.date()) if when else None
+                age = evidence.age_days(when) if when else None
                 if o["status"] != "ok":
                     verdict = "missing"
                 elif not text_ok:

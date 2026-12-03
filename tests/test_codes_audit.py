@@ -17,6 +17,9 @@ from app.core.codes import checks, collect, evidence, report, weekly
 from app.db.models import (Alert, Base, CodeCheck, CodeCheckRun, CodePage,
                            CouponCode, Project, User)
 
+# The audit pipeline computes evidence ages from the local calendar date
+# (evidence.age_days defaults to dt.date.today()), so the fixture builds
+# its dates on the same basis.
 TODAY = dt.date.today()
 
 
