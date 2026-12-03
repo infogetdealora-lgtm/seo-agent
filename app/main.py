@@ -41,6 +41,13 @@ def _migrate_accounts():
     if "extras" not in pcols:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE pages ADD COLUMN extras JSON"))
+    ccols = [c["name"] for c in insp.get_columns("connections")]
+    cadds = [("sync_attempted_at", "TIMESTAMP"), ("sync_rows", "INTEGER"),
+             ("sync_error", "TEXT")]
+    with engine.begin() as conn:
+        for name, typ in cadds:
+            if name not in ccols:
+                conn.execute(text(f"ALTER TABLE connections ADD COLUMN {name} {typ}"))
     ucols = [c["name"] for c in insp.get_columns("users")]
     adds = [("email_confirmed", "BOOLEAN"), ("confirm_token", "VARCHAR(80)"),
             ("reset_token", "VARCHAR(80)"), ("reset_expires", "TIMESTAMP"),
