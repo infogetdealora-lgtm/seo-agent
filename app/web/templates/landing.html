@@ -202,6 +202,7 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 <link rel="stylesheet" href="/static/landing-sections.css">
 <link rel="stylesheet" href="/static/z-icons.css">
 <link rel="stylesheet" href="/static/landing-fx.css">
+<link rel="stylesheet" href="/static/landing-v2.css">
 </head>
 <body>
 <header>
@@ -297,31 +298,65 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
   <h2><span class="ar">طريقة الاستخدام خطوة بخطوة</span><span class="en">How to use it, step by step</span></h2>
   <p class="sub"><span class="ar">من أول تسجيل دخول حتى أول تقرير، بخطوات واضحة ومباشرة.</span>
      <span class="en">From sign-in to your first report, in clear, direct steps.</span></p>
-  <div class="steps">
-    <div class="step"><div class="n">1</div><div>
-      <h3><span class="ar">سجل دخولك وأضف مشروعك</span><span class="en">Sign in and add your project</span></h3>
-      <p><span class="ar">من صفحة المشاريع اضغط «إضافة مشروع» واكتب اسم المشروع ورابط الموقع والدولة المستهدفة. تُكتشف المنصة تلقائيًا.</span>
-         <span class="en">On the projects page hit "Add project": enter the project name, site URL and target country. The platform is auto-detected.</span></p></div></div>
-    <div class="step"><div class="n">2</div><div>
-      <h3><span class="ar">اربط Google Search Console</span><span class="en">Connect Google Search Console</span></h3>
-      <p><span class="ar">من صفحة «الربط» اضغط ربط جوجل واختر حسابك، وافق على الصلاحية، واختر ملكية موقعك. الربط آمن ويتم عبر جوجل نفسها.</span>
-         <span class="en">On the "Connections" page hit Google connect, pick your account, approve the permission, and choose your site's property. It's secure and done through Google itself.</span></p></div></div>
-    <div class="step"><div class="n">3</div><div>
-      <h3><span class="ar">حدّث البيانات وابدأ الفحص</span><span class="en">Sync data and start a crawl</span></h3>
-      <p><span class="ar">من لوحة المتابعة اضغط «تحديث البيانات الآن» لسحب آخر بيانات البحث، ومن صفحة المشروع اضغط «بدء فحص جديد» وتابع التقدم مباشرة.</span>
-         <span class="en">On the dashboard hit "Sync now" to pull the latest search data, and on the project page hit "Start new crawl" and watch the progress live.</span></p></div></div>
-    <div class="step"><div class="n">4</div><div>
-      <h3><span class="ar">راجع صحة موقعك والمهام</span><span class="en">Review your site health and tasks</span></h3>
-      <p><span class="ar">تعرض لوحة التحكم نتيجة الصحة والرسم البياني ومهام الأسبوع مرتبة بالأولوية. إذا كانت بياناتك ما تزال قليلة سترى أهم كلماتك الحالية حتى تجهز المهام الذكية.</span>
-         <span class="en">The dashboard shows your health score, chart, and this week's tasks by priority. If your data is still small, you'll see your current top keywords until smart tasks are ready.</span></p></div></div>
-    <div class="step"><div class="n">5</div><div>
-      <h3><span class="ar">نفّذ المهام واحدة واحدة</span><span class="en">Work through the tasks</span></h3>
-      <p><span class="ar">كل مهمة توضّح الخطوة المطلوبة والتأثير المتوقع: تحسين عنوان صفحة، أو استهداف كلمة قريبة من الصفحة الأولى، أو إصلاح مشكلة تقنية.</span>
-         <span class="en">Each task says exactly what to do and its expected impact: improve a page title, target a keyword near page one, or fix a technical issue.</span></p></div></div>
-    <div class="step"><div class="n">6</div><div>
-      <h3><span class="ar">حمّل التقرير وشاركه</span><span class="en">Download and share the report</span></h3>
-      <p><span class="ar">بعد أي فحص مكتمل، افتح «التقرير» أو حمّل نسخة PDF جاهزة للعرض على فريقك أو عميلك.</span>
-         <span class="en">After any completed crawl, open the "Report" or download a PDF version ready to show your team or client.</span></p></div></div>
+  <div class="flow">
+  <div class="flow-row">
+    <div class="flow-step">
+      <div class="flow-num">1</div>
+      <div class="flow-body">
+        <span class="flow-ic"><i class="zi zi-globe"></i></span>
+        <h3><span class="ar">سجل دخولك وأضف مشروعك</span><span class="en">Sign in and add your project</span></h3>
+        <p><span class="ar">من صفحة المشاريع اضغط «إضافة مشروع» واكتب الاسم ورابط الموقع والدولة. المنصة تُكتشف تلقائيًا.</span><span class="en">On the projects page hit "Add project": name, site URL, target country. The platform is auto-detected.</span></p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">2</div>
+      <div class="flow-body">
+        <span class="flow-ic"><i class="zi zi-link"></i></span>
+        <h3><span class="ar">اربط Google Search Console</span><span class="en">Connect Google Search Console</span></h3>
+        <p><span class="ar">من صفحة «الربط» اضغط ربط جوجل، اختر حسابك، وافق على الصلاحية، واختر ملكية موقعك. الربط يتم عبر جوجل نفسها.</span><span class="en">On "Connections" hit Google connect, pick your account, approve the read-only permission, and choose your property.</span></p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">3</div>
+      <div class="flow-body">
+        <span class="flow-ic"><i class="zi zi-scan"></i></span>
+        <h3><span class="ar">حدّث البيانات وابدأ الفحص</span><span class="en">Sync data and start a crawl</span></h3>
+        <p><span class="ar">من اللوحة اضغط «تحديث البيانات الآن»، ومن صفحة المشروع اضغط «بدء فحص جديد» وتابع التقدم لحظة بلحظة.</span><span class="en">On the dashboard hit "Sync now", then on the project page "Start new crawl" and watch progress live.</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="flow-row">
+    <div class="flow-step">
+      <div class="flow-num">4</div>
+      <div class="flow-body">
+        <span class="flow-ic"><i class="zi zi-gauge"></i></span>
+        <h3><span class="ar">راجع صحة موقعك والمهام</span><span class="en">Review your site health and tasks</span></h3>
+        <p><span class="ar">اللوحة تعرض درجة الصحة والرسم البياني ومهام الأسبوع مرتبة بالأولوية والتأثير المتوقع.</span><span class="en">The dashboard shows your health score, the chart, and this week's tasks ranked by priority and impact.</span></p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">5</div>
+      <div class="flow-body">
+        <span class="flow-ic"><i class="zi zi-check"></i></span>
+        <h3><span class="ar">نفّذ المهام واحدة واحدة</span><span class="en">Work through the tasks</span></h3>
+        <p><span class="ar">كل مهمة تقول بالظبط تعمل إيه: تعديل عنوان، استهداف كلمة قريبة من الصفحة الأولى، أو إصلاح مشكلة تقنية.</span><span class="en">Each task says exactly what to do: fix a title, target a keyword near page one, or fix a technical issue.</span></p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">6</div>
+      <div class="flow-body">
+        <span class="flow-ic"><i class="zi zi-pdf"></i></span>
+        <h3><span class="ar">حمّل التقرير وشاركه</span><span class="en">Download and share the report</span></h3>
+        <p><span class="ar">بعد أي فحص مكتمل افتح «التقرير» أو حمّل نسخة PDF جاهزة للعرض على فريقك أو عميلك.</span><span class="en">After any completed crawl open "Report" or download a PDF ready to show your team or client.</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+  <div class="numbers">
+    <div class="num-card"><b data-count="20">20</b><span><span class="ar">فحصًا تقنيًا لكل صفحة</span><span class="en">technical checks per page</span></span></div>
+    <div class="num-card"><b data-count="100">100</b><span><span class="ar">درجة صحة موقعك من 100</span><span class="en">site health score out of 100</span></span></div>
+    <div class="num-card"><b data-count="5">5</b><span><span class="ar">صفحات في الفحص المجاني بدون تسجيل</span><span class="en">pages in the free scan, no sign-up</span></span></div>
+    <div class="num-card"><b data-count="3">3</b><span><span class="ar">فحوص مجانية في اليوم</span><span class="en">free scans per day</span></span></div>
   </div>
 
   <p class="mock-label" style="margin-top:44px"><span class="ar">لقطة حقيقية من داخل التطبيق</span><span class="en">A real screenshot from inside the app</span></p>
@@ -423,5 +458,6 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 </script>
 <script src="/static/app.js" defer></script>
 <script src="/static/landing-fx.js" defer></script>
+<script src="/static/landing-count.js" defer></script>
 </body>
 </html>

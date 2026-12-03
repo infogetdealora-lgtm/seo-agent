@@ -1,0 +1,103 @@
+/* Landing v2 (Ahmed, 3 Dec): full-bleed layout, a single numbered walkthrough
+   path instead of stacked step cards, and a counter band that animates in.
+   Motion is CSS-only or IntersectionObserver; nothing here loads a library. */
+
+/* ---------- 1) full-bleed: sections use the whole viewport width ---------- */
+body > .wrap,
+section.wrap,
+header > .wrap,
+footer .wrap{
+  max-width:none;
+  width:100%;
+  padding-inline:clamp(16px,4vw,72px);
+}
+section.wrap > h2,
+section.wrap > .sub,
+section.wrap > p{
+  max-width:min(980px,100%);
+  margin-inline:auto;
+}
+section.wrap > h2{text-align:center}
+section.wrap > .sub{text-align:center}
+
+/* ---------- 2) the walkthrough: one path, numbered nodes ---------- */
+.flow{display:flex;flex-direction:column;gap:clamp(20px,3vw,34px);max-width:1400px;margin:0 auto}
+.flow-row{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(16px,2vw,28px);
+}
+.flow-row::before{
+  content:"";position:absolute;top:26px;inset-inline:16.6%;height:0;
+  border-top:2px dashed rgba(168,85,247,.38);
+}
+.flow-row:last-child::after{
+  content:"";position:absolute;top:-26px;inset-inline-end:16.6%;height:26px;width:0;
+  border-inline-end:2px dashed rgba(168,85,247,.38);
+}
+.flow-step{
+  position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
+  gap:10px;padding:0 6px;min-width:0;
+}
+.flow-num{
+  position:relative;z-index:1;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+  font-weight:800;font-size:1.15rem;color:#fff;
+  background:linear-gradient(135deg,var(--p4),var(--p2));
+  box-shadow:0 0 0 6px rgba(168,85,247,.12),0 10px 24px -12px rgba(124,58,237,.8);
+}
+.flow-body{
+  background:var(--glass);border:1px solid var(--stroke);border-radius:18px;
+  padding:16px 16px 18px;width:100%;
+  transition:transform .3s,border-color .3s,box-shadow .3s;
+}
+.flow-step:hover .flow-body{transform:translateY(-4px);border-color:rgba(192,132,252,.45);
+  box-shadow:0 20px 40px -26px rgba(124,58,237,.7)}
+.flow-ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;
+  background:rgba(168,85,247,.14);color:var(--p4);margin-bottom:8px}
+.flow-ic .zi{width:19px;height:19px}
+.flow-body h3{font-size:1rem;margin:0 0 6px;line-height:1.5}
+.flow-body p{color:var(--mut);font-size:.9rem;line-height:1.75;margin:0}
+
+/* ---------- 3) counter band ---------- */
+.numbers{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,22px);
+  max-width:1400px;margin:clamp(24px,4vw,40px) auto 0;
+}
+.num-card{
+  background:linear-gradient(180deg,rgba(168,85,247,.10),rgba(255,255,255,.03));
+  border:1px solid var(--stroke);border-radius:18px;padding:18px 14px;text-align:center;
+}
+.num-card b{display:block;font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1;
+  background:linear-gradient(135deg,var(--p5),var(--p3));-webkit-background-clip:text;background-clip:text;color:transparent;
+  font-variant-numeric:tabular-nums}
+.num-card span{display:block;color:var(--mut);font-size:.86rem;margin-top:6px;line-height:1.6}
+
+/* ---------- 4) phones and tablets ---------- */
+@media (max-width:900px){
+  .numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .flow-row{grid-template-columns:1fr;gap:16px}
+  .flow-row::before{display:none}
+  .flow-row:last-child::after{display:none}
+  .flow-step{flex-direction:row;align-items:flex-start;text-align:start;gap:14px;position:relative}
+  .flow-step::before{
+    content:"";position:absolute;inset-inline-start:25px;top:52px;bottom:-16px;width:0;
+    border-inline-start:2px dashed rgba(168,85,247,.35);
+  }
+  .flow-step:last-child::before{display:none}
+  .flow-num{flex:0 0 52px}
+  .flow-body{text-align:start}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .flow-body,.num-card{transition:none}
+}
+
+.num-card span .en,
+.flow-body .en{display:none}
+html[lang="en"] .num-card span .en,
+html[lang="en"] .flow-body .en{display:inline}
+html[lang="en"] .num-card span .ar,
+html[lang="en"] .flow-body .ar{display:none}
