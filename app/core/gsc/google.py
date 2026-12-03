@@ -13,6 +13,10 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"
 SITES_URL = "https://www.googleapis.com/webmasters/v3/sites"
 SEARCH_ANALYTICS_URL = "https://www.googleapis.com/webmasters/v3/sites/{site}/searchAnalytics/query"
 SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
+# identity only, so the connections page can name the Google account the
+# sync reads from (an empty dashboard is usually the wrong account/property).
+IDENTITY_SCOPE = "openid email"
+USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
 
 
 def configured() -> bool:
@@ -26,7 +30,7 @@ def auth_url(redirect_uri: str, state: str) -> str:
         "client_id": s.google_client_id,
         "redirect_uri": redirect_uri,
         "response_type": "code",
-        "scope": SCOPE,
+        "scope": f"{SCOPE} {IDENTITY_SCOPE}",
         "access_type": "offline",
         "prompt": "consent",
         "state": state,
@@ -60,6 +64,17 @@ def refresh_access_token(refresh_token: str) -> dict:
     return r.json()
 
 
+def account_email(access_token: str) -> str:
+    """Best effort: the Google account email behind a token ("" if unknown)."""
+    try:
+        r = httpx.get(USERINFO_URL, headers={"Authorization": f"Bearer {access_token}"},
+                      timeout=15)
+        r.raise_for_status()
+        return (r.json().get("email") or "")[:200]
+    except Exception:  # noqa: BLE001 - identity is a nicety, never fatal
+        return ""
+
+
 def creds_to_encrypted(token_payload: dict, property_url: str = "") -> str:
     data = {
         "refresh_token": token_payload.get("refresh_token", ""),
@@ -67,6 +82,7 @@ def creds_to_encrypted(token_payload: dict, property_url: str = "") -> str:
         "expires_at": (dt.datetime.now(dt.timezone.utc)
                        + dt.timedelta(seconds=int(token_payload.get("expires_in", 3600)))).isoformat(),
         "property": property_url,
+        "email": token_payload.get("email", ""),
         "scopes": token_payload.get("scope", SCOPE),
     }
     return encrypt_secret(json.dumps(data))
