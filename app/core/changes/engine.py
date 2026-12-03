@@ -122,12 +122,13 @@ def export_csv(db: Session, project_id: int) -> str:
             .order_by(Change.id.desc()).all())
     buf = io.StringIO()
     w = csv.writer(buf)
+    from app.core.csvsafe import safe_row
     w.writerow(["id", "entity_type", "entity_id", "field", "before", "after",
                 "status", "approved_by", "applied_at", "verified_at", "reason_ar"])
     for c in rows:
-        w.writerow([c.id, c.entity_type, c.entity_id, c.field, c.before, c.after,
-                    c.status, c.approved_by or "",
-                    c.applied_at.isoformat() if c.applied_at else "",
-                    c.verified_at.isoformat() if c.verified_at else "",
-                    c.reason_ar or ""])
+        w.writerow(safe_row([c.id, c.entity_type, c.entity_id, c.field, c.before,
+                             c.after, c.status, c.approved_by or "",
+                             c.applied_at.isoformat() if c.applied_at else "",
+                             c.verified_at.isoformat() if c.verified_at else "",
+                             c.reason_ar or ""]))
     return buf.getvalue()

@@ -724,5 +724,15 @@
   "opps.ev.previous_impressions": "Previous window impressions",
   "opps.ev.current_impressions": "Current window impressions",
   "opps.ev.previous_clicks": "Previous window clicks",
-  "opps.ev.current_clicks": "Current window clicks"
+  "opps.ev.current_clicks": "Current window clicks",
+  "changes.adv.locked": "Advanced fields (slug and content) are locked for this project. No change in them can be approved until you unlock them.",
+  "changes.adv.enable": "Unlock advanced fields",
+  "changes.adv.disable": "Lock advanced fields",
+  "changes.adv.blocked": "Unlock advanced fields before approving this.",
+  "changes.adv.on_hint": "Advanced fields are unlocked for this project. Every change in them still shows its warning before approval.",
+  "changes.adv.warn_slug": "Changing the slug changes the page URL: any old link will 404 unless a 301 redirect is in place before you publish.",
+  "changes.adv.warn_content": "Changing the content replaces everything the page says. Read the before/after diff before you approve.",
+  "changes.notice.advanced_locked": "Advanced fields are locked — unlock them after reading the warning.",
+  "changes.notice.advanced_on": "Advanced fields are unlocked for this project.",
+  "changes.notice.advanced_off": "Advanced fields are locked again."
 }

@@ -188,6 +188,7 @@ def test_wordpress_writes_slug_and_content_and_verifies():
                                          "slug": state["slug"],
                                          "content": {"raw": state["content"]}})
     wp = _wp(handler)
+    wp.allow_advanced = True     # the owner unlocked advanced fields
     wp.update_entity(12, {"slug": "new-slug", "content": "<p>new</p>"})
     got = wp.get_entity(12)
     assert got["slug"] == "new-slug"

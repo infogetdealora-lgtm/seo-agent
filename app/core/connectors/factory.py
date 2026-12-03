@@ -33,6 +33,9 @@ def connector_for(db, project) -> object:
     if conn:
         creds = _credentials(conn)
         if creds.get("base_url") and creds.get("username") and creds.get("app_password"):
+            from app.core.changes.fields import FLAG_KEY
+            from app.core.projsettings import get_flag
             return WordPressConnector(creds["base_url"], creds["username"],
-                                      creds["app_password"])
+                                      creds["app_password"],
+                                      allow_advanced=get_flag(db, project.id, FLAG_KEY))
     return ManualConnector(getattr(project, "base_url", "") or "")

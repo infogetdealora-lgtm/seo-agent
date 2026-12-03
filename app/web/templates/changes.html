@@ -23,6 +23,24 @@
   <p class="muted small">{{ t('changes.propose_alt_hint') }}</p>
 </div>
 
+<div class="card adv">
+  {% if advanced_on %}
+  <p class="muted small">{{ t('changes.adv.on_hint') }}</p>
+  <form method="post" action="/projects/{{ project.id }}/changes/advanced">
+    <button class="btn" type="submit">{{ t('changes.adv.disable') }}</button>
+  </form>
+  {% else %}
+  <p class="muted small">{{ t('changes.adv.locked') }}</p>
+  <ul class="ev">
+    <li>{{ t('changes.adv.warn_slug') }}</li>
+    <li>{{ t('changes.adv.warn_content') }}</li>
+  </ul>
+  <form method="post" action="/projects/{{ project.id }}/changes/advanced">
+    <button class="btn" type="submit">{{ t('changes.adv.enable') }}</button>
+  </form>
+  {% endif %}
+</div>
+
 <div class="card">
   <div class="chips">
     {% for k in ['proposed', 'approved', 'applied', 'verified', 'rejected', 'rolled_back'] %}
@@ -47,8 +65,16 @@
     <div><span class="muted small">{{ t('changes.before') }}</span><div class="chg-val old"><bdi>{{ c.before or '—' }}</bdi></div></div>
     <div><span class="muted small">{{ t('changes.after') }}</span><div class="chg-val new"><bdi>{{ c.after or '—' }}</bdi></div></div>
   </div>
+  {% if is_advanced(c.field) %}
+  <div class="card adv-warn">
+    <p class="small">{{ t('changes.adv.warn_slug') if c.field == 'slug' else t('changes.adv.warn_content') }}</p>
+    {% if not advanced_on %}<p class="small ok">{{ t('changes.adv.locked') }}</p>{% endif %}
+  </div>
+  {% endif %}
   <div class="chg-actions">
-    {% if c.status == 'proposed' %}
+    {% if c.status == 'proposed' and is_advanced(c.field) and not advanced_on %}
+      <span class="muted small">{{ t('changes.adv.blocked') }}</span>
+    {% elif c.status == 'proposed' %}
       <form method="post" action="/projects/{{ project.id }}/changes/{{ c.id }}/approve"><button class="btn primary" type="submit">{{ t('changes.approve') }}</button></form>
       <form method="post" action="/projects/{{ project.id }}/changes/{{ c.id }}/reject"><button class="btn" type="submit">{{ t('changes.reject') }}</button></form>
     {% elif c.status == 'approved' %}
