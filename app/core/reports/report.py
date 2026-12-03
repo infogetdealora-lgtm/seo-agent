@@ -19,16 +19,31 @@ _env = Environment(loader=FileSystemLoader(str(Path(__file__).parent / "template
                    autoescape=select_autoescape(["html"]))
 
 
-def health_score(issues_by_sev: dict[str, int]) -> int:
-    """Documented formula: start at 100, weighted deductions, floor 0.
-    critical -10, high -5, medium -2, low -1, info 0 (per issue, capped
-    per severity at 40/30/20/10)."""
-    weights = {"critical": 10, "high": 5, "medium": 2, "low": 1, "info": 0}
-    caps = {"critical": 40, "high": 30, "medium": 20, "low": 10, "info": 0}
-    score = 100
-    for sev, n in issues_by_sev.items():
-        score -= min(n * weights[sev], caps[sev])
-    return max(0, score)
+WEIGHTS = {"critical": 10, "high": 5, "medium": 2, "low": 1, "info": 0}
+# Weighted issues per crawled page at which the score is exactly 50/100.
+# Six points per page (three medium issues on every page) is a genuinely
+# unhealthy site, so the midpoint sits there.
+SCORE_HALF_POINT = 6.0
+
+
+def health_score(issues_by_sev: dict[str, int], pages: int | None = None) -> int:
+    """Every issue counts, on a curve that cannot saturate.
+
+    weight per issue: critical 10, high 5, medium 2, low 1, info 0
+    w  = total weight / crawled pages      (fair across site sizes)
+    score = 100 * K / (K + w),  K = SCORE_HALF_POINT, rounded, bounded 0-100
+
+    Hyperbolic rather than linear so no single severity can flat-line the
+    score: it falls fast at first, then approaches 0 without ever jumping
+    there, and adding any issue always lowers it (no per-severity caps, which
+    used to let the number rise while the issue total rose).
+    """
+    total = sum(n * WEIGHTS.get(sev, 0) for sev, n in issues_by_sev.items())
+    if total <= 0:
+        return 100
+    n_pages = pages if pages and pages > 0 else 1
+    w = total / n_pages
+    return max(0, min(100, round(100 * SCORE_HALF_POINT / (SCORE_HALF_POINT + w))))
 
 
 
@@ -95,7 +110,7 @@ def build_report(project, run, issues, diff, lang: str = "ar",
         locked=locked,
         platform_label=(platform_label(platform, lang) if platform else ""),
         lang=lang, rtl=(lang == "ar"), project=project, run=run,
-        score=health_score(by_sev), by_sev=by_sev, sections=sections,
+        score=health_score(by_sev, pages_count), by_sev=by_sev, sections=sections,
         sev_labels=sev_labels, diff=diff,
         crawl_at=((run_started.replace(tzinfo=dt.timezone.utc) if run_started and run_started.tzinfo is None else run_started)
                   .astimezone(ZoneInfo("Africa/Cairo")).strftime("%Y-%m-%d %H:%M")
@@ -140,7 +155,7 @@ def build_client_report(project, run, issues, diff, lang: str = "ar",
         crawl_at = st.astimezone(cairo).strftime("%Y-%m-%d %H:%M") + tz_label
     return _env.get_template("client_report.html").render(
         fonts_css=Markup(_embedded_fonts_css()), lang=lang, rtl=(lang == "ar"),
-        project=project, by=(by or "").strip()[:80], score=health_score(by_sev),
+        project=project, by=(by or "").strip()[:80], score=health_score(by_sev, getattr(run, "pages_count", 0) or 0),
         by_sev=by_sev, sev_order=SEVERITY_ORDER,
         sev_labels=SEVERITY_AR if lang == "ar" else SEVERITY_EN,
         total_issues=sum(by_sev.values()), pages_count=getattr(run, "pages_count", 0) or 0,
