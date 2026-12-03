@@ -23,6 +23,28 @@
   <p class="muted small">{{ t('changes.propose_alt_hint') }}</p>
 </div>
 
+<div class="card">
+  <details {% if request.query_params.get('entity_id') %}open{% endif %}>
+    <summary class="muted">{{ t('changes.propose') }}</summary>
+    <form method="post" action="/projects/{{ project.id }}/changes/propose" class="propose">
+      <label>{{ t('changes.propose.entity_type') }}
+        <input name="entity_type" value="{{ request.query_params.get('entity_type', 'post') }}" required></label>
+      <label>{{ t('changes.propose.entity_id') }}
+        <input name="entity_id" value="{{ request.query_params.get('entity_id', '') }}" required></label>
+      <label>{{ t('changes.propose.field') }}
+        <input name="field" value="{{ request.query_params.get('field', 'title') }}" required></label>
+      <label>{{ t('changes.propose.before') }}
+        <input name="before" value="{{ request.query_params.get('before', '') }}"></label>
+      <label>{{ t('changes.propose.after') }}
+        <input name="after" value="{{ request.query_params.get('after', '') }}" required></label>
+      <label>{{ t('changes.propose.reason') }}
+        <input name="reason_ar" value="{{ request.query_params.get('reason', '') }}"></label>
+      <button class="btn primary" type="submit">{{ t('changes.propose.save') }}</button>
+    </form>
+    <p class="muted small">{{ t('changes.propose.hint') }}</p>
+  </details>
+</div>
+
 <div class="card adv">
   {% if advanced_on %}
   <p class="muted small">{{ t('changes.adv.on_hint') }}</p>

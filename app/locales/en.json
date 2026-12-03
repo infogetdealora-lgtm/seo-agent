@@ -734,5 +734,17 @@
   "changes.adv.warn_content": "Changing the content replaces everything the page says. Read the before/after diff before you approve.",
   "changes.notice.advanced_locked": "Advanced fields are locked — unlock them after reading the warning.",
   "changes.notice.advanced_on": "Advanced fields are unlocked for this project.",
-  "changes.notice.advanced_off": "Advanced fields are locked again."
+  "changes.notice.advanced_off": "Advanced fields are locked again.",
+  "opps.make_change": "Turn into a proposed change",
+  "changes.propose": "New proposed change",
+  "changes.propose.entity_type": "Entity type (post/page)",
+  "changes.propose.entity_id": "Entity id (number or URL)",
+  "changes.propose.field": "Field (title/slug/content/…)",
+  "changes.propose.before": "Current value",
+  "changes.propose.after": "New value",
+  "changes.propose.reason": "Reason",
+  "changes.propose.save": "Save proposal",
+  "changes.propose.hint": "The proposal is recorded and shown as a before/after diff. Nothing is written to the site before you approve it.",
+  "changes.notice.proposed": "The proposed change was recorded.",
+  "changes.notice.nothing_to_change": "The new value matches the current one, so there is nothing to record."
 }

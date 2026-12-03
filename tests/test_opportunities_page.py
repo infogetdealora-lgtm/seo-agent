@@ -113,3 +113,31 @@ def test_opportunities_page_requires_login():
     r = client.get(f"/projects/{pid}/opportunities", follow_redirects=False)
     assert r.status_code == 303
     assert r.headers["location"] == "/login"
+
+
+def test_opportunity_links_to_a_prefilled_proposal():
+    email, pid = _setup("opps-f@zuhoor.dev")
+    client.post("/login", data={"email": email, "password": "Passw0rd-opps"})
+    r = client.get(f"/projects/{pid}/opportunities")
+    assert "حوّلها لتغيير مقترح" in r.text
+    assert f"/projects/{pid}/changes?entity_type=page" in r.text
+    # the low-ctr opportunity maps to the title field
+    assert "field=title" in r.text
+
+
+def test_propose_route_records_the_change():
+    email, pid = _setup("opps-g@zuhoor.dev")
+    from app.db.models import Change
+    from app.db.session import SessionLocal
+    client.post("/login", data={"email": email, "password": "Passw0rd-opps"})
+    r = client.post(f"/projects/{pid}/changes/propose",
+                    data={"entity_type": "page", "entity_id": "https://opps.test/b",
+                          "field": "title", "before": "قديم", "after": "جديد",
+                          "reason_ar": "CTR ضعيف"},
+                    follow_redirects=False)
+    assert r.status_code == 303
+    assert "notice=proposed" in r.headers["location"]
+    db = SessionLocal()
+    row = db.query(Change).filter_by(project_id=pid, field="title").first()
+    assert row and row.after == "جديد" and row.status == "proposed"
+    db.close()

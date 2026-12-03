@@ -7,7 +7,7 @@ the engine enforces that, not the template.
 import csv
 import io
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
@@ -149,6 +149,30 @@ def change_rollback(request: Request, pid: int, cid: int, db: Session = Depends(
     except engine.ChangeError:
         return RedirectResponse(f"/projects/{pid}/changes?notice=rollback_failed", status_code=303)
     return RedirectResponse(f"/projects/{pid}/changes?notice=rolled_back", status_code=303)
+
+
+@router.post("/projects/{pid}/changes/propose")
+def change_propose(request: Request, pid: int,
+                   entity_type: str = Form("post"), entity_id: str = Form(...),
+                   field: str = Form(...), before: str = Form(""),
+                   after: str = Form(...), reason_ar: str = Form(""),
+                   db: Session = Depends(get_db)):
+    """Record a proposal the owner wrote (prefilled from an opportunity)."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    if is_advanced(field) and not get_flag(db, pid, FLAG_KEY):
+        return RedirectResponse(
+            f"/projects/{pid}/changes?notice=advanced_locked", status_code=303)
+    row = engine.propose(db, pid, (entity_type or "post").strip(),
+                         entity_id.strip(), field.strip(), before, after,
+                         reason_ar.strip())
+    notice = "proposed" if row else "nothing_to_change"
+    return RedirectResponse(f"/projects/{pid}/changes?notice={notice}",
+                            status_code=303)
 
 
 @router.post("/projects/{pid}/changes/advanced")

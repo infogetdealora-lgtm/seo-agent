@@ -734,5 +734,17 @@
   "changes.adv.warn_content": "تغيير المحتوى بيستبدل كل كلام الصفحة. راجع الفرق (قبل/بعد) كويس قبل ما تعتمد.",
   "changes.notice.advanced_locked": "الحقول المتقدمة مقفولة — افتحها الأول بعد ما تقرا التحذير.",
   "changes.notice.advanced_on": "الحقول المتقدمة اتفتحت للمشروع ده.",
-  "changes.notice.advanced_off": "الحقول المتقدمة اتقفلت تاني."
+  "changes.notice.advanced_off": "الحقول المتقدمة اتقفلت تاني.",
+  "opps.make_change": "حوّلها لتغيير مقترح",
+  "changes.propose": "تغيير مقترح جديد",
+  "changes.propose.entity_type": "نوع العنصر (post/page)",
+  "changes.propose.entity_id": "معرّف العنصر (رقم أو رابط)",
+  "changes.propose.field": "الحقل (title/slug/content/…)",
+  "changes.propose.before": "القيمة الحالية",
+  "changes.propose.after": "القيمة الجديدة",
+  "changes.propose.reason": "السبب",
+  "changes.propose.save": "احفظ المقترح",
+  "changes.propose.hint": "المقترح بيتسجل وبيتعرض بالفرق قبل/بعد، ومفيش أي كتابة على الموقع قبل الاعتماد.",
+  "changes.notice.proposed": "التغيير المقترح اتسجل.",
+  "changes.notice.nothing_to_change": "القيمة الجديدة زي الحالية، فمفيش تغيير يتسجل."
 }

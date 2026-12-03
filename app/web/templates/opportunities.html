@@ -40,6 +40,7 @@
 <div class="card opp">
   <h3><bdi>{{ o.target }}</bdi></h3>
   <p class="muted small">{{ t('opps.score') }}: {{ o.score }}</p>
+  <p><a class="btn" href="/projects/{{ project.id }}/changes?entity_type=page&amp;entity_id={{ o.target|urlencode }}&amp;field={{ 'title' if o.type in ['low_ctr', 'dropped'] else 'content' }}&amp;reason={{ t('opps.why.' ~ o.type)|urlencode }}">{{ t('opps.make_change') }}</a></p>
   <details open>
     <summary class="muted">{{ t('opps.evidence') }}</summary>
     <ul class="ev">
