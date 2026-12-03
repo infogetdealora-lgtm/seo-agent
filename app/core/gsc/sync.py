@@ -12,6 +12,44 @@ OVERLAP_DAYS = 3
 FIRST_SYNC_DAYS = 28
 
 
+def attempt_sync(db, project_id: int) -> dict:
+    """Run one GSC sync for a project and record the outcome on its connection.
+
+    Every attempt stamps connections.sync_attempted_at and stores either the
+    row count or the error, so the connections page can show why a sync
+    produced nothing instead of leaving the user with an empty dashboard.
+    """
+    from app.db.models import Connection, Project
+
+    def _conn():
+        return (db.query(Connection).filter_by(project_id=project_id, type="gsc")
+                .order_by(Connection.id.desc()).first())
+
+    project, conn = db.get(Project, project_id), _conn()
+    if project is None or conn is None or conn.status != "active":
+        return {"ok": False, "rows": 0, "error": "no active connection"}
+    conn.sync_attempted_at = dt.datetime.utcnow()
+    try:
+        rows = sync_project(db, project, conn)
+        creds = read_creds(conn.encrypted_credentials)
+        err = None
+        if not creds.get("property"):
+            err = "no Search Console property stored on this connection"
+        conn.sync_rows = rows
+        conn.sync_error = err
+        db.commit()
+        return {"ok": err is None, "rows": rows, "error": err}
+    except Exception as exc:  # noqa: BLE001 - the message is the whole point
+        db.rollback()
+        conn = _conn()
+        if conn is not None:
+            conn.sync_attempted_at = dt.datetime.utcnow()
+            conn.sync_rows = 0
+            conn.sync_error = f"{type(exc).__name__}: {exc}"[:500]
+            db.commit()
+        return {"ok": False, "rows": 0, "error": f"{type(exc).__name__}: {exc}"}
+
+
 def sync_project(db, project, conn, today: dt.date | None = None) -> int:
     """Sync one project's GSC data. Returns rows upserted."""
     today = today or dt.date.today()
