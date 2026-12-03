@@ -679,6 +679,35 @@ def create_project(request: Request, db: Session = Depends(get_db),
     return RedirectResponse(f"/projects/{p.id}", status_code=303)
 
 
+@router.get("/projects/{pid}/export/images.csv")
+def export_images_csv(request: Request, pid: int, db: Session = Depends(get_db)):
+    """CSV prioritisation list: pages with images missing alt text."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    run = (db.query(CrawlRun).filter_by(project_id=pid)
+           .order_by(CrawlRun.id.desc()).first())
+    rows = []
+    if run:
+        rows = (db.query(Page.url, Page.images_without_alt)
+                .filter(Page.crawl_run_id == run.id, Page.images_without_alt > 0)
+                .order_by(Page.images_without_alt.desc(), Page.url).all())
+    import csv as _csv
+    import io as _io
+    buf = _io.StringIO()
+    w = _csv.writer(buf)
+    w.writerow(["page_url", "images_without_alt"])
+    for url, n in rows:
+        w.writerow([url, n])
+    body = "\ufeff" + buf.getvalue()
+    fn = f"images-without-alt-project{project.id}.csv"
+    return Response(body, media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{fn}"'})
+
+
 @router.get("/projects/{pid}", response_class=HTMLResponse)
 def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
     redir = require_user(request)
