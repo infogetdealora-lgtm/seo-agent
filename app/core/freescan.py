@@ -176,6 +176,6 @@ def _do_scan(db: Session, scan: FreeScan) -> None:
     scan.issues = issues
     scan.pages = rows
     scan.pages_count = len(rows)
-    scan.score = health_score(by_sev)
+    scan.score = health_score(by_sev, scan.pages_count)
     scan.status = "done"
     db.commit()
