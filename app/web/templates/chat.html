@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1><span class="ic-tile"><i class="zi zi-chat"></i></span> {{ t('ai.chat.title') }} &mdash; <bdi>{{ project.name }}</bdi></h1>
+  <p class="sub">{{ t('ai.chat.subtitle') }}</p>
+</div>
+{% if not has_key %}
+<div class="card">
+  <p class="muted">{{ t('ai.chat.no_key') }}</p>
+  <a class="btn primary" href="/settings/ai">{{ t('ai.chat.connect') }}</a>
+</div>
+{% else %}
+<div class="card chat-card">
+  <div id="chatLog" class="chat-log" role="log" aria-live="polite">
+    <p class="muted chat-empty" id="chatEmpty">{{ t('ai.chat.empty') }}</p>
+  </div>
+  <form id="chatForm" class="chat-form" autocomplete="off">
+    <textarea id="chatInput" rows="2" maxlength="2000" required placeholder="{{ t('ai.chat.placeholder') }}" aria-label="{{ t('ai.chat.placeholder') }}"></textarea>
+    <button type="submit" class="btn primary" id="chatSend">{{ t('ai.chat.send') }}</button>
+  </form>
+</div>
+<style>
+.chat-card{display:flex;flex-direction:column;gap:12px}
+.chat-log{display:flex;flex-direction:column;gap:10px;min-height:220px;max-height:56vh;overflow-y:auto;padding:4px}
+.chat-msg{max-width:88%;padding:10px 14px;border-radius:14px;border:1px solid var(--stroke);background:var(--glass);
+  white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.chat-msg.me{align-self:flex-start;background:linear-gradient(135deg,rgba(124,58,237,.35),rgba(168,85,247,.22))}
+.chat-msg.bot{align-self:flex-end}
+.chat-msg.err{border-color:rgba(253,164,175,.5);color:var(--err)}
+.chat-msg small{display:block;color:var(--mut);font-size:.72rem;margin-bottom:2px}
+.chat-form{display:flex;gap:10px;align-items:flex-end}
+.chat-form textarea{flex:1;min-height:48px;resize:vertical}
+@media(max-width:640px){.chat-form{flex-direction:column;align-items:stretch}.chat-msg{max-width:100%}}
+</style>
+<script>
+(function(){
+  var log=document.getElementById('chatLog'), form=document.getElementById('chatForm'),
+      input=document.getElementById('chatInput'), btn=document.getElementById('chatSend'),
+      empty=document.getElementById('chatEmpty'), history=[];
+  var L={you:{{ t('ai.chat.you')|tojson }},bot:{{ t('ai.chat.bot')|tojson }},think:{{ t('ai.chat.thinking')|tojson }},
+         err:{{ t('ai.err.error')|tojson }}}, lang=document.documentElement.lang==='en'?'en':'ar';
+  function add(cls,who,text){
+    if(empty){empty.remove();empty=null}
+    var d=document.createElement('div'); d.className='chat-msg '+cls;
+    var s=document.createElement('small'); s.textContent=who; d.appendChild(s);
+    d.appendChild(document.createTextNode(text)); log.appendChild(d); log.scrollTop=log.scrollHeight; return d;
+  }
+  input.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault(); form.requestSubmit();} });
+  form.addEventListener('submit',function(e){
+    e.preventDefault(); var text=input.value.trim(); if(!text) return;
+    add('me',L.you,text); input.value=''; btn.disabled=true;
+    var wait=add('bot',L.bot,L.think);
+    fetch('/projects/{{ project.id }}/chat/send',{method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:text,history:history.slice(-10),lang:lang})})
+    .then(function(r){return r.json()})
+    .then(function(j){
+      wait.remove();
+      if(j.ok){ add('bot',L.bot,j.reply); history.push({role:'user',content:text},{role:'assistant',content:j.reply}); }
+      else add('bot err',L.bot,j.message||L.err);
+    }).catch(function(){ wait.remove(); add('bot err',L.bot,L.err); })
+    .then(function(){ btn.disabled=false; input.focus(); });
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -156,13 +156,14 @@ button[disabled], .btn[disabled] { opacity: .5; cursor: default; transform: none
 
 /* ---------- forms ---------- */
 label { display: block; margin: .7rem 0; color: var(--mut); font-size: .92rem; }
-input, select {
+input, select, textarea {
   display: block; width: 100%; padding: 11px 14px; margin-block-start: 6px;
   background: rgba(255,255,255,.06); border: 1px solid var(--stroke);
   border-radius: 12px; color: var(--txt); font: inherit; font-size: .98rem;
 }
-input::placeholder { color: var(--mut2); }
-input:focus, select:focus {
+textarea { resize: vertical; line-height: 1.6; }
+input::placeholder, textarea::placeholder { color: var(--mut2); }
+input:focus, select:focus, textarea:focus {
   outline: none; border-color: var(--p3);
   box-shadow: 0 0 0 3px rgba(168,85,247,.25);
 }

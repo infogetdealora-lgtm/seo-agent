@@ -70,6 +70,9 @@ class Project(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     autonomy_level = Column(String(4), default="L1")  # L0-L3, per addendum A
     bot_token = Column(String(40))  # public beacon capability token
+    # AI-bot choices the owner saved on /projects/{id}/robots (Kareem UX round,
+    # 2026-12-03: the page used to forget them on reload).
+    blocked_bots = Column(JSON, default=list)
     created_at = Column(DateTime, default=utcnow)
 
 

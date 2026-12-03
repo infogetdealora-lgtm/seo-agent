@@ -23,7 +23,7 @@ router = APIRouter()
 CAIRO = ZoneInfo("Africa/Cairo")
 PLATFORM_NAMES = {"wordpress": "WordPress", "woocommerce": "WooCommerce",
                   "salla": "Salla", "zid": "Zid", "shopify": "Shopify",
-                  "generic": "Generic", "auto": "Auto"}
+                  "generic": "Generic site", "auto": "Auto detect"}
 # A crawl thread can never legitimately outlive its hard time budget (~8 min)
 # plus audit time and margin; older "running" rows are zombies left by a
 # server restart (Render kills the thread, the row keeps saying running).
@@ -1185,13 +1185,19 @@ async def robots_ai_page(request: Request, pid: int, db: Session = Depends(get_d
     from app.main import templates
     from app.core import ai_bots
     from app.db.models import BotVisit
-    blocked = []
+    valid = {b[0] for b in ai_bots.BOTS}
     if request.method == "POST":
         form = await request.form()
         blocked = [b[0] for b in ai_bots.BOTS if form.get(f"block_{b[0]}")]
+        # Saved per project (Kareem UX round): the choice used to be rebuilt
+        # from the query string and forgotten on reload.
+        project.blocked_bots = blocked
+        db.commit()
     else:
-        qp = request.query_params.getlist("block")
-        blocked = [b for b in qp if b in {x[0] for x in ai_bots.BOTS}]
+        blocked = [b for b in (project.blocked_bots or []) if b in valid]
+        if not blocked:
+            qp = request.query_params.getlist("block")
+            blocked = [b for b in qp if b in valid]
     snippet = ai_bots.build_robots_snippet(blocked, lang_of(request))
     since = dt.datetime.utcnow() - dt.timedelta(days=30)
     rows = (db.query(BotVisit.bot, BotVisit.ts)

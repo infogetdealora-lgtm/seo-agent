@@ -154,3 +154,20 @@ def test_providers_shape_and_error_mapping(provider, url_part, ok_body, get_text
         c = httpx.Client(transport=httpx.MockTransport(lambda r, s=status: httpx.Response(s, json={})))
         with pytest.raises(exc):
             P.chat(provider, SECRET, "", "sys", [{"role": "user", "content": "q"}], client=c)
+
+
+def test_pages_render_ar_en_and_never_show_full_key(env):
+    s, a, b, pa = env
+    c = _c(a)
+    c.post("/settings/ai/key", data={"provider": "openai", "api_key": SECRET, "model": ""})
+    for lang in ("ar", "en"):
+        c.cookies.set("sa_lang", lang)
+        r = c.get("/settings/ai")
+        assert r.status_code == 200 and SECRET not in r.text and "abcd" in r.text
+        assert 'action="/settings/ai/key"' in r.text
+        r = c.get(f"/projects/{pa.id}/chat")
+        assert r.status_code == 200 and "chatForm" in r.text and SECRET not in r.text
+        assert c.get(f"/projects/{pa.id}").status_code == 200
+    # no key: chat page asks to connect instead of showing the form
+    r = _c(b).get(f"/projects/{pa.id}/chat")
+    assert r.status_code in (303, 307)  # not the owner: bounced, not rendered

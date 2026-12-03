@@ -107,13 +107,13 @@
     <span class="ic">{% if run.status == 'done' %}✅{% elif run.status == 'running' %}⏳{% else %}⚠️{% endif %}</span>
     <div>
       <h3>{{ t('project.last_crawl') }}</h3>
-      <div class="muted">{{ fmt_dt(run.started_at) }} — {{ t('project.status.' + run.status) }} — {{ run.pages_count }} {{ t('project.pages') }}</div>
+      <div class="muted">{{ fmt_dt(run.started_at) }} — {{ t('project.status.' + run.status) }} — {{ run.pages_count }} {{ t('project.pages_one') if run.pages_count == 1 else t('project.pages') }}</div>
     </div>
   </div>
   {% if run.status == 'running' and crawl_progress %}
   <div class="progress-wrap" style="margin:.7rem 0 .3rem">
     <div style="display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:.3rem">
-      <span><b>{{ crawl_progress.pct }}%</b> · {{ crawl_progress.done }}/{{ crawl_progress.cap }} {{ t('project.pages') }}</span>
+      <span><b>{{ crawl_progress.pct }}%</b> · {{ crawl_progress.done }}/{{ crawl_progress.cap }} {{ t('project.pages_one') if crawl_progress.cap == 1 else t('project.pages') }}</span>
       <span class="muted">{{ crawl_progress.eta_text }} · {{ crawl_progress.elapsed_text }}</span>
     </div>
     <div style="height:10px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden">
