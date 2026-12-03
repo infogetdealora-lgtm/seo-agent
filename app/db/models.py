@@ -84,6 +84,11 @@ class Connection(Base):
     encrypted_credentials = Column(Text)  # Fernet-encrypted JSON, never logged
     scopes = Column(String(500), default="")
     status = Column(String(20), default="pending")
+    # Outcome of the last sync attempt, shown in the UI so a silent failure is
+    # never silent again (Kareem UX round: GSC sync wrote 0 rows with no trace).
+    sync_attempted_at = Column(DateTime)
+    sync_rows = Column(Integer, default=0)
+    sync_error = Column(Text)
 
 
 class CrawlRun(Base):
