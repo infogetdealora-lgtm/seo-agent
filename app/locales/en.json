@@ -426,6 +426,7 @@
   "onb.gsc": "Connect Google Search Console",
   "onb.gsc.why": "See the real search queries, impressions and clicks.",
   "project.client_report": "Client report (ready to send)",
+  "project.images_csv": "Export images-without-alt CSV",
   "conn.bing.help": "Open Bing Webmaster Tools, make sure your site is verified, then create an API key under Settings > API Access and paste it here. The key is stored encrypted and deleted when you disconnect.",
   "conn.bing.key": "Bing API key",
   "conn.bing.sync": "Sync Bing data now",
