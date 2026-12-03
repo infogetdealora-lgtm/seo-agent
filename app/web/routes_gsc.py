@@ -150,7 +150,28 @@ def sync_now(request: Request, pid: int, db: Session = Depends(get_db)):
             session.close()
 
     threading.Thread(target=job, daemon=True).start()
+    _dash_cache.pop(("health", pid), None)
+    _dash_cache.pop(("series", pid), None)
     return RedirectResponse(f"/projects/{pid}/dashboard", status_code=303)
+
+
+# Dashboard reads (health + 28-day series) aggregate over the whole GSC table,
+# so they are the heaviest queries the dashboard makes. A short in-process TTL
+# keeps repeated page loads from re-reading the same rows: egress on the free
+# Neon plan is capped at 5 GB/month per project.
+_DASH_TTL = 60.0
+_dash_cache: dict = {}
+
+
+def _cached(key, fn, ttl: float = _DASH_TTL):
+    import time as _t
+    now = _t.time()
+    hit = _dash_cache.get(key)
+    if hit and now - hit[0] < ttl:
+        return hit[1]
+    val = fn()
+    _dash_cache[key] = (now, val)
+    return val
 
 
 def _technical_summary(db: Session, pid: int, lang: str):
@@ -220,7 +241,8 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
         ctx(request, db, project=project, connection=conn, tasks=tasks,
             top_queries=top_queries, locked_tasks=not limits["tasks"], tech=tech,
             page_title=i18n.t("dash.title", lang_of(request)),
-            health=health_score(db, pid), series=daily_series(db, pid)))
+            health=_cached(("health", pid), lambda: health_score(db, pid)),
+            series=_cached(("series", pid), lambda: daily_series(db, pid))))
 
 
 @router.post("/projects/{pid}/tasks/{tid}/done")
