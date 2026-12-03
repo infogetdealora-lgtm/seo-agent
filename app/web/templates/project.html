@@ -130,9 +130,36 @@
       <div style="height:100%;width:{{ crawl_progress.pct }}%;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#a855f7);transition:width .6s"></div>
     </div>
   </div>
-  <div class="card" id="zrun" data-key="zrun-p{{ project.id }}" style="margin-top:10px"></div>
+  <div class="card" style="margin-top:10px">
+    <div class="wtabs" id="wtabs">
+      <button type="button" class="wtab active" data-wt="zrun">🏃 <span class="ar">عدّاء ظهور</span><span class="en">Zuhoor Runner</span></button>
+      <button type="button" class="wtab" data-wt="zquiz">🎯 <span class="ar">كويز السيو</span><span class="en">SEO quiz</span></button>
+    </div>
+    <div id="zrun" data-key="zrun-p{{ project.id }}"></div>
+    <div id="zquiz" data-key="zquiz-p{{ project.id }}" hidden></div>
+  </div>
   <link rel="stylesheet" href="/static/game.css">
+  <link rel="stylesheet" href="/static/quiz.css">
   <script src="/static/game.js"></script>
+  <script src="/static/quiz.js"></script>
+  <script>
+    (function () {
+      var tabs = document.getElementById('wtabs');
+      if (!tabs) return;
+      var panes = { zrun: document.getElementById('zrun'), zquiz: document.getElementById('zquiz') };
+      tabs.addEventListener('click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('.wtab') : null;
+        if (!btn) return;
+        var want = btn.getAttribute('data-wt');
+        Array.prototype.forEach.call(tabs.children, function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        Object.keys(panes).forEach(function (k) {
+          if (panes[k]) panes[k].hidden = (k !== want);
+        });
+      });
+    })();
+  </script>
   {% endif %}
   {% if run.status == 'failed' %}
   <p class="err">{{ t('project.crawl_failed') }}
