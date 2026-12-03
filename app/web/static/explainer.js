@@ -53,5 +53,10 @@
 
   var seen = false;
   try { seen = !!localStorage.getItem(KEY); } catch (e) {}
-  if (!seen && !/xpl-off/.test(location.hash)) open();
+  if (!seen && !/xpl-off/.test(location.hash)) {
+    // One tour per visit: tell tour.js not to auto-start after the welcome screens.
+    // It fires on a later visit, or from the "؟" button / the tour CTA.
+    try { localStorage.setItem('z-tour-v1:defer', '1'); } catch (e) {}
+    open();
+  }
 })();
