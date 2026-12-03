@@ -426,6 +426,7 @@
   "onb.gsc": "اربط Google Search Console",
   "onb.gsc.why": "عشان تشوف كلمات البحث الحقيقية وعدد الظهور والنقرات.",
   "project.client_report": "تقرير العميل (ملخص جاهز للإرسال)",
+  "project.images_csv": "تصدير CSV للصور بدون alt",
   "conn.bing.help": "افتح Bing Webmaster Tools، وتأكد إن موقعك موثّق، ثم من الإعدادات > API Access أنشئ مفتاح API والصقه هنا. المفتاح بيتخزن مشفّرًا وبيتحذف لما تفصل الربط.",
   "conn.bing.key": "مفتاح Bing API",
   "conn.bing.sync": "سحب بيانات Bing الآن",
