@@ -1,10 +1,12 @@
 import datetime as dt
+import json
 import re
 import threading
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 from fastapi import APIRouter, HTTPException, Request, Depends, Form, Response
-from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse, PlainTextResponse
+from fastapi.responses import (HTMLResponse, RedirectResponse, FileResponse,
+                               PlainTextResponse, StreamingResponse)
 from sqlalchemy.orm import Session, load_only
 from app.db.session import get_db
 from app.db.models import Project, CrawlRun, Issue, Page, FreeScan, PageSpeedResult
@@ -706,6 +708,83 @@ def export_images_csv(request: Request, pid: int, db: Session = Depends(get_db))
     fn = f"images-without-alt-project{project.id}.csv"
     return Response(body, media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="{fn}"'})
+
+
+def _issue_detail_text(details: dict) -> str:
+    """One human-readable line for an issue's own details (url excluded)."""
+    if not details:
+        return ""
+    parts = []
+    for k, v in details.items():
+        if k == "url":
+            continue
+        if isinstance(v, dict):
+            v = json.dumps(v, ensure_ascii=False)
+        elif isinstance(v, (list, tuple)):
+            v = ", ".join(str(x) for x in v)
+        parts.append(f"{k}={v}")
+    return "; ".join(parts)
+
+
+def _iter_issue_csv(session, run_id: int, check_id: str):
+    """Yield one CSV chunk per issue of one check, streaming (a near-dup
+    check can hold tens of thousands of rows on a 512MB instance)."""
+    import csv as _csv
+    import io as _io
+
+    buf = _io.StringIO()
+    _csv.writer(buf).writerow(["page_url", "severity", "check_id",
+                               "details", "details_json"])
+    yield "\ufeff" + buf.getvalue()
+    q = (session.query(Issue.severity, Issue.details, Page.url)
+         .outerjoin(Page, Page.id == Issue.page_id)
+         .filter(Issue.crawl_run_id == run_id, Issue.check_id == check_id)
+         .order_by(Page.url, Issue.id))
+    for severity, details, page_url in q.yield_per(1000):
+        d = details or {}
+        buf = _io.StringIO()
+        _csv.writer(buf).writerow([
+            d.get("url") or page_url or "", severity, check_id,
+            _issue_detail_text(d),
+            json.dumps(d, ensure_ascii=False) if d else "",
+        ])
+        yield buf.getvalue()
+
+
+@router.get("/projects/{pid}/export/issues/{check_id}.csv")
+def export_issues_csv(request: Request, pid: int, check_id: str,
+                      db: Session = Depends(get_db)):
+    """CSV for a single check: every affected page plus the issue's details.
+
+    The report page can only show counts and a sample of URLs per check, so
+    this is the full prioritisation list for one check: one row per issue,
+    with every key the check recorded in details."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    run = (db.query(CrawlRun).filter_by(project_id=pid)
+           .order_by(CrawlRun.id.desc()).first())
+    run_id = run.id if run else None
+    safe_check = re.sub(r"[^A-Za-z0-9_.-]", "_", check_id)[:60]
+    fn = f"issues-{safe_check}-project{project.id}.csv"
+
+    def rows():
+        from app.db.session import SessionLocal
+        session = SessionLocal()
+        try:
+            if run_id is not None:
+                yield from _iter_issue_csv(session, run_id, check_id)
+            else:
+                yield "\ufeffpage_url,severity,check_id,details,details_json\n"
+        finally:
+            session.close()
+
+    return StreamingResponse(rows(), media_type="text/csv; charset=utf-8",
+                             headers={"Content-Disposition":
+                                      f'attachment; filename="{fn}"'})
 
 
 @router.get("/projects/{pid}", response_class=HTMLResponse)
