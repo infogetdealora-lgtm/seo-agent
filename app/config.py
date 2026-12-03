@@ -34,6 +34,12 @@ class Settings(BaseSettings):
     link_probe_interval: float = 6.0  # seconds between probes; Sherif: 5-10s, honor Retry-After
     monthly_token_budget_default: int = 1_000_000
     app_default_lang: str = "ar"
+    # Weekly published-code audit (parent decision, 2026-12-03): couponatkom
+    # only for now. Empty string = no project gets it.
+    code_audit_project_ids: str = "1"
+    code_audit_our_delay_s: float = 0.5   # own site: 2 req/s, weekly, polite
+    code_audit_store_delay_s: float = 2.0  # third-party store probes: 1 per 2s
+    code_audit_max_store_probes: int = 120
 
 
 @lru_cache

@@ -11,6 +11,7 @@ from app.web.routes_gsc import router as gsc_router
 from app.web.routes_ai import router as ai_router
 from app.web.routes_client import router as client_router
 from app.web.routes_probe_fixture import router as probe_fixture_router
+from app.web.routes_codes import router as codes_router
 
 import logging as _logging
 for _n in ("httpx", "httpcore"):
@@ -134,6 +135,7 @@ app.include_router(router)
 app.include_router(gsc_router)
 app.include_router(client_router)
 app.include_router(ai_router)
+app.include_router(codes_router)
 app.include_router(probe_fixture_router)  # Kareem link-check probe fixture (test-only, noindex)
 
 
@@ -184,9 +186,11 @@ def start_daily_sync():
     # crawl is legitimate.
     from app.db.session import SessionLocal as _SL
     from app.core.crawler.weekly import cleanup_stale_runs as _csr
+    from app.core.codes.weekly import cleanup_stale_code_runs as _cscr
     _sess = _SL()
     try:
         _csr(_sess, stale_hours=0)
+        _cscr(_sess, stale_hours=0)
     finally:
         _sess.close()
 
@@ -209,4 +213,29 @@ def start_daily_sync():
     # (internal 404 / Arabic-link checks) lands beside the weekly GSC pull.
     sched.add_job(weekly_crawl_job, "cron", day_of_week="thu", hour=7, minute=0,
                   timezone="Africa/Cairo", id="weekly-crawl", replace_existing=True)
+
+    # Weekly published-code audit (parent decision, 2026-12-03): Thursday
+    # 07:30 Cairo, half an hour after the weekly crawl, so the two jobs never
+    # fight over the dyno. Own thread, same heartbeat + watchdog model.
+    def code_audit_job():
+        import threading as _th2
+        from app.db.session import SessionLocal as _SL3
+        from app.core.codes.weekly import weekly_code_audit_all
+        _th2.Thread(target=weekly_code_audit_all, args=(_SL3,), daemon=True).start()
+
+    sched.add_job(code_audit_job, "cron", day_of_week="thu", hour=7, minute=30,
+                  timezone="Africa/Cairo", id="weekly-code-audit",
+                  replace_existing=True)
+
+    def code_audit_watchdog_job():
+        from app.db.session import SessionLocal as _SL4
+        from app.core.codes.weekly import fail_stalled_code_runs as _fscr
+        _s4 = _SL4()
+        try:
+            _fscr(_s4)
+        finally:
+            _s4.close()
+
+    sched.add_job(code_audit_watchdog_job, "interval", minutes=1,
+                  id="code-audit-watchdog", replace_existing=True)
     sched.start()

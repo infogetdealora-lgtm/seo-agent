@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block head %}
+<style>
+/* Phones: the stacked layout gives every cell its own line, so the three
+   secondary columns drop out instead of making the page 5 screens tall.
+   Nothing is lost: language is obvious from the page, and the evidence tier
+   and terms state are detail-level. */
+@media (max-width: 720px) {
+  .codes-table th.codes-secondary, .codes-table td.codes-secondary { display: none !important; }
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('codes.title') }}</h1>
+  <p class="sub"><a href="/projects/{{ project.id }}"><bdi>{{ project.name }}</bdi></a></p>
+</div>
+
+{% set notice = request.query_params.get('notice') %}
+{% if notice %}
+<div class="card" style="border-color:#f0b429">
+  <p class="muted" style="margin:0">{{ t('codes.notice.' ~ notice) }}</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>{{ t('codes.what') }}</h3>
+  <p class="muted">{{ t('codes.note') }}</p>
+  <p class="hint">{{ t('codes.note_limits', stale=stale_days, escalate=escalate_days) }}</p>
+  <form method="post" action="/projects/{{ project.id }}/codes/run">
+    <button type="submit" class="primary" {% if running_crawl or (run and run.status == 'running') %}disabled{% endif %}>{{ t('codes.run') }}</button>
+  </form>
+  <p class="hint">{{ t('codes.run_hint') }}</p>
+</div>
+
+{% if run %}
+<div class="card">
+  <h3>{{ t('codes.last_run') }}</h3>
+  <p class="muted">
+    {{ fmt_dt(run.started_at) }} ·
+    {% if run.status == 'done' %}{{ t('codes.status.done') }}{% elif run.status == 'running' %}{{ t('codes.status.running') }}{% else %}{{ t('codes.status.failed') }}{% endif %}
+  </p>
+  {% if digest and digest.total_checks %}
+  <ul class="muted" style="margin:0;padding-inline-start:18px">
+    <li>{{ t('codes.stat.codes', n=digest.codes_checked) }} · {{ t('codes.stat.pages', n=digest.pages_checked) }} · {{ t('codes.stat.stores', n=digest.stores) }}</li>
+    <li>{{ t('codes.stat.page_ok', n=digest.page_ok, total=digest.total_checks) }}</li>
+    <li>{{ t('codes.stat.text_ok', n=digest.is_text, total=digest.total_checks) }}</li>
+    <li>{{ t('codes.stat.link_ok', n=digest.link_ok, total=digest.total_checks) }}</li>
+    <li>{{ t('codes.stat.fresh', n=digest.fresh, total=digest.total_checks, tested=digest.tested) }}</li>
+    <li>{{ t('codes.stat.stale', n=digest.stale, escalate=digest.escalate, unverified=digest.unverified) }}</li>
+    <li>{{ t('codes.stat.problems', n=digest.problems) }} · {{ t('codes.stat.alerts', n=digest.alerts_created) }}</li>
+  </ul>
+  {% else %}
+  <p class="muted">{{ t('codes.empty') }}</p>
+  {% endif %}
+</div>
+
+{% if digest and digest.rows %}
+<div class="card">
+  <h3>{{ t('codes.table') }}</h3>
+  <div class="table-wrap">
+  <table class="codes-table">
+    <thead>
+      <tr>
+        <th>{{ t('codes.col.code') }}</th>
+        <th>{{ t('codes.col.store') }}</th>
+        <th class="codes-secondary">{{ t('codes.col.lang') }}</th>
+        <th>{{ t('codes.col.text') }}</th>
+        <th class="codes-secondary">{{ t('codes.col.terms') }}</th>
+        <th>{{ t('codes.col.link') }}</th>
+        <th class="codes-secondary">{{ t('codes.col.tier') }}</th>
+        <th>{{ t('codes.col.date') }}</th>
+        <th>{{ t('codes.col.age') }}</th>
+        <th>{{ t('codes.col.verdict') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for chk, code, page in digest.rows[:300] %}
+      <tr>
+        <td data-label="{{ t('codes.col.code') }}"><code dir="ltr">{{ code.code }}</code></td>
+        <td data-label="{{ t('codes.col.store') }}"><bdi>{{ code.store_name }}</bdi></td>
+        <td class="codes-secondary" data-label="{{ t('codes.col.lang') }}">{{ chk.lang }}</td>
+        <td data-label="{{ t('codes.col.text') }}">{% if chk.code_is_text %}✓{% else %}✗{% endif %}</td>
+        <td class="codes-secondary" data-label="{{ t('codes.col.terms') }}">{{ t('codes.terms.' ~ chk.terms_state) }}</td>
+        <td data-label="{{ t('codes.col.link') }}">{% if chk.link_ok %}<bdi dir="ltr">{{ chk.link_host }}</bdi>{% elif chk.link_verdict in ['no_redirect','wrong_host','self_host','broken'] %}{{ t('codes.verdict.' ~ chk.link_verdict) }}{% else %}{{ t('codes.no') }}{% endif %}</td>
+        <td class="codes-secondary" data-label="{{ t('codes.col.tier') }}">{{ t('codes.tier.' ~ chk.evidence_tier) }}</td>
+        <td data-label="{{ t('codes.col.date') }}">{% if chk.evidence_date %}{{ chk.evidence_date.strftime('%Y-%m-%d') }}{% else %}—{% endif %}</td>
+        <td data-label="{{ t('codes.col.age') }}">{% if chk.evidence_age_days is not none %}{{ t('codes.days', n=chk.evidence_age_days) }}{% else %}—{% endif %}</td>
+        <td data-label="{{ t('codes.col.verdict') }}">{{ t('codes.verdict.' ~ chk.verdict) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if digest.rows|length > 300 %}
+  <p class="hint">{{ t('codes.rows_cap', n=digest.rows|length - 300) }}</p>
+  {% endif %}
+</div>
+{% endif %}
+{% else %}
+<div class="card"><p class="muted">{{ t('codes.never') }}</p></div>
+{% endif %}
+{% endblock %}

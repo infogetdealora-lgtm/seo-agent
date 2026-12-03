@@ -328,3 +328,85 @@ class UserAiKey(Base):
     model = Column(String(80), default="")
     created_at = Column(DateTime, default=utcnow)
     last_ok_at = Column(DateTime)
+
+
+class CodePage(Base):
+    """A page on the client's own coupon site that publishes codes (one row per
+    store page per language). Codes live inside store pages, not on their own
+    URLs, so the page is the unit that can 404 or go soft-404."""
+    __tablename__ = "code_pages"
+    __table_args__ = (UniqueConstraint("project_id", "url", name="uq_code_page_url"),)
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    store_name = Column(String(200), default="")
+    lang = Column(String(5), default="ar")  # ar|en
+    url = Column(String(700), nullable=False)
+    http_status = Column(Integer)
+    canonical = Column(String(700), default="")
+    page_updated_at = Column(DateTime)   # the page's own "last updated" date
+    status = Column(String(20), default="ok")  # ok|missing|soft404|error
+    first_seen_at = Column(DateTime, default=utcnow)
+    last_checked_at = Column(DateTime)
+
+
+class CouponCode(Base):
+    """One published code per store (both language pages fold into this row).
+    evidence_tier never means "the code works" - see app/core/codes/evidence.py."""
+    __tablename__ = "coupon_codes"
+    __table_args__ = (UniqueConstraint("project_id", "store_key", "code_norm",
+                                       name="uq_coupon_code"),)
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    store_name = Column(String(200), default="")
+    store_key = Column(String(200), default="")   # normalised store name
+    code = Column(String(60), nullable=False)     # as published
+    code_norm = Column(String(60), nullable=False)  # upper, stripped: the key
+    kind = Column(String(10), default="code")     # code|deal
+    terms_text = Column(Text, default="")
+    terms_state = Column(String(10), default="none")  # none|generic|specific
+    evidence_tier = Column(String(12), default="unverified")  # tested|updated|unverified
+    evidence_date = Column(DateTime)
+    expected_host = Column(String(200), default="")  # store host learned from /go/
+    state = Column(String(12), default="active")     # active|missing
+    first_seen_at = Column(DateTime, default=utcnow)
+    last_seen_at = Column(DateTime)
+    last_checked_at = Column(DateTime)
+
+
+class CodeCheckRun(Base):
+    __tablename__ = "code_check_runs"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    started_at = Column(DateTime, default=utcnow)
+    last_activity_at = Column(DateTime, default=utcnow)
+    finished_at = Column(DateTime)
+    status = Column(String(20), default="running")  # running|done|failed
+    pages_checked = Column(Integer, default=0)
+    codes_checked = Column(Integer, default=0)
+    alerts_created = Column(Integer, default=0)
+    error = Column(Text)
+
+
+class CodeCheck(Base):
+    """One row per (run, code, language page): the four checks plus the
+    evidence tier read off the page."""
+    __tablename__ = "code_checks"
+    id = Column(Integer, primary_key=True)
+    run_id = Column(Integer, ForeignKey("code_check_runs.id"), nullable=False)
+    code_id = Column(Integer, ForeignKey("coupon_codes.id"), nullable=False)
+    page_id = Column(Integer, ForeignKey("code_pages.id"), nullable=True)
+    lang = Column(String(5), default="ar")
+    page_ok = Column(Boolean, default=False)
+    code_is_text = Column(Boolean, default=False)
+    terms_state = Column(String(10), default="none")
+    evidence_tier = Column(String(12), default="unverified")
+    evidence_date = Column(DateTime)
+    evidence_age_days = Column(Integer)
+    link_ok = Column(Boolean, default=False)
+    link_status = Column(Integer)
+    link_host = Column(String(200), default="")
+    link_verdict = Column(String(20), default="")
+    go_url = Column(String(700), default="")
+    verdict = Column(String(20), default="ok")
+    detail = Column(JSON)
+    checked_at = Column(DateTime, default=utcnow)
