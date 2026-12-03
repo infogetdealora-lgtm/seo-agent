@@ -485,6 +485,12 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
     window.addEventListener('resize',function(){
       if(window.innerWidth>640){ha.classList.remove('open');hb.setAttribute('aria-expanded','false');}
     });
+    // Escape closes the menu (and returns focus to the button).
+    document.addEventListener('keydown',function(e){
+      if(e.key!=='Escape')return;
+      if(!ha.classList.contains('open'))return;
+      ha.classList.remove('open');hb.setAttribute('aria-expanded','false');hb.focus();
+    });
   }
   var aw=document.getElementById('acctWrap');
   if(aw){
