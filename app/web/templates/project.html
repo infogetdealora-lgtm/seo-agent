@@ -179,9 +179,17 @@
 
 {% if run.status == 'done' %}
 <h2>{{ t('issues.title') }} ({{ issues_total }})</h2>
+<p class="muted" style="margin:-4px 0 10px;font-size:.86rem">{{ t('issues.counts.explain') }}</p>
 {% if not issues %}<div class="card"><p class="muted">{{ t('issues.empty') }}</p></div>{% endif %}
 {% if issue_groups %}
 {% for g in issue_groups %}
+{% if g.check_id == 'link_unverified' %}
+<div class="card issue-group issue-summary" style="margin-bottom:10px">
+  <p style="margin:0 0 8px"><span class="sev sev-{{ g.severity }}">{{ t('issues.severity.' + g.severity) }}</span>
+    <b>{{ g.total }}</b> {{ t('issues.link_unverified.summary') }}</p>
+  <a class="btn ghost" href="/projects/{{ project.id }}/export/issues/{{ g.check_id }}.csv">{{ t('issues.export_csv') }}</a>
+</div>
+{% else %}
 <details class="card issue-group">
   <summary>
     <span class="sev sev-{{ g.severity }}">{{ t('issues.severity.' + g.severity) }}</span>
@@ -203,6 +211,7 @@
   {% if g.total > g.rows|length %}<p class="muted" style="margin:6px 2px 0">{{ t('issues.group.more', n=g.total - g.rows|length) }}</p>{% endif %}
   </div>
 </details>
+{% endif %}
 {% endfor %}
 {% if issues_total > issues|length %}
 <div class="card upgrade-card" style="margin-top:14px">
