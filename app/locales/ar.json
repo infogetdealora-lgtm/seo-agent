@@ -593,5 +593,16 @@
   "dash.pdf": "تحميل PDF",
   "dash.pages_scanned": "صفحة مفحوصة",
   "dash.queries_empty": "اربط Search Console عشان تشوف كلمات البحث اللي موقعك بيظهر بيها وأرقام الظهور والضغطات.",
-  "dash.report_hint": "التقرير الكامل فيه كل مشكلة وطريقة إصلاحها خطوة بخطوة."
+  "dash.report_hint": "التقرير الكامل فيه كل مشكلة وطريقة إصلاحها خطوة بخطوة.",
+  "onb.locked": "أكمل الخطوة اللي قبلها الأول.",
+  "project.connections_locked": "بعد أول فحص",
+  "project.connections_locked_why": "الربط بيفتح بعد أول فحص — الفحص التقني بيشتغل من غير ربط، وبعد ما تشوف التقرير تربط Search Console.",
+  "signup.value": "افحص موقعك بالعربي، واعرف مشاكل صفحاتك وطريقة إصلاح كل واحدة، واربط Search Console في مكان واحد.",
+  "signup.terms_prefix": "بإنشاء الحساب أنت موافق على",
+  "signup.terms": "الشروط",
+  "signup.and": "و",
+  "signup.privacy": "سياسة الخصوصية",
+  "form.err.email": "اكتب بريد إلكتروني صحيح، مثال: name@example.com",
+  "login.code_only_note": "الحسابات الجديدة بتدخل بكود على البريد، مفيش كلمة مرور.",
+  "terms.title": "الشروط والأحكام"
 }

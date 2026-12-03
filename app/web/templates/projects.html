@@ -19,10 +19,11 @@
   <div class="onb-bar" role="progressbar" aria-valuenow="{{ onboarding.pct }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ onboarding.pct }}%"></span></div>
   <ol class="onb-steps">
   {% for st in onboarding.steps %}
-    <li class="{{ 'done' if st.done else '' }}">
-      <i class="zi {{ 'zi-check' if st.done else 'zi-scan' }}"></i>
-      <span><b>{{ t('onb.' + st.key) }}</b> <span class="muted">{{ t('onb.' + st.key + '.why') }}</span></span>
-      {% if not st.done and st.href %}<a class="btn" href="{{ st.href }}">{{ t('onb.go') }}</a>{% endif %}
+    <li class="{{ 'done' if st.done else '' }}{{ ' locked' if st.locked else '' }}">
+      <i class="zi {{ 'zi-lock' if st.locked else 'zi-check' if st.done else 'zi-scan' }}"></i>
+      <span><b>{{ t('onb.' + st.key) }}</b>
+        <span class="muted">{{ t('onb.locked') if st.locked else t('onb.' + st.key + '.why') }}</span></span>
+      {% if not st.done and not st.locked and st.href %}<a class="btn" href="{{ st.href }}">{{ t('onb.go') }}</a>{% endif %}
     </li>
   {% endfor %}
   </ol>

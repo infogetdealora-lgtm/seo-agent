@@ -593,5 +593,16 @@
   "dash.pdf": "Download PDF",
   "dash.pages_scanned": "pages crawled",
   "dash.queries_empty": "Connect Search Console to see the search queries your site shows up for, with impressions and clicks.",
-  "dash.report_hint": "The full report lists every issue with step-by-step fixes."
+  "dash.report_hint": "The full report lists every issue with step-by-step fixes.",
+  "onb.locked": "Finish the previous step first.",
+  "project.connections_locked": "After the first crawl",
+  "project.connections_locked_why": "Connections unlock after the first crawl — the technical audit runs without it, and you connect Search Console once you have seen the report.",
+  "signup.value": "Audit your site, see what is wrong on each page and how to fix it, and connect Search Console in one place.",
+  "signup.terms_prefix": "By creating an account you agree to the",
+  "signup.terms": "terms",
+  "signup.and": "and",
+  "signup.privacy": "privacy policy",
+  "form.err.email": "Enter a valid email address, for example name@example.com",
+  "login.code_only_note": "New accounts sign in with a code sent by email — no password.",
+  "terms.title": "Terms of Service"
 }

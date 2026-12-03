@@ -27,10 +27,17 @@
     </form>
     {% if resumable %}<p class="muted" style="margin-top:4px">{{ t('project.crawl_resume_note') }}</p>{% endif %}
   </div>
-  <div class="card svc" data-step="2">
-    <h3><span class="ic-tile"><i class="zi zi-link"></i></span> {{ t('project.connections') }}</h3>
+  {% set first_done = run and run.status == 'done' %}
+  <div class="card svc{{ '' if first_done else ' locked' }}" data-step="2"{% if not first_done %} aria-disabled="true"{% endif %}>
+    <h3><span class="ic-tile"><i class="zi zi-link"></i></span> {{ t('project.connections') }}
+      {% if not first_done %}<span class="badge-soon">{{ t('project.connections_locked') }}</span>{% endif %}</h3>
     <p class="muted">{{ t('svc.connections.desc') }}</p>
+    {% if first_done %}
     <a class="btn" href="/projects/{{ project.id }}/connections">{{ t('project.connections') }}</a>
+    {% else %}
+    <span class="btn disabled" role="link" aria-disabled="true">{{ t('project.connections') }}</span>
+    <p class="hint">{{ t('project.connections_locked_why') }}</p>
+    {% endif %}
   </div>
   <div class="card svc">
     <h3><span class="ic-tile"><i class="zi zi-chat"></i></span> {{ t('ai.chat.title') }}</h3>

@@ -414,3 +414,17 @@ details summary { cursor: pointer; }
 /* Long pages on phones: a fixed background stops partway down the scroll,
    leaving white space under the last cards. Scroll with the page instead. */
 @media (max-width:640px){ body{ background-attachment: scroll; } }
+
+/* locked onboarding steps and the connections card before the first crawl */
+.onb-steps li.locked{opacity:.55}
+.card.svc.locked{opacity:.7}
+.btn.disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
+.badge-soon{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;
+  background:var(--glass2);color:var(--mut);border:1px solid var(--stroke);margin-inline-start:8px;white-space:nowrap}
+
+/* auth pages: value line, terms line, inline field errors */
+.auth-value{color:var(--mut);font-size:.94rem;line-height:1.75;max-width:46ch;margin:0 auto 14px;text-align:center}
+.terms-line{color:var(--mut2);font-size:.82rem;line-height:1.7;margin:10px 0 0;text-align:center}
+.terms-line a{color:var(--p4);text-decoration:underline}
+.field-err{color:var(--err);font-size:.84rem;margin:-6px 0 10px}
+input[aria-invalid="true"]{border-color:var(--err)}

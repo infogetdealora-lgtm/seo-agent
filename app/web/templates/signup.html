@@ -10,11 +10,35 @@
   <a class="btn" href="/auth/google" style="width:100%;text-align:center;margin-bottom:14px">
     <b>G</b> {{ t('login.google') }}</a>
   {% endif %}
-  <form method="post" action="/signup" class="card">
-    <label>{{ t('login.email') }} <input type="email" name="email" autocomplete="email" placeholder="{{ t('signup.email_placeholder') }}" required></label>
+  <p class="auth-value">{{ t('signup.value') }}</p>
+  <form method="post" action="/signup" class="card" novalidate>
+    <label>{{ t('login.email') }}
+      <input type="email" name="email" id="signup-email" autocomplete="email" placeholder="{{ t('signup.email_placeholder') }}" required aria-describedby="signup-email-err">
+    </label>
+    <p class="field-err" id="signup-email-err" role="alert" hidden>{{ t('form.err.email') }}</p>
     <p class="hint">{{ t('signup.code_hint') }}</p>
     <button type="submit" class="primary" style="width:100%">{{ t('signup.submit') }}</button>
+    <p class="terms-line">{{ t('signup.terms_prefix') }}
+      <a href="/privacy" target="_blank" rel="noopener">{{ t('signup.privacy') }}</a></p>
   </form>
+  <script>
+  (function () {
+    var f = document.querySelector('form[action="/signup"]');
+    if (!f) return;
+    var input = document.getElementById('signup-email');
+    var err = document.getElementById('signup-email-err');
+    function check() {
+      var v = (input.value || '').trim();
+      var ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+      err.hidden = ok;
+      input.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      return ok;
+    }
+    input.addEventListener('blur', check);
+    input.addEventListener('input', function () { if (!err.hidden) check(); });
+    f.addEventListener('submit', function (e) { if (!check()) { e.preventDefault(); input.focus(); } });
+  })();
+  </script>
   <p class="auth-links muted"><a href="/login">{{ t('signup.have_account') }}</a></p>
   <p class="auth-links muted"><a href="/">{{ t('misc.back_home') }}</a></p>
 </div>

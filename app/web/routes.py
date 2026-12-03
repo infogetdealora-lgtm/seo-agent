@@ -211,6 +211,14 @@ def onboarding_steps(db, user, projects):
         {"key": "report", "done": False if not scanned else None,
          "href": f"/projects/{first}/report" if first and scanned else None},
     ]
+    # Strict order (Ahmed, 3 Dec): a step opens only after the one before it is
+    # done, so the checklist can never show progress that skipped confirmation.
+    prev_done = True
+    for x in steps:
+        x["locked"] = not prev_done
+        if x["locked"]:
+            x["href"] = None
+        prev_done = prev_done and bool(x["done"])
     core = [x for x in steps if x["key"] != "report"]
     if all(x["done"] for x in core):
         return None
