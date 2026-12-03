@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1><span class="ic-tile"><i class="zi zi-spark"></i></span> {{ t('ai.settings.title') }}</h1>
+  <p class="sub">{{ t('ai.settings.subtitle') }}</p>
+</div>
+{% if saved == 'deleted' %}<p class="notice-ok">{{ t('ai.settings.deleted') }}</p>
+{% elif saved %}<p class="notice-ok">{{ t('ai.settings.saved') }}</p>{% endif %}
+{% if err %}<p class="notice-err">{{ t('ai.err.' + err) }}</p>{% endif %}
+
+<div class="card">
+  <p class="muted"><i class="zi zi-lock" style="width:16px;height:16px;vertical-align:-3px"></i> {{ t('ai.settings.privacy') }}</p>
+  <form method="post" action="/settings/ai/key" autocomplete="off" class="ai-form">
+    <label for="ai_provider">{{ t('ai.settings.provider') }}</label>
+    <select id="ai_provider" name="provider" required>
+      {% for p in providers %}<option value="{{ p }}">{{ {'openai':'OpenAI','anthropic':'Anthropic (Claude)','gemini':'Google Gemini'}[p] }}</option>{% endfor %}
+    </select>
+    <label for="ai_key">{{ t('ai.settings.key') }}</label>
+    <input id="ai_key" name="api_key" type="password" dir="ltr" required minlength="8" maxlength="400" autocomplete="new-password" spellcheck="false">
+    <label for="ai_model">{{ t('ai.settings.model') }}</label>
+    <input id="ai_model" name="model" type="text" dir="ltr" maxlength="80" autocomplete="off" spellcheck="false">
+    <p class="muted" style="margin:0">{{ t('ai.settings.model_hint') }}</p>
+    <div class="action-bar"><button type="submit" class="btn primary">{{ t('ai.settings.save') }}</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <h3>{{ t('ai.settings.saved_keys') }}</h3>
+  {% if keys %}
+  <ul class="ai-keys">
+    {% for k in keys %}
+    <li>
+      <span><bdi>{{ k.provider }}</bdi> <span class="muted">{{ t('ai.settings.ends_with') }} <bdi dir="ltr">&bull;&bull;&bull;&bull;{{ k.last4 }}</bdi>{% if k.model %} &middot; <bdi dir="ltr">{{ k.model }}</bdi>{% endif %}</span></span>
+      <form method="post" action="/settings/ai/delete" style="display:inline" onsubmit="return confirm('{{ t('ai.settings.delete_confirm') }}')">
+        <input type="hidden" name="provider" value="{{ k.provider }}">
+        <button type="submit" class="btn-danger">{{ t('ai.settings.delete') }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="action-bar">
+    <button type="button" class="btn" id="aiTest">{{ t('ai.settings.test') }}</button>
+    <span id="aiTestOut" class="muted" role="status" aria-live="polite"></span>
+  </div>
+  {% else %}<p class="muted">{{ t('ai.settings.none') }}</p>{% endif %}
+</div>
+
+<style>
+.ai-form{display:flex;flex-direction:column;gap:8px;max-width:520px;margin-top:12px}
+.ai-form label{font-weight:700;margin-top:6px}
+.ai-keys{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.ai-keys li{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px 14px;border:1px solid var(--stroke);border-radius:12px;background:var(--glass)}
+</style>
+<script>
+(function(){
+  var b=document.getElementById('aiTest'); if(!b) return;
+  var out=document.getElementById('aiTestOut');
+  var M={ok:{{ t('ai.settings.test_ok')|tojson }},testing:{{ t('ai.settings.testing')|tojson }},
+    no_key:{{ t('ai.err.no_key')|tojson }},invalid_key:{{ t('ai.err.invalid_key')|tojson }},
+    balance:{{ t('ai.err.balance')|tojson }},rate_limit:{{ t('ai.err.rate_limit')|tojson }},error:{{ t('ai.err.error')|tojson }}};
+  b.addEventListener('click',function(){
+    out.textContent=M.testing; b.disabled=true;
+    fetch('/settings/ai/test',{method:'POST',credentials:'same-origin'}).then(function(r){return r.json()})
+      .then(function(j){out.textContent=j.ok?M.ok:(M[j.code]||M.error)})
+      .catch(function(){out.textContent=M.error}).then(function(){b.disabled=false});
+  });
+})();
+</script>
+{% endblock %}
