@@ -29,10 +29,15 @@ class WordPressError(Exception):
 
 class WordPressConnector(Connector):
     def __init__(self, base_url: str, username: str, app_password: str,
-                 client: httpx.Client | None = None):
+                 client: httpx.Client | None = None,
+                 allow_advanced: bool = False):
         self.base = (base_url or "").rstrip("/")
         self.auth = (username, app_password)
         self._client = client
+        # slug and content stay locked until the owner unlocks them for this
+        # project: a new slug 404s the old URL without a 301, and a content
+        # replace rewrites the whole page (Kareem review, 2026-12-04).
+        self.allow_advanced = allow_advanced
 
     # ---- plumbing -------------------------------------------------------
     def _get(self, path: str, params: dict | None = None) -> httpx.Response:
@@ -99,6 +104,8 @@ class WordPressConnector(Connector):
 
     def capabilities(self) -> dict:
         return {"fields": ["title", "excerpt", "slug", "content", "meta_description", "seo_title"],
+                "advanced_fields": ["slug", "content"],
+                "advanced_enabled": bool(getattr(self, "allow_advanced", False)),
                 "meta_description": "plugin-dependent"}
 
     def list_entities(self, type: str = "post", per_page: int = 20) -> list:
@@ -138,7 +145,10 @@ class WordPressConnector(Connector):
     def resolve_media(self, image_url: str) -> int | None:
         """Attachment id for an image URL: WordPress media has no URL lookup, so we
         search by file name and confirm the match on the returned source_url."""
-        name = (image_url or "").rsplit("/", 1)[-1].split("?")[0]
+        raw = str(image_url or "")
+        if "://" not in raw and raw.startswith("name:"):
+            raw = raw[5:]          # a long URL we stored by file name
+        name = raw.rsplit("/", 1)[-1].split("?")[0]
         stem = name.rsplit(".", 1)[0]
         if not stem:
             return None
@@ -166,7 +176,12 @@ class WordPressConnector(Connector):
     def update_entity(self, entity_id, fields: dict) -> dict:
         payload: dict = {}
         meta: dict = {}
+        from app.core.changes.fields import is_advanced
         for field, value in fields.items():
+            if is_advanced(field) and not self.allow_advanced:
+                raise WordPressError(
+                    f"advanced field locked: {field} needs the owner to unlock "
+                    "advanced fields for this project first")
             if field == "title":
                 payload["title"] = value
             elif field == "excerpt":

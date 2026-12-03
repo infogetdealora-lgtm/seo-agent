@@ -450,3 +450,12 @@ class CodeCheck(Base):
     verdict = Column(String(20), default="ok")
     detail = Column(JSON)
     checked_at = Column(DateTime, default=utcnow)
+
+
+class ProjectSetting(Base):
+    """Per-project switches (advanced fields, ...). New table, never an ALTER."""
+    __tablename__ = "project_settings"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    key = Column(String(60), nullable=False)
+    value = Column(Text)

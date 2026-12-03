@@ -702,8 +702,9 @@ def export_images_csv(request: Request, pid: int, db: Session = Depends(get_db))
     buf = _io.StringIO()
     w = _csv.writer(buf)
     w.writerow(["page_url", "images_without_alt"])
+    from app.core.csvsafe import safe_row
     for url, n in rows:
-        w.writerow([url, n])
+        w.writerow(safe_row([url, n]))
     body = "\ufeff" + buf.getvalue()
     fn = f"images-without-alt-project{project.id}.csv"
     return Response(body, media_type="text/csv; charset=utf-8",
@@ -743,11 +744,12 @@ def _iter_issue_csv(session, run_id: int, check_id: str):
     for severity, details, page_url in q.yield_per(1000):
         d = details or {}
         buf = _io.StringIO()
-        _csv.writer(buf).writerow([
+        from app.core.csvsafe import safe_row
+        _csv.writer(buf).writerow(safe_row([
             d.get("url") or page_url or "", severity, check_id,
             _issue_detail_text(d),
             json.dumps(d, ensure_ascii=False) if d else "",
-        ])
+        ]))
         yield buf.getvalue()
 
 

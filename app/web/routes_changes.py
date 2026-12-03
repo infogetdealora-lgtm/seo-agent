@@ -12,6 +12,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
 from app.core.changes import altfix, engine
+from app.core.changes.fields import FLAG_KEY, is_advanced
+from app.core.projsettings import get_flag, set_flag
 from app.core.connectors.factory import connector_for
 from app.db.models import Change, CrawlRun
 from app.db.session import get_db
@@ -47,6 +49,7 @@ def changes_page(request: Request, pid: int, db: Session = Depends(get_db)):
     from app.main import templates
 
     rows = _rows(db, pid)
+    advanced_on = get_flag(db, pid, FLAG_KEY)
     conn = connector_for(db, project)
     can_write = getattr(conn, "writable", True)
     counts = {}
@@ -54,7 +57,8 @@ def changes_page(request: Request, pid: int, db: Session = Depends(get_db)):
         counts[r.status] = counts.get(r.status, 0) + 1
     return templates.TemplateResponse(request, "changes.html", ctx(
         request, db, project=project, rows=rows, counts=counts,
-        status_key=STATUS_KEY, can_write=can_write,
+        status_key=STATUS_KEY, can_write=can_write, advanced_on=advanced_on,
+        is_advanced=is_advanced,
         notice=request.query_params.get("notice", ""),
         page_title="changes.title"))
 
@@ -72,6 +76,9 @@ def change_approve(request: Request, pid: int, cid: int, db: Session = Depends(g
     row = _one(db, pid, cid)
     if not project or not row:
         return RedirectResponse("/?notice=not_found", status_code=303)
+    if is_advanced(row.field) and not get_flag(db, pid, FLAG_KEY):
+        return RedirectResponse(
+            f"/projects/{pid}/changes?notice=advanced_locked", status_code=303)
     try:
         engine.approve(db, row, auth.current_user(request) or "")
     except engine.ChangeError:
@@ -142,6 +149,27 @@ def change_rollback(request: Request, pid: int, cid: int, db: Session = Depends(
     except engine.ChangeError:
         return RedirectResponse(f"/projects/{pid}/changes?notice=rollback_failed", status_code=303)
     return RedirectResponse(f"/projects/{pid}/changes?notice=rolled_back", status_code=303)
+
+
+@router.post("/projects/{pid}/changes/advanced")
+def advanced_fields_toggle(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Unlock (or re-lock) slug/content for this project.
+
+    The owner has to read the warning and press this on purpose; nothing else
+    turns these two fields on, and approving an advanced change is refused
+    while they are locked.
+    """
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    turn_on = not get_flag(db, pid, FLAG_KEY)
+    set_flag(db, pid, FLAG_KEY, turn_on)
+    notice = "advanced_on" if turn_on else "advanced_off"
+    return RedirectResponse(f"/projects/{pid}/changes?notice={notice}",
+                            status_code=303)
 
 
 @router.post("/projects/{pid}/changes/propose-alt")

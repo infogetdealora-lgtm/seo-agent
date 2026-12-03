@@ -724,5 +724,15 @@
   "opps.ev.previous_impressions": "ظهور الفترة السابقة",
   "opps.ev.current_impressions": "ظهور الفترة الحالية",
   "opps.ev.previous_clicks": "ضغطات الفترة السابقة",
-  "opps.ev.current_clicks": "ضغطات الفترة الحالية"
+  "opps.ev.current_clicks": "ضغطات الفترة الحالية",
+  "changes.adv.locked": "الحقول المتقدمة (slug والمحتوى) مقفولة للمشروع ده. مفيش اعتماد لتغيير فيها قبل ما تفتحها.",
+  "changes.adv.enable": "افتح الحقول المتقدمة",
+  "changes.adv.disable": "اقفل الحقول المتقدمة",
+  "changes.adv.blocked": "محتاج تفتح الحقول المتقدمة الأول قبل الاعتماد.",
+  "changes.adv.on_hint": "الحقول المتقدمة مفتوحة للمشروع ده. كل تغيير فيها بيتعرض بتحذيره قبل الاعتماد.",
+  "changes.adv.warn_slug": "تغيير الـslug بيغيّر رابط الصفحة: أي رابط قديم هيرجع 404 لو مفيش تحويل 301 متسجل قبل النشر.",
+  "changes.adv.warn_content": "تغيير المحتوى بيستبدل كل كلام الصفحة. راجع الفرق (قبل/بعد) كويس قبل ما تعتمد.",
+  "changes.notice.advanced_locked": "الحقول المتقدمة مقفولة — افتحها الأول بعد ما تقرا التحذير.",
+  "changes.notice.advanced_on": "الحقول المتقدمة اتفتحت للمشروع ده.",
+  "changes.notice.advanced_off": "الحقول المتقدمة اتقفلت تاني."
 }
