@@ -584,5 +584,6 @@
   "codes.notice.crawl_running": "The audit will not start while a crawl is running. Wait for the crawl to finish.",
   "codes.notice.already_running": "An audit is already running.",
   "codes.notice.too_soon": "The last audit finished less than an hour ago. Give it a moment.",
-  "nav.codes": "Code audit"
+  "nav.codes": "Code audit",
+  "codes.details": "Details"
 }

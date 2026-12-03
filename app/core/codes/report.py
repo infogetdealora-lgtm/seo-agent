@@ -135,3 +135,13 @@ def summary_ar(digest: dict) -> str:
         "أو من المتجر.",
     ]
     return "\n".join(lines)
+
+
+def summary_ar_plain() -> str:
+    """The Ahmed-facing version: no numbers, names and titles only
+    (governing rule 3, checklist 2026-12-03)."""
+    return (
+        "فحص الأكواد الأسبوعي شغال. بيتحقق إن صفحة المتجر موجودة، والكود مكتوب "
+        "نص في الصفحة، والشروط موصوفة، والرابط بيوصل للمتجر. وبينبّه على "
+        "الأكواد القديمة اللي محتاجة تجربة سلة. ومش بيدّعي إن أي كود شغال."
+    )

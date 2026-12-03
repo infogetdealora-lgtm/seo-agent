@@ -7,7 +7,13 @@
    and terms state are detail-level. */
 @media (max-width: 720px) {
   .codes-table th.codes-secondary, .codes-table td.codes-secondary { display: none !important; }
+  .codes-table tr.codes-more-row { display: block !important; }
+  .codes-table tr.codes-more-row td { padding-top: 0; }
+  .codes-table tr.codes-more-row details { margin: 4px 0 2px; }
+  .codes-table tr.codes-more-row ul { margin: 6px 0 0; padding-inline-start: 18px; }
 }
+.codes-table tr.codes-more-row { display: none; }
+.codes-table tr.codes-more-row summary { cursor: pointer; font-weight: 600; }
 </style>
 {% endblock %}
 {% block content %}
@@ -87,6 +93,18 @@
         <td data-label="{{ t('codes.col.date') }}">{% if chk.evidence_date %}{{ chk.evidence_date.strftime('%Y-%m-%d') }}{% else %}—{% endif %}</td>
         <td data-label="{{ t('codes.col.age') }}">{% if chk.evidence_age_days is not none %}{{ t('codes.days', n=chk.evidence_age_days) }}{% else %}—{% endif %}</td>
         <td data-label="{{ t('codes.col.verdict') }}">{{ t('codes.verdict.' ~ chk.verdict) }}</td>
+      </tr>
+      <tr class="codes-more-row">
+        <td colspan="10">
+          <details>
+            <summary>{{ t('codes.details') }}</summary>
+            <ul class="muted">
+              <li>{{ t('codes.col.lang') }}: {{ chk.lang }}</li>
+              <li>{{ t('codes.col.terms') }}: {{ t('codes.terms.' ~ chk.terms_state) }}</li>
+              <li>{{ t('codes.col.tier') }}: {{ t('codes.tier.' ~ chk.evidence_tier) }}</li>
+            </ul>
+          </details>
+        </td>
       </tr>
     {% endfor %}
     </tbody>

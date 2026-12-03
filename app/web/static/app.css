@@ -220,7 +220,7 @@ tr:last-child td { border-bottom: none; }
     -webkit-backdrop-filter: none; overflow-x: visible; }
   .table-wrap table, .table-wrap thead, .table-wrap tbody,
   .table-wrap tr, .table-wrap td { display: block; width: 100%; }
-  .table-wrap tr:first-child { display: none; } /* header row */
+  .table-wrap thead tr { display: none; } /* header row only: tr:first-child also hid the first DATA row of tbody */
   .table-wrap tr {
     border: 1px solid var(--stroke); border-radius: 16px; margin-bottom: 12px;
     padding: 10px 14px; background: var(--glass); backdrop-filter: blur(12px);
