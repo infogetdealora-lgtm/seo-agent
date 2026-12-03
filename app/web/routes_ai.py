@@ -179,3 +179,108 @@ async def chat_send(request: Request, pid: int, db: Session = Depends(get_db)):
         safe_error(e, "ai chat")
         return fail("error")
     return JSONResponse({"ok": True, "reply": reply})
+
+
+# ---- AI visibility probes (research plan phase 5) ----
+VIS_MAX_QUESTIONS = 10     # per run
+VIS_KEEP_ROWS = 60         # per project; keeps the free DB footprint tiny
+
+
+def _vis_rows(db, project_id, limit=20):
+    from app.db.models import AiVisibility
+    return (db.query(AiVisibility)
+            .filter(AiVisibility.project_id == project_id)
+            .order_by(AiVisibility.id.desc()).limit(limit).all())
+
+
+@router.get("/projects/{pid}/visibility", response_class=HTMLResponse)
+def visibility_page(request: Request, pid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    user = _user(request, db)
+    rows = _vis_rows(db, project.id)
+    total = len(rows)
+    mentioned = sum(1 for r in rows if r.mentioned)
+    cited = sum(1 for r in rows if r.cited)
+    from app.main import templates
+    return templates.TemplateResponse(request, "visibility.html", ctx(
+        request, db, project=project, has_key=bool(_active_key(db, user)),
+        rows=rows, total=total, mentioned=mentioned, cited=cited,
+        rate=round(100 * mentioned / total) if total else 0,
+        done=request.query_params.get("done"),
+        err=request.query_params.get("err") if request.query_params.get("err") in
+        ("no_key", "balance", "invalid_key", "rate_limit", "error") else None,
+        page_title=i18n.t("vis.title", lang_of(request))))
+
+
+@router.post("/projects/{pid}/visibility/run")
+def visibility_run(request: Request, pid: int, db: Session = Depends(get_db),
+                   questions: str = Form("")):
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    user = _user(request, db)
+    row = _active_key(db, user)
+    if not row:
+        return RedirectResponse(f"/projects/{pid}/visibility?err=no_key", status_code=303)
+
+    seen, qs = set(), []
+    for line in (questions or "").splitlines():
+        q = " ".join(line.split())[:300]
+        if q and q.lower() not in seen:
+            seen.add(q.lower())
+            qs.append(q)
+        if len(qs) >= VIS_MAX_QUESTIONS:
+            break
+    if not qs:
+        return RedirectResponse(f"/projects/{pid}/visibility?err=error", status_code=303)
+
+    from app.core.ai.visibility_probe import probe
+    from app.db.models import AiVisibility
+    api_key = decrypt_secret(row.encrypted_key)
+
+    def ask(prompt: str) -> str:
+        return P.chat(row.provider, api_key, row.model,
+                      "You are a helpful, neutral assistant.", [{"role": "user", "content": prompt}])
+
+    try:
+        result = probe(project.name, project.base_url, qs, ask, lang_of(request))
+    except LLMBalanceExhausted:
+        return RedirectResponse(f"/projects/{pid}/visibility?err=balance", status_code=303)
+    except P.LLMInvalidKey:
+        return RedirectResponse(f"/projects/{pid}/visibility?err=invalid_key", status_code=303)
+    except P.LLMRateLimit:
+        return RedirectResponse(f"/projects/{pid}/visibility?err=rate_limit", status_code=303)
+    except Exception as e:
+        safe_error(e, "ai visibility")
+        return RedirectResponse(f"/projects/{pid}/visibility?err=error", status_code=303)
+
+    if result.failed == result.total:
+        return RedirectResponse(f"/projects/{pid}/visibility?err=error", status_code=303)
+
+    for r in result.results:
+        if r.error:
+            continue
+        db.add(AiVisibility(project_id=project.id, question=r.question[:300],
+                            mentioned=r.mentioned, cited=r.cited,
+                            position=r.position, excerpt=(r.excerpt or "")[:400],
+                            provider=row.provider))
+    db.commit()
+
+    # hard cap: keep only the newest rows for this project
+    ids = [i for (i,) in (db.query(AiVisibility.id)
+                          .filter(AiVisibility.project_id == project.id)
+                          .order_by(AiVisibility.id.asc()).all())]
+    if len(ids) > VIS_KEEP_ROWS:
+        db.query(AiVisibility).filter(AiVisibility.id.in_(ids[:len(ids) - VIS_KEEP_ROWS])).delete(
+            synchronize_session=False)
+        db.commit()
+    return RedirectResponse(f"/projects/{pid}/visibility?done={result.total - result.failed}",
+                            status_code=303)

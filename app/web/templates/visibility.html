@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1><span class="ic-tile"><i class="zi zi-chat"></i></span> {{ t('vis.title') }} &mdash; <bdi>{{ project.name }}</bdi></h1>
+  <p class="sub">{{ t('vis.subtitle') }}</p>
+</div>
+
+{% if err %}
+<div class="card notice">{{ t('vis.err.' ~ err) }}</div>
+{% endif %}
+{% if done %}
+<div class="card notice">{{ t('vis.done') }}</div>
+{% endif %}
+
+{% if not has_key %}
+<div class="card">
+  <p class="muted">{{ t('vis.need_key') }}</p>
+  <a class="btn primary" href="/settings/ai">{{ t('vis.connect') }}</a>
+</div>
+{% else %}
+<div class="card">
+  <form method="post" action="/projects/{{ project.id }}/visibility/run">
+    <label for="visQ"><b>{{ t('vis.questions') }}</b></label>
+    <p class="muted small">{{ t('vis.questions_hint') }}</p>
+    <textarea id="visQ" name="questions" rows="6" maxlength="3000" required
+              placeholder="{{ t('vis.questions_ph') }}"></textarea>
+    <button type="submit" class="btn primary" style="margin-top:10px">{{ t('vis.run') }}</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2 style="margin-top:0">{{ t('vis.results') }}</h2>
+  {% if total %}
+  <p class="muted">{{ t('vis.rate') }}: <b>{{ rate }}%</b> &mdash; {{ t('vis.col.mentioned') }}: {{ mentioned }} / {{ total }} &mdash; {{ t('vis.col.cited') }}: {{ cited }}</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>{{ t('vis.col.question') }}</th>
+          <th>{{ t('vis.col.mentioned') }}</th>
+          <th>{{ t('vis.col.cited') }}</th>
+          <th>{{ t('vis.col.position') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><bdi>{{ r.question }}</bdi></td>
+          <td>{% if r.mentioned %}<span class="pill ok">{{ t('vis.yes') }}</span>{% else %}<span class="pill">{{ t('vis.no') }}</span>{% endif %}</td>
+          <td>{% if r.cited %}<span class="pill ok">{{ t('vis.yes') }}</span>{% else %}<span class="pill">{{ t('vis.no') }}</span>{% endif %}</td>
+          <td>{{ r.position if r.mentioned else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">{{ t('vis.empty') }}</p>
+  {% endif %}
+</div>
+{% endblock %}

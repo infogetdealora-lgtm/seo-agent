@@ -243,6 +243,23 @@ class LlmUsage(Base):
     created_at = Column(DateTime, default=utcnow)
 
 
+class AiVisibility(Base):
+    """One AI-visibility probe answer (research plan phase 5).
+
+    Deliberately tiny: no indexes and a hard cap per project (see the route),
+    because the free Neon plan pays for every row read and written."""
+    __tablename__ = "ai_visibility"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    question = Column(String(300))
+    mentioned = Column(Boolean, default=False)
+    cited = Column(Boolean, default=False)
+    position = Column(Integer, default=0)
+    excerpt = Column(String(400), default="")
+    provider = Column(String(20), default="")
+    created_at = Column(DateTime, default=utcnow)
+
+
 class PageSpeedResult(Base):
     """One Google PageSpeed Insights measurement for a project's homepage.
     Written status=running, flipped to done/failed by the background job."""
