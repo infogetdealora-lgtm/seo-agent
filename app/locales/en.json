@@ -348,7 +348,7 @@
   "conn.gsc.change_property": "Change property",
   "conn.gsc.current_property": "current",
   "conn.gsc.no_properties": "This Google account has no Search Console properties. Make sure the site is verified in the same Google account you connected.",
-"issues.export_csv": "Export CSV",
+  "issues.export_csv": "Export CSV",
   "issues.group.more": "+{n} more pages with the same issue",
   "ps.title": "Page speed — Google PageSpeed",
   "ps.desc": "Google's official Lighthouse measurement of your homepage: performance, SEO, accessibility and best practices.",
@@ -411,7 +411,7 @@
   "robots.snippet_hint": "Add this snippet to your site's robots.txt file.",
   "robots.beacon_title": "Bot visit tracking",
   "robots.beacon_desc": "Place this code on your site (e.g. before </body>) to record AI bot visits.",
-  "robots.beacon_note": "Note: most bots do not run JavaScript; the numbers are a lower bound, not a complete count.",
+  "robots.beacon_note": "Important: recording depends on JavaScript running. Most AI bots (GPTBot, ClaudeBot, PerplexityBot and others) read HTML without executing JS, so they rarely show up in this table, and a missing row does not mean they never visited. The numbers are a lower bound, not a complete count.",
   "robots.stats": "Recorded visits (last 30 days)",
   "robots.col_bot": "Bot",
   "robots.col_7d": "7 days",
@@ -650,5 +650,8 @@
   "genai.ctr": "CTR",
   "genai.date": "Date",
   "genai.empty": "No imported data yet.",
-  "genai.open": "Google AI answers"
+  "genai.open": "Google AI answers",
+  "issues.link_unverified.summary": "Unverified link (not a 404). The audit backs off any link that returns 429, 5xx or drops the connection and re-checks it on the next crawl, so these are grouped here instead of being counted as errors.",
+  "issues.counts.explain": "The number next to the title is everything the audit found on the site. What is listed below is capped by your plan; the real count does not change.",
+  "robots.stats_note": "Why AI bots rarely appear here: visits are recorded by a JavaScript snippet on your pages, while AI bots usually fetch HTML without running JS. This table is a lower bound — use your server access log for the full picture."
 }
