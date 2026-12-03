@@ -185,6 +185,12 @@ select.inline, form.inline select { display: inline-block; width: auto;
   box-shadow: 0 6px 26px rgba(168,85,247,.5); }
 .auth-links { text-align: center; margin-top: 16px; }
 
+/* QA O4: every auth-page link and the footer version link gets a 44px touch target */
+.auth-links a,
+.auth-wrap .hint a,
+.auth-wrap form a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+a[href="/version"]{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+
 /* ---------- text helpers ---------- */
 .muted { color: var(--mut); font-size: .9rem; }
 .hint { color: var(--mut2); font-size: .85rem; }
