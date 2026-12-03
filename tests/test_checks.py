@@ -156,3 +156,23 @@ def test_near_duplicate_two_tier_bands():
     assert NEAR_DUP_THRESHOLD <= j_ab < NEAR_DUP_ACTION <= j_ac
     assert ("https://t.test/2", "review", "medium") in bands
     assert ("https://t.test/3", "action", "high") in bands
+
+
+def test_schema_missing_and_generic_only():
+    c = ctx_for([
+        page(1),  # no JSON-LD at all
+        page(2, url="https://example.com/b",
+             schema_json={"items": [{"@type": "WebSite"}], "valid": True,
+                          "hreflangs": [], "mixed_content": False}),
+        page(3, url="https://example.com/c",
+             schema_json={"items": [{"@type": "Physician"}], "valid": True,
+                          "hreflangs": [], "mixed_content": False}),
+        page(4, url="https://example.com/d",
+             schema_json={"items": [{"@graph": [{"@type": "BookStore"}]}], "valid": True,
+                          "hreflangs": [], "mixed_content": False}),
+        page(5, url="https://example.com/e",
+             schema_json={"items": [{"__invalid__": "{"}], "valid": False,
+                          "hreflangs": [], "mixed_content": False}),
+    ])
+    assert {i["page_id"] for i in run("schema_missing", c)} == {1, 5}
+    assert {i["page_id"] for i in run("schema_generic_only", c)} == {2}
