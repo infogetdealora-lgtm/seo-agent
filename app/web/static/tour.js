@@ -130,12 +130,18 @@
   launch.addEventListener("click", function () { steps = allSteps; show(0); });
 
   // Auto-start once per group, only when there is something to point at.
-  var seen = false, welcomed = false;
+  var seen = false, welcomed = false, deferred = false;
   var WELCOME_KEY = "z-tour-v1:welcomed";
-  try { seen = !!localStorage.getItem(STORE_KEY); welcomed = !!localStorage.getItem(WELCOME_KEY); } catch (e) {}
+  var DEFER_KEY = "z-tour-v1:defer";
+  try {
+    seen = !!localStorage.getItem(STORE_KEY);
+    welcomed = !!localStorage.getItem(WELCOME_KEY);
+    deferred = !!localStorage.getItem(DEFER_KEY);
+    if (deferred) localStorage.removeItem(DEFER_KEY); // consumed: next visit may auto-start
+  } catch (e) {}
   // The welcome step shows once for the whole app; later page groups start at their own steps.
   var autoSteps = welcomed ? steps.filter(function (s) { return s.key !== "welcome"; }) : steps;
-  if (!seen && autoSteps.length > 0 && (welcomed || steps.length > 1)) {
+  if (!deferred && !seen && autoSteps.length > 0 && (welcomed || steps.length > 1)) {
     setTimeout(function () {
       steps = autoSteps;
       show(0);
