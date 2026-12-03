@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1><span class="ic-tile"><i class="zi zi-gauge"></i></span> {{ t('tracking.title') }} &mdash; <bdi>{{ project.name }}</bdi></h1>
+  <p class="sub">{{ t('tracking.subtitle') }}</p>
+</div>
+
+{% if notice %}
+<div class="card notice">{{ t('tracking.notice.' ~ notice) }}</div>
+{% endif %}
+
+<h2>{{ t('tracking.gsc.title') }}</h2>
+<div class="card">
+  {% if gsc and gsc.status == 'connected' %}
+  <p class="ok">✅ {{ t('tracking.gsc.connected') }}</p>
+  {% if gsc.sync_attempted_at %}
+  <p class="muted small">{{ t('tracking.gsc.last_sync') }}: {{ fmt_dt(gsc.sync_attempted_at) }} — {{ t('tracking.gsc.rows') }}: {{ gsc.sync_rows or 0 }}</p>
+  {% endif %}
+  {% if gsc.sync_error %}<p class="muted small">{{ t('tracking.gsc.error') }}: <bdi>{{ gsc.sync_error }}</bdi></p>{% endif %}
+  {% else %}
+  <p class="muted">{{ t('tracking.gsc.missing') }}</p>
+  <a class="btn" href="/projects/{{ project.id }}/connect/google">{{ t('tracking.gsc.connect') }}</a>
+  {% endif %}
+</div>
+
+<h2>{{ t('tracking.tags.title') }}</h2>
+<div class="card">
+  <form method="post" action="/projects/{{ project.id }}/tracking" class="tracking">
+    <label>{{ t('tracking.ga4.label') }}
+      <input name="ga4_id" value="{{ ga4 }}" placeholder="G-XXXXXXXXXX" autocomplete="off"></label>
+    <label>{{ t('tracking.tiktok.label') }}
+      <input name="tiktok_id" value="{{ tiktok }}" placeholder="CXXXXXXXXXXXXXXXXX" autocomplete="off"></label>
+    <button class="btn primary" type="submit">{{ t('tracking.check') }}</button>
+  </form>
+  <p class="muted small">{{ t('tracking.hint') }}</p>
+</div>
+
+{% if last %}
+<div class="card">
+  <h3>{{ t('tracking.result.title') }}</h3>
+  {% if last.get('checked') is sameas false %}
+  <p class="muted">{{ t('tracking.result.unreachable') }} <bdi>{{ last.get('error', '') }}</bdi></p>
+  {% else %}
+  <ul class="ev">
+    {% if last.get('ga4') is not none %}
+    <li>GA4: {% if last.get('ga4') %}<span class="ok">✅ {{ t('tracking.result.found') }}</span>{% else %}<span class="warn">❌ {{ t('tracking.result.missing') }}</span>{% endif %}</li>
+    {% endif %}
+    {% if last.get('tiktok_id_found') is not none %}
+    <li>TikTok: {% if last.get('tiktok_id_found') %}<span class="ok">✅ {{ t('tracking.result.found') }}</span>{% elif last.get('tiktok_script_found') %}<span class="warn">⚠️ {{ t('tracking.result.script_only') }}</span>{% else %}<span class="warn">❌ {{ t('tracking.result.missing') }}</span>{% endif %}</li>
+    {% endif %}
+  </ul>
+  {% endif %}
+  <p class="muted small">{{ t('tracking.result.note') }}</p>
+</div>
+{% endif %}
+
+<p class="hint">{{ t('tracking.next') }}</p>
+{% endblock %}

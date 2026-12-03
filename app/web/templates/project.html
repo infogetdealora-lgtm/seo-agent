@@ -52,6 +52,11 @@
     <a class="btn" href="/projects/{{ project.id }}/dashboard">{{ t('project.dashboard') }}</a>
   </div>
   <div class="card svc">
+    <h3><span class="ic-tile"><i class="zi zi-gauge"></i></span> {{ t('tracking.title') }}</h3>
+    <p class="muted">{{ t('tracking.subtitle') }}</p>
+    <a class="btn" href="/projects/{{ project.id }}/tracking">{{ t('tracking.title') }}</a>
+  </div>
+  <div class="card svc">
     <h3><span class="ic-tile"><i class="zi zi-spark"></i></span> {{ t('opps.title') }}</h3>
     <p class="muted">{{ t('opps.card_desc') }}</p>
     <a class="btn" href="/projects/{{ project.id }}/opportunities">{{ t('opps.open') }}</a>
