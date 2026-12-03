@@ -1,4 +1,5 @@
 """Phase 2 web routes: Google connect flow, sync, weekly tasks, dashboard."""
+import json
 import threading
 from fastapi import APIRouter, Request, Depends, Form, UploadFile, File
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -9,6 +10,7 @@ from app.db.session import get_db, SessionLocal
 from app.db.models import Project, Connection, Task, CrawlRun, Issue
 from app.config import get_settings
 from app.core.gsc import google as g
+from app.core.crypto import encrypt_secret
 from app.core.gsc.sync import attempt_sync, sync_project
 from app.core.opportunities.finders import collect as collect_opportunities
 from app.core.planner.weekly import generate_weekly_tasks, iso_week
@@ -64,6 +66,7 @@ def google_callback(request: Request, code: str = "", state: str = "",
     if not owned_project(db, pid, request):
         return RedirectResponse("/", status_code=303)
     tokens = g.exchange_code(code, _redirect_uri(request))
+    tokens["email"] = g.account_email(tokens.get("access_token", ""))
     sites = g.list_sites(tokens["access_token"])
     if not sites:
         return RedirectResponse(f"/projects/{pid}?gsc=nosites", status_code=303)
@@ -205,7 +208,7 @@ def _technical_summary(db: Session, pid: int, lang: str):
         label = ((check.title_ar if lang == "ar" else check.title_en)
                  if check else check_id)
         top.append({"label": label, "severity": sev, "n": n})
-    return {"score": tech_score(by_sev), "by_sev": by_sev, "top": top,
+    return {"score": tech_score(by_sev, run.pages_count or 0), "by_sev": by_sev, "top": top,
             "run_id": run.id, "pages": run.pages_count or 0}
 
 
@@ -294,6 +297,15 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
             card["sync_attempted_at"] = c.sync_attempted_at
             card["sync_rows"] = c.sync_rows or 0
             card["sync_error"] = c.sync_error
+            # which Search Console property the sync reads: an empty dashboard
+            # is usually a property/account mismatch, not a broken sync
+            try:
+                _creds = g.read_creds(c.encrypted_credentials)
+                card["property"] = _creds.get("property") or ""
+                card["account_email"] = _creds.get("email") or ""
+            except Exception:  # noqa: BLE001 - never break the page over a token
+                card["property"] = ""
+                card["account_email"] = ""
         if s["type"] == "bing" and card["connected"]:
             from app.db.models import BingQuery
             last = db.query(func.max(BingQuery.week)).filter(BingQuery.project_id == pid).scalar()
@@ -307,6 +319,67 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
                                           page_title=i18n.t("project.connections",
                                                             lang_of(request)),
                                           error=request.query_params.get("err")))
+
+
+@router.get("/projects/{pid}/connections/gsc/properties", response_class=HTMLResponse)
+def gsc_property_picker(request: Request, pid: int, db: Session = Depends(get_db)):
+    """List the properties this connection's Google account can read.
+
+    Lets the user switch the stored property without redoing the whole OAuth
+    consent, and shows which properties the connected account actually owns -
+    the usual reason a sync returns zero rows."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    from app.main import templates
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    conn = _gsc_connection(db, pid)
+    if not conn or conn.status != "active":
+        return RedirectResponse(f"/projects/{pid}/connections", status_code=303)
+    sites, error = [], None
+    try:
+        token = g.valid_access_token(conn)
+        db.commit()  # the refresh may have rewritten the tokens
+        sites = g.list_sites(token)
+    except Exception as exc:  # noqa: BLE001 - the message is the whole point
+        error = f"{type(exc).__name__}: {exc}"[:300]
+    current = g.read_creds(conn.encrypted_credentials).get("property") or ""
+    return templates.TemplateResponse(
+        request, "connect_property.html",
+        ctx(request, db, project=project, sites=sites, current=current, error=error,
+            action=f"/projects/{pid}/connections/gsc/property",
+            page_title=i18n.t("conn.gsc.property", lang_of(request))))
+
+
+@router.post("/projects/{pid}/connections/gsc/property")
+def save_gsc_property(request: Request, pid: int, site: str = Form(...),
+                      db: Session = Depends(get_db)):
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    if not owned_project(db, pid, request):
+        return RedirectResponse("/", status_code=303)
+    conn = _gsc_connection(db, pid)
+    if not conn or conn.status != "active":
+        return RedirectResponse(f"/projects/{pid}/connections", status_code=303)
+    back = f"/projects/{pid}/connections/gsc/properties"
+    try:
+        token = g.valid_access_token(conn)
+        allowed = g.list_sites(token)
+    except Exception:  # noqa: BLE001
+        return RedirectResponse(back, status_code=303)
+    # never trust the posted value: it must be a property Google itself lists
+    if site not in allowed:
+        return RedirectResponse(back, status_code=303)
+    creds = g.read_creds(conn.encrypted_credentials)
+    creds["property"] = site
+    conn.encrypted_credentials = encrypt_secret(json.dumps(creds))
+    conn.sync_attempted_at = None
+    conn.sync_rows = None
+    conn.sync_error = None
+    db.commit()
+    return RedirectResponse(f"/projects/{pid}/connections", status_code=303)
 
 
 @router.post("/projects/{pid}/connections/gsc/disconnect")
