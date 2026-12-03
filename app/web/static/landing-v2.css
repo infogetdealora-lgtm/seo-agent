@@ -55,6 +55,8 @@ section.wrap > .sub{text-align:center}
   color:#e9d5ff;margin-bottom:10px;border:1px solid rgba(192,132,252,.35);
   box-shadow:0 10px 24px -16px rgba(124,58,237,.9)}
 .flow-ic .zi{width:30px;height:30px}
+/* light theme: the lavender icon on a light card washed out - use the solid brand tone */
+[data-theme="light"] .flow-ic{color:#7c3aed;background:rgba(139,92,246,.10);border-color:rgba(139,92,246,.28)}
 .flow-body h3{font-size:1rem;margin:0 0 6px;line-height:1.5}
 .flow-body p{color:var(--mut);font-size:.9rem;line-height:1.75;margin:0}
 
