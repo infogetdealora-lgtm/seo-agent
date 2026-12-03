@@ -1,0 +1,175 @@
+"""Change review page (Phase 3 UI): see every proposed fix, approve it, apply it,
+verify it landed, or roll it back.
+
+Nothing is written to a client site from here unless the row was approved first;
+the engine enforces that, not the template.
+"""
+import csv
+import io
+
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from sqlalchemy.orm import Session
+
+from app.core.changes import altfix, engine
+from app.core.connectors.factory import connector_for
+from app.db.models import Change, CrawlRun
+from app.db.session import get_db
+
+from . import auth
+from .routes import ctx, owned_project, require_user
+
+router = APIRouter()
+
+STATUS_KEY = {
+    "proposed": "changes.status.proposed",
+    "approved": "changes.status.approved",
+    "applied": "changes.status.applied",
+    "verified": "changes.status.verified",
+    "rolled_back": "changes.status.rolled_back",
+    "rejected": "changes.status.rejected",
+}
+
+
+def _rows(db: Session, pid: int):
+    return (db.query(Change).filter_by(project_id=pid)
+            .order_by(Change.id.desc()).all())
+
+
+@router.get("/projects/{pid}/changes", response_class=HTMLResponse)
+def changes_page(request: Request, pid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    from app.main import templates
+
+    rows = _rows(db, pid)
+    conn = connector_for(db, project)
+    can_write = getattr(conn, "writable", True)
+    counts = {}
+    for r in rows:
+        counts[r.status] = counts.get(r.status, 0) + 1
+    return templates.TemplateResponse(request, "changes.html", ctx(
+        request, db, project=project, rows=rows, counts=counts,
+        status_key=STATUS_KEY, can_write=can_write,
+        notice=request.query_params.get("notice", ""),
+        page_title="changes.title"))
+
+
+def _one(db: Session, pid: int, cid: int):
+    return db.query(Change).filter_by(id=cid, project_id=pid).first()
+
+
+@router.post("/projects/{pid}/changes/{cid}/approve")
+def change_approve(request: Request, pid: int, cid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    row = _one(db, pid, cid)
+    if not project or not row:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    try:
+        engine.approve(db, row, auth.current_user(request) or "")
+    except engine.ChangeError:
+        return RedirectResponse(f"/projects/{pid}/changes?notice=approve_failed", status_code=303)
+    return RedirectResponse(f"/projects/{pid}/changes?notice=approved", status_code=303)
+
+
+@router.post("/projects/{pid}/changes/{cid}/reject")
+def change_reject(request: Request, pid: int, cid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    row = _one(db, pid, cid)
+    if not project or not row:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    try:
+        engine.reject(db, row)
+    except engine.ChangeError:
+        return RedirectResponse(f"/projects/{pid}/changes?notice=reject_failed", status_code=303)
+    return RedirectResponse(f"/projects/{pid}/changes?notice=rejected", status_code=303)
+
+
+@router.post("/projects/{pid}/changes/{cid}/apply")
+def change_apply(request: Request, pid: int, cid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    row = _one(db, pid, cid)
+    if not project or not row:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    try:
+        engine.apply(db, row, connector_for(db, project))
+    except engine.ChangeError:
+        return RedirectResponse(f"/projects/{pid}/changes?notice=apply_failed", status_code=303)
+    return RedirectResponse(f"/projects/{pid}/changes?notice=applied", status_code=303)
+
+
+@router.post("/projects/{pid}/changes/{cid}/verify")
+def change_verify(request: Request, pid: int, cid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    row = _one(db, pid, cid)
+    if not project or not row:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    try:
+        ok = engine.verify(db, row, connector_for(db, project))
+    except engine.ChangeError:
+        return RedirectResponse(f"/projects/{pid}/changes?notice=verify_failed", status_code=303)
+    notice = "verified" if ok else "verify_mismatch"
+    return RedirectResponse(f"/projects/{pid}/changes?notice={notice}", status_code=303)
+
+
+@router.post("/projects/{pid}/changes/{cid}/rollback")
+def change_rollback(request: Request, pid: int, cid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    row = _one(db, pid, cid)
+    if not project or not row:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    try:
+        engine.rollback(db, row, connector_for(db, project))
+    except engine.ChangeError:
+        return RedirectResponse(f"/projects/{pid}/changes?notice=rollback_failed", status_code=303)
+    return RedirectResponse(f"/projects/{pid}/changes?notice=rolled_back", status_code=303)
+
+
+@router.post("/projects/{pid}/changes/propose-alt")
+def propose_alt(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Turn the newest crawl's images-without-alt into proposed alt changes."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+           .order_by(CrawlRun.id.desc()).first())
+    if not run:
+        return RedirectResponse(f"/projects/{pid}/changes?notice=no_crawl", status_code=303)
+    made = altfix.propose_for_run(db, project, run.id)
+    notice = "alt_proposed" if made else "alt_none"
+    return RedirectResponse(f"/projects/{pid}/changes?notice={notice}", status_code=303)
+
+
+@router.get("/projects/{pid}/changes.csv")
+def changes_csv(request: Request, pid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    if not owned_project(db, pid, request):
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    body = engine.export_csv(db, pid)
+    return Response(body, media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition":
+                             f'attachment; filename="changes-{pid}.csv"'})

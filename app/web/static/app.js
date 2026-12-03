@@ -40,6 +40,13 @@
       document.addEventListener("click", function (e) {
         if (!topnav.contains(e.target)) setMenu(false);
       });
+      // B3 (a11y): Escape closes the menu and puts focus back on the burger.
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape" && e.key !== "Esc") return;
+        if (!topnav.classList.contains("open")) return;
+        setMenu(false);
+        burger.focus();
+      });
     }
   });
 

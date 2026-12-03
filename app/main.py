@@ -12,6 +12,7 @@ from app.web.routes_ai import router as ai_router
 from app.web.routes_client import router as client_router
 from app.web.routes_probe_fixture import router as probe_fixture_router
 from app.web.routes_codes import router as codes_router
+from app.web.routes_changes import router as changes_router
 
 import logging as _logging
 for _n in ("httpx", "httpcore"):
@@ -146,6 +147,7 @@ app.include_router(gsc_router)
 app.include_router(client_router)
 app.include_router(ai_router)
 app.include_router(codes_router)
+app.include_router(changes_router)
 app.include_router(probe_fixture_router)  # Kareem link-check probe fixture (test-only, noindex)
 
 

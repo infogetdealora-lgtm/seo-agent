@@ -62,10 +62,14 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         if absu.startswith("http"):
             links.append(absu)
     images_without_alt = 0
+    images_missing_alt = []
     for img in tree.css("img"):
         alt = img.attributes.get("alt")
         if alt is None or alt.strip() == "":
             images_without_alt += 1
+            src = (img.attributes.get("src") or img.attributes.get("data-src") or "").strip()
+            if src:
+                images_missing_alt.append({"src": normalize_url(urljoin(url, src))})
     schema_json = []
     schema_valid = True
     for s in tree.css('script[type="application/ld+json"]'):
@@ -210,9 +214,10 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         "links": sorted(set(links)),
         "internal_links": sorted({l for l in links if same_host(l, base_url) and not is_excluded_path(l)}),
         "images_without_alt": images_without_alt,
+        "images_missing_alt": images_missing_alt[:60],  # alt auto-fix input (bounded)
         "schema_json": schema_json,
         "schema_valid": schema_valid,
-        "extras": extras,
+        "extras": dict(extras, images_missing_alt=images_missing_alt[:60]),
         "hreflangs": hreflangs,
         "mixed_content": mixed,
         "text": text,
