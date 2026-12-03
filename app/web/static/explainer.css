@@ -15,7 +15,7 @@
 @keyframes zxp-in{from{opacity:0;transform:translate(-50%,-47%)}to{opacity:1;transform:translate(-50%,-50%)}}
 
 .zxp-skip{
-  position:absolute;top:12px;inset-inline-end:14px;
+  position:absolute;top:12px;inset-inline-end:14px;z-index:3;
   background:none;border:none;color:var(--mut2);font-size:.82rem;cursor:pointer;
   padding:6px 8px;font-family:inherit;border-radius:8px;
 }
