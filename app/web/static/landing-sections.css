@@ -420,3 +420,70 @@ section{padding-block:72px}
 
 /* hero keeps side padding on every width (stat cards were touching the screen edges) */
 .hero.wrap{padding-inline:20px}
+
+/* ── case-study cards (landing): one card per real scan, alternating sides ──
+   .cs-card is the default (text first, chart second); .cs-card--flip mirrors
+   it so consecutive cards alternate left/right in both RTL and LTR. */
+.cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+/* inside the 2-up grid each card is one column: text, then its numbers */
+.cs-grid .cs-card{grid-template-columns:1fr;gap:16px;padding:22px}
+.cs-grid .cs-card--flip .cs-text{order:0}
+.cs-grid .cs-text p{font-size:.92rem}
+.cs-grid .cs-title{font-size:1.2rem}
+.cs-grid .stats{grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 16px}
+.cs-grid .stat{padding:10px 8px}
+.cs-grid .stat b{font-size:1.15rem}
+.cs-grid .steps{gap:12px}
+.cs-grid .step{gap:10px}
+.cs-grid .step .n{width:30px;height:30px;font-size:.85rem;flex:0 0 auto}
+.cs-grid .step h3{font-size:.95rem}
+.cs-grid .step p{font-size:.86rem;margin-top:2px}
+@media(max-width:980px){
+  .cs-grid{grid-template-columns:1fr}
+}
+.cs-stack{display:flex;flex-direction:column;gap:24px;margin-top:4px}
+.cs-card{
+  display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:start;
+  background:var(--glass);border:1px solid var(--stroke);border-radius:24px;
+  padding:26px 28px;
+}
+.cs-card--flip .cs-text{order:2}
+.cs-tag{
+  display:inline-block;font-size:.72rem;font-weight:700;color:var(--acc-hi);
+  background:color-mix(in srgb,var(--acc) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--acc) 38%,transparent);
+  border-radius:999px;padding:3px 12px;
+}
+.cs-title{font-size:1.45rem;line-height:1.45;margin:10px 0 4px}
+.cs-sub{color:var(--mut);margin:0 0 14px;font-size:.92rem}
+.cs-text p{margin:0 0 12px;font-size:.97rem}
+.cs-key{
+  background:color-mix(in srgb,var(--acc) 12%,transparent);
+  border-inline-start:3px solid var(--acc);
+  border-radius:10px;padding:10px 14px;font-weight:600;
+}
+.cs-note{font-size:.78rem;color:var(--mut);margin-top:12px}
+.cs-chart h4{margin:0 0 10px;font-size:.88rem;color:var(--mut);font-weight:600}
+.cs-big{display:flex;gap:10px;margin:0 0 16px}
+.cs-big div{
+  flex:1;border-radius:14px;background:var(--glass2);border:1px solid var(--stroke);
+  padding:10px 8px;text-align:center;
+}
+.cs-big b{display:block;font-size:1.7rem;line-height:1.2;direction:ltr}
+.cs-big span{font-size:.72rem;color:var(--mut)}
+.cs-row{display:grid;grid-template-columns:minmax(120px,1fr) 1.6fr 34px;align-items:center;gap:10px;margin:7px 0;font-size:.85rem}
+.cs-bar{height:10px;background:var(--glass2);border:1px solid var(--stroke);border-radius:99px;overflow:hidden}
+.cs-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc-lo),var(--acc-hi))}
+.cs-bar i.d{background:linear-gradient(90deg,#f59e0b,#ea580c)}
+.cs-num{font-weight:800;direction:ltr;text-align:start}
+.cs-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.cs-stat{border:1px solid var(--stroke);border-radius:14px;padding:8px 6px;text-align:center;background:var(--glass2)}
+.cs-stat b{display:block;font-size:1.02rem;direction:ltr}
+.cs-stat span{font-size:.7rem;color:var(--mut)}
+@media(max-width:860px){
+  .cs-card{grid-template-columns:1fr;gap:20px;padding:20px}
+  .cs-card--flip .cs-text{order:0}
+  .cs-row{grid-template-columns:minmax(96px,1fr) 1.4fr 28px;font-size:.8rem}
+  .cs-big b{font-size:1.35rem}
+  .cs-title{font-size:1.25rem}
+}
