@@ -126,6 +126,9 @@
     .ring .in { background:#fff; }
     .fix { background:#eef7ee; }
   }
+.dl-btn{display:inline-block;margin-top:14px;padding:10px 20px;border-radius:12px;
+  background:linear-gradient(135deg,#c084fc,#7c3aed);color:#fff;font-weight:700;text-decoration:none}
+@media print{.dl-btn{display:none}}
 </style>
 {% if fonts_css %}<style>{{ fonts_css }}</style>{% else %}<link rel="stylesheet" href="/static/fonts.css">{% endif %}
 </head>
@@ -154,6 +157,7 @@
   <span class="chip"><bdi>{{ project.base_url }}</bdi></span>
   <h1><span class="grad">{{ 'تقرير الفحص التقني' if rtl else 'Technical Audit Report' }}</span><br><bdi>{{ project.name }}</bdi></h1>
   <div class="sub">{{ 'كل ما وجده الزاحف في صفحات موقعك، مرتبًا بالأهمية، مع خطوات الإصلاح' if rtl else 'Everything the crawler found on your pages, ranked by impact, with fix steps' }}</div>
+  <a class="dl-btn" href="report.pdf">{{ 'تحميل PDF' if rtl else 'Download PDF' }}</a>
 </div>
 
 <div class="meta-grid">

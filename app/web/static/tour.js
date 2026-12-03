@@ -37,6 +37,16 @@
       }
     } catch (e) { /* bad regex: ignore the step */ }
   });
+  // Keep only steps that can actually be shown: a step with a selector whose
+  // target is missing or invisible on this page (e.g. "Sync data" before the
+  // Google connection exists) would otherwise point at nothing.
+  steps = steps.filter(function (st) {
+    if (!st.sel) return true;
+    var el = document.querySelector(st.sel);
+    if (!el) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 || r.height > 0;
+  });
   if (!steps.length) { launch.style.display = "none"; return; }
 
   // One storage flag per page group so each area introduces itself once.

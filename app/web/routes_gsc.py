@@ -3,9 +3,10 @@ import threading
 from fastapi import APIRouter, Request, Depends, Form
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from itsdangerous import URLSafeSerializer, BadSignature
 from app.db.session import get_db, SessionLocal
-from app.db.models import Project, Connection, Task
+from app.db.models import Project, Connection, Task, CrawlRun, Issue
 from app.config import get_settings
 from app.core.gsc import google as g
 from app.core.gsc.sync import sync_project
@@ -152,6 +153,38 @@ def sync_now(request: Request, pid: int, db: Session = Depends(get_db)):
     return RedirectResponse(f"/projects/{pid}/dashboard", status_code=303)
 
 
+def _technical_summary(db: Session, pid: int, lang: str):
+    """Last finished crawl -> technical health score + top issue groups.
+
+    Runs without any Google connection: the technical audit is the part of the
+    product that works from the first crawl, so the dashboard must show it even
+    when Search Console is not connected yet (Kareem round 5)."""
+    from app.core.reports.report import health_score as tech_score, SEVERITY_ORDER
+    from app.core.audit.base import REGISTRY
+    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+           .order_by(CrawlRun.id.desc()).first())
+    if not run:
+        return None
+    rows = (db.query(Issue.check_id, Issue.severity, func.count(Issue.id))
+            .filter(Issue.crawl_run_id == run.id)
+            .group_by(Issue.check_id, Issue.severity).all())
+    by_sev: dict[str, int] = {}
+    groups: dict[tuple, int] = {}
+    for check_id, sev, n in rows:
+        by_sev[sev] = by_sev.get(sev, 0) + n
+        groups[(check_id, sev)] = groups.get((check_id, sev), 0) + n
+    order = lambda kv: (SEVERITY_ORDER.index(kv[0][1])
+                        if kv[0][1] in SEVERITY_ORDER else 99, -kv[1])
+    top = []
+    for (check_id, sev), n in sorted(groups.items(), key=order)[:3]:
+        check = REGISTRY.get(check_id)
+        label = ((check.title_ar if lang == "ar" else check.title_en)
+                 if check else check_id)
+        top.append({"label": label, "severity": sev, "n": n})
+    return {"score": tech_score(by_sev), "by_sev": by_sev, "top": top,
+            "run_id": run.id, "pages": run.pages_count or 0}
+
+
 @router.get("/projects/{pid}/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
     redir = require_user(request)
@@ -169,6 +202,7 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
     if limits["tasks"]:
         tasks = (db.query(Task).filter_by(project_id=pid, week=iso_week())
                  .order_by(Task.impact.desc(), Task.effort).all())
+    tech = _technical_summary(db, pid, lang_of(request))
     top_queries = []
     if not tasks:
         from sqlalchemy import func
@@ -184,7 +218,7 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
     return templates.TemplateResponse(
         request, "dashboard.html",
         ctx(request, db, project=project, connection=conn, tasks=tasks,
-            top_queries=top_queries, locked_tasks=not limits["tasks"],
+            top_queries=top_queries, locked_tasks=not limits["tasks"], tech=tech,
             page_title=i18n.t("dash.title", lang_of(request)),
             health=health_score(db, pid), series=daily_series(db, pid)))
 

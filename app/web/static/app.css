@@ -393,3 +393,24 @@ details summary { cursor: pointer; }
   .zdel-actions { flex-direction: column-reverse; }
   .zdel-actions button, .zdel-actions form { width: 100%; }
 }
+
+/* ---------- dashboard technical health (shown before any Google connection) ---------- */
+.tech .part.sev-critical{background:transparent;color:#fda4af}
+.tech .part.sev-high{background:transparent;color:#fdba74}
+.tech .part.sev-medium{background:transparent;color:#fcd34d}
+.tech .part.sev-low{background:transparent;color:var(--mut)}
+.tech-top{list-style:none;margin:4px 0 12px;padding:0}
+.tech-top li{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 12px;margin-bottom:6px;border:1px solid var(--stroke-soft);
+  border-radius:10px;background:var(--glass)}
+.tech-top li span{color:var(--txt)}
+.tech-top li span.sev-critical{background:transparent;color:#fda4af}
+.tech-top li span.sev-high{background:transparent;color:#fdba74}
+.tech-top li span.sev-medium{background:transparent;color:#fcd34d}
+.tech-top li span.sev-low{background:transparent;color:var(--mut)}
+.tech-top li b{color:var(--p4);font-variant-numeric:tabular-nums}
+.tech .btn{margin-inline-end:8px}
+
+/* Long pages on phones: a fixed background stops partway down the scroll,
+   leaving white space under the last cards. Scroll with the page instead. */
+@media (max-width:640px){ body{ background-attachment: scroll; } }
