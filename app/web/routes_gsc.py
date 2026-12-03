@@ -251,6 +251,51 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
             series=_cached(("series", pid), lambda: daily_series(db, pid))))
 
 
+OPP_TYPES = ("near_page_one", "low_ctr", "cannibalization", "dropped")
+
+
+@router.get("/projects/{pid}/opportunities", response_class=HTMLResponse)
+def opportunities_page(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Opportunity list: every detected opportunity with its evidence."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    from app.main import templates
+    from app.db.models import Opportunity
+    from app.core.opportunities.finders import WINDOW_DAYS
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    rows = (db.query(Opportunity).filter_by(project_id=pid, status="open")
+            .order_by(Opportunity.score.desc()).all())
+    groups = []
+    for otype in OPP_TYPES:
+        items = [o for o in rows if o.type == otype]
+        if items:
+            groups.append({"type": otype, "opps": items})
+    return templates.TemplateResponse(request, "opportunities.html", ctx(
+        request, db, project=project, groups=groups, total=len(rows),
+        window_days=WINDOW_DAYS, connection=_gsc_connection(db, pid),
+        notice=request.query_params.get("notice", ""),
+        page_title=i18n.t("opps.title", lang_of(request))))
+
+
+@router.post("/projects/{pid}/opportunities/refresh")
+def opportunities_refresh(request: Request, pid: int,
+                          db: Session = Depends(get_db)):
+    """Re-run the finders and rebuild this week's plan from what they found."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    collect_opportunities(db, pid)
+    generate_weekly_tasks(db, pid)
+    return RedirectResponse(f"/projects/{pid}/opportunities?notice=refreshed",
+                            status_code=303)
+
+
 @router.post("/projects/{pid}/tasks/{tid}/done")
 def task_done(request: Request, pid: int, tid: int, db: Session = Depends(get_db)):
     if not auth.current_user(request):

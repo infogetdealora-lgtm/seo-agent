@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1><span class="ic-tile"><i class="zi zi-spark"></i></span> {{ t('opps.title') }} &mdash; <bdi>{{ project.name }}</bdi></h1>
+  <p class="sub">{{ t('opps.subtitle', days=window_days) }}</p>
+</div>
+
+{% if notice %}
+<div class="card notice">{{ t('opps.notice.' ~ notice) }}</div>
+{% endif %}
+
+<div class="card">
+  <form method="post" action="/projects/{{ project.id }}/opportunities/refresh">
+    <button class="btn" type="submit">{{ t('opps.refresh') }}</button>
+  </form>
+  <p class="muted small">{{ t('opps.refresh_hint') }}</p>
+</div>
+
+{% if not connection and not groups %}
+<div class="card"><p class="muted">{{ t('opps.no_gsc') }}</p></div>
+{% endif %}
+
+{% if not groups %}
+<div class="card">
+  <p class="muted">{{ t('opps.empty') }}</p>
+  <p class="hint">{{ t('opps.empty_hint') }}</p>
+</div>
+{% else %}
+<div class="chips">
+  <span class="chip">{{ t('opps.total') }}: {{ total }}</span>
+  {% for g in groups %}
+  <span class="chip">{{ t('opps.type.' ~ g.type) }}: {{ g.opps|length }}</span>
+  {% endfor %}
+</div>
+
+{% for g in groups %}
+<h2>{{ t('opps.type.' ~ g.type) }}</h2>
+<p class="muted small">{{ t('opps.why.' ~ g.type) }}</p>
+{% for o in g.opps %}
+<div class="card opp">
+  <h3><bdi>{{ o.target }}</bdi></h3>
+  <p class="muted small">{{ t('opps.score') }}: {{ o.score }}</p>
+  <details open>
+    <summary class="muted">{{ t('opps.evidence') }}</summary>
+    <ul class="ev">
+      {% for k, v in (o.evidence or {}).items() %}
+      <li><span class="muted">{{ t('opps.ev.' ~ k) }}:</span>
+        <bdi>{% if v is iterable and v is not string %}{{ v|join(', ') }}{% else %}{{ v }}{% endif %}</bdi></li>
+      {% endfor %}
+    </ul>
+  </details>
+</div>
+{% endfor %}
+{% endfor %}
+
+<p class="hint">{{ t('opps.next_hint') }}</p>
+{% endif %}
+{% endblock %}
