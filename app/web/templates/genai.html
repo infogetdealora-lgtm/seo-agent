@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1><span class="ic-tile"><i class="zi zi-chart"></i></span> {{ t('genai.title') }} &mdash; <bdi>{{ project.name }}</bdi></h1>
+  <p class="sub">{{ t('genai.subtitle') }}</p>
+</div>
+<div class="card">
+  <p class="muted small">{{ t('genai.how') }}</p>
+  <form method="post" action="/projects/{{ project.id }}/genai/import" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".csv,text/csv" required>
+    <button type="submit" class="btn primary" style="margin-inline-start:8px">{{ t('genai.upload') }}</button>
+  </form>
+</div>
+<div class="card">
+  {% if rows %}
+  <p class="muted">{{ t('genai.total') }}: {{ total_impressions }} {{ t('genai.impressions') }} &middot; {{ total_clicks }} {{ t('genai.clicks') }}</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>{{ t('genai.date') }}</th><th>{{ t('genai.impressions') }}</th><th>{{ t('genai.clicks') }}</th><th>{{ t('genai.ctr') }}</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr><td>{{ r.date.strftime('%Y-%m-%d') }}</td><td>{{ r.impressions }}</td><td>{{ r.clicks }}</td><td>{{ '%.1f'|format((r.ctr or 0) * 100) }}%</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">{{ t('genai.empty') }}</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -243,6 +243,21 @@ class LlmUsage(Base):
     created_at = Column(DateTime, default=utcnow)
 
 
+class GenAiDaily(Base):
+    """One day from a Search Console generative-AI export (manual import).
+
+    The report is UI-only (no API), so the user uploads the export. Kept tiny:
+    one row per day with activity, no indexes, replaced per date on re-import."""
+    __tablename__ = "genai_daily"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    date = Column(DateTime)
+    clicks = Column(Integer, default=0)
+    impressions = Column(Integer, default=0)
+    ctr = Column(Float, default=0)
+    imported_at = Column(DateTime, default=utcnow)
+
+
 class AiVisibility(Base):
     """One AI-visibility probe answer (research plan phase 5).
 

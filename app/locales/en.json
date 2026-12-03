@@ -628,5 +628,16 @@
   "vis.err.invalid_key": "The provider rejected the key - check it in AI settings.",
   "vis.err.rate_limit": "The provider is rate limiting right now - try again shortly.",
   "vis.err.error": "Something went wrong, the check did not finish.",
-  "vis.open": "AI visibility check"
+  "vis.open": "AI visibility check",
+  "genai.title": "Visibility in Google's generative answers",
+  "genai.subtitle": "These numbers come from the Generative AI performance report in Search Console. Google does not expose it in the API, so it is imported from the export file.",
+  "genai.how": "In Search Console open the generative AI report, click export, then upload the CSV here. Rows with zero impressions and zero clicks are not stored.",
+  "genai.upload": "Import file",
+  "genai.total": "Total",
+  "genai.impressions": "impressions",
+  "genai.clicks": "clicks",
+  "genai.ctr": "CTR",
+  "genai.date": "Date",
+  "genai.empty": "No imported data yet.",
+  "genai.open": "Google AI answers"
 }

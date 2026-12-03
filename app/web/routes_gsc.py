@@ -1,6 +1,6 @@
 """Phase 2 web routes: Google connect flow, sync, weekly tasks, dashboard."""
 import threading
-from fastapi import APIRouter, Request, Depends, Form
+from fastapi import APIRouter, Request, Depends, Form, UploadFile, File
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -394,3 +394,71 @@ def disconnect_webmaster(request: Request, pid: int, stype: str, db: Session = D
             db.query(BingQuery).filter_by(project_id=pid).delete()
         db.commit()
     return RedirectResponse(f"/projects/{pid}/connections", status_code=303)
+
+
+# ---- Generative AI performance: manual export import (no API exists) ----
+GENAI_MAX_BYTES = 2_000_000
+
+
+@router.post("/projects/{pid}/genai/import")
+async def genai_import(request: Request, pid: int, db: Session = Depends(get_db),
+                       file: UploadFile = File(None)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    if file is None:
+        return RedirectResponse(f"/projects/{pid}?genai=error", status_code=303)
+    raw = await file.read(GENAI_MAX_BYTES + 1)
+    if len(raw) > GENAI_MAX_BYTES:
+        return RedirectResponse(f"/projects/{pid}?genai=too_big", status_code=303)
+
+    from app.core.imports import genai_csv
+    from app.db.models import GenAiDaily
+    import datetime as _dt
+    try:
+        parsed = genai_csv.parse(raw)
+    except genai_csv.ImportError_:
+        return RedirectResponse(f"/projects/{pid}?genai=error", status_code=303)
+    if not parsed.rows:
+        return RedirectResponse(f"/projects/{pid}?genai=empty", status_code=303)
+
+    dates = []
+    for r in parsed.rows:
+        try:
+            d = _dt.datetime.strptime(str(r.get("date", ""))[:10], "%Y-%m-%d")
+        except ValueError:
+            continue
+        dates.append(d)
+        db.query(GenAiDaily).filter(GenAiDaily.project_id == project.id,
+                                    GenAiDaily.date == d).delete()
+        db.add(GenAiDaily(project_id=project.id, date=d,
+                          clicks=int(r.get("clicks", 0) or 0),
+                          impressions=int(r.get("impressions", 0) or 0),
+                          ctr=float(r.get("ctr", 0) or 0)))
+    if not dates:
+        db.rollback()
+        return RedirectResponse(f"/projects/{pid}?genai=error", status_code=303)
+    db.commit()
+    return RedirectResponse(f"/projects/{pid}?genai={len(dates)}", status_code=303)
+
+
+@router.get("/projects/{pid}/genai")
+def genai_page(request: Request, pid: int, db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    from app.db.models import GenAiDaily
+    rows = (db.query(GenAiDaily).filter_by(project_id=project.id)
+            .order_by(GenAiDaily.date.desc()).limit(60).all())
+    from app.main import templates
+    return templates.TemplateResponse(request, "genai.html", ctx(
+        request, db, project=project, rows=rows,
+        total_clicks=sum(r.clicks or 0 for r in rows),
+        total_impressions=sum(r.impressions or 0 for r in rows),
+        page_title=i18n.t("genai.title", lang_of(request))))
