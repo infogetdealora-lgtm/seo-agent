@@ -53,11 +53,34 @@ section.wrap > .sub{text-align:center}
 }
 .flow-step:hover .flow-body{transform:translateY(-4px);border-color:rgba(192,132,252,.45);
   box-shadow:0 20px 40px -26px rgba(124,58,237,.7)}
-.flow-ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;
-  background:rgba(168,85,247,.14);color:var(--p4);margin-bottom:8px}
-.flow-ic .zi{width:19px;height:19px}
+.flow-ic{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:16px;
+  background:radial-gradient(circle at 30% 25%,rgba(192,132,252,.28),rgba(168,85,247,.12));
+  color:#e9d5ff;margin-bottom:10px;border:1px solid rgba(192,132,252,.35);
+  box-shadow:0 10px 24px -16px rgba(124,58,237,.9)}
+.flow-ic .zi{width:30px;height:30px}
 .flow-body h3{font-size:1rem;margin:0 0 6px;line-height:1.5}
 .flow-body p{color:var(--mut);font-size:.9rem;line-height:1.75;margin:0}
+
+/* step reveal: opacity+transform only, so nothing reflows (no CLS) */
+.flow-step{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.flow-step.in{opacity:1;transform:none}
+.flow-step:nth-child(2){transition-delay:.12s}
+.flow-step:nth-child(3){transition-delay:.24s}
+.flow-row:nth-child(2) .flow-step:nth-child(1){transition-delay:.36s}
+.flow-row:nth-child(2) .flow-step:nth-child(2){transition-delay:.48s}
+.flow-row:nth-child(2) .flow-step:nth-child(3){transition-delay:.6s}
+@media (prefers-reduced-motion: reduce){
+  .flow-step{opacity:1;transform:none;transition:none}
+}
+
+/* serpentine turn: row 1 ends at its inline-end node, row 2 starts at its
+   inline-start node, so the path turns back across the page */
+.flow-turn{display:block;width:100%;height:clamp(34px,4vw,48px);margin:-4px 0 -2px;
+  color:rgba(168,85,247,.55);overflow:visible}
+.flow-turn path{stroke:currentColor;stroke-width:2;stroke-dasharray:6 7;fill:none;
+  vector-effect:non-scaling-stroke}
+.flow-turn .head{fill:currentColor;stroke:none}
+[dir="ltr"] .flow-turn{transform:scaleX(-1)}
 
 /* ---------- 3) counter band ---------- */
 .numbers{
@@ -89,6 +112,9 @@ section.wrap > .sub{text-align:center}
   .flow-step:last-child::before{display:none}
   .flow-num{flex:0 0 52px}
   .flow-body{text-align:start}
+  .flow-turn{display:none}
+  .flow-ic{width:46px;height:46px;border-radius:13px}
+  .flow-ic .zi{width:24px;height:24px}
 }
 
 @media (prefers-reduced-motion: reduce){
