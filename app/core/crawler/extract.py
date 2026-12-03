@@ -15,8 +15,21 @@ def normalize_url(url: str) -> str:
     return url
 
 
+def _host_key(netloc: str) -> str:
+    """Host without port and without a leading "www." — www is the same site."""
+    h = (netloc or "").lower().split(":")[0]
+    return h[4:] if h.startswith("www.") else h
+
+
 def same_host(url: str, base_url: str) -> bool:
-    return urlparse(url).netloc.lower() == urlparse(base_url).netloc.lower()
+    """True when both URLs are on the same site.
+
+    www and the bare domain count as one site: a project saved as
+    https://www.example.com must still follow the site's own links and sitemaps
+    that point at https://example.com (QA round 9: kwbookstore crawled as a
+    single page because every internal link was on the bare domain).
+    """
+    return _host_key(urlparse(url).netloc) == _host_key(urlparse(base_url).netloc)
 
 
 # Self-crawl safety (Kareem): never follow auth/admin/logout endpoints. A GET
