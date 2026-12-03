@@ -4,12 +4,17 @@
   <h1>{{ t('connect.pick') }}</h1>
   <p class="sub"><bdi>{{ project.name }}</bdi></p>
 </div>
-<form method="post" action="/projects/{{ project.id }}/connect/google/property">
+{% if error %}<div class="card notice-err" role="alert">{{ error }}</div>{% endif %}
+{% if not sites %}<div class="card"><p class="muted">{{ t('conn.gsc.no_properties') }}</p></div>{% endif %}
+<form method="post" action="{{ action or ('/projects/' ~ project.id ~ '/connect/google/property') }}">
   {% for s in sites %}
   <label class="card" style="display:block;cursor:pointer">
-    <input type="radio" name="site" value="{{ s }}" required> <bdi>{{ s }}</bdi>
+    <input type="radio" name="site" value="{{ s }}" required{% if s == current %} checked{% endif %}> <bdi>{{ s }}</bdi>
+    {% if s == current %}<span class="chip on">{{ t('conn.gsc.current_property') }}</span>{% endif %}
   </label>
   {% endfor %}
+  {% if sites %}
   <button type="submit" class="primary">{{ t('connect.save') }}</button>
+  {% endif %}
 </form>
 {% endblock %}
