@@ -5,7 +5,7 @@ from urllib.parse import quote
 from zoneinfo import ZoneInfo
 from fastapi import APIRouter, HTTPException, Request, Depends, Form, Response
 from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse, PlainTextResponse
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 from app.db.session import get_db
 from app.db.models import Project, CrawlRun, Issue, Page, FreeScan, PageSpeedResult
 from app.core.countries import COUNTRIES, COUNTRY_CODES, DEFAULT_COUNTRY
@@ -972,6 +972,8 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
     if not project or not run:
         return RedirectResponse(f"/projects/{pid}", status_code=303)
     issues = (db.query(Issue, Page).outerjoin(Page, Issue.page_id == Page.id)
+              .options(load_only(Issue.check_id, Issue.severity, Issue.details),
+                       load_only(Page.url))
               .filter(Issue.crawl_run_id == run.id).all())
     diff = diff_with_previous(db, run)
     lang = lang_of(request)
@@ -1001,6 +1003,8 @@ def report_pdf(request: Request, pid: int, db: Session = Depends(get_db)):
         return RedirectResponse(f"/projects/{pid}?notice=upgrade_pdf",
                                 status_code=303)
     issues = (db.query(Issue, Page).outerjoin(Page, Issue.page_id == Page.id)
+              .options(load_only(Issue.check_id, Issue.severity, Issue.details),
+                       load_only(Page.url))
               .filter(Issue.crawl_run_id == run.id).all())
     html = build_report(project, run, issues, diff_with_previous(db, run),
                         lang=lang_of(request),
@@ -1028,6 +1032,8 @@ def _client_report_html(request, db, pid, user):
     if not project or not run:
         return None, None
     issues = (db.query(Issue, Page).outerjoin(Page, Issue.page_id == Page.id)
+              .options(load_only(Issue.check_id, Issue.severity, Issue.details),
+                       load_only(Page.url))
               .filter(Issue.crawl_run_id == run.id).all())
     has_prev = db.query(CrawlRun.id).filter(
         CrawlRun.project_id == pid, CrawlRun.id < run.id,
