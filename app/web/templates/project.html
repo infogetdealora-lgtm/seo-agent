@@ -160,11 +160,17 @@
     <span class="sev sev-{{ g.severity }}">{{ t('issues.severity.' + g.severity) }}</span>
     <span class="ig-title">{{ issue_titles.get(g.check_id, g.check_id) }}</span>
     <span class="ig-count">{{ g.total }}</span>
+    <a class="btn ghost ig-export" href="/projects/{{ project.id }}/export/issues/{{ g.check_id }}.csv"
+       onclick="event.stopPropagation()">{{ t('issues.export_csv') }}</a>
   </summary>
   <div class="table-wrap">
   <table>
     {% for issue, page in g.rows %}
-    <tr><td class="url-cell"><bdi>{{ (issue.details or {}).get('url') or (page.url if page) or '' }}</bdi></td></tr>
+    {% set d = issue.details or {} %}
+    <tr>
+      <td class="url-cell"><bdi>{{ d.get('url') or (page.url if page) or '' }}</bdi></td>
+      <td class="muted ig-detail">{% for k, v in d.items() if k != 'url' %}{{ k }}: {% if v is iterable and v is not string %}{{ v|join(', ') }}{% else %}{{ v }}{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</td>
+    </tr>
     {% endfor %}
   </table>
   {% if g.total > g.rows|length %}<p class="muted" style="margin:6px 2px 0">{{ t('issues.group.more', n=g.total - g.rows|length) }}</p>{% endif %}
