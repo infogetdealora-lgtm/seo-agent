@@ -5,6 +5,8 @@ import re
 from urllib.parse import urljoin, urlparse, urldefrag
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
+# A tag that ended up in the rendered text (broken/unclosed markup).
+_LEAKED_TAG_RE = re.compile(r"</?[a-zA-Z][a-zA-Z0-9]{0,12}(\s[^<>]{0,60})?/?>")
 _WORD_RE = re.compile(r"\S+")
 
 
@@ -129,8 +131,11 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
     paras = [p.text(strip=True) for p in scope.css("p")] if scope else []
     paras = [pt for pt in paras if len(pt.split()) >= 3]
     first_paragraph = paras[0] if paras else ""
-    headings = [h.text(strip=True) for h in (scope.css("h2, h3") if scope else [])]
-    headings = [h for h in headings if h]
+    all_headings = [h.text(strip=True) for h in (scope.css("h2, h3") if scope else [])]
+    headings = [h for h in all_headings if h]
+    # ب3: an H2/H3 that renders with no text is a structure hole a reader (and
+    # Google) sees as a gap. Counted here because raw HTML is never stored.
+    empty_headings = len(all_headings) - len(headings)
     question_headings = sum(1 for h in headings if h.rstrip().endswith(("?", "\u061f")))
     long_paras = sum(1 for pt in paras if len(pt.split()) > 60)
     faq_pairs = []
@@ -154,6 +159,10 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
     time_node = tree.css_first("time[datetime]")
     extras = {
         "first_paragraph": first_paragraph[:300],
+        # ب3: markup that leaked into visible text means broken/unclosed tags.
+        "leaked_tags": len(_LEAKED_TAG_RE.findall(text)) if text else 0,
+        "empty_headings": empty_headings,
+        "text_tail": text[-160:] if text else "",
         "first_paragraph_words": len(first_paragraph.split()),
         "headings": headings[:30],
         "question_headings": question_headings,
