@@ -48,7 +48,8 @@
 <div class="card adv">
   {% if advanced_on %}
   <p class="muted small">{{ t('changes.adv.on_hint') }}</p>
-  <form method="post" action="/projects/{{ project.id }}/changes/advanced">
+  <form method="post" action="/projects/{{ project.id }}/changes/advanced"
+        onsubmit="return confirm('{{ t('changes.adv.confirm_off') }}')">
     <button class="btn" type="submit">{{ t('changes.adv.disable') }}</button>
   </form>
   {% else %}
@@ -57,7 +58,8 @@
     <li>{{ t('changes.adv.warn_slug') }}</li>
     <li>{{ t('changes.adv.warn_content') }}</li>
   </ul>
-  <form method="post" action="/projects/{{ project.id }}/changes/advanced">
+  <form method="post" action="/projects/{{ project.id }}/changes/advanced"
+        onsubmit="return confirm('{{ t('changes.adv.confirm_on') }}')">
     <button class="btn" type="submit">{{ t('changes.adv.enable') }}</button>
   </form>
   {% endif %}

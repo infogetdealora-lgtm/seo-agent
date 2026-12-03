@@ -746,5 +746,7 @@
   "changes.propose.save": "Save proposal",
   "changes.propose.hint": "The proposal is recorded and shown as a before/after diff. Nothing is written to the site before you approve it.",
   "changes.notice.proposed": "The proposed change was recorded.",
-  "changes.notice.nothing_to_change": "The new value matches the current one, so there is nothing to record."
+  "changes.notice.nothing_to_change": "The new value matches the current one, so there is nothing to record.",
+  "changes.adv.confirm_on": "Unlock advanced fields (slug and content) for this project? Changing a slug can 404 old links unless a 301 redirect is in place.",
+  "changes.adv.confirm_off": "Lock advanced fields again? Approving changes in them will be blocked."
 }

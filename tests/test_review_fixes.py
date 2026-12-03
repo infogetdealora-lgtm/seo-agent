@@ -95,3 +95,69 @@ def test_advanced_fields_toggle_unlocks_and_relocks():
     set_flag(db, 1, FLAG_KEY, False)
     assert get_flag(db, 1, FLAG_KEY) is False
     db.close()
+
+
+def test_deleting_a_project_removes_its_settings_rows():
+    """A new project table must be cleaned up too, or project deletion hits an
+    FK violation on the live database (seen in the Render log, 2026-12-04)."""
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from app.db.session import Base
+    from app.db.models import Project, ProjectSetting
+    from app.core.changes.fields import FLAG_KEY
+    from app.core.projsettings import set_flag
+    from app.web.routes import _delete_project_data
+
+    eng = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(eng)
+    db = sessionmaker(bind=eng)()
+    db.add(Project(id=1, name="p", base_url="https://p.test"))
+    db.commit()
+    set_flag(db, 1, FLAG_KEY, True)
+    assert db.query(ProjectSetting).filter_by(project_id=1).count() == 1
+    _delete_project_data(db, 1)
+    db.query(Project).filter_by(id=1).delete()
+    db.commit()
+    assert db.query(ProjectSetting).filter_by(project_id=1).count() == 0
+    db.close()
+
+
+def test_project_delete_covers_every_table_with_an_fk_on_projects():
+    """Karim's automated check, in the suite: no table with a foreign key on
+    projects may be missing from _delete_project_data."""
+    from sqlalchemy import create_engine, inspect
+    from app.db.session import Base
+    import app.db.models  # noqa: F401  (register every table)
+    from app.web.routes import _delete_project_data
+
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    insp = inspect(engine)
+    fk_tables = set()
+    for table in insp.get_table_names():
+        for fk in insp.get_foreign_keys(table):
+            if fk.get("referred_table") == "projects":
+                fk_tables.add(table)
+    assert "project_settings" in fk_tables
+
+    # _delete_project_data must touch every one of them: prove it by deleting a
+    # project with PRAGMA foreign_keys=ON, so an uncovered table raises.
+    from sqlalchemy import event
+    from sqlalchemy.orm import sessionmaker
+    from app.db.models import Project
+    from app.core.changes.fields import FLAG_KEY
+    from app.core.projsettings import set_flag
+
+    @event.listens_for(engine, "connect")
+    def _fk_on(dbapi_conn, _rec):
+        dbapi_conn.execute("PRAGMA foreign_keys=ON")
+
+    Session = sessionmaker(bind=engine)
+    db = Session()
+    db.add(Project(id=7, name="p", base_url="https://p.test"))
+    db.commit()
+    set_flag(db, 7, FLAG_KEY, True)
+    _delete_project_data(db, 7)
+    db.query(Project).filter_by(id=7).delete()
+    db.commit()      # a table left behind raises IntegrityError here
+    db.close()

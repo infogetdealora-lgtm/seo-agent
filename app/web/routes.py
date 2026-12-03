@@ -1400,7 +1400,7 @@ def _delete_project_data(db: Session, pid: int) -> None:
     FK violations). Caller commits."""
     from app.db.models import (Connection, Task, Opportunity, GscQuery, Change,
                                Alert, LlmUsage, PageSpeedResult, BotVisit,
-                               ClientProfile, ClientEvent)
+                               ClientProfile, ClientEvent, ProjectSetting)
     run_ids = [r.id for r in db.query(CrawlRun).filter_by(project_id=pid).all()]
     for model, col in ((Issue, Issue.crawl_run_id), (Page, Page.crawl_run_id)):
         if run_ids:
@@ -1408,7 +1408,7 @@ def _delete_project_data(db: Session, pid: int) -> None:
     db.query(CrawlRun).filter_by(project_id=pid).delete(synchronize_session=False)
     for model in (Connection, Task, Opportunity, GscQuery, Change, Alert,
                   LlmUsage, PageSpeedResult, BotVisit,
-                  ClientProfile, ClientEvent):
+                  ClientProfile, ClientEvent, ProjectSetting):
         db.query(model).filter_by(project_id=pid).delete(synchronize_session=False)
 
 
