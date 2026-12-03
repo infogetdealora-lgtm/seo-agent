@@ -772,5 +772,8 @@
   "tracking.next": "Once the tag is confirmed, data starts showing in GA4 and Events Manager within minutes.",
   "tracking.notice.checked": "Saved and checked.",
   "tracking.notice.bad_ga4": "That GA4 ID looks wrong — it starts with G- followed by letters and digits.",
-  "tracking.notice.bad_tiktok": "That TikTok pixel ID looks wrong — it is a long upper-case alphanumeric string."
+  "tracking.notice.bad_tiktok": "That TikTok pixel ID looks wrong — it is a long upper-case alphanumeric string.",
+  "tracking.events.title": "Events found in the page code",
+  "tracking.events.none": "No custom events visible in the page code (the base PageView fires automatically)",
+  "tracking.events.note": "This is code-level confirmation: the events are in the page. Confirming delivery (that they actually arrived) needs Events Manager and GA4 realtime access — that is the next step."
 }

@@ -772,5 +772,8 @@
   "tracking.next": "بعد ما الكود يتأكد، البيانات بتبدأ تظهر في GA4 و Events Manager خلال دقايق.",
   "tracking.notice.checked": "اتحفظ واتفحص.",
   "tracking.notice.bad_ga4": "الـGA4 ID شكله غلط — لازم يبدأ بـG- وبعده حروف وأرقام.",
-  "tracking.notice.bad_tiktok": "الـTikTok Pixel ID شكله غلط — بيبقى حروف وأرقام كابيتال طويلة."
+  "tracking.notice.bad_tiktok": "الـTikTok Pixel ID شكله غلط — بيبقى حروف وأرقام كابيتال طويلة.",
+  "tracking.events.title": "الأحداث المكتشفة في كود الصفحة",
+  "tracking.events.none": "مفيش أحداث مخصصة ظاهرة في كود الصفحة (الصفحة الأساسية PageView بتتسجل تلقائيًا)",
+  "tracking.events.note": "ده تأكيد على مستوى الكود: الأحداث موجودة في الصفحة. تأكيد إن الأحداث وصلت فعلًا (Delivery) محتاج دخول Events Manager وGA4 realtime — دي الخطوة اللي بعدها."
 }

@@ -51,6 +51,13 @@
   </ul>
   {% endif %}
   <p class="muted small">{{ t('tracking.result.note') }}</p>
+
+  <h3>{{ t('tracking.events.title') }}</h3>
+  <ul class="ev">
+    <li>TikTok: {% if last.get('events_tiktok') %}<bdi>{{ last.get('events_tiktok')|join(', ') }}</bdi>{% else %}{{ t('tracking.events.none') }}{% endif %}</li>
+    <li>GA4: {% if last.get('events_ga4') %}<bdi>{{ last.get('events_ga4')|join(', ') }}</bdi>{% else %}{{ t('tracking.events.none') }}{% endif %}</li>
+  </ul>
+  <p class="muted small">{{ t('tracking.events.note') }}</p>
 </div>
 {% endif %}
 

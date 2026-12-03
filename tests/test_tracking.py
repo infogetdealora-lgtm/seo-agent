@@ -42,7 +42,8 @@ def test_check_site_reports_what_is_really_on_the_page(monkeypatch):
     monkeypatch.setattr(tracking.checks, "safe_url", lambda url: True)
     html = ('<html><head><script src="https://www.googletagmanager.com/gtag/js?id=G-AB12CD34"></script>'
             '<script>!function(){ttq.load("DC8VC23C77UE3V3AJKK0")}();</script>'
-            '<script src="https://analytics.tiktok.com/i18n/pixel/events.js"></script></head></html>')
+            '<script src="https://analytics.tiktok.com/i18n/pixel/events.js"></script>'
+            '<script>ttq.track("ViewContent",{content_id:"1"});gtag("event","conversion",{send_to:"G-AB12CD34"});</script></head></html>')
 
     class FakeClient:
         def get(self, url, follow_redirects=False):
@@ -59,6 +60,9 @@ def test_check_site_reports_what_is_really_on_the_page(monkeypatch):
     assert got["ga4"] is True
     assert got["tiktok_id_found"] is True
     assert got["tiktok_script_found"] is True
+    # event-level: the events the page sends are read out of the code
+    assert got["events_tiktok"] == ["ViewContent"]
+    assert got["events_ga4"] == ["conversion"]
 
 
 def test_tracking_page_saves_and_checks(monkeypatch):

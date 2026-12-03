@@ -13,6 +13,8 @@ import re
 from app.core.codes import checks
 
 GA4_RE = re.compile(r"^G-[A-Z0-9]{4,20}$")
+TT_EVENT_RE = re.compile(r"ttq\.track\(\s*['\"]([A-Za-z0-9_]{2,40})['\"]")
+GA_EVENT_RE = re.compile(r"gtag\(\s*['\"]event['\"]\s*,\s*['\"]([A-Za-z0-9_]{2,40})['\"]")
 TIKTOK_RE = re.compile(r"^[A-Z0-9]{15,25}$")
 
 GA4_KEY = "ga4_measurement_id"
@@ -40,7 +42,8 @@ def check_site(base_url: str, ga4_id: str = "", tiktok_id: str = "",
     that loads it later cannot be proven from HTML alone, so we say so).
     """
     result: dict = {"checked": True, "status": None, "error": "", "ga4": None,
-                    "tiktok_id_found": None, "tiktok_script_found": None}
+                    "tiktok_id_found": None, "tiktok_script_found": None,
+                    "events_tiktok": [], "events_ga4": [], "ttq_present": None}
     client = client or checks.make_client()
     page = checks.fetch_page(client, base_url)
     html = page.get("html") or ""
@@ -50,7 +53,12 @@ def check_site(base_url: str, ga4_id: str = "", tiktok_id: str = "",
         result["ga4"] = (ga4_id in html) or (f"gtag/js?id={ga4_id}" in html)
     if tiktok_id:
         result["tiktok_id_found"] = tiktok_id in html
-        result["tiktok_script_found"] = "analytics.tiktok.com" in html
+        result["tiktok_script_found"] = ("analytics.tiktok.com" in html
+                                         or "i18n/pixel/events.js" in html)
+        # event-level: which events the page itself sends (code, not delivery)
+        result["ttq_present"] = "ttq" in html
+        result["events_tiktok"] = sorted(set(TT_EVENT_RE.findall(html)))[:20]
+    result["events_ga4"] = sorted(set(GA_EVENT_RE.findall(html)))[:20]
     return result
 
 
