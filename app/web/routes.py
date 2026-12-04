@@ -1395,30 +1395,44 @@ def bot_beacon_js(request: Request, token: str):
 
 
 def _delete_project_data(db: Session, pid: int) -> None:
-    """Remove every row tied to a project (Kareem blocker: PageSpeedResult,
-    BotVisit, Change, Alert and LlmUsage were missed and broke deletion with
-    FK violations). Caller commits."""
-    from app.db.models import (Connection, Task, Opportunity, GscQuery, Change,
-                               Alert, LlmUsage, PageSpeedResult, BotVisit,
-                               ClientProfile, ClientEvent, ProjectSetting,
-                               AiVisibility, BingQuery, CodeCheck, CodeCheckRun,
-                               CodePage, CouponCode, GenAiDaily)
-    # Code-checker children first: code_checks point at runs, codes and pages.
-    check_run_ids = [r.id for r in db.query(CodeCheckRun).filter_by(project_id=pid).all()]
-    if check_run_ids:
-        db.query(CodeCheck).filter(CodeCheck.run_id.in_(check_run_ids)).delete(
-            synchronize_session=False)
-    run_ids = [r.id for r in db.query(CrawlRun).filter_by(project_id=pid).all()]
-    for model, col in ((Issue, Issue.crawl_run_id), (Page, Page.crawl_run_id)):
-        if run_ids:
-            db.query(model).filter(col.in_(run_ids)).delete(synchronize_session=False)
-    db.query(CrawlRun).filter_by(project_id=pid).delete(synchronize_session=False)
-    for model in (Connection, Task, Opportunity, GscQuery, Change, Alert,
-                  LlmUsage, PageSpeedResult, BotVisit,
-                  ClientProfile, ClientEvent, ProjectSetting,
-                  AiVisibility, BingQuery, GenAiDaily,
-                  CodeCheckRun, CouponCode, CodePage):
-        db.query(model).filter_by(project_id=pid).delete(synchronize_session=False)
+    """Remove every row tied to a project. Caller commits.
+
+    Order comes from the schema, not from the order tables were written in:
+    children of crawl_runs and of the code checker go first, then every table
+    with a project_id column, walked in reverse dependency order
+    (Base.metadata.sorted_tables), so a new child table cannot break deletion
+    again (Kareem blocker, then the second review)."""
+    from sqlalchemy import or_
+    from app.db.session import Base
+    from app.db.models import CodeCheck, CodeCheckRun, CodePage, CouponCode
+
+    run_ids = [r.id for r in db.query(CrawlRun.id).filter_by(project_id=pid).all()]
+    if run_ids:
+        for model in (Issue, Page):
+            db.query(model).filter(model.crawl_run_id.in_(run_ids)).delete(
+                synchronize_session=False)
+
+    # code_checks point at a run, a code and a page: match on any of the three,
+    # so a row from another project's run that references this project's code
+    # or page cannot block the delete of coupon_codes / code_pages.
+    check_runs = [r[0] for r in db.query(CodeCheckRun.id).filter_by(project_id=pid).all()]
+    code_ids = [r[0] for r in db.query(CouponCode.id).filter_by(project_id=pid).all()]
+    page_ids = [r[0] for r in db.query(CodePage.id).filter_by(project_id=pid).all()]
+    conds = []
+    if check_runs:
+        conds.append(CodeCheck.run_id.in_(check_runs))
+    if code_ids:
+        conds.append(CodeCheck.code_id.in_(code_ids))
+    if page_ids:
+        conds.append(CodeCheck.page_id.in_(page_ids))
+    if conds:
+        db.query(CodeCheck).filter(or_(*conds)).delete(synchronize_session=False)
+
+    for table in reversed(Base.metadata.sorted_tables):
+        if table.name == "projects" or "project_id" not in table.c:
+            continue
+        db.execute(table.delete().where(table.c.project_id == pid))
+    db.expire_all()
 
 
 @router.post("/projects/{pid}/delete")

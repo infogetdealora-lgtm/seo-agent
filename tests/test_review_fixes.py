@@ -217,9 +217,16 @@ def test_project_delete_works_with_rows_in_every_project_table():
     pg = fill(T["pages"], {"crawl_run_id": ids["crawl_runs"]})
     fill(T["issues"], {"crawl_run_id": ids["crawl_runs"], "page_id": pg})
 
+    # a code_checks row from ANOTHER project's run pointing at this project's code
+    db.add(M.Project(id=10, name="other", base_url="https://o.test"))
+    db.commit()
+    other_run = fill(T["code_check_runs"], {"project_id": 10})
+    fill(T["code_checks"], {"run_id": other_run, "code_id": ids["coupon_codes"],
+                            "page_id": ids["code_pages"]})
+
     _delete_project_data(db, 9)
     db.query(M.Project).filter_by(id=9).delete()
     db.commit()
     for t in proj_tables:
-        assert db.execute(T[t.name].select()).first() is None, t.name
+        assert db.execute(T[t.name].select().where(T[t.name].c.project_id == 9)).first() is None, t.name
     db.close()
