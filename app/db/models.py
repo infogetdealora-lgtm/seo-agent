@@ -459,3 +459,16 @@ class ProjectSetting(Base):
     project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
     key = Column(String(60), nullable=False)
     value = Column(Text)
+
+class UserFlag(Base):
+    """Per-user, server-side UI state (created by create_all, no ALTER).
+
+    The onboarding tour used to be remembered in localStorage, so it came back
+    on every new browser or device. One row per (user, key) makes "seen" follow
+    the account."""
+    __tablename__ = "user_flags"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    key = Column(String(50), nullable=False)
+    created_at = Column(DateTime, default=utcnow)
+    __table_args__ = (UniqueConstraint("user_id", "key", name="uq_user_flag"),)

@@ -50,7 +50,7 @@
   {% for e in events %}
     <li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)">
       <span class="muted" dir="ltr">{{ fmt_dt(e.at) }}</span> —
-      {{ t('client.ev.' + e.kind, d=e.detail) }}</li>
+      {{ t('client.ev.crawl_done_one') if (e.kind == 'crawl_done' and e.detail == '1') else t('client.ev.' + e.kind, d=e.detail) }}</li>
   {% endfor %}
   </ul>
 </div>

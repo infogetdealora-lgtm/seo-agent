@@ -108,7 +108,15 @@
 
   function close(markDone) {
     overlay.hidden = true;
-    if (markDone) { try { localStorage.setItem(STORE_KEY, "1"); } catch (e) {} }
+    if (markDone) {
+      try { localStorage.setItem(STORE_KEY, "1"); } catch (e) {}
+      // the tour is "seen" per account, so a new browser or phone does not
+      // replay it: record it on the server too
+      try {
+        fetch("/api/tour/done", {method: "POST", credentials: "same-origin",
+                                 headers: {"Content-Type": "application/json"}});
+      } catch (e) {}
+    }
   }
 
   // Remember the "Next" label; the "Done" label comes from data-done (server-rendered).
@@ -134,7 +142,7 @@
   var WELCOME_KEY = "z-tour-v1:welcomed";
   var DEFER_KEY = "z-tour-v1:defer";
   try {
-    seen = !!localStorage.getItem(STORE_KEY);
+    seen = !!(data && data.getAttribute("data-seen") === "1") || !!localStorage.getItem(STORE_KEY);
     welcomed = !!localStorage.getItem(WELCOME_KEY);
     deferred = !!localStorage.getItem(DEFER_KEY);
     if (deferred) localStorage.removeItem(DEFER_KEY); // consumed: next visit may auto-start

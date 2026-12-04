@@ -434,3 +434,7 @@ details summary { cursor: pointer; }
 .terms-line a{color:var(--p4);text-decoration:underline}
 .field-err{color:var(--err);font-size:.84rem;margin:-6px 0 10px}
 input[aria-invalid="true"]{border-color:var(--err)}
+
+/* AI bots list: whole row is the tap target (44px), checkbox 22px (UX list item 6) */
+.bot-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 0; cursor: pointer; }
+.bot-row input[type="checkbox"] { width: 22px; height: 22px; margin: 0; flex: none; }

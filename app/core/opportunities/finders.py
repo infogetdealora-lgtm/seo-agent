@@ -77,10 +77,16 @@ def find_cannibalization(db, project_id, today=None):
     for q, pages in pages_by_query.items():
         if len(pages) > 1:
             total = sum(x["impressions"] for x in pages)
+            # B1 (Ahrefs/Mangools): name the page to keep (most clicks, then
+            # best position) so the task says which page wins, not only "overlap".
+            winner = sorted(pages, key=lambda x: (-x["clicks"], x["avg_position"],
+                                                  -x["impressions"], x["page"]))[0]
             out.append({"type": "cannibalization", "target": q,
                         "score": round(total / 10, 1),
-                        "evidence": {"query": q, "pages": sorted(
-                            pages, key=lambda x: -x["impressions"])[:4]}})
+                        "evidence": {"query": q, "winner": winner["page"],
+                                     "pages_count": len(pages),
+                                     "pages": sorted(
+                                         pages, key=lambda x: -x["impressions"])[:4]}})
     return out
 
 

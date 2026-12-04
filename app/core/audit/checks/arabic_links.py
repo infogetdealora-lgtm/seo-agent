@@ -220,10 +220,10 @@ register(Check("arabic_link_dead", "high", "رابط عربي ميت في صفح
 register(Check("arabic_slug_mismatch", "high", "سلَج عربي غير مطابق في صفحة إنجليزية", "Mismatched Arabic slug on English page",
                "رابط عربي في صفحة /en/ يعمل لكنه لا يطابق الـpermalink المرجعي (الـcanonical للصفحة العربية أو hreflang=ar): سلَج مقطوع أو ناقص أو مختلف.",
                "An Arabic link on an /en/ page works but does not match the reference permalink (the Arabic page's canonical or hreflang=ar): a cut, missing, or different slug.",
-               "حدّث الرابط ليساوي الـpermalink المتوقع بالظبط بعد تطبيع الترميز.",
+               "حدّث الرابط ليساوي الـpermalink المتوقع تمامًا بعد تطبيع الترميز.",
                "Update the link to exactly equal the expected permalink after encoding normalization.", run))
 register(Check("link_unverified", "low", "رابط لم يتم التحقق منه", "Link not verified",
                "تعذر التحقق من هدف الرابط في هذا الزحف (429/5xx/خطأ اتصال أو تجاوز حد الفحص) — سيُعاد فحصه في الزحف القادم ولا يُحسب 404.",
                "The link target could not be verified in this crawl (429/5xx/transport error or probe cap) — it will be re-checked next crawl and is NOT counted as 404.",
-               "لا إجراء؛ لو تكرر عبر زحفين راجع استجابة السيرفر للزاحف.",
+               "لا إجراء؛ إن تكرر عبر زحفين راجع استجابة السيرفر للزاحف.",
                "No action; if it persists across two crawls, review the server response to the crawler.", run))

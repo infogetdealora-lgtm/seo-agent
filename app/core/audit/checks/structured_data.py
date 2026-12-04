@@ -62,16 +62,16 @@ register(Check("schema_invalid", "medium", "بيانات منظمة غير صا�
                "تعذّرت قراءة JSON-LD (خطأ في الصيغة).", "A JSON-LD block fails to parse.",
                "راجع صيغة JSON-LD واختبرها بأداة جوجل.", "Fix the JSON-LD and test with Google's tool.", run))
 
-register(Check("schema_missing", "high", "مفيش بيانات منظمة خالص", "No structured data at all",
-               "الصفحة مفيهاش أي JSON-LD صالح، فجوجل مش عارف نوع المحتوى (مقال، منتج، طبيب، أسئلة).",
+register(Check("schema_missing", "high", "لا توجد بيانات منظمة", "No structured data at all",
+               "لا تحتوي الصفحة على أي JSON-LD صالح، فلا تعرف جوجل نوع المحتوى (مقال، منتج، طبيب، أسئلة).",
                "The page has no valid JSON-LD, so Google cannot tell what the content is (article, product, physician, FAQ).",
                "أضف Schema مناسب لنوع الصفحة (Article أو Product أو FAQPage...) واختبره بأداة جوجل.",
                "Add schema that matches the page type (Article, Product, FAQPage...) and test it with Google's tool.",
                run_missing))
 
-register(Check("schema_generic_only", "medium", "بيانات منظمة عامة بس", "Generic schema only",
-               "الصفحة فيها JSON-LD لكنه أنواع عامة (WebSite أو WebPage أو BreadcrumbList) من غير نوع يوصف محتوى الصفحة نفسه.",
+register(Check("schema_generic_only", "medium", "بيانات منظمة عامة فقط", "Generic schema only",
+               "في الصفحة JSON-LD لكنه من أنواع عامة (WebSite أو WebPage أو BreadcrumbList) دون نوع يصف محتوى الصفحة نفسه.",
                "The page has JSON-LD, but only generic types (WebSite, WebPage, BreadcrumbList) with nothing describing the page's own content.",
-               "أضف نوع مناسب للمحتوى فوق الأنواع العامة (Article للمقال، Product للمنتج، FAQPage للأسئلة، Physician للطبيب).",
+               "أضف نوعًا مناسبًا للمحتوى فوق الأنواع العامة (Article للمقال، Product للمنتج، FAQPage للأسئلة، Physician للطبيب).",
                "Add a content type on top of the generic ones (Article for posts, Product for products, FAQPage for Q&A, Physician for a doctor page).",
                run_generic))

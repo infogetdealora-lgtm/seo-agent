@@ -75,7 +75,7 @@ def propose_for_run(db: Session, project, run_id: int) -> int:
                 continue
             row = engine.propose(
                 db, project.id, "image", image_key(src), "alt", "", after,
-                reason_ar=f"الصورة دي على {page.url} من غير نص بديل (alt).")
+                reason_ar=f"هذه الصورة في {page.url} بلا نص بديل (alt).")
             if row:
                 made += 1
     return made

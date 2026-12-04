@@ -176,3 +176,16 @@ def test_schema_missing_and_generic_only():
     ])
     assert {i["page_id"] for i in run("schema_missing", c)} == {1, 5}
     assert {i["page_id"] for i in run("schema_generic_only", c)} == {2}
+
+
+def test_deep_page_flags_only_pages_beyond_three_clicks():
+    u = lambda n: f"https://example.com/{n}"
+    pages = [page(1, "https://example.com/", internal_links=[u("a")]),
+             page(2, u("a"), internal_links=[u("b")]),
+             page(3, u("b"), internal_links=[u("c")]),
+             page(4, u("c"), internal_links=[u("d")]),
+             page(5, u("d"), internal_links=[]),
+             page(6, u("lonely"), internal_links=[])]
+    out = run("deep_page", ctx_for(pages))
+    assert [i["details"]["url"] for i in out] == [u("d")]
+    assert out[0]["details"]["depth"] == 4

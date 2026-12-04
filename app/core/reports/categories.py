@@ -1,0 +1,44 @@
+"""Report categories: which part of the site a check belongs to.
+
+The audit registry groups checks by id only, so the report needs its own map
+from check id to the four sections the report is read in. Anything not listed
+falls back to "technical" (the catch-all for server/serving problems).
+"""
+CONTENT = "content"
+PERFORMANCE = "performance"
+LINKS = "links"
+STRUCTURED = "structured"
+TECHNICAL = "technical"
+
+CATEGORY_ORDER = [CONTENT, PERFORMANCE, LINKS, STRUCTURED, TECHNICAL]
+
+CATEGORY_OF = {
+    # content: what the page says and how it is titled
+    "cit_long_paragraphs": CONTENT, "cit_no_direct_answer": CONTENT,
+    "cit_no_evidence": CONTENT, "cit_no_question_headings": CONTENT,
+    "cit_no_update_date": CONTENT, "text_truncated": CONTENT,
+    "thin_page": CONTENT, "duplicate_content": CONTENT, "near_duplicate": CONTENT,
+    "meta_missing": CONTENT, "meta_duplicate": CONTENT,
+    "meta_too_long": CONTENT, "meta_too_short": CONTENT,
+    "title_missing": CONTENT, "title_duplicate": CONTENT,
+    "title_too_long": CONTENT, "title_too_short": CONTENT,
+    "h1_missing": CONTENT, "h1_multiple": CONTENT, "empty_heading": CONTENT,
+    "images_without_alt": CONTENT, "lang_dir_mismatch": CONTENT,
+    # performance
+    "slow_page": PERFORMANCE,
+    # links and crawl paths
+    "broken_link": LINKS, "internal_broken_link": LINKS,
+    "arabic_link_dead": LINKS, "link_unverified": LINKS,
+    "redirect": LINKS, "redirect_chain": LINKS, "orphan_page": LINKS,
+    "deep_page": LINKS, "arabic_slug_mismatch": LINKS,
+    "canonical_conflict": LINKS, "canonical_missing": LINKS,
+    # structured data and social cards
+    "schema_missing": STRUCTURED, "schema_invalid": STRUCTURED,
+    "schema_generic_only": STRUCTURED, "schema_type_missing": STRUCTURED,
+    "video_schema_missing": STRUCTURED, "sameas_missing": STRUCTURED,
+    "og_twitter_missing": STRUCTURED,
+}
+
+
+def category_of(check_id: str) -> str:
+    return CATEGORY_OF.get(check_id, TECHNICAL)

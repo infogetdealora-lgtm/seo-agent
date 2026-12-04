@@ -1,0 +1,35 @@
+{% extends "base_zx.html" %}
+{% block content %}
+<h1>{{ t('zx.nav.issues') }}</h1>
+{% if last_scan %}<div class="sub">{{ t('zx.is.sub') }}: <bdi class="z-num">{{ last_scan }}</bdi></div>{% endif %}
+{% if not has_run %}
+<section class="card" style="margin-block:var(--p-space-4)"><h2>{{ t('zx.is.nodata.title') }}</h2><p class="empty-note">{{ t('zx.is.nodata.body') }}</p>
+  <a class="z-btn z-btn--primary" href="/projects/{{ project.id }}">{{ t('zx.is.scan') }}</a></section>
+{% else %}
+<nav class="chipbar" aria-label="{{ t('zx.is.filter') }}">
+  {% for k in ('all','high','medium','low') %}<a class="fchip" href="?sev={{ k }}"{% if k == sev_sel %} aria-current="true"{% endif %}>{{ t('zx.is.f.' + k) }} <span class="z-num">{{ counts[k] }}</span></a>{% endfor %}
+</nav>
+<div class="iss-layout{{ ' has-detail' if detail else '' }}">
+  <section class="card iss-list">
+    {% for g in groups %}<a class="issue issue-row{{ ' on' if detail and detail.g.id == g.id else '' }}" href="?sev={{ sev_sel }}&amp;check={{ g.id }}"{% if detail and detail.g.id == g.id %} aria-current="true"{% endif %}>
+      <span class="sev {{ 'h' if g.sev in ('critical','high') else 'm' if g.sev == 'medium' else '' }}"></span>
+      <div><div class="t">{{ g.label }}</div><div class="d">{{ t('zx.ov.affects', n=g.n) }}</div></div>
+      <span class="chip {{ 'h' if g.sev in ('critical','high') else 'm' if g.sev == 'medium' else 'l' }}">{{ t('issues.severity.' + g.sev) }}</span>
+      <i class="chev" aria-hidden="true"></i></a>
+    {% else %}<div style="padding:var(--p-space-5);text-align:center"><h2>{{ t('zx.is.empty.title') }}</h2><p class="empty-note">{{ t('zx.is.empty.body') }}</p>
+      <a class="z-btn z-btn--primary" href="/projects/{{ project.id }}">{{ t('zx.is.scan') }}</a></div>{% endfor %}
+  </section>
+  <aside class="card iss-detail" aria-live="polite">
+    {% if detail %}
+    <a class="z-btn z-btn--ghost iss-close" href="?sev={{ sev_sel }}">{{ t('zx.is.close') }}</a>
+    <h2>{{ detail.g.label }}</h2>
+    <span class="chip {{ 'h' if detail.g.sev in ('critical','high') else 'm' if detail.g.sev == 'medium' else 'l' }}">{{ t('issues.severity.' + detail.g.sev) }}</span>
+    {% if detail.why %}<h3>{{ t('zx.is.why') }}</h3><p>{{ detail.why }}</p>{% endif %}
+    {% if detail.urls %}<h3>{{ t('zx.is.pages') }} <span class="z-num sub">({{ detail.g.n }})</span></h3><ul class="urls">{% for u in detail.urls %}<li><bdi>{{ u }}</bdi></li>{% endfor %}</ul>{% endif %}
+    {% if detail.fix %}<h3>{{ t('zx.is.steps') }}</h3><ol class="steps"><li>{{ detail.fix }}</li>{% if detail.platform_fix %}<li>{{ detail.platform_fix }}</li>{% endif %}</ol>{% endif %}
+    <a class="z-btn z-btn--secondary" href="/projects/{{ project.id }}/report">{{ t('zx.is.full') }}</a>
+    {% else %}<p class="empty-note">{{ t('zx.is.select') }}</p>{% endif %}
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

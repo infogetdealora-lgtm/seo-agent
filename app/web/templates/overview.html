@@ -1,0 +1,140 @@
+{% extends "base_zx.html" %}
+{% block content %}
+<header class="ov-head">
+  <div>
+    <h1>{{ t('zx.ov.title') }}</h1>
+    <div class="sub"><bdi>{{ project.base_url }}</bdi>{% if last_scan %} · {{ t('zx.ov.last_scan') }}: <bdi class="z-num">{{ last_scan }}</bdi>{% endif %}</div>
+  </div>
+  {% if connection and connection.status == 'active' %}
+  <form class="ov-sync" method="post" action="/projects/{{ project.id }}/gsc/sync?next=overview" data-busyform>
+    <button class="z-btn z-btn--secondary" type="submit" data-idle="{{ t('zx.ov.sync') }}" data-busy="{{ t('zx.ov.syncing') }}">{{ t('zx.ov.sync') }}</button>
+  </form>
+  {% endif %}
+</header>
+
+{% if sync_notice == 'synced' %}<div class="card notice" role="status">{{ t('zx.ov.notice.synced') }}</div>{% endif %}
+
+{% if scanning %}
+<section class="card ov-scan" aria-live="polite">
+  <h2>{{ t('zx.ov.scanning.title') }}</h2>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ scan_pct }}"><span style="inline-size:{{ scan_pct }}%"></span></div>
+  <p class="sub" style="margin:0">{{ t('zx.ov.scanning', x=scanning.pages_count or 0, y=crawl_cap or '—') }}</p>
+</section>
+{% elif failed %}
+<section class="card notice notice--warn" role="status">
+  <h2 style="margin-block-end:6px">{{ t('zx.ov.error.title') }}</h2>
+  <p class="empty-note">{{ t('zx.ov.error.body') }}</p>
+  <form method="post" action="/projects/{{ project.id }}/crawl?next=overview">
+    <button class="z-btn z-btn--secondary" type="submit">{{ t('zx.ov.retry') }}</button>
+  </form>
+</section>
+{% endif %}
+
+{% if not tech and not scanning %}
+<section class="card ov-first">
+  <h2>{{ t('zx.ov.first_scan.title') }}</h2>
+  <p class="empty-note">{{ t('zx.ov.first_scan.body') }}</p>
+  <div class="ov-url"><bdi dir="ltr">{{ project.base_url }}</bdi></div>
+  <form method="post" action="/projects/{{ project.id }}/crawl?next=overview">
+    <button class="z-btn z-btn--primary" type="submit" {% if scanning %}disabled{% endif %}>{{ t('zx.ov.first_scan.cta') }}</button>
+  </form>
+</section>
+{% else %}
+<section class="hero">
+  <div class="card"><div class="health">
+    <div class="ring {{ band_class }}" style="--v:{{ tech.score }}" role="img" aria-label="{{ t('zx.ov.score_label', n=tech.score) }}"><b>{{ tech.score }}</b></div>
+    <div><h2 style="margin:0 0 6px">{{ t('zx.ov.band.' + band) }}</h2>
+      <div class="chips">{% for sev, cls in (('critical','h'),('high','h'),('medium','m'),('low','l')) %}{% if tech.by_sev.get(sev) %}<span class="chip {{ cls }}">{{ t('issues.severity.' + sev) }} <span class="z-num">{{ tech.by_sev.get(sev) }}</span></span>{% endif %}{% endfor %}</div>
+      <div class="sub" style="margin-block-start:8px">{{ t('zx.ov.scope', n=tech.pages, cap=crawl_cap) }}</div></div>
+  </div></div>
+  {% if next_step %}<div class="next"><div class="tag">{{ t('zx.ov.next') }}</div>
+    <h3>{{ next_step.label }}</h3><p>{{ next_step.explain }}</p>
+    <a class="z-btn z-btn--primary" href="/projects/{{ project.id }}/issues?check={{ next_step.id }}">{{ t('zx.ov.next.cta') }}</a></div>
+  {% else %}<div class="next"><div class="tag">{{ t('zx.ov.next') }}</div><h3>{{ t('zx.ov.clean.title') }}</h3><p>{{ t('zx.ov.clean.body') }}</p>
+    <a class="z-btn z-btn--secondary" href="/projects/{{ project.id }}/issues">{{ t('zx.ov.all_issues') }}</a></div>{% endif %}
+</section>
+{% endif %}
+
+<section class="stats">
+  <div class="stat"><b class="z-num">{{ open_issues if tech else t('zx.ov.stat.none') }}</b><span>{{ t('zx.ov.stat.open') }}</span></div>
+  <div class="stat"><b class="z-num">{% if tech %}{{ tech.pages }}/{{ crawl_cap }}{% else %}{{ t('zx.ov.stat.none') }}{% endif %}</b><span>{{ t('zx.ov.stat.pages') }}</span></div>
+  <div class="stat"><b class="z-num">{{ fixes_done }}</b><span>{{ t('zx.ov.stat.fixed') }}</span></div>
+</section>
+
+<section class="card ov-chart">
+  <div class="ov-chart-head">
+    <h2>{{ t('zx.ov.chart.title') }}</h2>
+    {% if chart %}<nav class="segtabs" aria-label="{{ t('zx.ov.chart.title') }}">
+      {% for k in ('7','28','90') %}<a href="?range={{ k }}"{% if rng == k %} aria-current="true"{% endif %}>{{ t('zx.ov.r' ~ k) }}</a>{% endfor %}
+    </nav>{% endif %}
+  </div>
+  {% if chart %}
+  <p class="sub" style="margin:0 0 var(--p-space-2)">{{ t('zx.ov.chart.desc') }}</p>
+  <ul class="legend">
+    <li><i class="sw imps" aria-hidden="true"></i>{{ t('zx.ov.imps') }} <span class="z-num">{{ t('zx.ov.max', n=chart.max_imps) }}</span></li>
+    <li><i class="sw clicks" aria-hidden="true"></i>{{ t('zx.ov.clicks') }} <span class="z-num">{{ t('zx.ov.max', n=chart.max_clicks) }}</span></li>
+  </ul>
+  <svg class="ov-graph" viewBox="0 0 {{ chart.w }} {{ chart.h }}" preserveAspectRatio="none" role="img" aria-label="{{ t('zx.ov.chart.desc') }}">
+    <line class="ax" x1="12" y1="{{ chart.h - 12 }}" x2="{{ chart.w - 12 }}" y2="{{ chart.h - 12 }}"></line>
+    <polyline class="ln imps" points="{{ chart.imps }}"></polyline>
+    <polyline class="ln clicks" points="{{ chart.clicks }}"></polyline>
+  </svg>
+  <table class="sr-only">
+    <caption>{{ t('zx.ov.chart.table') }}</caption>
+    <thead><tr><th scope="col">{{ t('zx.ov.date') }}</th><th scope="col">{{ t('zx.ov.imps') }}</th><th scope="col">{{ t('zx.ov.clicks') }}</th></tr></thead>
+    <tbody>{% for r in chart.rows %}<tr><td>{{ r.date }}</td><td>{{ r.imps }}</td><td>{{ r.clicks }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% elif connection and connection.status == 'active' %}
+  <p class="empty-note" style="margin:0">{{ t('zx.ov.chart.nodata') }}</p>
+  {% else %}
+  <p class="empty-note" style="margin:0 0 var(--p-space-3)">{{ t('zx.ov.chart.empty') }}</p>
+  <a class="z-btn z-btn--secondary" href="/projects/{{ project.id }}/connections">{{ t('zx.ov.chart.connect') }}</a>
+  {% endif %}
+</section>
+
+<section class="cols">
+  <div class="card"><h2>{{ t('zx.ov.tasks') }}</h2>
+    {% if locked_tasks %}<p class="empty-note" style="margin:0">{{ t('zx.ov.tasks.locked') }}</p>
+    {% elif tasks %}
+    <ul class="wk">
+      {% for k in tasks %}<li>
+        <span class="t">{{ k.title }}</span>
+        <span class="chip {{ 'l' if k.tier == 'high' else 'm' if k.tier == 'mid' else '' }}"{% if k.tier == 'low' %} style="background:var(--surface-2);color:var(--text-muted)"{% endif %}>{{ t('zx.op.tier') }}: {{ t('zx.op.tier.' ~ k.tier) }}</span>
+        <a class="z-btn z-btn--secondary wk-go" href="/projects/{{ project.id }}/changes?task={{ k.id }}">{{ t('zx.ov.tasks.start') }}</a>
+      </li>{% endfor %}
+    </ul>
+    {% else %}<p class="empty-note" style="margin:0">{{ t('zx.ov.tasks.empty') }}</p>{% endif %}
+  </div>
+  <div class="card qw"><div class="sub">{{ t('zx.ov.qw.tag') }}</div>
+    {% if qw_count %}<div><span class="n z-num">{{ qw_count }}</span> <span style="font-weight:600">{{ t('zx.ov.qw.title') }}</span></div>
+      <div style="margin-block-start:var(--p-space-3)">{% for o in qw_rows %}<div class="mini"><bdi>{{ o.target }}</bdi><span class="pos z-num">{{ o.pos }}</span></div>{% endfor %}</div>
+      <div style="margin-block-start:var(--p-space-3)"><a class="z-btn z-btn--ghost" href="/projects/{{ project.id }}/opportunities">{{ t('zx.ov.qw.cta') }}</a></div>
+    {% else %}<h2 style="margin-block-start:6px">{{ t('zx.ov.qw.empty.title') }}</h2><p class="empty-note">{{ t('zx.ov.qw.empty.body') }}</p>
+      <a class="z-btn z-btn--ghost" href="/projects/{{ project.id }}/connections">{{ t('zx.ov.qw.empty.cta') }}</a>{% endif %}
+  </div>
+</section>
+
+<script>
+(function () {
+  document.querySelectorAll('form[data-busyform]').forEach(function (f) {
+    f.addEventListener('submit', function () {
+      var b = f.querySelector('button');
+      if (!b) return;
+      b.textContent = b.getAttribute('data-busy') || b.textContent;
+      b.disabled = true;
+      b.setAttribute('aria-busy', 'true');
+    });
+  });
+  var ring = document.querySelector('.zx .ring');
+  if (!ring || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var target = parseInt(ring.style.getPropertyValue('--v'), 10) || 0;
+  ring.style.setProperty('--v', '0');
+  var t0 = performance.now(), dur = 600;
+  requestAnimationFrame(function step(t) {
+    var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    ring.style.setProperty('--v', Math.round(target * e));
+    if (k < 1) requestAnimationFrame(step);
+  });
+})();
+</script>
+{% endblock %}

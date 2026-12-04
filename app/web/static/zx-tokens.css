@@ -1,0 +1,45 @@
+/* Zuhoor redesign tokens (section 1). Scoped to body.zx so the screens that
+   are not redesigned yet keep their current look. Semantic names only:
+   the specialist can retune the values below without touching templates. */
+.zx{
+  --p-space-1:4px;--p-space-2:8px;--p-space-3:12px;--p-space-4:16px;
+  --p-space-5:24px;--p-space-6:32px;--p-space-7:48px;--p-space-8:64px;
+  --p-radius-input:10px;--p-radius-pill:999px;--card-radius:14px;--card-pad:24px;
+  --fs-12:12px;--fs-13:13px;--fs-14:14px;--fs-15:15px;--fs-16:16px;--fs-20:20px;--fs-26:26px;--fs-32:32px;
+  --lh-body:1.7;--lh-dense:1.5;--lh-heading:1.35;--weight-title:700;
+  --container:1180px;--header-h:56px;--tabbar-h:60px;--tap-min:44px;--input-h:44px;
+  --focus-ring:0 0 0 2px var(--page),0 0 0 5px var(--accent);--font-ui:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  /* light (default tokens) */
+  --text:#14121c;--text-muted:#4a4557;--text-hint:#6a6580;
+  --surface:#fff;--surface-2:#faf9fd;--page:#f6f5fa;--line:#e8e5f0;--line-soft:#f0eef6;
+  --accent:#6b4ef5;--accent-hover:#5a3ee0;--accent-tint:#efeafe;--accent-ink:#3b2b9e;
+  --ok:#0b7f58;--ok-tint:#e6f7f1;--warn:#9a5d00;--warn-tint:#fdf3e3;--danger:#cf3b3b;--danger-tint:#fdecec;
+  --shadow-1:0 1px 2px rgba(20,18,28,.06);--shadow-2:0 10px 30px rgba(20,18,28,.07);
+  background:var(--page);color:var(--text);font-family:var(--font-ui);font-size:var(--fs-16);line-height:var(--lh-body);
+}
+[data-theme="dark"] .zx{
+  color-scheme:dark;--focus-ring:0 0 0 2px var(--page),0 0 0 5px var(--accent);
+  --text:#f4f2fb;--text-muted:#c9c4d8;--text-hint:#9c96ae;
+  --surface:#1a1724;--surface-2:#201c2c;--page:#121019;--line:#2b2639;--line-soft:#221e2f;
+  --accent:#8a72ff;--accent-hover:#9b86ff;--accent-tint:#241d3d;--accent-ink:#cdc0ff;
+  --ok:#35c795;--ok-tint:#12302a;--warn:#e0a33c;--warn-tint:#322616;--danger:#f0736f;--danger-tint:#351d20;
+  --shadow-1:0 1px 2px rgba(0,0,0,.4);--shadow-2:0 10px 30px rgba(0,0,0,.45);
+}
+.zx,.zx body{background:var(--page)}
+.zx *{box-sizing:border-box}
+.zx a{color:var(--accent)}
+.zx a:hover{color:var(--accent-hover)}
+.zx :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:0;box-shadow:var(--focus-ring)}
+.zx .z-btn{display:inline-flex;align-items:center;justify-content:center;min-block-size:var(--tap-min);padding-inline:var(--p-space-4);
+  border-radius:var(--p-radius-input);font:600 var(--fs-15)/1 var(--font-ui);border:1px solid transparent;cursor:pointer;text-decoration:none;
+  transition:background 120ms var(--ease),transform 120ms var(--ease),border-color 120ms var(--ease)}
+.zx .z-btn:active{transform:translateY(1px)}
+.zx .z-btn--primary{background:var(--accent);color:#fff}
+.zx .z-btn--primary:hover{background:var(--accent-hover);color:#fff}
+.zx .z-btn--secondary{background:var(--surface);-webkit-text-fill-color:var(--text);color:var(--text);border-color:var(--line)}
+.zx .z-btn--secondary:hover{background:var(--surface-2);color:var(--text)}
+.zx .z-btn--ghost{background:transparent;color:var(--accent)}
+.zx .z-btn--ghost:hover{background:var(--accent-tint)}
+.zx .z-num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+@media (prefers-reduced-motion:reduce){.zx *,.zx *::before,.zx *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

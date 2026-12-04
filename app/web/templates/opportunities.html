@@ -1,59 +1,43 @@
-{% extends "base.html" %}
+{% extends "base_zx.html" %}
 {% block content %}
-<div class="page-head">
-  <h1><span class="ic-tile"><i class="zi zi-spark"></i></span> {{ t('opps.title') }} &mdash; <bdi>{{ project.name }}</bdi></h1>
-  <p class="sub">{{ t('opps.subtitle', days=window_days) }}</p>
-</div>
-
-{% if notice %}
-<div class="card notice">{{ t('opps.notice.' ~ notice) }}</div>
-{% endif %}
-
-<div class="card">
-  <form method="post" action="/projects/{{ project.id }}/opportunities/refresh">
-    <button class="btn" type="submit">{{ t('opps.refresh') }}</button>
-  </form>
-  <p class="muted small">{{ t('opps.refresh_hint') }}</p>
-</div>
-
-{% if not connection and not groups %}
-<div class="card"><p class="muted">{{ t('opps.no_gsc') }}</p></div>
-{% endif %}
+<h1>{{ t('opps.title') }}</h1>
+<p class="sub" style="margin-block:4px 0;font-size:var(--fs-14);color:var(--text-muted)">{{ t('opps.subtitle', days=window_days) }}</p>
+{% if notice %}<div class="card notice" role="status" style="margin-block:var(--p-space-4)">{{ t('opps.notice.' ~ notice) }}</div>{% endif %}
 
 {% if not groups %}
-<div class="card">
-  <p class="muted">{{ t('opps.empty') }}</p>
-  <p class="hint">{{ t('opps.empty_hint') }}</p>
-</div>
+<section class="card" style="margin-block:var(--p-space-4)">
+  {% if not connection %}<h2>{{ t('zx.op.empty.title') }}</h2><p class="empty-note">{{ t('opps.empty') }} {{ t('opps.no_gsc') }}</p>
+  <a class="z-btn z-btn--primary" href="/projects/{{ project.id }}/connections">{{ t('zx.ov.qw.empty.cta') }}</a>
+  {% else %}<h2>{{ t('zx.op.empty.title') }}</h2><p class="empty-note">{{ t('opps.empty') }} {{ t('opps.empty_hint') }}</p>
+  <form method="post" action="/projects/{{ project.id }}/opportunities/refresh"><button class="z-btn z-btn--primary" type="submit">{{ t('zx.op.refresh') }}</button></form>{% endif %}
+</section>
 {% else %}
-<div class="chips">
-  <span class="chip">{{ t('opps.total') }}: {{ total }}</span>
-  {% for g in groups %}
-  <span class="chip">{{ t('opps.type.' ~ g.type) }}: {{ g.opps|length }}</span>
-  {% endfor %}
-</div>
-
-{% for g in groups %}
-<h2>{{ t('opps.type.' ~ g.type) }}</h2>
-<p class="muted small">{{ t('opps.why.' ~ g.type) }}</p>
-{% for o in g.opps %}
-<div class="card opp">
-  <h3><bdi>{{ o.target }}</bdi></h3>
-  <p class="muted small">{{ t('opps.score') }}: {{ o.score }}</p>
-  <p><a class="btn" href="/projects/{{ project.id }}/changes?entity_type=page&amp;entity_id={{ o.target|urlencode }}&amp;field={{ 'title' if o.type in ['low_ctr', 'dropped'] else 'content' }}&amp;reason={{ t('opps.why.' ~ o.type)|urlencode }}">{{ t('opps.make_change') }}</a></p>
-  <details open>
-    <summary class="muted">{{ t('opps.evidence') }}</summary>
-    <ul class="ev">
-      {% for k, v in (o.evidence or {}).items() %}
-      <li><span class="muted">{{ t('opps.ev.' ~ k) }}:</span>
-        <bdi>{% if v is iterable and v is not string %}{{ v|join(', ') }}{% else %}{{ v }}{% endif %}</bdi></li>
-      {% endfor %}
-    </ul>
+<div class="chipbar"><span class="fchip" aria-current="true">{{ t('opps.total') }} <span class="z-num">{{ total }}</span></span>
+  {% for g in groups %}<span class="fchip">{{ t('opps.type.' ~ g.type) }} <span class="z-num">{{ g.opps|length }}</span></span>{% endfor %}</div>
+<div class="opp-grid">
+{% for g in groups %}{% for o in g.opps %}
+<article class="card opp">
+  <div class="opp-head"><span class="chip {{ 'l' if tier[o.id] == 'high' else 'm' if tier[o.id] == 'mid' else '' }}" style="{{ 'background:var(--surface-2);color:var(--text-muted)' if tier[o.id] == 'low' else '' }}">{{ t('zx.op.tier') }}: {{ t('zx.op.tier.' ~ tier[o.id]) }}</span>
+    <span class="sub">{{ t('opps.type.' ~ g.type) }}</span></div>
+  <h2><bdi>{{ o.target }}</bdi></h2>
+  <p class="opp-why">{{ t('opps.why.' ~ g.type) }}</p>
+  {% set ev = o.evidence or {} %}
+  {% if ev.get('impressions') is not none or ev.get('avg_position') is not none %}
+  <div class="opp-metrics">
+    {% if ev.get('impressions') is not none %}<span><span class="sub">{{ t('opps.ev.impressions') }}</span> <bdi class="z-num">{{ ev.get('impressions') }}</bdi></span>{% endif %}
+    {% if ev.get('avg_position') is not none %}<span><span class="sub">{{ t('opps.ev.avg_position') }}</span> <bdi class="z-num">{{ ev.get('avg_position') }}</bdi></span>{% endif %}
+  </div>
+  {% endif %}
+  <details>
+    <summary>{{ t('opps.evidence') }}</summary>
+    <ul class="ev"><li><span class="sub">{{ t('opps.score') }}:</span> <bdi class="z-num">{{ o.score }}</bdi></li>
+      {% for k, v in (o.evidence or {}).items() %}<li><span class="sub">{{ t('opps.ev.' ~ k) }}:</span> <bdi>{% if v is iterable and v is not string %}{{ v|join(', ') }}{% else %}{{ v }}{% endif %}</bdi></li>{% endfor %}</ul>
   </details>
+  <a class="z-btn z-btn--secondary" href="/projects/{{ project.id }}/changes?entity_type=page&amp;entity_id={{ o.target|urlencode }}&amp;field={{ 'title' if o.type in ['low_ctr', 'dropped'] else 'content' }}&amp;reason={{ t('opps.why.' ~ o.type)|urlencode }}">{{ t('opps.make_change') }}</a>
+</article>
+{% endfor %}{% endfor %}
 </div>
-{% endfor %}
-{% endfor %}
-
-<p class="hint">{{ t('opps.next_hint') }}</p>
+<form method="post" action="/projects/{{ project.id }}/opportunities/refresh" style="margin-block:var(--p-space-4)">
+  <button class="z-btn z-btn--secondary" type="submit">{{ t('zx.op.refresh') }}</button> <span class="sub">{{ t('opps.refresh_hint') }}</span></form>
 {% endif %}
 {% endblock %}

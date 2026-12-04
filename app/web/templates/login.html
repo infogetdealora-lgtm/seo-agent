@@ -6,7 +6,7 @@
   </div>
   {% if request.query_params.get('err') == 'oauth' %}<p class="notice-err">{{ t('login.error.oauth') }}</p>
   {% elif request.query_params.get('err') == 'locked' %}<p class="notice-err" role="alert">{{ t('login.locked') }}</p>
-  {% elif request.query_params.get('err') %}<p class="notice-err">{{ t('login.error') }}</p>{% endif %}
+  {% elif request.query_params.get('err') %}<p class="notice-err" role="alert">{{ t('login.error') }} <a href="#code-form">{{ t('login.error_code_link') }}</a></p>{% endif %}
   <p class="auth-value">{{ t('login.code_only_note') }}</p>
   {% if oauth_ready %}
   <a class="btn" href="/auth/google" style="width:100%;text-align:center;margin-bottom:14px">
@@ -14,7 +14,7 @@
   {% endif %}
   {% if request.query_params.get('confirmed') %}<p class="notice-ok">{{ t('login.confirmed_ok') }}</p>{% endif %}
   {% if request.query_params.get('reset') %}<p class="notice-ok">{{ t('login.reset_ok') }}</p>{% endif %}
-  <form method="post" action="/login/code" class="card">
+  <form method="post" action="/login/code" class="card" id="code-form">
     <h3>{{ t('login.code.title') }}</h3>
     <p class="hint">{{ t('login.code.hint') }}</p>
     <label>{{ t('login.email') }} <input type="email" name="email" autocomplete="email" required></label>

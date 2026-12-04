@@ -57,21 +57,21 @@ def run(ctx):
 register(Check(
     "broken_markup", "high",
     "وسوم HTML مكسورة", "Broken HTML markup",
-    "فيه كود HTML ظاهر في نص الصفحة نفسه، يعني وسم مفتوح أو مقفول غلط.",
+    "يظهر كود HTML في نص الصفحة نفسه، أي أن وسمًا مفتوحًا أو مغلقًا بشكل خاطئ.",
     "Raw HTML is showing up in the page text, meaning a tag is unclosed or mismatched.",
-    "صلّح الوسم المكسور في القالب؛ النص الظاهر للمستخدم لازم يبقى نصًا نظيفًا.",
+    "أصلح الوسم المكسور في القالب؛ يجب أن يكون النص الظاهر للمستخدم نصًا نظيفًا.",
     "Fix the broken tag in the template so the visible text is clean.", run))
 register(Check(
     "empty_heading", "medium",
-    "عنوان H2/H3 فاضي", "Empty H2/H3 heading",
-    "فيه عنوان فرعي من غير أي نص، بيسيب فراغ في بنية الصفحة.",
+    "عنوان H2/H3 فارغ", "Empty H2/H3 heading",
+    "يوجد عنوان فرعي بلا أي نص، مما يترك فراغًا في بنية الصفحة.",
     "A subheading renders with no text, leaving a hole in the page structure.",
-    "امسح العنوان الفاضي أو اكتب فيه نصًا يوصف القسم.",
+    "احذف العنوان الفارغ أو اكتب فيه نصًا يصف القسم.",
     "Remove the empty heading or give it text that describes the section.", run))
 register(Check(
     "text_truncated", "low",
     "نص مبتور", "Truncated text",
-    "نص الصفحة بيقف في نص الكلمة، غالبًا المحتوى مقطوع أو مستورد ناقص.",
+    "ينقطع نص الصفحة في منتصف كلمة، وغالبًا المحتوى مقطوع أو مستورد ناقصًا.",
     "The page text stops mid-word, so the content looks cut off or partly imported.",
-    "راجع نهاية المحتوى وكمّله؛ لو ده ملخص مقصود خلّي آخره علامة ترقيم واضحة.",
+    "راجع نهاية المحتوى وأكمله؛ وإن كان الاختصار مقصودًا فاجعل آخره علامة ترقيم واضحة.",
     "Check the end of the content and complete it; if the cut is intended, end it on clear punctuation.", run))

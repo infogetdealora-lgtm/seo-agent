@@ -82,7 +82,7 @@ def test_tracking_page_saves_and_checks(monkeypatch):
     assert "G-AB12CD34" in page.text
     assert "DC8VC23C77UE3V3AJKK0" in page.text
     # the check result is shown honestly: GA4 missing, TikTok script present
-    assert "الكود مش موجود على الصفحة" in page.text
+    assert "الكود غير موجود في الصفحة" in page.text
     assert "Tag Manager" in page.text
 
 
@@ -100,3 +100,19 @@ def test_tracking_page_requires_login():
     client.cookies.clear()
     r = client.get(f"/projects/{pid}/tracking", follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/login"
+
+
+def test_ai_bots_page_shows_each_token_once_and_saves_choice():
+    from app.core import ai_bots
+    assert ai_bots.bot_description("GPTBot (OpenAI training)", "GPTBot") == "OpenAI training"
+    assert ai_bots.bot_description("OAI-SearchBot", "OAI-SearchBot") == ""
+    assert ai_bots.bot_description("CCBot (كومون كرول)", "CCBot") == "كومون كرول"
+    email, pid = _setup("bots1@zuhoor.dev")
+    client.post("/login", data={"email": email, "password": "Passw0rd-trk"})
+    r = client.post(f"/projects/{pid}/robots", data={"block_gptbot": "on"})
+    assert r.status_code == 200
+    assert "GPTBot (GPTBot" not in r.text and "CCBot (CCBot" not in r.text
+    assert "Disallow: /" in r.text
+    r2 = client.get(f"/projects/{pid}/robots")
+    assert "block_gptbot" in r2.text and "checked" in r2.text
+    assert "Disallow: /" in r2.text      # the snippet comes from the saved choice after a reload

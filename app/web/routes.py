@@ -25,14 +25,14 @@ router = APIRouter()
 CAIRO = ZoneInfo("Africa/Cairo")
 PLATFORM_NAMES = {"wordpress": "WordPress", "woocommerce": "WooCommerce",
                   "salla": "Salla", "zid": "Zid", "shopify": "Shopify",
-                  "generic": "Generic site", "auto": "Auto detect"}
+                  "generic": "Custom platform", "auto": "Auto detect"}
 # A crawl thread can never legitimately outlive its hard time budget (~8 min)
 # plus audit time and margin; older "running" rows are zombies left by a
 # server restart (Render kills the thread, the row keeps saying running).
 STALE_RUNNING_MINUTES = 13
 
 
-_PLATFORM_AR = {"generic": "عام", "auto": "تلقائي"}
+_PLATFORM_AR = {"generic": "منصة مخصّصة", "auto": "تلقائي"}
 
 
 def platform_name(slug: str, lang: str = "ar") -> str:
@@ -65,7 +65,13 @@ def lang_of(request: Request) -> str:
 def ctx(request: Request, db=None, **kw):
     lang = lang_of(request)
     user_obj = auth.current_user_obj(request, db) if db is not None else None
+    tour_seen = False
+    if user_obj is not None and db is not None:
+        from app.db.models import UserFlag
+        tour_seen = (db.query(UserFlag.id)
+                     .filter_by(user_id=user_obj.id, key="tour_done").first() is not None)
     base = {"request": request, "lang": lang, "rtl": i18n.is_rtl(lang),
+            "tour_seen": tour_seen,
             "t": lambda k, **a: i18n.t(k, lang, **a),
             "fmt_dt": make_fmt_dt(lang), "platform_name": (lambda slug, _l=lang: platform_name(slug, _l)),
             "user": (user_obj.email if user_obj else auth.current_user(request)),
@@ -962,11 +968,12 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
+    dest = f"/projects/{pid}/overview" if request.query_params.get("next") == "overview" else f"/projects/{pid}"
     running = (db.query(CrawlRun)
                .filter_by(project_id=pid, status="running")
                .order_by(CrawlRun.id.desc()).first())
     if running and running.started_at and             dt.datetime.utcnow() - running.started_at < dt.timedelta(minutes=STALE_RUNNING_MINUTES):
-        return RedirectResponse(f"/projects/{pid}", status_code=303)
+        return RedirectResponse(dest, status_code=303)
     s = get_settings()
     user = auth.current_user_obj(request, db)
     cap = min(s.max_crawl_pages, plan_limits(user)["crawl_cap"])
@@ -1022,7 +1029,7 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
             session.close()
 
     threading.Thread(target=job, daemon=True).start()
-    return RedirectResponse(f"/projects/{pid}", status_code=303)
+    return RedirectResponse(dest, status_code=303)
 
 
 @router.post("/projects/{pid}/pagespeed")
@@ -1071,31 +1078,151 @@ def start_pagespeed(request: Request, pid: int, db: Session = Depends(get_db)):
     return RedirectResponse(f"/projects/{pid}#pagespeed", status_code=303)
 
 
+def _phrases(lang, pages, issues, cats, qw):
+    """Count phrases with correct Arabic/English plurals (the sentence reads
+    as one line, so the noun has to agree with its own number)."""
+    def ar(n, one, two, few, many):
+        if n == 1:
+            return one
+        if n == 2:
+            return two
+        if 3 <= n <= 10:
+            return f"{n} {few}"
+        return f"{n} {many}"
+
+    def en(n, one, many):
+        return f"{n} {one if n == 1 else many}"
+
+    if lang == "ar":
+        return (ar(pages, "صفحة واحدة", "صفحتان", "صفحات", "صفحة"),
+                ar(issues, "مشكلة واحدة", "مشكلتان", "مشاكل", "مشكلة"),
+                ar(cats, "قسم واحد", "قسمين", "أقسام", "قسمًا"),
+                ar(qw, "كلمة واحدة", "كلمتان", "كلمات", "كلمة"))
+    return (en(pages, "page", "pages"), en(issues, "issue", "issues"),
+            en(cats, "category", "categories"), en(qw, "keyword", "keywords"))
+
+
+@router.post("/api/tour/done")
+def tour_done(request: Request, db: Session = Depends(get_db)):
+    """Remember the onboarding tour per account (server side, not per browser)."""
+    user = auth.current_user_obj(request, db)
+    if not user:
+        return Response(status_code=401)
+    from app.db.models import UserFlag
+    if not db.query(UserFlag.id).filter_by(user_id=user.id, key="tour_done").first():
+        db.add(UserFlag(user_id=user.id, key="tour_done"))
+        db.commit()
+    return Response(status_code=204)
+
+
 @router.get("/projects/{pid}/report", response_class=HTMLResponse)
 def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Report (design section 3.2): the printed document, read on screen."""
     redir = require_user(request)
     if redir:
         return redir
+    from app.main import templates
+    from app.core.audit.base import REGISTRY
+    from app.core.reports.categories import CATEGORY_ORDER, category_of
+    from app.core.reports.report import SEVERITY_ORDER
+    from app.db.models import GscQuery, Opportunity
+    from sqlalchemy import func as _func
+    from .routes_gsc import _technical_summary
+
     project = owned_project(db, pid, request)
-    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
-           .order_by(CrawlRun.id.desc()).first())
-    if not project or not run:
-        return RedirectResponse(f"/projects/{pid}", status_code=303)
-    issues = (db.query(Issue, Page).outerjoin(Page, Issue.page_id == Page.id)
-              .options(load_only(Issue.check_id, Issue.severity, Issue.details),
-                       load_only(Page.url))
-              .filter(Issue.crawl_run_id == run.id).all())
-    diff = diff_with_previous(db, run)
+    if not project:
+        return RedirectResponse("/", status_code=303)
     lang = lang_of(request)
     user = auth.current_user_obj(request, db)
     limits = plan_limits(user)
-    # Free plan: every issue stays visible, but the fix steps are locked
-    # behind the upgrade note (Ahmed's free-plan rule).
-    locked = is_free_user(user)
-    html = build_report(project, run, issues, diff, lang=lang,
-                        max_pages=limits["crawl_cap"], locked=locked,
-                        platform=project.platform or "")
-    return HTMLResponse(html)
+    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+           .order_by(CrawlRun.id.desc()).first())
+    tech = _technical_summary(db, pid, lang)
+    if not run:
+        from .routes_gsc import _zx_nav
+        nav, nav_tabs = _zx_nav(pid)
+        return templates.TemplateResponse(request, "report_zx.html", ctx(
+            request, db, project=project, run=None, tech=None, groups=[],
+            nav=nav, nav_tabs=nav_tabs, nav_current="report",
+            pages_phrase="", issues_phrase="", cats_phrase="", qw_phrase="",
+            categories=[], by_sev={}, score=None, log=[], keywords=[],
+            opps=[], qw_count=0, can_pdf=bool(limits.get("pdf")),
+            crawl_cap=limits.get("crawl_cap") or 0,
+            page_title=i18n.t("zx.rep.title", lang)))
+
+    rows = (db.query(Issue, Page).outerjoin(Page, Issue.page_id == Page.id)
+            .options(load_only(Issue.check_id, Issue.severity, Issue.details),
+                     load_only(Page.url))
+            .filter(Issue.crawl_run_id == run.id).all())
+    groups: dict = {}
+    by_sev: dict = {}
+    for iss, page in rows:
+        g = groups.setdefault(iss.check_id, {"id": iss.check_id, "n": 0, "urls": [], "sev": "low"})
+        g["n"] += 1
+        if SEVERITY_ORDER.index(iss.severity) < SEVERITY_ORDER.index(g["sev"]) \
+                if iss.severity in SEVERITY_ORDER else False:
+            g["sev"] = iss.severity
+        if page and page.url and len(g["urls"]) < 5 and page.url not in g["urls"]:
+            g["urls"].append(page.url)
+        by_sev[iss.severity] = by_sev.get(iss.severity, 0) + 1
+    ordered = []
+    for cid, g in groups.items():
+        check = REGISTRY.get(cid)
+        # the severity the audit stored is the one the counts are built from,
+        # so a group always carries the worst severity it actually has
+        sev = g.get("sev") or (check.severity if check else "low")
+        ordered.append({
+            "id": cid, "n": g["n"], "urls": g["urls"], "sev": sev,
+            "category": category_of(cid),
+            "label": ((check.title_ar if lang == "ar" else check.title_en) if check else cid),
+            "explain": ((check.explain_ar if lang == "ar" else check.explain_en) if check else ""),
+            "fix": ((check.fix_ar if lang == "ar" else check.fix_en) if check else ""),
+        })
+    ordered.sort(key=lambda g: (SEVERITY_ORDER.index(g["sev"])
+                                if g["sev"] in SEVERITY_ORDER else 99, -g["n"]))
+    categories = []
+    for key in CATEGORY_ORDER:
+        items = [g for g in ordered if g["category"] == key]
+        if items:
+            categories.append({"key": key, "rows": items,
+                               "n": sum(i["n"] for i in items)})
+
+    # progress log: the last five finished scans with their issue counts
+    runs = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+            .order_by(CrawlRun.id.desc()).limit(5).all())
+    ids = [r.id for r in runs]
+    counts = dict(db.query(Issue.crawl_run_id, _func.count(Issue.id))
+                  .filter(Issue.crawl_run_id.in_(ids))
+                  .group_by(Issue.crawl_run_id).all()) if ids else {}
+    log = [{"date": r.finished_at.strftime("%Y-%m-%d") if r.finished_at else "",
+            "pages": r.pages_count or 0, "issues": counts.get(r.id, 0)} for r in runs]
+
+    since = dt.datetime.utcnow() - dt.timedelta(days=28)
+    kw = (db.query(GscQuery.query, _func.sum(GscQuery.impressions),
+                   _func.min(GscQuery.position), _func.sum(GscQuery.clicks))
+          .filter(GscQuery.project_id == pid, GscQuery.date >= since)
+          .group_by(GscQuery.query)
+          .order_by(_func.sum(GscQuery.impressions).desc()).limit(5).all())
+    keywords = [{"q": r[0], "imps": int(r[1] or 0), "pos": round(r[2] or 0, 1),
+                 "clicks": int(r[3] or 0)} for r in kw]
+    opps_all = (db.query(Opportunity).filter_by(project_id=pid, status="open")
+                .order_by(Opportunity.score.desc()).all())
+    opps = [{"target": o.target, "type": o.type,
+             "pos": (o.evidence or {}).get("avg_position", "")} for o in opps_all[:3]]
+    from .routes_gsc import _zx_nav
+    nav, nav_tabs = _zx_nav(pid)
+    pages_phrase, issues_phrase, cats_phrase, qw_phrase = _phrases(
+        lang, run.pages_count or 0, sum(by_sev.values()), len(categories), len(opps_all))
+    return templates.TemplateResponse(request, "report_zx.html", ctx(
+        request, db, project=project, run=run, tech=tech, groups=ordered,
+        categories=categories, by_sev=by_sev,
+        nav=nav, nav_tabs=nav_tabs, nav_current="report",
+        pages_phrase=pages_phrase, issues_phrase=issues_phrase,
+        cats_phrase=cats_phrase, qw_phrase=qw_phrase,
+        score=(tech or {}).get("score"), log=log, keywords=keywords, opps=opps,
+        qw_count=len(opps_all), can_pdf=bool(limits.get("pdf")),
+        crawl_cap=limits.get("crawl_cap") or 0,
+        page_title=i18n.t("zx.rep.title", lang)))
 
 
 @router.get("/projects/{pid}/report.pdf")
@@ -1336,11 +1463,13 @@ async def robots_ai_page(request: Request, pid: int, db: Session = Depends(get_d
         if ts and (st["last"] is None or ts > st["last"]):
             st["last"] = ts
     bot_names = {b[0]: (b[4] if lang_of(request) == "ar" else b[3]) for b in ai_bots.BOTS}
+    bot_descs = {b[0]: ai_bots.bot_description(b[4] if lang_of(request) == "ar" else b[3], b[1])
+                 for b in ai_bots.BOTS}
     base = str(request.base_url).rstrip("/")
     return templates.TemplateResponse(request, "robots_ai.html",
         ctx(request, db, project=project, bots=ai_bots.BOTS, blocked=blocked,
             snippet=snippet, stats=sorted(stats.values(), key=lambda x: -x["n30"]),
-            bot_names=bot_names, beacon_base=base,
+            bot_names=bot_names, bot_descs=bot_descs, beacon_base=base,
             page_title=i18n.t("robots.title", lang_of(request))))
 
 
@@ -1406,27 +1535,24 @@ def _delete_project_data(db: Session, pid: int) -> None:
     from app.db.session import Base
     from app.db.models import CodeCheck, CodeCheckRun, CodePage, CouponCode
 
-    run_ids = [r.id for r in db.query(CrawlRun.id).filter_by(project_id=pid).all()]
-    if run_ids:
-        for model in (Issue, Page):
-            db.query(model).filter(model.crawl_run_id.in_(run_ids)).delete(
-                synchronize_session=False)
+    # Subqueries, not Python id lists: a big project would blow past Postgres'
+    # 32767 bind-parameter limit with IN (<thousands of ids>).
+    runs = db.query(CrawlRun.id).filter_by(project_id=pid).scalar_subquery()
+    for model in (Issue, Page):
+        db.query(model).filter(model.crawl_run_id.in_(runs)).delete(
+            synchronize_session=False)
 
     # code_checks point at a run, a code and a page: match on any of the three,
     # so a row from another project's run that references this project's code
     # or page cannot block the delete of coupon_codes / code_pages.
-    check_runs = [r[0] for r in db.query(CodeCheckRun.id).filter_by(project_id=pid).all()]
-    code_ids = [r[0] for r in db.query(CouponCode.id).filter_by(project_id=pid).all()]
-    page_ids = [r[0] for r in db.query(CodePage.id).filter_by(project_id=pid).all()]
-    conds = []
-    if check_runs:
-        conds.append(CodeCheck.run_id.in_(check_runs))
-    if code_ids:
-        conds.append(CodeCheck.code_id.in_(code_ids))
-    if page_ids:
-        conds.append(CodeCheck.page_id.in_(page_ids))
-    if conds:
-        db.query(CodeCheck).filter(or_(*conds)).delete(synchronize_session=False)
+    check_runs = db.query(CodeCheckRun.id).filter_by(project_id=pid).scalar_subquery()
+    codes = db.query(CouponCode.id).filter_by(project_id=pid).scalar_subquery()
+    pages = db.query(CodePage.id).filter_by(project_id=pid).scalar_subquery()
+    db.query(CodeCheck).filter(or_(
+        CodeCheck.run_id.in_(check_runs),
+        CodeCheck.code_id.in_(codes),
+        CodeCheck.page_id.in_(pages),
+    )).delete(synchronize_session=False)
 
     for table in reversed(Base.metadata.sorted_tables):
         if table.name == "projects" or "project_id" not in table.c:

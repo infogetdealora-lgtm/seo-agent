@@ -23,8 +23,7 @@
   <form method="post" action="/projects/{{ project.id }}/schema">
     <label>{{ t('schema.type') }}
       <select name="type" id="zsc-type">
-        <option>Organization</option><option>Article</option><option>FAQPage</option>
-        <option>HowTo</option><option>Product</option>
+        {% for ty in ['Organization', 'Article', 'FAQPage', 'HowTo', 'Product'] %}<option value="{{ ty }}">{{ t('schema.t.' + ty) }}</option>{% endfor %}
       </select></label>
     <div class="zsc-f" data-t="Organization Article HowTo Product">
       <label>{{ t('schema.f.name') }} <input name="name"></label>
@@ -69,10 +68,10 @@
     <p class="notice-err"><b>{{ t('schema.problems') }}</b></p>
     <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
   {% else %}<p class="notice-ok">{{ t('schema.valid') }}</p>{% endif %}
+  <button type="button" class="btn" style="margin:0 0 8px" onclick="navigator.clipboard.writeText(document.getElementById('zsc-out').innerText).then(()=>this.textContent='{{ t('schema.copied') }}')">{{ t('schema.copy') }}</button>
   <pre id="zsc-out" dir="ltr" style="white-space:pre-wrap;word-break:break-word">&lt;script type="application/ld+json"&gt;
-{{ result | tojson(indent=2) }}
+{{ result | pretty_json }}
 &lt;/script&gt;</pre>
-  <button type="button" class="btn" onclick="navigator.clipboard.writeText(document.getElementById('zsc-out').innerText).then(()=>this.textContent='{{ t('schema.copied') }}')">{{ t('schema.copy') }}</button>
 </div>
 {% endif %}
 

@@ -11,15 +11,16 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
+from app import i18n
 from app.core.changes import altfix, engine
 from app.core.changes.fields import FLAG_KEY, is_advanced
 from app.core.projsettings import get_flag, set_flag
 from app.core.connectors.factory import connector_for
-from app.db.models import Change, CrawlRun
+from app.db.models import Change, CrawlRun, Opportunity, Task
 from app.db.session import get_db
 
 from . import auth
-from .routes import ctx, owned_project, require_user
+from .routes import ctx, lang_of, owned_project, require_user
 
 router = APIRouter()
 
@@ -49,6 +50,33 @@ def changes_page(request: Request, pid: int, db: Session = Depends(get_db)):
     from app.main import templates
 
     rows = _rows(db, pid)
+    lang = lang_of(request)
+    # ?task=<id> comes from the dashboard task list: open the form already
+    # filled from the task's own opportunity, and mark any change that matches.
+    tid = request.query_params.get("task", "")
+    task = None
+    task_title = ""
+    task_prefill = {}
+    task_change_ids = set()
+    if tid.isdigit():
+        task = db.query(Task).filter_by(id=int(tid), project_id=pid).first()
+        if task:
+            task_title = ((task.title_ar if lang == "ar" else task.title_en)
+                          or task.title_ar or task.title_en or "")
+            meta = task.linked_changes or {}
+            opp = None
+            if meta.get("opportunity_id"):
+                opp = (db.query(Opportunity)
+                       .filter_by(id=meta["opportunity_id"], project_id=pid).first())
+            if opp:
+                task_prefill = {
+                    "entity_type": "page",
+                    "entity_id": opp.target,
+                    "field": "title" if opp.type in ("low_ctr", "dropped") else "content",
+                    "reason": i18n.t("opps.why." + opp.type, lang),
+                }
+                task_change_ids = {c.id for c in rows
+                                   if c.entity_type == "page" and c.entity_id == opp.target}
     advanced_on = get_flag(db, pid, FLAG_KEY)
     conn = connector_for(db, project)
     can_write = getattr(conn, "writable", True)
@@ -59,6 +87,8 @@ def changes_page(request: Request, pid: int, db: Session = Depends(get_db)):
         request, db, project=project, rows=rows, counts=counts,
         status_key=STATUS_KEY, can_write=can_write, advanced_on=advanced_on,
         is_advanced=is_advanced,
+        task=task, task_title=task_title, task_prefill=task_prefill,
+        task_change_ids=task_change_ids,
         notice=request.query_params.get("notice", ""),
         page_title="changes.title"))
 

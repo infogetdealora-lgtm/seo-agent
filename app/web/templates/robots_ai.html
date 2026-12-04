@@ -9,11 +9,10 @@
   <h3>{{ t('robots.controls') }}</h3>
   <form method="post" action="/projects/{{ project.id }}/robots">
     {% for key, token, pats, name_en, name_ar in bots %}
-    <label style="display:flex;align-items:center;gap:10px">
-      <input type="checkbox" name="block_{{ key }}" style="width:auto;display:inline-block;margin:0"
-             {% if key in blocked %}checked{% endif %}>
-      {% set nm = name_ar if lang == 'ar' else name_en %}
-      <span style="overflow-wrap:anywhere"><code dir="ltr">{{ token }}</code>{% if nm and nm != token %} <bdi>({{ nm }})</bdi>{% endif %}</span>
+    <label class="bot-row">
+      <input type="checkbox" name="block_{{ key }}" {% if key in blocked %}checked{% endif %}>
+      {% set desc = bot_descs.get(key, '') %}
+      <span style="overflow-wrap:anywhere"><code dir="ltr">{{ token }}</code>{% if desc %} <span class="muted">&mdash; <bdi>{{ desc }}</bdi></span>{% endif %}</span>
     </label>
     {% endfor %}
     <button type="submit" class="primary" style="margin-top:10px">{{ t('robots.generate') }}</button>
@@ -25,6 +24,8 @@
   <p class="muted">{{ t('robots.snippet_hint') }}</p>
   <pre id="zrb-out" dir="ltr" style="white-space:pre-wrap;word-break:break-word">{{ snippet }}</pre>
   <button type="button" class="btn" onclick="navigator.clipboard.writeText(document.getElementById('zrb-out').innerText).then(()=>this.textContent='{{ t('schema.copied') }}')">{{ t('schema.copy') }}</button>
+  <button type="button" class="btn" onclick="var b=new Blob([document.getElementById('zrb-out').innerText+'\n'],{type:'text/plain'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='robots.txt';document.body.appendChild(a);a.click();a.remove()">{{ t('robots.download') }}</button>
+  <a class="btn" href="{{ project.base_url.rstrip('/') }}/robots.txt" target="_blank" rel="noopener">{{ t('robots.check_live') }}</a>
 </div>
 
 <div class="card">

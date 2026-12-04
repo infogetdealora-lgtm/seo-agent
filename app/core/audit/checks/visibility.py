@@ -98,7 +98,7 @@ register(Check("og_twitter_missing", "medium", "وسوم المعاينة الا
                "أضف وسوم Open Graph وTwitter Card بعنوان ووصف وصورة مناسبة.",
                "Add Open Graph and Twitter Card tags with a proper title, description and image.", run))
 register(Check("viewport_missing", "high", "وسم viewport مفقود", "Viewport meta tag missing",
-               "جوجل بيفهرس النسخة الموبايل أولًا، والصفحة بدون وسم viewport بتتعامل كصفحة غير متوافقة مع الموبايل.",
+               "تفهرس جوجل نسخة الجوال أولًا، وتُعامل الصفحة بدون وسم viewport كصفحة غير متوافقة مع الجوال.",
                "Google indexes mobile-first; a page without a viewport meta tag is treated as not mobile-friendly.",
                "أضف <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">.",
                "Add <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">.", run))
@@ -113,12 +113,12 @@ register(Check("schema_type_missing", "medium", "نوع البيانات الم�
                "أضف JSON-LD بالنوع المناسب وتأكد إنه يطابق المحتوى الظاهر.",
                "Add JSON-LD of the right type and make sure it matches the visible content.", run))
 register(Check("sameas_missing", "medium", "الصفحة الرئيسية بدون sameAs", "Home page without sameAs",
-               "الصفحة الرئيسية بدون Organization/WebSite يحمل sameAs يربط الكيان بحساباته على السوشيال، وده بيضعف ظهور العلامة ككيان.",
+               "الصفحة الرئيسية بدون Organization/WebSite يحمل sameAs يربط الكيان بحساباته على وسائل التواصل، وهذا يضعف ظهور العلامة ككيان.",
                "The home page has no Organization/WebSite JSON-LD with sameAs linking the brand to its social profiles, weakening entity visibility.",
                "أضف Organization JSON-LD فيه sameAs بروابط الحسابات الرسمية فقط.",
                "Add Organization JSON-LD with sameAs listing the official profile URLs only.", run))
 register(Check("video_schema_missing", "medium", "فيديو بدون VideoObject", "Video without VideoObject schema",
-               "الصفحة فيها فيديو (video/YouTube/Vimeo/TikTok) بدون VideoObject، فبيقل ظهوره في نتائج الفيديو.",
+               "الصفحة فيها فيديو (video/YouTube/Vimeo/TikTok) بدون VideoObject، فيقل ظهوره في نتائج الفيديو.",
                "The page embeds a video (video/YouTube/Vimeo/TikTok) without VideoObject schema, reducing video-result visibility.",
                "أضف VideoObject بالاسم والوصف والصورة المصغرة وتاريخ الرفع.",
                "Add VideoObject with name, description, thumbnail and upload date.", run))

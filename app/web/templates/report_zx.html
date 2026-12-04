@@ -1,0 +1,153 @@
+{% extends "base_zx.html" %}
+{% block content %}
+<header class="rep-head">
+  <div>
+    <h1>{{ t('zx.rep.title') }}</h1>
+    <div class="sub"><bdi dir="ltr">{{ project.base_url }}</bdi>{% if run and run.finished_at %} · {{ t('zx.rep.scan_date') }}: <bdi dir="ltr" class="z-num">{{ run.finished_at.strftime('%Y-%m-%d') }}</bdi>{% endif %}</div>
+  </div>
+  {% if run %}
+  <div class="rep-actions no-print">
+    <a class="z-btn z-btn--primary" href="/projects/{{ project.id }}/report.pdf">{{ t('zx.rep.download') }}</a>
+    <button class="z-btn z-btn--secondary" type="button" data-share>{{ t('zx.rep.share') }}</button>
+    <span class="sub" data-share-status data-ok="{{ t('zx.rep.copied') }}" role="status"></span>
+  </div>
+  {% endif %}
+</header>
+
+{% if not run %}
+<section class="card rep-empty">
+  <h2>{{ t('zx.rep.empty.title') }}</h2>
+  <p class="empty-note">{{ t('zx.rep.empty.body') }}</p>
+  <a class="z-btn z-btn--primary" href="/projects/{{ project.id }}/overview">{{ t('zx.rep.empty.cta') }}</a>
+</section>
+{% else %}
+
+{% if not can_pdf %}<p class="card notice no-print">{{ t('zx.rep.free_note') }}</p>{% endif %}
+
+<div class="rep-layout">
+  <aside class="rep-index no-print">
+    <h2>{{ t('zx.rep.index') }}</h2>
+    <label class="rep-jump-label" for="rep-jump">{{ t('zx.rep.jump') }}</label>
+    <select id="rep-jump" class="rep-jump" data-jump>
+      <option value="#rep-summary">{{ t('zx.rep.summary') }}</option>
+      <option value="#rep-s1">{{ t('zx.rep.s1') }}</option>
+      {% if categories %}<option value="#rep-s2">{{ t('zx.rep.s2') }}</option>{% endif %}
+      <option value="#rep-s3">{{ t('zx.rep.s3') }}</option>
+      <option value="#rep-s4">{{ t('zx.rep.s4') }}</option>
+    </select>
+    <ol>
+      <li><a href="#rep-summary">{{ t('zx.rep.summary') }}</a></li>
+      <li><a href="#rep-s1">{{ t('zx.rep.s1') }}</a></li>
+      {% if categories %}<li><a href="#rep-s2">{{ t('zx.rep.s2') }}</a></li>{% endif %}
+      <li><a href="#rep-s3">{{ t('zx.rep.s3') }}</a></li>
+      <li><a href="#rep-s4">{{ t('zx.rep.s4') }}</a></li>
+    </ol>
+  </aside>
+
+  <div class="rep-body">
+    <section class="card" id="rep-summary">
+      <h2>{{ t('zx.rep.summary') }}</h2>
+      <div class="health">
+        <div class="ring rep-ring {{ 'good' if score and score >= 90 else 'bad' if score and score < 70 else '' }}" style="--v:{{ score or 0 }}" role="img" aria-label="{{ t('zx.ov.score_label', n=score or 0) }}"><b>{{ score if score is not none else t('zx.ov.stat.none') }}</b></div>
+        <div>
+          <div class="chips">{% for sev, cls in (('critical','h'),('high','h'),('medium','m'),('low','l')) %}{% if by_sev.get(sev) %}<span class="chip {{ cls }}">{{ t('issues.severity.' + sev) }} <span class="z-num">{{ by_sev.get(sev) }}</span></span>{% endif %}{% endfor %}</div>
+          <p class="rep-line">{{ t('zx.rep.line1', pages=pages_phrase, issues=issues_phrase, cats=cats_phrase, top=(groups[0].label if groups else t('zx.ov.clean.title')), topn=pages_phrase) }}</p>
+          <p class="rep-line">{% if keywords %}{{ t('zx.rep.line2a', score=score or 0, qw=qw_phrase) }}{% else %}{{ t('zx.rep.line2b', score=score or 0) }}{% endif %}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="rep-s1">
+      <h2>{{ t('zx.rep.s1') }}</h2>
+      {% if groups %}
+      <ol class="rep-top">
+        {% for g in groups[:8] %}<li>
+          <span class="sev {{ 'h' if g.sev in ('critical','high') else 'm' if g.sev == 'medium' else '' }}"></span>
+          <span class="t">{{ g.label }}</span>
+          <span class="chip {{ 'h' if g.sev in ('critical','high') else 'm' if g.sev == 'medium' else 'l' }}">{{ t('issues.severity.' + g.sev) }}</span>
+          <span class="sub z-num">{{ t('zx.ov.affects', n=g.n) }}</span>
+        </li>{% endfor %}
+      </ol>
+      {% else %}<p class="empty-note">{{ t('zx.rep.clean') }}</p>{% endif %}
+    </section>
+
+    {% if categories %}
+    <section class="card" id="rep-s2">
+      <h2>{{ t('zx.rep.s2') }}</h2>
+      {% for c in categories %}
+      <details class="rep-cat"{% if loop.first %} open{% endif %}>
+        <summary><span>{{ t('zx.rep.cat.' ~ c.key) }}</span> <span class="sub z-num">{{ c.n }}</span></summary>
+        {% for g in c.rows %}
+        <details class="rep-item">
+          <summary>
+            <span class="sev {{ 'h' if g.sev in ('critical','high') else 'm' if g.sev == 'medium' else '' }}"></span>
+            <span class="t">{{ g.label }}</span>
+            <span class="sub z-num">{{ g.n }}</span>
+          </summary>
+          {% if g.explain %}<p>{{ g.explain }}</p>{% endif %}
+          {% if g.urls %}<h3>{{ t('zx.is.pages') }}</h3><ul class="urls">{% for u in g.urls %}<li><bdi>{{ u }}</bdi></li>{% endfor %}</ul>{% endif %}
+          {% if g.fix %}<h3>{{ t('zx.rep.fix') }}</h3><ol class="steps"><li>{{ g.fix }}</li></ol>{% endif %}
+        </details>
+        {% endfor %}
+      </details>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="card" id="rep-s3">
+      <h2>{{ t('zx.rep.s3') }}</h2>
+      {% if keywords %}
+      <table class="kw-table rep-table">
+        <thead><tr><th scope="col">{{ t('zx.kw.col.q') }}</th><th scope="col" class="num">{{ t('zx.kw.col.pos') }}</th><th scope="col" class="num">{{ t('zx.kw.col.imps') }}</th><th scope="col" class="num">{{ t('zx.kw.col.clicks') }}</th></tr></thead>
+        <tbody>{% for k in keywords %}<tr>
+          <td><bdi>{{ k.q }}</bdi></td>
+          <td class="num z-num">{{ k.pos }}</td>
+          <td class="num z-num">{{ k.imps }}</td>
+          <td class="num z-num">{{ k.clicks }}</td>
+        </tr>{% endfor %}</tbody>
+      </table>
+      {% else %}<p class="empty-note">{{ t('zx.ov.chart.empty') }}</p>{% endif %}
+      {% if opps %}
+      <h3 class="rep-h3">{{ t('zx.rep.opps') }} <span class="sub z-num">{{ qw_count }}</span></h3>
+      <ul class="rep-opps">{% for o in opps %}<li><bdi>{{ o.target }}</bdi><span class="sub">{{ t('opps.type.' ~ o.type) }}</span><span class="pos z-num">{{ o.pos }}</span></li>{% endfor %}</ul>
+      {% endif %}
+    </section>
+
+    <section class="card" id="rep-s4">
+      <h2>{{ t('zx.rep.s4') }}</h2>
+      <table class="kw-table rep-table">
+        <thead><tr><th scope="col">{{ t('zx.rep.log.date') }}</th><th scope="col" class="num">{{ t('zx.rep.log.pages') }}</th><th scope="col" class="num">{{ t('zx.rep.log.issues') }}</th></tr></thead>
+        <tbody>{% for r in log %}<tr><td class="z-num">{{ r.date }}</td><td class="num z-num">{{ r.pages }}</td><td class="num z-num">{{ r.issues }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  var btn = document.querySelector('[data-share]');
+  var out = document.querySelector('[data-share-status]');
+  if (btn && out) btn.addEventListener('click', function () {
+    var url = location.href.split('#')[0];
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+      .then(function () { out.textContent = out.getAttribute('data-ok') || '\u2713'; })
+      .catch(function () { out.textContent = url; });
+  });
+  var jump = document.querySelector('[data-jump]');
+  if (jump) jump.addEventListener('change', function () {
+    if (jump.value) document.querySelector(jump.value).scrollIntoView({behavior: 'smooth'});
+  });
+  var ring = document.querySelector('.zx .ring');
+  if (!ring || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var target = parseInt(ring.style.getPropertyValue('--v'), 10) || 0;
+  ring.style.setProperty('--v', '0');
+  var t0 = performance.now(), dur = 600;
+  requestAnimationFrame(function step(t) {
+    var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    ring.style.setProperty('--v', Math.round(target * e));
+    if (k < 1) requestAnimationFrame(step);
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

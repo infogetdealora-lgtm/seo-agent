@@ -2,7 +2,7 @@
    Step text comes from the JSON catalogs via t(); tour.js reads the hidden #ztour-data definitions. #}
 {% if user %}
 <button id="ztour-launch" type="button" aria-label="{{ t('tour.start') }}" title="{{ t('tour.start') }}">؟</button>
-<div id="ztour-data" hidden>
+<div id="ztour-data" data-seen="{{ '1' if tour_seen else '' }}" hidden>
   <div data-step="welcome" data-path=".*" data-sel="">
     <h3>{{ t('tour.welcome.title') }}</h3><p>{{ t('tour.welcome.body') }}</p>
     <button type="button" class="zt-xpl" onclick="window.zexplainer&&window.zexplainer.open()">{{ t('tour.explainer') }}</button>

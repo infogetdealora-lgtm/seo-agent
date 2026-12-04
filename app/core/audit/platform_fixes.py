@@ -177,10 +177,10 @@ PLATFORM_NAMES = {
     "wordpress": ("ووردبريس", "WordPress"),
     "woocommerce": ("ووردبريس (ووكومرس)", "WordPress (WooCommerce)"),
     "shopify": ("شوبيفاي", "Shopify"),
-    "generic": ("موقع عام", "Generic site"),
+    "generic": ("منصة مخصّصة", "Custom platform"),
     "auto": ("اكتشاف تلقائي", "Auto detect"),
 }
-_FALLBACK = ("موقع عام", "Generic site")
+_FALLBACK = ("منصة مخصّصة", "Custom platform")
 
 
 def platform_label(platform: str, lang: str) -> str:

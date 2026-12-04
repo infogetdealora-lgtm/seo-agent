@@ -132,6 +132,9 @@ async def not_found(request, exc):
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "web" / "templates"))
 import json as _json
 templates.env.filters.setdefault("tojson", lambda v, indent=None: _json.dumps(v, ensure_ascii=False, indent=indent, default=str))
+# Readable (non-ASCII-escaped) JSON for <pre> blocks; autoescape still applies. The built-in
+# tojson stays untouched because it is the HTML-safe one used inside <script>.
+templates.env.filters["pretty_json"] = lambda v, indent=2: _json.dumps(v, ensure_ascii=False, indent=indent, default=str)
 class _CachedStatic(StaticFiles):
     """Static assets: public, 1 day (images/CSS rarely change; cuts repeat-visit weight)."""
     async def get_response(self, path, scope):

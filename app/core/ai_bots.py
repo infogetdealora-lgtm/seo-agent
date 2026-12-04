@@ -49,3 +49,14 @@ def build_robots_snippet(blocked_keys, lang: str = "ar") -> str:
         lines.append("Disallow: /")
         lines.append("")
     return "\n".join(lines).strip() + "\n"
+
+
+def bot_description(name: str, token: str) -> str:
+    """The short description to show next to the token: "GPTBot (OpenAI training)"
+    -> "OpenAI training". The token itself is never repeated (UX list item 5)."""
+    n = (name or "").strip()
+    if n.lower().startswith(token.lower()):
+        n = n[len(token):].strip()
+    if n.startswith("(") and n.endswith(")"):
+        n = n[1:-1].strip()
+    return "" if n.lower() == token.lower() else n

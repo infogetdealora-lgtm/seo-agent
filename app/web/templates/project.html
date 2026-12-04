@@ -221,7 +221,7 @@
     </tr>
     {% endfor %}
   </table>
-  {% if g.total > g.rows|length %}<p class="muted" style="margin:6px 2px 0">{{ t('issues.group.more', n=g.total - g.rows|length) }}</p>{% endif %}
+  {% if g.total > g.rows|length %}<p class="muted" style="margin:6px 2px 0">{{ t('issues.group.more_one') if g.total - g.rows|length == 1 else t('issues.group.more', n=g.total - g.rows|length) }}</p>{% endif %}
   </div>
 </details>
 {% endif %}

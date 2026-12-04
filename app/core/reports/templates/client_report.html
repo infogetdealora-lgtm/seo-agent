@@ -40,7 +40,7 @@ footer{margin-top:36px;padding-top:12px;border-top:1px solid #ddd2f2;color:#7c6a
 <h2>{{ 'الملخص' if rtl else 'Summary' }}</h2>
 <div class="score"><b>{{ score }}</b>
   <div>{{ 'درجة الصحة التقنية من 100' if rtl else 'Technical health score out of 100' }}<br>
-  <span class="sub">{{ ('فحصنا %d صفحة من موقعك ووجدنا %d ملاحظة.' % (pages_count, total_issues)) if rtl else ('We checked %d pages of your site and found %d findings.' % (pages_count, total_issues)) }}</span></div>
+  <span class="sub">{{ ('فحصنا %d صفحة من موقعك ووجدنا %d ملاحظة.' % (pages_count, total_issues)) if rtl else ('We checked %d %s of your site and found %d %s.' % (pages_count, 'page' if pages_count == 1 else 'pages', total_issues, 'finding' if total_issues == 1 else 'findings')) }}</span></div>
 </div>
 <div class="sev">
   {% for s in sev_order %}{% if by_sev.get(s) %}<div class="{{ s }}"><b>{{ by_sev[s] }}</b>{{ sev_labels[s] }}</div>{% endif %}{% endfor %}
@@ -56,7 +56,7 @@ footer{margin-top:36px;padding-top:12px;border-top:1px solid #ddd2f2;color:#7c6a
 {% for it in top %}
 <div class="item">
   <h3>{{ loop.index }}. {{ it.title }}<span class="tag {{ it.severity }}">{{ sev_labels.get(it.severity, it.severity) }}</span></h3>
-  <div class="sub">{{ ('عدد الصفحات المتأثرة: %d' % it.count) if rtl else ('Affected pages: %d' % it.count) }}</div>
+  <div class="sub">{{ ('عدد الصفحات المتأثرة: %d' % it.count) if rtl else ('Affected %s: %d' % ('page' if it.count == 1 else 'pages', it.count)) }}</div>
   {% if it.explain %}<p>{{ it.explain }}</p>{% endif %}
   {% if it.fix %}<div class="fix"><b>{{ "الحل:" if rtl else "Fix:" }}</b> <span style="unicode-bidi:plaintext;display:block">{{ it.fix }}</span></div>{% endif %}
 </div>

@@ -116,3 +116,27 @@ def test_health_score(db):
 
 def test_health_score_empty(db):
     assert health_score(db, 1, TODAY) is None
+
+
+def test_cannibalization_names_the_winner_page():
+    import datetime as dt
+    from app.db.session import SessionLocal, Base, engine
+    from app.db.models import GscQuery, Project, User
+    from app.core.opportunities.finders import find_cannibalization
+    Base.metadata.create_all(engine)
+    db = SessionLocal()
+    u = User(email="b1@example.com", password_hash="x")
+    db.add(u); db.commit()
+    p = Project(user_id=u.id, name="B1", base_url="https://b1.example")
+    db.add(p); db.commit()
+    now = dt.datetime.combine(dt.date.today() - dt.timedelta(days=3), dt.time.min)
+    db.add_all([
+        GscQuery(project_id=p.id, date=now, query="كوبون نون", page="https://b1.example/a",
+                 clicks=2, impressions=100, position=8),
+        GscQuery(project_id=p.id, date=now, query="كوبون نون", page="https://b1.example/b",
+                 clicks=9, impressions=60, position=6)])
+    db.commit()
+    out = find_cannibalization(db, p.id)
+    db.close()
+    assert out and out[0]["evidence"]["winner"] == "https://b1.example/b"
+    assert out[0]["evidence"]["pages_count"] == 2

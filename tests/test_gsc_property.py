@@ -14,7 +14,7 @@ def client(monkeypatch):
     from app.db.session import Base, engine, SessionLocal
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
-    from app.db.models import Project, User, Connection
+    from app.db.models import Project, User, Connection, CrawlRun
     from app.core.gsc import google as g
     from app.web.auth import hash_password
 
@@ -33,6 +33,8 @@ def client(monkeypatch):
                           {"refresh_token": "r", "access_token": "a",
                            "expires_in": 3600},
                           "https://www.couponatkom.com/")))
+    db.commit()
+    db.add(CrawlRun(project_id=p.id, status="done"))
     db.commit()
     pid = p.id
     db.close()
@@ -97,3 +99,15 @@ def test_unlisted_property_is_rejected(client):
     conn = db.query(Connection).first()
     assert g.read_creds(conn.encrypted_credentials)["property"] == "https://www.couponatkom.com/"
     db.close()
+
+
+def test_connections_page_is_closed_before_the_first_scan(client):
+    from app.db.session import SessionLocal
+    from app.db.models import Project, CrawlRun
+    db = SessionLocal()
+    db.query(CrawlRun).delete()
+    db.commit()
+    db.close()
+    r = client.get(f"/projects/{client.pid}/connections", follow_redirects=False)
+    assert r.status_code == 303
+    assert r.headers["location"] == f"/projects/{client.pid}"

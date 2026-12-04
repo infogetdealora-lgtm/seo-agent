@@ -5,6 +5,16 @@
   <p class="sub">{{ t('changes.subtitle') }}</p>
 </div>
 
+{% if task %}
+<div class="card task-focus" id="task">
+  <div class="chg-head"><span class="chip on">{{ t('changes.task.tag') }}</span></div>
+  <h2 style="margin:6px 0">{{ task_title }}</h2>
+  <p class="muted small">{{ t('changes.task.hint') if task_prefill else t('changes.task.hint_noopp') }}</p>
+  <a class="btn" href="/projects/{{ project.id }}/overview">{{ t('changes.task.back') }}</a>
+</div>
+<style>.chg.hl{border-color:#6b4eff;box-shadow:0 0 0 3px rgba(107,78,255,.15)}</style>
+{% endif %}
+
 {% if notice %}
 <div class="card notice">{{ t('changes.notice.' ~ notice) }}</div>
 {% endif %}
@@ -24,21 +34,21 @@
 </div>
 
 <div class="card">
-  <details {% if request.query_params.get('entity_id') %}open{% endif %}>
+  <details {% if request.query_params.get('entity_id') or task_prefill %}open{% endif %}>
     <summary class="muted">{{ t('changes.propose') }}</summary>
     <form method="post" action="/projects/{{ project.id }}/changes/propose" class="propose">
       <label>{{ t('changes.propose.entity_type') }}
-        <input name="entity_type" value="{{ request.query_params.get('entity_type', 'post') }}" required></label>
+        <input name="entity_type" value="{{ request.query_params.get('entity_type', task_prefill.get('entity_type', 'post')) }}" required></label>
       <label>{{ t('changes.propose.entity_id') }}
-        <input name="entity_id" value="{{ request.query_params.get('entity_id', '') }}" required></label>
+        <input name="entity_id" value="{{ request.query_params.get('entity_id', task_prefill.get('entity_id', '')) }}" required></label>
       <label>{{ t('changes.propose.field') }}
-        <input name="field" value="{{ request.query_params.get('field', 'title') }}" required></label>
+        <input name="field" value="{{ request.query_params.get('field', task_prefill.get('field', 'title')) }}" required></label>
       <label>{{ t('changes.propose.before') }}
         <input name="before" value="{{ request.query_params.get('before', '') }}"></label>
       <label>{{ t('changes.propose.after') }}
         <input name="after" value="{{ request.query_params.get('after', '') }}" required></label>
       <label>{{ t('changes.propose.reason') }}
-        <input name="reason_ar" value="{{ request.query_params.get('reason', '') }}"></label>
+        <input name="reason_ar" value="{{ request.query_params.get('reason', task_prefill.get('reason', '')) }}"></label>
       <button class="btn primary" type="submit">{{ t('changes.propose.save') }}</button>
     </form>
     <p class="muted small">{{ t('changes.propose.hint') }}</p>
@@ -77,7 +87,7 @@
 <div class="card"><p class="muted">{{ t('changes.empty') }}</p></div>
 {% else %}
 {% for c in rows %}
-<div class="card chg">
+<div class="card chg{% if c.id in task_change_ids %} hl{% endif %}" id="change-{{ c.id }}">
   <div class="chg-head">
     <bdi class="chip">{{ c.entity_type }} #{{ c.entity_id }}</bdi>
     <span class="chip">{{ c.field }}</span>

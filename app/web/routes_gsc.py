@@ -158,6 +158,8 @@ def sync_now(request: Request, pid: int, db: Session = Depends(get_db)):
     threading.Thread(target=job, daemon=True).start()
     _dash_cache.pop(("health", pid), None)
     _dash_cache.pop(("series", pid), None)
+    if request.query_params.get("next") == "overview":
+        return RedirectResponse(f"/projects/{pid}/overview?notice=synced", status_code=303)
     return RedirectResponse(f"/projects/{pid}/dashboard", status_code=303)
 
 
@@ -207,7 +209,7 @@ def _technical_summary(db: Session, pid: int, lang: str):
         check = REGISTRY.get(check_id)
         label = ((check.title_ar if lang == "ar" else check.title_en)
                  if check else check_id)
-        top.append({"label": label, "severity": sev, "n": n})
+        top.append({"label": label, "severity": sev, "n": n, "id": check_id})
     return {"score": tech_score(by_sev, run.pages_count or 0), "by_sev": by_sev, "top": top,
             "run_id": run.id, "pages": run.pages_count or 0}
 
@@ -251,6 +253,231 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
             series=_cached(("series", pid), lambda: daily_series(db, pid))))
 
 
+def _zx_nav(pid: int):
+    nav = [{"key": "overview", "href": f"/projects/{pid}/overview"},
+           {"key": "issues", "href": f"/projects/{pid}/issues"},
+           {"key": "opps", "href": f"/projects/{pid}/opportunities"},
+           {"key": "keywords", "href": f"/projects/{pid}/keywords"},
+           {"key": "reports", "href": f"/projects/{pid}/report"}]
+    return nav, nav[:4] + [{"key": "more", "href": "/"}]
+
+
+@router.get("/projects/{pid}/issues", response_class=HTMLResponse)
+def issues_zx(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Redesigned issues list (design section 2): severity filter, rows, detail panel."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    from app.main import templates
+    from app.core.audit.base import REGISTRY
+    from app.core.audit.platform_fixes import platform_fix
+    from app.core.reports.report import SEVERITY_ORDER
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    lang = lang_of(request)
+    user = auth.current_user_obj(request, db)
+    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+           .order_by(CrawlRun.id.desc()).first())
+    rows = []
+    if run:
+        rows = (db.query(Issue.check_id, Issue.severity, func.count(Issue.id))
+                .filter(Issue.crawl_run_id == run.id)
+                .group_by(Issue.check_id, Issue.severity).all())
+    rank = {v: i for i, v in enumerate(SEVERITY_ORDER)}
+    groups = []
+    for cid, sev, n in sorted(rows, key=lambda r: (rank.get(r[1], 99), -r[2], r[0])):
+        chk = REGISTRY.get(cid)
+        groups.append({"id": cid, "sev": sev, "n": n,
+                       "label": ((chk.title_ar if lang == "ar" else chk.title_en) if chk else cid)})
+    band = {"high": ("critical", "high"), "medium": ("medium",), "low": ("low", "info")}
+    sev_sel = request.query_params.get("sev", "all")
+    if sev_sel not in band:
+        sev_sel = "all"
+    counts = {"all": sum(g["n"] for g in groups)}
+    for k, members in band.items():
+        counts[k] = sum(g["n"] for g in groups if g["sev"] in members)
+    shown = [g for g in groups if sev_sel == "all" or g["sev"] in band[sev_sel]]
+    sel_id = request.query_params.get("check", "")
+    detail = None
+    sel = next((g for g in groups if g["id"] == sel_id), None)
+    if sel:
+        chk = REGISTRY.get(sel["id"])
+        urls = []
+        for (d,) in (db.query(Issue.details).filter(Issue.crawl_run_id == run.id,
+                                                   Issue.check_id == sel["id"]).limit(50).all()):
+            u = (d or {}).get("url") if isinstance(d, dict) else None
+            if u and u not in urls:
+                urls.append(u)
+        detail = {"g": sel, "urls": urls,
+                  "why": (chk.explain_ar if lang == "ar" else chk.explain_en) if chk else "",
+                  "fix": (chk.fix_ar if lang == "ar" else chk.fix_en) if chk else "",
+                  "platform_fix": platform_fix(sel["id"], project.platform or "", lang)}
+    nav, nav_tabs = _zx_nav(pid)
+    last_scan = (run.finished_at.strftime("%Y-%m-%d %H:%M") if run and run.finished_at else "")
+    return templates.TemplateResponse(
+        request, "issues_zx.html",
+        ctx(request, db, project=project, groups=shown, counts=counts, sev_sel=sev_sel,
+            detail=detail, has_run=bool(run), last_scan=last_scan,
+            nav=nav, nav_tabs=nav_tabs, nav_current="issues",
+            page_title=i18n.t("zx.nav.issues", lang)))
+
+
+@router.get("/projects/{pid}/keywords", response_class=HTMLResponse)
+def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Quick Wins keywords tab (design section 2.3): real Search Console numbers only."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    from app.main import templates
+    from app.db.models import GscQuery
+    from app.core.opportunities.finders import WINDOW_DAYS, _window_start
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    lang = lang_of(request)
+    user = auth.current_user_obj(request, db)
+    limits = plan_limits(user)
+    since = _window_start()
+    agg = (db.query(GscQuery.query, GscQuery.page,
+                    func.sum(GscQuery.clicks), func.sum(GscQuery.impressions),
+                    func.avg(GscQuery.position))
+           .filter(GscQuery.project_id == pid, GscQuery.date >= since)
+           .group_by(GscQuery.query, GscQuery.page).all())
+    by_q: dict = {}
+    for q, page, c, i, pos in agg:
+        d = by_q.setdefault(q, {"query": q, "clicks": 0, "imps": 0, "pos": [], "page": None, "page_imps": -1})
+        d["clicks"] += c or 0
+        d["imps"] += i or 0
+        d["pos"].append(pos or 0)
+        if (i or 0) > d["page_imps"]:
+            d["page"], d["page_imps"] = page, (i or 0)
+    rows = []
+    for d in by_q.values():
+        pos = sum(d["pos"]) / len(d["pos"]) if d["pos"] else None
+        rows.append({"query": d["query"], "clicks": d["clicks"], "imps": d["imps"],
+                     "pos": round(pos, 1) if pos else None, "page": d["page"],
+                     "near": bool(pos and 11 <= pos <= 20)})
+    total = len(rows)
+    near_n = sum(1 for r in rows if r["near"])
+    flt = request.query_params.get("f", "near")
+    if flt not in ("near", "all"):
+        flt = "near"
+    shown = [r for r in rows if r["near"]] if flt == "near" else rows
+    shown.sort(key=lambda r: -r["imps"])
+    cap = limits.get("queries")
+    capped = bool(cap) and len(shown) > cap
+    if cap:
+        shown = shown[:cap]
+    shown = shown[:100]
+    nav, nav_tabs = _zx_nav(pid)
+    return templates.TemplateResponse(
+        request, "keywords_zx.html",
+        ctx(request, db, project=project, rows=shown, total=total, near_n=near_n, flt=flt,
+            window_days=WINDOW_DAYS, capped=capped, connection=_gsc_connection(db, pid),
+            nav=nav, nav_tabs=nav_tabs, nav_current="keywords",
+            page_title=i18n.t("zx.nav.keywords", lang)))
+
+
+@router.get("/projects/{pid}/overview", response_class=HTMLResponse)
+def overview(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Redesigned overview (design section 1): health, next step, issues, quick wins."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    from app.main import templates
+    from app.core.audit.base import REGISTRY
+    from app.db.models import Opportunity
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    lang = lang_of(request)
+    user = auth.current_user_obj(request, db)
+    limits = plan_limits(user)
+    tech = _technical_summary(db, pid, lang)
+    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+           .order_by(CrawlRun.id.desc()).first())
+    next_step = None
+    open_issues = 0
+    band, band_class = "ok", ""
+    if tech:
+        open_issues = sum(tech["by_sev"].values())
+        score = tech["score"]
+        band = "good" if score >= 90 else "ok" if score >= 70 else "bad"
+        band_class = {"good": "good", "ok": "", "bad": "bad"}[band]
+        if tech["top"]:
+            # top[0] is the most severe group; its check carries the explanation
+            first = sorted(((cid, sev) for (cid, sev) in
+                            [(r[0], r[1]) for r in db.query(Issue.check_id, Issue.severity)
+                             .filter(Issue.crawl_run_id == run.id).distinct().all()]),
+                           key=lambda x: (["critical", "high", "medium", "low"].index(x[1])
+                                          if x[1] in ("critical", "high", "medium", "low") else 9))[0]
+            chk = REGISTRY.get(first[0])
+            next_step = {"label": tech["top"][0]["label"], "id": tech["top"][0]["id"],
+                         "explain": ((chk.explain_ar if lang == "ar" else chk.explain_en) if chk else "")}
+    opps = (db.query(Opportunity).filter_by(project_id=pid, status="open", type="near_page_one")
+            .order_by(Opportunity.score.desc()).all())
+    qw_rows = [{"target": o.target, "pos": (o.evidence or {}).get("avg_position", "")}
+               for o in opps[:3]]
+    fixes_done = db.query(func.count(Task.id)).filter_by(project_id=pid, status="done").scalar() or 0
+    cap = limits.get("crawl_cap") or 0
+    nav, nav_tabs = _zx_nav(pid)
+    pill = None
+    if is_free_user(user) and tech:
+        pill = i18n.t("zx.plan_pill", lang, n=tech["pages"], cap=cap)
+    last_scan = (run.finished_at.strftime("%Y-%m-%d %H:%M") if run and run.finished_at else "")
+    # --- chart (impressions + clicks), tasks of the week, live scan progress ---
+    rng = request.query_params.get("range", "28")
+    rng = rng if rng in ("7", "28", "90") else "28"
+    conn = _gsc_connection(db, pid)
+    chart = None
+    if conn and conn.status == "active":
+        from app.core.planner.dashboard import daily_series
+        ser = daily_series(db, pid, days=int(rng))
+        if ser:
+            W, H, pad = 640, 180, 12
+
+            def poly(key):
+                vals = [(r[key] or 0) for r in ser]
+                mx = max(vals) or 1
+                n = len(vals)
+                return " ".join(
+                    f"{round(pad + (W - 2 * pad) * (i / (n - 1 if n > 1 else 1)), 1)},"
+                    f"{round(H - pad - (H - 2 * pad) * v / mx, 1)}"
+                    for i, v in enumerate(vals))
+            chart = {"w": W, "h": H, "imps": poly("impressions"), "clicks": poly("clicks"),
+                     "rows": [{"date": str(r["date"]), "imps": r["impressions"] or 0,
+                               "clicks": r["clicks"] or 0} for r in ser],
+                     "t_imps": sum(r["impressions"] or 0 for r in ser),
+                     "t_clicks": sum(r["clicks"] or 0 for r in ser),
+                     "max_imps": max((r["impressions"] or 0) for r in ser),
+                     "max_clicks": max((r["clicks"] or 0) for r in ser)}
+    tasks = []
+    if limits.get("tasks"):
+        tk = (db.query(Task).filter_by(project_id=pid, week=iso_week(), status="open")
+              .order_by(Task.impact.desc(), Task.effort).limit(5).all())
+        for i, tsk in enumerate(tk):
+            tasks.append({"id": tsk.id,
+                          "title": (tsk.title_ar if lang == "ar" else tsk.title_en) or tsk.title_en or tsk.title_ar,
+                          "tier": "high" if i < 2 else "mid" if i < 4 else "low"})
+    latest = (db.query(CrawlRun).filter_by(project_id=pid).order_by(CrawlRun.id.desc()).first())
+    scanning = latest if latest and latest.status == "running" else None
+    failed = latest if latest and latest.status == "failed" else None
+    scan_pct = 0
+    if scanning:
+        scan_pct = max(3, min(100, int(round(100 * (scanning.pages_count or 0) / (cap or 1)))))
+    return templates.TemplateResponse(
+        request, "overview.html",
+        ctx(request, db, project=project, tech=tech, next_step=next_step,
+            chart=chart, rng=rng, connection=conn, tasks=tasks, locked_tasks=not limits.get("tasks"),
+            scanning=scanning, failed=failed, scan_pct=scan_pct,
+            sync_notice=request.query_params.get("notice", ""),
+            open_issues=open_issues, fixes_done=fixes_done, crawl_cap=cap,
+            band=band, band_class=band_class, qw_count=len(opps), qw_rows=qw_rows,
+            nav=nav, nav_tabs=nav_tabs, nav_current="overview", plan_pill=pill,
+            last_scan=last_scan, page_title=i18n.t("zx.ov.title", lang)))
+
+
 OPP_TYPES = ("near_page_one", "low_ctr", "cannibalization", "dropped")
 
 
@@ -273,8 +500,17 @@ def opportunities_page(request: Request, pid: int, db: Session = Depends(get_db)
         items = [o for o in rows if o.type == otype]
         if items:
             groups.append({"type": otype, "opps": items})
+    # Expected-impact tier = rank third of the score (text, not an invented number).
+    ranked = sorted(rows, key=lambda o: -(o.score or 0))
+    n = len(ranked)
+    tier = {}
+    for i, o in enumerate(ranked):
+        tier[o.id] = "high" if i < (n + 2) // 3 else "mid" if i < (2 * n + 2) // 3 else "low"
+    nav, nav_tabs = _zx_nav(pid)
     return templates.TemplateResponse(request, "opportunities.html", ctx(
-        request, db, project=project, groups=groups, total=len(rows),
+        request, db, project=project, groups=groups, total=len(rows), tier=tier,
+        nav=nav, nav_tabs=nav_tabs, nav_current="opps",
+        ranked=ranked,
         window_days=WINDOW_DAYS, connection=_gsc_connection(db, pid),
         notice=request.query_params.get("notice", ""),
         page_title=i18n.t("opps.title", lang_of(request))))
@@ -331,6 +567,9 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/", status_code=303)
+    # Strict order (Ahmed, 3 Dec): connections open only after a first scan.
+    if not db.query(CrawlRun.id).filter_by(project_id=pid, status="done").first():
+        return RedirectResponse(f"/projects/{pid}", status_code=303)
     conns = {c.type: c for c in db.query(Connection).filter_by(project_id=pid).all()}
     cards = []
     for s in SERVICES:

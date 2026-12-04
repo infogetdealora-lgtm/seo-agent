@@ -67,6 +67,9 @@ def test_ensure_plans_seeds_defaults(db):
 
 
 def test_plan_limits_with_user_override(db):
+    from app.db.models import Plan
+    db.query(Plan).delete()
+    db.commit()
     plan_store.ensure_plans(db)
     plan_store.invalidate()
     user = auth.create_user(db, "sub@gmail.com", confirmed=True)

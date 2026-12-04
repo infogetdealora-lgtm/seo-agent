@@ -183,3 +183,32 @@
     });
   });
 })();
+
+/* Native validation bubbles use the browser language; show ours instead (AR/EN) and mark the field. */
+(function () {
+  "use strict";
+  var M = {
+    ar: { missing: "هذا الحقل مطلوب.", email: "اكتب بريدًا إلكترونيًا صحيحًا، مثل name@example.com.",
+          url: "اكتب رابطًا صحيحًا يبدأ بـ https://", pattern: "الصيغة غير صحيحة." },
+    en: { missing: "This field is required.", email: "Enter a valid email address, like name@example.com.",
+          url: "Enter a valid link starting with https://", pattern: "The format is not valid." }
+  };
+  function lang() { return (document.documentElement.lang || "ar").slice(0, 2) === "en" ? "en" : "ar"; }
+  document.addEventListener("invalid", function (ev) {
+    var el = ev.target, m = M[lang()], v = el.validity;
+    if (!v || v.customError || el.dataset.zCustomMsg === "off") return;
+    var msg = "";
+    if (v.valueMissing) msg = m.missing;
+    else if (v.typeMismatch) msg = el.type === "email" ? m.email : el.type === "url" ? m.url : m.pattern;
+    else if (v.patternMismatch) msg = m.pattern;
+    if (msg) { el.setCustomValidity(msg); el.dataset.zMsg = "1"; }
+    el.setAttribute("aria-invalid", "true");
+  }, true);
+  document.addEventListener("input", function (ev) {
+    var el = ev.target;
+    if (el && el.setCustomValidity && el.getAttribute("aria-invalid") === "true" && el.dataset.zMsg === "1") {
+      el.setCustomValidity(""); el.dataset.zMsg = "";
+      if (el.checkValidity()) el.setAttribute("aria-invalid", "false");
+    }
+  });
+})();

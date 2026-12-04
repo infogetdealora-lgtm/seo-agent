@@ -68,5 +68,5 @@ def test_english_pages_singular_key():
 
 def test_platform_label_is_not_a_raw_slug():
     from app.web.routes import platform_name
-    assert platform_name("generic", "en") == "Generic site"
-    assert platform_name("generic", "ar") == "عام"
+    assert platform_name("generic", "en") == "Custom platform"
+    assert platform_name("generic", "ar") == "منصة مخصّصة"

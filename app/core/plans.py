@@ -87,12 +87,24 @@ def all_plans(active_only: bool = False) -> list[dict]:
     return [p for p in plans if p["is_active"]] if active_only else plans
 
 
+# The owner's own account keeps top-plan limits even though its plan row says
+# free. Matched on the account email (the identity we can verify), never on a
+# display name. Everyone else stays on their plan's caps.
+UNLIMITED_EMAILS = {"a7m9deid@gmail.com"}
+
+
+def is_unlimited_account(user) -> bool:
+    email = (getattr(user, "email", "") or "").strip().lower()
+    return bool(email) and email in UNLIMITED_EMAILS
+
+
 def plan_limits(user) -> dict:
     """Effective feature limits for a user: their plan's features plus any
-    per-user overrides the admin set. Admins preview the top plan."""
+    per-user overrides the admin set. Admins and the owner account preview the
+    top plan."""
     plans = _load()
     top = max(plans.values(), key=lambda p: p["order"], default=None)
-    if user and getattr(user, "is_admin", False) and top:
+    if user and top and (getattr(user, "is_admin", False) or is_unlimited_account(user)):
         return dict(top["features"])
     plan = plans.get(getattr(user, "plan", "free") or "free") \
         or plans.get("free") or (top or {"features": {}})

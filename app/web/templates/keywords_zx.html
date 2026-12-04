@@ -1,0 +1,30 @@
+{% extends "base_zx.html" %}
+{% block content %}
+<h1>{{ t('zx.kw.title') }}</h1>
+<div class="sub">{{ t('zx.kw.sub', days=window_days) }}</div>
+{% if not connection and not total %}
+<section class="card" style="margin-block:var(--p-space-4)"><h2>{{ t('zx.kw.empty.title') }}</h2><p class="empty-note">{{ t('zx.kw.empty.nogsc') }}</p>
+  <a class="z-btn z-btn--primary" href="/projects/{{ project.id }}/connections">{{ t('zx.ov.qw.empty.cta') }}</a></section>
+{% else %}
+<nav class="chipbar" aria-label="{{ t('zx.kw.title') }}">
+  <a class="fchip" href="?f=near"{% if flt == 'near' %} aria-current="true"{% endif %}>{{ t('zx.kw.f.near') }} <span class="z-num">{{ near_n }}</span></a>
+  <a class="fchip" href="?f=all"{% if flt == 'all' %} aria-current="true"{% endif %}>{{ t('zx.kw.f.all') }} <span class="z-num">{{ total }}</span></a>
+</nav>
+{% if not rows %}
+<section class="card"><h2>{{ t('zx.kw.empty.title') }}</h2><p class="empty-note">{{ t('zx.kw.empty.near') }}</p>
+  <a class="z-btn z-btn--secondary" href="?f=all">{{ t('zx.kw.f.all') }}</a></section>
+{% else %}
+<section class="card kw-card">
+<table class="kw-table"><thead><tr><th scope="col" class="kw-col-q">{{ t('zx.kw.col.q') }}</th><th scope="col" class="num">{{ t('zx.kw.col.pos') }}</th><th scope="col" class="num">{{ t('zx.kw.col.imps') }}</th><th scope="col" class="num">{{ t('zx.kw.col.clicks') }}</th><th scope="col" class="kw-col-act">{{ t('zx.kw.col.act') }}</th></tr></thead>
+<tbody>{% for r in rows %}<tr>
+  <td class="kw-col-q" data-l="{{ t('zx.kw.col.q') }}"><bdi class="kw-q">{{ r.query }}</bdi>{% if r.near %} <span class="chip m">{{ t('zx.kw.badge') }}</span>{% endif %}</td>
+  <td class="z-num num" data-l="{{ t('zx.kw.col.pos') }}">{{ r.pos if r.pos else '—' }}</td>
+  <td class="z-num num" data-l="{{ t('zx.kw.col.imps') }}">{{ r.imps if r.imps else '—' }}</td>
+  <td class="z-num num" data-l="{{ t('zx.kw.col.clicks') }}">{{ r.clicks if r.imps else '—' }}</td>
+  <td class="kw-col-act" data-l="{{ t('zx.kw.col.act') }}">{% if r.page %}<a class="z-btn z-btn--secondary kw-act" href="/projects/{{ project.id }}/changes?entity_type=page&amp;entity_id={{ r.page|urlencode }}&amp;field=content&amp;reason={{ t('opps.why.near_page_one')|urlencode }}">{{ t('zx.kw.improve') }}</a>{% endif %}</td>
+</tr>{% endfor %}</tbody></table>
+</section>
+{% if capped %}<p class="sub" style="margin-block:var(--p-space-3)">{{ t('zx.kw.cap') }}</p>{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

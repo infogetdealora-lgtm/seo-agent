@@ -8,7 +8,7 @@
 {% if tech %}
 <div class="card health tech">
   <div class="score">{{ tech.score }}<span>/100</span></div>
-  <div class="muted">{{ t('dash.tech') }} · {{ tech.pages }} {{ t('dash.pages_scanned') }}</div>
+  <div class="muted">{{ t('dash.tech') }} · {{ tech.pages }} {{ t('dash.pages_scanned_one') if tech.pages == 1 else t('dash.pages_scanned') }}</div>
   <div class="health-parts">
     {% for sev in ['critical', 'high', 'medium', 'low'] %}
     {% if tech.by_sev.get(sev) %}
@@ -127,7 +127,7 @@
   <p class="muted">{{ t('dash.effect') }}: {{ meta.get('effect_' + lang) }}</p>
   <details>
     <summary class="muted">{{ t('dash.evidence') }}</summary>
-    <pre>{{ meta.get('evidence') | tojson(indent=2) }}</pre>
+    <pre>{{ meta.get('evidence') | pretty_json }}</pre>
   </details>
   {% if task.status != 'done' %}
   <form method="post" action="/projects/{{ project.id }}/tasks/{{ task.id }}/done">

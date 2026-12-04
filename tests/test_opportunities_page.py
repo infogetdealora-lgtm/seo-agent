@@ -83,7 +83,7 @@ def test_opportunities_empty_state():
     client.post("/login", data={"email": email, "password": "Passw0rd-opps"})
     r = client.get(f"/projects/{pid}/opportunities")
     assert r.status_code == 200
-    assert "مفيش فرص مكتشفة" in r.text
+    assert "لا توجد فرص مكتشفة" in r.text
 
 
 def test_refresh_rebuilds_opportunities_and_plan():

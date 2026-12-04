@@ -158,6 +158,7 @@
   <h1><span class="grad">{{ 'تقرير الفحص التقني' if rtl else 'Technical Audit Report' }}</span><br><bdi>{{ project.name }}</bdi></h1>
   <div class="sub">{{ 'كل ما وجده الزاحف في صفحات موقعك، مرتبًا بالأهمية، مع خطوات الإصلاح' if rtl else 'Everything the crawler found on your pages, ranked by impact, with fix steps' }}</div>
   <a class="dl-btn" href="report.pdf">{{ 'تحميل PDF' if rtl else 'Download PDF' }}</a>
+  {% if project.id %}<a class="dl-btn" href="/projects/{{ project.id }}" style="margin-inline-start:8px;background:transparent;border:1px solid currentColor">{{ 'رجوع للمشروع' if rtl else 'Back to project' }}</a>{% endif %}
 </div>
 
 <div class="meta-grid">
@@ -196,7 +197,7 @@
 {% if not sections %}
 <section class="issue">
   <div class="head"><h3>{{ 'لم يتم اكتشاف مشاكل تقنية' if rtl else 'No technical issues found' }}</h3></div>
-  <p>{{ 'فحص الزاحف' if rtl else 'The crawler checked' }} {{ pages_count }} {{ 'صفحة ولم يجد مشاكل ضمن الفحوصات الحالية.' if rtl else 'pages and found no issues under the current checks.' }}</p>
+  <p>{{ 'فحص الزاحف' if rtl else 'The crawler checked' }} {{ pages_count }} {{ 'صفحة ولم يجد مشاكل ضمن الفحوصات الحالية.' if rtl else ('page' if pages_count == 1 else 'pages') ~ ' and found no issues under the current checks.' }}</p>
 </section>
 {% endif %}
 
@@ -205,7 +206,7 @@
   <div class="head">
     <span class="tag sev-{{ s.severity }}">{{ sev_labels[s.severity] }}</span>
     <h3>{{ s.title }}</h3>
-    <span class="cnt">{{ s.rows|length }} {{ 'صفحة' if rtl else 'pages' }}</span>
+    <span class="cnt">{{ s.rows|length }} {{ 'صفحة' if rtl else ('page' if s.rows|length == 1 else 'pages') }}</span>
   </div>
   <p>{{ s.explain }}</p>
   {% if locked %}

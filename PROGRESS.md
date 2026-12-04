@@ -17,3 +17,17 @@
 - ⏳ النشر على Render Free (بعد استكمال قرارات الاستضافة وقاعدة البيانات الخارجية)
 
 آخر تحديث: 1 ديسمبر 2026
+
+## 3 ديسمبر 2026 — جولة QA 9 + المرحلة 3
+- ✅ B1/B2/B3 (Skip مغطى، تورين ورا بعض، Escape للهامبرجر) — على main، متحقق SHA-256.
+- ✅ سبب «كرول صفحة واحدة» على kwbookstore: www والنطاق بدون www كانوا بيتعاملوا كموقعين. اتصلح في `app/core/crawler/extract.py` (كرول حقيقي: 1 → 12 صفحة).
+- ✅ رسالة واضحة في صفحة المشروع لو الفحص رجع ≤1 صفحة (`project.html` + `project.one_page_warn`).
+- ✅ ب3 على كرول حقيقي (دروسمة، 60 صفحة): text_truncated 53، broken_markup 0، empty_heading 0.
+- ✅ المرحلة 3 (كور + واجهة): `app/core/changes/engine.py` (propose→approve→apply→verify→rollback، مفيش كتابة غير بعد approved)، `app/core/connectors/{wordpress,manual,factory}.py`، `app/web/routes_changes.py` + `templates/changes.html` + مفاتيح i18n. **محلي فقط، مش على main.**
+- 271 تست ناجحين، `scripts/check_i18n.py` نظيف (686 مفتاح).
+
+### الخطوة الجاية
+1. نشر (بعد موافقة أحمد الصريحة): B1/B2/B3 + إصلاح www + رسالة الصفحة الواحدة.
+2. رفع محرك التغيير + صفحته على main.
+3. بند 3 (إصلاح alt تلقائي): محتاج تسجيل src لكل صورة بدون alt (الفحص الحالي بيخزّن العدد بس) — جدول جديد `image_alt` + تعبئته وقت الفحص، وبعدها اقتراح Change لكل صورة عبر WordPress `/wp-json/wp/v2/media/{id}`.
+4. بند 4 (ضغط الصور/webp) و5 (تطبيق إصلاحات الميتا) بيقفوا على نفس الموصّل.
