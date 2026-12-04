@@ -1,0 +1,16 @@
+# Keep the free Render instance awake: a light request every 5 minutes.
+# GitHub cron is best-effort (runs can start late), so this is a backup, not a promise.
+name: keepalive
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /version
+        run: |
+          curl -fsS --max-time 90 --retry 2 --retry-delay 10 https://seo-agent-yq46.onrender.com/version
