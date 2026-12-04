@@ -161,3 +161,65 @@ def test_project_delete_covers_every_table_with_an_fk_on_projects():
     db.query(Project).filter_by(id=7).delete()
     db.commit()      # a table left behind raises IntegrityError here
     db.close()
+
+
+def test_project_delete_works_with_rows_in_every_project_table():
+    """A row in EVERY table that has a project_id FK, FKs enforced: deletion
+    must not raise (Karim: ai_visibility, bing_queries, code_check_runs,
+    code_pages, coupon_codes, genai_daily returned 500)."""
+    import datetime as dt
+    from sqlalchemy import create_engine, event, Integer, Boolean, DateTime, JSON
+    from sqlalchemy.orm import sessionmaker
+    from app.db.session import Base
+    import app.db.models as M
+    from app.web.routes import _delete_project_data
+
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+
+    @event.listens_for(engine, "connect")
+    def _fk_on(dbapi_conn, _rec):
+        dbapi_conn.execute("PRAGMA foreign_keys=ON")
+
+    db = sessionmaker(bind=engine)()
+    db.add(M.Project(id=9, name="p", base_url="https://p.test"))
+    db.commit()
+
+    def fill(table, extra):
+        vals = dict(extra)
+        for c in table.columns:
+            if c.name in vals or c.primary_key or c.nullable or c.default is not None:
+                continue
+            if isinstance(c.type, Integer):
+                vals[c.name] = 1
+            elif isinstance(c.type, Boolean):
+                vals[c.name] = False
+            elif isinstance(c.type, DateTime):
+                vals[c.name] = dt.datetime(2026, 1, 1)
+            elif isinstance(c.type, JSON):
+                vals[c.name] = {}
+            else:
+                vals[c.name] = "x"
+        res = db.execute(table.insert().values(**vals))
+        db.commit()
+        return res.inserted_primary_key[0]
+
+    T = Base.metadata.tables
+    proj_tables = [t for t in Base.metadata.sorted_tables
+                   if any(fk.column.table.name == "projects" for fk in t.foreign_keys)]
+    ids = {}
+    for t in proj_tables:
+        ids[t.name] = fill(t, {"project_id": 9})
+    # children of the project tables
+    fill(T["code_checks"], {"run_id": ids["code_check_runs"],
+                            "code_id": ids["coupon_codes"],
+                            "page_id": ids["code_pages"]})
+    pg = fill(T["pages"], {"crawl_run_id": ids["crawl_runs"]})
+    fill(T["issues"], {"crawl_run_id": ids["crawl_runs"], "page_id": pg})
+
+    _delete_project_data(db, 9)
+    db.query(M.Project).filter_by(id=9).delete()
+    db.commit()
+    for t in proj_tables:
+        assert db.execute(T[t.name].select()).first() is None, t.name
+    db.close()
