@@ -108,7 +108,14 @@ def test_deleting_a_project_removes_its_settings_rows():
     from app.core.projsettings import set_flag
     from app.web.routes import _delete_project_data
 
+    from sqlalchemy import event
+
     eng = create_engine("sqlite:///:memory:")
+
+    @event.listens_for(eng, "connect")
+    def _fk_on(dbapi_conn, _rec):   # enforce FKs like Postgres does
+        dbapi_conn.execute("PRAGMA foreign_keys=ON")
+
     Base.metadata.create_all(eng)
     db = sessionmaker(bind=eng)()
     db.add(Project(id=1, name="p", base_url="https://p.test"))
@@ -229,4 +236,45 @@ def test_project_delete_works_with_rows_in_every_project_table():
     db.commit()
     for t in proj_tables:
         assert db.execute(T[t.name].select().where(T[t.name].c.project_id == 9)).first() is None, t.name
+    db.close()
+
+
+def test_project_delete_is_one_transaction_rolled_back_on_failure():
+    """A failure half way through deleting a project must leave it intact."""
+    from sqlalchemy import create_engine, event
+    from sqlalchemy.orm import sessionmaker
+    from app.db.session import Base
+    import app.db.models as M
+    from app.web import routes
+
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+
+    @event.listens_for(engine, "connect")
+    def _fk_on(dbapi_conn, _rec):
+        dbapi_conn.execute("PRAGMA foreign_keys=ON")
+
+    db = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)()
+    db.add(M.Project(id=5, name="p", base_url="https://p.test"))
+    db.commit()
+    db.add(M.ProjectSetting(project_id=5, key="k", value="v"))
+    db.commit()
+
+    real = db.execute
+    calls = {"n": 0}
+
+    def flaky(stmt, *a, **kw):
+        calls["n"] += 1
+        if calls["n"] == 3:
+            raise RuntimeError("boom half way")
+        return real(stmt, *a, **kw)
+
+    db.execute = flaky
+    try:
+        routes._delete_project_data(db, 5)
+    except RuntimeError:
+        db.rollback()
+    db.execute = real
+    assert db.query(M.Project).filter_by(id=5).count() == 1
+    assert db.query(M.ProjectSetting).filter_by(project_id=5).count() == 1
     db.close()

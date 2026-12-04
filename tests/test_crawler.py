@@ -242,6 +242,9 @@ def test_429_recorded_as_rate_limited_not_broken_link(db):
 def test_delete_project_data_removes_every_related_table(db):
     """Kareem blocker: deletion used to fail with FK violations when
     PageSpeedResult / BotVisit / Change / Alert / LlmUsage rows existed."""
+    db.commit()
+    from sqlalchemy import text
+    db.execute(text("PRAGMA foreign_keys=ON"))  # enforce FKs like Postgres does
     from app.web.routes import _delete_project_data
     from app.db.models import (Connection, Task, Opportunity, GscQuery, Change,
                                Alert, LlmUsage, PageSpeedResult, BotVisit, CrawlRun)

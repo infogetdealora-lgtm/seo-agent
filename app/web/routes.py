@@ -1432,7 +1432,6 @@ def _delete_project_data(db: Session, pid: int) -> None:
         if table.name == "projects" or "project_id" not in table.c:
             continue
         db.execute(table.delete().where(table.c.project_id == pid))
-    db.expire_all()
 
 
 @router.post("/projects/{pid}/delete")
@@ -1442,9 +1441,16 @@ def delete_project(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
-    _delete_project_data(db, pid)
-    db.delete(project)
-    db.commit()
+    # One transaction: every delete below is flushed but only the single commit
+    # makes it permanent, so a failure half way rolls everything back instead
+    # of leaving a half-deleted project.
+    try:
+        _delete_project_data(db, pid)
+        db.delete(project)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     return RedirectResponse("/?notice=deleted", status_code=303)
 
 
@@ -1608,11 +1614,15 @@ def admin_delete_user(request: Request, uid: int, db: Session = Depends(get_db))
         return RedirectResponse("/admin?saved=self", status_code=303)
     user = db.get(User, uid)
     if user:
-        for proj in db.query(Project).filter_by(user_id=uid).all():
-            _delete_project_data(db, proj.id)
-            db.delete(proj)
-        from app.db.models import UserAiKey
-        db.query(UserAiKey).filter_by(user_id=uid).delete()
-        db.delete(user)
-        db.commit()
+        try:
+            for proj in db.query(Project).filter_by(user_id=uid).all():
+                _delete_project_data(db, proj.id)
+                db.delete(proj)
+            from app.db.models import UserAiKey
+            db.query(UserAiKey).filter_by(user_id=uid).delete()
+            db.delete(user)
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
     return RedirectResponse("/admin?saved=deleted", status_code=303)
