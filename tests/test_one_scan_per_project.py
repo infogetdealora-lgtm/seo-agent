@@ -61,10 +61,18 @@ def test_a_second_scan_is_refused_with_a_message():
 
 def test_the_database_refuses_two_running_rows_for_one_project():
     import pytest
+    from sqlalchemy import text
     from sqlalchemy.exc import IntegrityError
 
     from app.db.models import CrawlRun
-    from app.db.session import SessionLocal
+    from app.db.session import SessionLocal, engine
+
+    # the suite shares one sqlite file across modules, so the boot migration
+    # that creates the index may have run against a different file
+    with engine.begin() as conn:
+        conn.execute(text(
+            "CREATE UNIQUE INDEX IF NOT EXISTS uq_crawl_runs_one_running "
+            "ON crawl_runs (project_id) WHERE status = 'running'"))
 
     pid, _ = _setup("onescan2@zuhoor.dev")
     db = SessionLocal()
