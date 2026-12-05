@@ -340,16 +340,33 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
             from concurrent.futures import ThreadPoolExecutor
             pool = ThreadPoolExecutor(max_workers=workers)
 
+            def _left() -> float:
+                """Seconds left in the page budget (item 68: the budget used to
+                be advisory — checked only between batches, so one batch of
+                slow fetches and JS renders could run minutes past it)."""
+                return time_budget_s - (dt.datetime.utcnow() - t0).total_seconds()
+
             def crawl_one(u: str):
                 """Fetch + (when the HTML looks empty) JS-render, inside the
                 worker. The render used to run in the collect loop, so a
-                JS-heavy site serialised every page behind one browser."""
-                result = fetch(client, u, rps)
+                JS-heavy site serialised every page behind one browser.
+
+                The deadline binds here: no fetch starts after the budget is
+                gone, and a fetch that starts inside it may not outlive it."""
+                left = _left()
+                if left <= 0:
+                    return u, {"final_url": u, "status": None, "html": "",
+                               "load_ms": 0, "redirect_chain": [],
+                               "error": "time_budget"}
+                result = fetch(client, u, rps, timeout=max(2.0, min(12.0, left)))
                 if result["status"] == 200 and use_js and looks_empty(result["html"]):
-                    rendered = render_with_playwright(result["final_url"])
-                    if rendered:
-                        result["html"] = rendered
-                        result["js_rendered"] = True
+                    left = _left()
+                    if left > 2:
+                        rendered = render_with_playwright(
+                            result["final_url"], timeout_ms=int(min(15.0, left) * 1000))
+                        if rendered:
+                            result["html"] = rendered
+                            result["js_rendered"] = True
                 return u, result
 
             while queue and len(seen) < max_pages:
@@ -374,6 +391,11 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                 results = ([crawl_one(u) for u in batch] if workers <= 1
                            else list(pool.map(crawl_one, batch)))
                 for url, result in results:
+                    if result.get("error") == "time_budget":
+                        # never fetched: the budget ran out first. Keep the URL
+                        # for the resume and record no fetch error (item 68).
+                        queue.insert(0, url)
+                        continue
                     _record_fetch_issue(db, run.id, url, result)
                     js_rendered = bool(result.get("js_rendered"))
                     html = result["html"]

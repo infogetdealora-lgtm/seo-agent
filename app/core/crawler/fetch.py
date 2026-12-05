@@ -58,8 +58,12 @@ def _throttle(rps: float):
 
 
 def fetch(client: httpx.Client, url: str, rps: float = 2.0,
-          max_redirects: int = 5) -> dict:
-    """Returns {final_url, status, html, load_ms, redirect_chain, error}."""
+          max_redirects: int = 5, timeout: float | None = None) -> dict:
+    """Returns {final_url, status, html, load_ms, redirect_chain, error}.
+
+    `timeout` (seconds) overrides the client default for this one request: the
+    crawl passes the time left in its budget, so a fetch that starts near the
+    deadline cannot run 12 more seconds past it (item 68)."""
     from app.core.netguard import safe_url
     # NB: no _throttle() here — every hop inside the loop below throttles, and
     # the extra call made each request pay the rate gate twice (one request
@@ -79,8 +83,11 @@ def fetch(client: httpx.Client, url: str, rps: float = 2.0,
                         "load_ms": 0, "redirect_chain": chain,
                         "error": "unsafe_url"}
             _throttle(rps)
-            resp = client.get(current, follow_redirects=False,
-                              headers={"User-Agent": USER_AGENT})
+            _kw = {"follow_redirects": False,
+                   "headers": {"User-Agent": USER_AGENT}}
+            if timeout is not None:
+                _kw["timeout"] = timeout
+            resp = client.get(current, **_kw)
             chain.append({"url": current, "status": resp.status_code})
             if resp.status_code == 429 and _attempt < 3:
                 # Rate-limited (shared hosts like Hostinger do this fast):
