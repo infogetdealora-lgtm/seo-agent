@@ -133,3 +133,32 @@ html[lang="en"] .num-card span .en,
 html[lang="en"] .flow-body .en{display:inline}
 html[lang="en"] .num-card span .ar,
 html[lang="en"] .flow-body .ar{display:none}
+
+/* ---------- reading measure (checklist item 27) ----------
+   At 1440 the section paragraphs ran 98 characters wide. 62ch keeps every
+   line well under the 85 the checklist asks for, and a centered .sub stays
+   centered because it gets the auto margins. */
+main p, section p, section li, .sub, .hero p { max-width: 62ch !important; }
+.sub, .hero p { margin-inline: auto; }
+
+/* ---------- reveal on scroll (checklist item 40) ----------
+   Only when the page has JS: the class lands on <html> from the script, so a
+   blocked or broken script leaves every section visible. */
+.reveal-on section[data-reveal] { opacity: 0; transform: translateY(16px); }
+.reveal-on section[data-reveal].in {
+  opacity: 1; transform: none;
+  transition: opacity .35s ease, transform .35s ease;
+}
+.reveal-on section[data-reveal] > * { transition-delay: calc(var(--i, 0) * 60ms); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on section[data-reveal],
+  .reveal-on section[data-reveal].in { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- interaction states (checklist item 32) ----------
+   :focus-visible lives in tokens.css (a7801d4). These are the rest. */
+.btn:active, a.btn:active, button:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled, button:disabled, a.btn[aria-disabled="true"] {
+  opacity: .5; pointer-events: none; cursor: not-allowed;
+}
+.btn.is-loading, button.is-loading { pointer-events: none; opacity: .75; }
