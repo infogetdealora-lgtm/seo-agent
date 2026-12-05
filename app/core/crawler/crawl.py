@@ -18,6 +18,42 @@ class CrawlBusy(RuntimeError):
     """Another crawl holds the process slot; this one never started."""
 
 
+def live_run(db: Session, project_id: int, stale_minutes: int = 2):
+    """The scan that is actually alive for this project, or None.
+
+    The heartbeat decides, not the status: a deploy leaves the row 'running'
+    with a dead thread behind it, and a scan must not be refused forever
+    because of a row nobody is working on (2026-12-05)."""
+    from sqlalchemy import func
+    cutoff = dt.datetime.utcnow() - dt.timedelta(minutes=max(1, int(stale_minutes)))
+    return (db.query(CrawlRun)
+            .filter(CrawlRun.project_id == project_id,
+                    CrawlRun.status == "running",
+                    func.coalesce(CrawlRun.last_activity_at,
+                                  CrawlRun.started_at) >= cutoff)
+            .order_by(CrawlRun.id.desc()).first())
+
+
+def close_dead_runs(db: Session, project_id: int, stale_minutes: int = 2) -> int:
+    """Mark the project's running rows whose heartbeat stopped as interrupted,
+    so the one-live-scan index can take a new row."""
+    from sqlalchemy import func
+    cutoff = dt.datetime.utcnow() - dt.timedelta(minutes=max(1, int(stale_minutes)))
+    rows = (db.query(CrawlRun)
+            .filter(CrawlRun.project_id == project_id,
+                    CrawlRun.status == "running",
+                    func.coalesce(CrawlRun.last_activity_at,
+                                  CrawlRun.started_at) < cutoff)
+            .all())
+    for r in rows:
+        r.status = "failed"
+        r.error = "__interrupted__"
+        r.finished_at = dt.datetime.utcnow()
+    if rows:
+        db.commit()
+    return len(rows)
+
+
 _GATE_LOCK = threading.Lock()
 _GATE = {"n": None, "sem": None}
 
@@ -191,6 +227,7 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
         # A new scan must not forget the checks the last one had no time for:
         # the audit starts at the first skipped check and the rest follow, so
         # the partial picture does not repeat scan after scan (Ahmed, 2026-12-05).
+        close_dead_runs(db, project.id)
         run = CrawlRun(project_id=project.id, status="running")
         try:
             prev = (db.query(CrawlRun)
@@ -202,7 +239,13 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
         except Exception:  # noqa: BLE001 - never block a crawl over this
             pass
         db.add(run)
-        db.commit()
+        try:
+            db.commit()
+        except Exception as e:  # noqa: BLE001 - the one-live-scan index
+            db.rollback()
+            if "uq_crawl_runs_one_running" in str(e) or "UNIQUE" in str(e).upper():
+                raise CrawlBusy("a scan is already running for this project") from e
+            raise
     t0 = dt.datetime.utcnow()
     from app.core import progress as _pg
     # The checklist is the same state the status endpoint serves: one row per

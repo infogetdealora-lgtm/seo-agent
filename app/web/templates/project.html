@@ -9,7 +9,7 @@
 </div>
 {% if features_locked %}<p class="notice-ok"><i class="zi zi-clock"></i> {{ t('lock.banner') }}</p>{% endif %}
 {% set _n = request.query_params.get('notice') %}
-{% if _n in ('url_invalid','url_unresolved','url_blocked') %}<p class="notice-err" role="alert">{{ t('projects.' + _n) }}</p>{% endif %}
+{% if _n in ('url_invalid','url_unresolved','url_blocked','scan_busy') %}<p class="notice-err" role="alert">{{ t('projects.' + _n) }}</p>{% endif %}
 {% if request.query_params.get('notice') == 'upgrade_pdf' %}
 <div class="card upgrade-card"><p><b>{{ t('upgrade.title') }}</b> {{ t('upgrade.pdf') }}</p>
 <p class="hint">{{ t('upgrade.soon') }}</p></div>

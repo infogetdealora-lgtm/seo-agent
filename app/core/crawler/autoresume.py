@@ -86,7 +86,11 @@ def resume_interrupted_runs(session_factory, *, max_attempts: int = 3,
             run.resume_count = (run.resume_count or 0) + 1
             claimed.append((run.id, project.id, cap))
         if claimed or touched:
-            session.commit()
+            try:
+                session.commit()
+            except Exception:  # noqa: BLE001 - the one-live-scan index refused
+                session.rollback()
+                claimed = []
     finally:
         session.close()
 

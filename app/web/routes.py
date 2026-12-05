@@ -1235,11 +1235,13 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
     dest = f"/projects/{pid}/overview" if request.query_params.get("next") == "overview" else f"/projects/{pid}"
-    running = (db.query(CrawlRun)
-               .filter_by(project_id=pid, status="running")
-               .order_by(CrawlRun.id.desc()).first())
-    if running and running.started_at and             dt.datetime.utcnow() - running.started_at < dt.timedelta(minutes=STALE_RUNNING_MINUTES):
-        return RedirectResponse(dest, status_code=303)
+    # A scan that is alive holds the project: the second click is refused with
+    # a message instead of starting a parallel run from page 0 (Fathi,
+    # 2026-12-05). The heartbeat decides, so a deploy-dead row does not block.
+    from app.core.crawler.crawl import live_run as _live_run
+    if _live_run(db, pid, stale_minutes=2) is not None:
+        sep = "&" if "?" in dest else "?"
+        return RedirectResponse(dest + sep + "notice=scan_busy", status_code=303)
     user = auth.current_user_obj(request, db)
     from app.core.crawler.cap import crawl_cap as _cap_for
     cap = _cap_for(db, user, project)

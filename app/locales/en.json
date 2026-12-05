@@ -1212,5 +1212,6 @@
   "project.audit_partial": "{n} checks did not run in this scan — the next scan picks them up",
   "project.audit_progress": "{done} of {total} checks ran · {skipped} skipped (not judged)",
   "project.audit_resume_from": "it resumes from: {name}",
-  "project.aeo": "AEO/GEO readiness"
+  "project.aeo": "AEO/GEO readiness",
+  "projects.scan_busy": "A scan is already running on this project — wait for it to finish; the page updates itself."
 }

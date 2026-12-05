@@ -64,6 +64,26 @@ def _migrate_accounts():
     if "audit_resume_from" not in crcols:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN audit_resume_from VARCHAR(60)"))
+    # One live scan per project, enforced by the database. Two runs for the
+    # same project (a manual click during an auto-resume, or two processes
+    # overlapping across a deploy) wrote to the same page and issue rows and
+    # the status flipped between them (Fathi, 2026-12-05).
+    try:
+        with engine.begin() as conn:
+            conn.execute(text(
+                "UPDATE crawl_runs SET status='failed', error='__interrupted__', "
+                "finished_at=CURRENT_TIMESTAMP "
+                "WHERE status='running' AND id NOT IN ("
+                "  SELECT max(id) FROM crawl_runs WHERE status='running' GROUP BY project_id)"))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        with engine.begin() as conn:
+            conn.execute(text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_crawl_runs_one_running "
+                "ON crawl_runs (project_id) WHERE status = 'running'"))
+    except Exception:  # noqa: BLE001 - the app still runs without the index
+        pass
     if "audit_skipped" not in crcols:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN audit_skipped INTEGER DEFAULT 0"))
