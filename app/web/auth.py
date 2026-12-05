@@ -151,13 +151,9 @@ def seed_admin(db: Session) -> User:
         if not admin.is_admin:
             admin.is_admin = True
             changed = True
-        # An env password, when one is set, is the source of truth for the
-        # seeded admin (rotation). With ADMIN_PASSWORD unset nothing touches
-        # the stored hash: the owner's own password stays theirs (parent,
-        # 2026-12-05 — Ahmed sets his password himself).
-        if s.admin_password and not verify_password(s.admin_password, admin.password_hash):
-            admin.password_hash = hash_password(s.admin_password)
-            changed = True
+        # The stored password is the owner's own and is never rewritten from
+        # the environment (parent, 2026-12-05 — Ahmed sets his password
+        # himself). The env value only seeds a brand-new account.
         if changed:
             db.commit()
     # rows created before accounts existed belong to the admin
