@@ -8,6 +8,7 @@
 {% if notice == 'confirm_first' %}<p class="notice-err">{{ t('confirm.required') }}</p>{% endif %}
 {% for k in ('url_invalid','url_unresolved','url_blocked') %}{% if notice == k %}<p class="notice-err" role="alert">{{ t('projects.' + k) }}</p>{% endif %}{% endfor %}
 {% if notice == 'project_limit' %}<p class="notice-err">{{ t('upgrade.project_limit') }}</p>{% endif %}
+{% if notice == 'one_company' %}<p class="notice-err" role="alert">{{ t('one.company.notice') }}</p>{% endif %}
 {% if needs_confirm %}<div class="card upgrade-card">
   <p><b>{{ t('confirm.banner') }}</b> {{ t('confirm.required') }}</p>
   <form method="post" action="/resend-code" style="display:inline">
@@ -51,6 +52,13 @@
   </button></li>
 {% endfor %}
 </ul>
+{% if one_company %}
+<div class="card upgrade-card" id="one-company">
+  <p><b>{{ t('one.company.title') }}</b>
+  {% if projects|length > 1 %}{{ t('one.company.body_many', n=projects|length) }}
+  {% else %}{{ t('one.company.body') }}{% endif %}</p>
+</div>
+{% endif %}
 {% if can_add %}
 <h2 id="add-project">{{ t('projects.add') }}</h2>
 <form method="post" action="/projects" class="card">
@@ -83,7 +91,7 @@ function chk(){var v=i.value.trim();if(!v){m.textContent=m.dataset.hint;m.style.
 var g=ok(v);m.textContent=g?m.dataset.ok:m.dataset.bad;m.style.color=g?'#34d399':'#fb7185';i.setCustomValidity(g?'':m.dataset.bad)}
 i.addEventListener('input',chk);i.addEventListener('blur',chk)})();
 </script>
-{% elif not needs_confirm %}
+{% elif not needs_confirm and not one_company %}
 <div class="card upgrade-card">
   <p><b>{{ t('upgrade.title') }}</b> {{ t('projects.limit_reached') }}</p>
   <p class="hint">{{ t('upgrade.soon') }}</p>
