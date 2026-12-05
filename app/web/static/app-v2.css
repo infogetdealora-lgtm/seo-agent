@@ -103,3 +103,8 @@ a,a:visited{color:var(--p-green-500)}
 .limits-form input{width:100%;box-sizing:border-box}
 .limits-form button{flex:0 0 auto}
 @media (max-width:640px){.limits-form label{flex:1 1 100%}.limits-form button{width:100%}}
+
+/* items 34/56: a long project name or URL must wrap, not widen the page at 414/390 */
+.cards{grid-template-columns:minmax(0,1fr)}
+.cards>li,.cards .card,.card .title-row>div{min-width:0}
+.card .title-row h3,.card .title-row .muted{overflow-wrap:anywhere;word-break:break-word}
