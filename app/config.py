@@ -57,11 +57,13 @@ class Settings(BaseSettings):
     crawl_queue_wait_s: int = 1800  # a queued scan waits for the slot, never fails
     crawl_max_html_bytes: int = 2_000_000
     audit_budget_s: int = 240
-    # A manual scan is the one a person is watching, so it gets the same
-    # ceiling as the scheduled one: 51 text checks at the live rate (28 in
-    # 120s, measured on run 45) need ~220s, and 120s left 23 of them
-    # unjudged (Fathi, item 76, 2026-12-05).
-    audit_budget_s_manual: int = 240
+    # A manual scan is the one a person is watching. 51 text checks at the
+    # live rate (28 in 120s, run 45) need ~220s, and 120s left 23 of them
+    # unjudged (Fathi, item 76, 2026-12-05). 240 left a 9% margin, which is a
+    # bet rather than a margin, so the manual ceiling is 300 — and the counter
+    # now reports how many checks the clock stopped, so the next live scan
+    # says whether it fit instead of us guessing.
+    audit_budget_s_manual: int = 300
     audit_check_timeout_s: int = 8   # one slow check is skipped, not the rest
     link_probe_interval: float = 6.0  # seconds between probes; Sherif: 5-10s, honor Retry-After
     # Visual audit: the rendered page in a real browser at the three widths the

@@ -231,7 +231,11 @@ def test_a_budget_cut_run_is_not_reported_as_done():
     assert "_st = 'incomplete'" in tpl
     from app.config import get_settings
     s = get_settings()
-    assert 0 < s.audit_budget_s_manual <= s.audit_budget_s
+    # The manual ceiling is the one a person is watching, so it may sit above
+    # the scheduled one (300 vs 240, item 76: 51 text checks needed ~220s and
+    # 120s left 23 of them unjudged). What still holds: a real ceiling exists
+    # and no scan is given more than 300s.
+    assert 0 < s.audit_budget_s <= s.audit_budget_s_manual <= 300
     routes = (ROOT / "app/web/routes.py").read_text(encoding="utf-8")
     # any run that stopped with pages stored is resumable now, not only the
     # budget-marked ones (Ahmed, 2026-12-05)
