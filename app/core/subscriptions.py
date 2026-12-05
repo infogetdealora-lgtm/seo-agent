@@ -129,6 +129,10 @@ def _sync_user(db: Session, user: User, plan_key: str, status: str) -> None:
     user.plan = plan_key
     user.plan_status = status
     db.commit()
+    # access follows the subscription row, so the plan cache drops now: a
+    # canceled or expired period must not keep paid limits for a whole TTL
+    from app.core import plans as plan_store
+    plan_store.invalidate()
 
 
 def open_period(db: Session, user: User, plan_key: str, ends_at: str = "",
@@ -214,9 +218,90 @@ def cancel(db: Session, user: User, note: str = "", actor=None) -> Subscription 
         sub.note = note[:300]
     _sync_user(db, user, sub.plan_key, "canceled")
     audit(db, actor, "subscription.cancel", user, plan=sub.plan_key,
+          plan_from=sub.plan_key, plan_to="free",
           ends_at=sub.ends_at.isoformat(timespec="seconds") if sub.ends_at else None,
           note=note or "")
     return sub
+
+
+class _System:
+    """Actor for a job-made change: the audit line still names who did it."""
+    id = None
+    email = "system:expiry-job"
+
+
+SYSTEM_ACTOR = _System()
+
+
+def expire_due(db: Session) -> list[dict]:
+    """Close every subscription period whose end date has passed.
+
+    Status -> expired, the account falls back to free limits (plan_limits()
+    already reads the live row, so a lapsed period stopped counting the moment
+    it ended), and one audit line records who changed it, when, and from which
+    plan. Does nothing at all when nothing is due.
+    """
+    now = utcnow()
+    rows = (db.query(Subscription)
+            .filter(Subscription.status.in_(ACTIVE_STATES),
+                    Subscription.ends_at.isnot(None),
+                    Subscription.ends_at <= now)
+            .order_by(Subscription.id.asc()).all())
+    closed = []
+    for sub in rows:
+        user = db.get(User, sub.user_id)
+        sub.status = "expired"
+        sub.updated_at = now
+        if user is not None:
+            # users.plan is the display copy: keep the tier that lapsed so the
+            # panel can say what ended; its status says expired
+            user.plan_status = "expired"
+        db.commit()
+        ends = sub.ends_at.isoformat(timespec="seconds") if sub.ends_at else None
+        audit(db, SYSTEM_ACTOR, "subscription.expire", user,
+              plan_from=sub.plan_key, plan_to="free", ends_at=ends)
+        closed.append({"user_id": sub.user_id,
+                       "email": getattr(user, "email", ""),
+                       "plan_from": sub.plan_key, "plan_to": "free"})
+    if closed:
+        from app.core import plans as plan_store
+        plan_store.invalidate()
+    return closed
+
+
+def backfill_from_plan(db: Session, user_ids=None) -> list[dict]:
+    """Give a paid account that never had a subscription row one.
+
+    Limits now come from the subscription, so an account whose plan was set
+    before subscriptions existed would fall to free on deploy. This runs at
+    startup, touches only accounts with no subscription history at all, opens
+    a period of the plan they already hold, and records who did it. Idempotent.
+    """
+    from app.core import plans as plan_store
+    paid = [p["key"] for p in plan_store.all_plans() if p["key"] != "free"]
+    made = []
+    query = db.query(User).filter(User.plan.in_(paid))
+    if user_ids:
+        query = query.filter(User.id.in_(user_ids))
+    for user in query.all():
+        if db.query(Subscription).filter(Subscription.user_id == user.id).count():
+            continue
+        start = utcnow()
+        end = period_end(start, user.plan)
+        sub = Subscription(user_id=user.id, plan_key=user.plan, status="active",
+                           started_at=start, ends_at=end,
+                           note="backfill: plan held before subscriptions",
+                           created_by="system:backfill",
+                           created_at=start, updated_at=start)
+        db.add(sub)
+        db.commit()
+        audit(db, SYSTEM_ACTOR, "subscription.backfill", user,
+              plan_from=None, plan_to=user.plan,
+              ends_at=end.isoformat(timespec="seconds") if end else None)
+        made.append({"user_id": user.id, "email": user.email, "plan": user.plan})
+    if made:
+        plan_store.invalidate()
+    return made
 
 
 def _rank(plan_key: str) -> int:

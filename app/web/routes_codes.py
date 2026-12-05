@@ -16,7 +16,7 @@ from app import i18n
 from app.db.models import CodeCheckRun, CrawlRun
 from app.db.session import SessionLocal, get_db
 from . import auth
-from .routes import ctx, lang_of, owned_project, require_user
+from .routes import ctx, lang_of, owned_project, require_user, service_gate
 
 router = APIRouter()
 
@@ -29,6 +29,9 @@ def codes_page(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
+    gate = service_gate(request, db, "svc_codes")
+    if gate:
+        return gate
     # Code audit is hidden from the product until the owner decides (coupon
     # wording does not belong in an SEO tool). Code and data stay untouched.
     return RedirectResponse(f"/projects/{pid}", status_code=303)
@@ -53,6 +56,9 @@ def codes_run(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
+    gate = service_gate(request, db, "svc_codes")
+    if gate:
+        return gate
     if db.query(CrawlRun).filter_by(project_id=pid, status="running").first():
         return RedirectResponse(f"/projects/{pid}/codes?notice=crawl_running",
                                 status_code=303)

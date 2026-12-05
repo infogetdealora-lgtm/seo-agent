@@ -33,8 +33,11 @@ class U:
         self.feature_overrides = None
 
 
+CAPS = plan_store.FEATURE_KEYS[:6]      # the service switches are on everywhere
+
+
 def _limits(key):
-    return {k: plan_store.plan_limits(U(key))[k] for k in plan_store.FEATURE_KEYS}
+    return {k: plan_store.plan_limits(U(key))[k] for k in CAPS}
 
 
 def test_tiers_and_their_numbers(seeded):

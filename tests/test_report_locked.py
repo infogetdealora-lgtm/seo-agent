@@ -28,7 +28,12 @@ def _seed(email, plan):
     if not user:
         user = auth.create_user(db, email, PW, confirmed=True)
     user.plan = plan
+    from app.core import subscriptions as subs
+    from app.db.models import Subscription
+    db.query(Subscription).filter(Subscription.user_id == user.id).delete()
     db.commit()
+    if plan != "free":
+        subs.open_period(db, user, plan, note="test fixture")
     p = Project(user_id=user.id, name="lk", base_url="https://lk.test")
     db.add(p)
     db.flush()
