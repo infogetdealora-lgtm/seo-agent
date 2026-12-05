@@ -1004,5 +1004,9 @@
  "project.gsc.on": "Connected",
  "project.gsc.off": "Not connected",
  "project.gsc.since": "Connected since",
- "project.gsc.open_dashboard": "Open the dashboard"
+ "project.gsc.open_dashboard": "Open the dashboard",
+ "admin.super": "Super admin",
+ "admin.super_on": "Make super",
+ "admin.super_off": "Remove super",
+ "admin.confirm_super": "Change the super permission for this account?"
 }

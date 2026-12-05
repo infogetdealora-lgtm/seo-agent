@@ -61,3 +61,32 @@
 .btn:not(.primary).is-loading::after{border-color:rgba(20,80,60,.25);border-top-color:#14503C}
 @keyframes ds-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){ .btn.is-loading::after{animation-duration:2s} }
+
+/* ---------- tablet: an odd card count never splits on two columns ----------
+   3-card grids stay 3 across from 1024 down to 768; 4-card grids stay 2+2. */
+@media (min-width:768px) and (max-width:1023px){
+  #services .grid,#why .grid,#api-mcp .grid,#personas .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #transparency .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #plans .plan-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ---------- phones: rows become a horizontal slider, CSS only ----------
+   scroll-snap keeps one card per swipe, the scrollbar is hidden, and the
+   cards stay real links so keyboard and screen readers are unaffected. */
+@media (max-width:767px){
+  #services .grid,#why .grid,#api-mcp .grid,#personas .grid,
+  #transparency .grid,#plans .plan-cards{
+    display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;gap:12px;
+    scrollbar-width:none;-ms-overflow-style:none;padding-bottom:6px;
+    -webkit-overflow-scrolling:touch;
+  }
+  #services .grid::-webkit-scrollbar,#why .grid::-webkit-scrollbar,
+  #api-mcp .grid::-webkit-scrollbar,#personas .grid::-webkit-scrollbar,
+  #transparency .grid::-webkit-scrollbar,#plans .plan-cards::-webkit-scrollbar{display:none}
+  #services .grid > *,#why .grid > *,#api-mcp .grid > *,#personas .grid > *,
+  #transparency .grid > *,#plans .plan-cards > *{
+    flex:0 0 85%;scroll-snap-align:start;min-width:0;
+  }
+  #plans .plan-cards > *{flex-basis:88%}
+}

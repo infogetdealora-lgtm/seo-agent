@@ -90,6 +90,7 @@
   <form method="post" action="/admin/users/add">
     <div class="form-grid">
       <label>{{ t('login.email') }} <input type="email" name="email" required dir="ltr"></label>
+      <label class="check-inline"><input type="checkbox" name="is_admin" value="1"> {{ t('admin.super') }}</label>
       <label>{{ t('admin.col.plan') }}
         <select name="plan">
           {% for p in plans %}
@@ -137,6 +138,13 @@
     <td data-label="{{ t('admin.col.status') }}">
       {% if u.is_active %}<span class="chip on">{{ t('admin.active') }}</span>
       {% else %}<span class="chip">{{ t('admin.disabled') }}</span>{% endif %}
+      {% if u.is_admin %}<span class="chip on"><i class="zi zi-check"></i> {{ t('admin.super') }}</span>{% endif %}
+      {% if u.id != admin_id %}
+      <form method="post" action="/admin/users/{{ u.id }}/super" style="display:inline"
+            onsubmit='return confirm("{{ t('admin.confirm_super') }}")'>
+        <button type="submit">{{ t('admin.super_off') if u.is_admin else t('admin.super_on') }}</button>
+      </form>
+      {% endif %}
     </td>
     <td data-label="{{ t('admin.col.actions') }}">
       {% if u.id != admin_id %}

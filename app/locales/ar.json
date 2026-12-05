@@ -1004,5 +1004,9 @@
  "project.gsc.on": "مربوط",
  "project.gsc.off": "غير مربوط",
  "project.gsc.since": "مربوط منذ",
- "project.gsc.open_dashboard": "فتح لوحة المتابعة"
+ "project.gsc.open_dashboard": "فتح لوحة المتابعة",
+ "admin.super": "صلاحية سوبر",
+ "admin.super_on": "منح سوبر",
+ "admin.super_off": "إلغاء سوبر",
+ "admin.confirm_super": "تغيير صلاحية السوبر لهذا الحساب؟"
 }

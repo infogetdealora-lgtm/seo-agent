@@ -61,6 +61,10 @@ def _migrate_accounts():
             if name not in ucols:
                 conn.execute(text(f"ALTER TABLE users ADD COLUMN {name} {typ}"))
         conn.execute(text("UPDATE users SET email_confirmed = TRUE WHERE email_confirmed IS NULL"))
+        # a super account is confirmed by definition: the seeded admin and any
+        # account promoted later never sit on step 1/4
+        conn.execute(text("UPDATE users SET email_confirmed = TRUE "
+                          "WHERE is_admin = TRUE AND email_confirmed IS NOT TRUE"))
     session = SessionLocal()
     import secrets as _sec
     from app.db.models import Project as _P

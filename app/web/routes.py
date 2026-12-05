@@ -251,7 +251,7 @@ def onboarding_steps(db, user, projects):
         Connection.status == "active").first() is not None
     first = ids[-1] if ids else None  # projects are listed newest-first
     steps = [
-        {"key": "confirm", "done": bool(user.email_confirmed), "href": None},
+        {"key": "confirm", "done": bool(user.email_confirmed or user.is_admin), "href": None},
         {"key": "project", "done": bool(ids), "href": "#add-project"},
         {"key": "scan", "done": scanned, "href": f"/projects/{first}" if first else None},
         {"key": "gsc", "done": gsc, "href": f"/projects/{first}/connections" if first else None},
@@ -302,7 +302,7 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
     projects = (db.query(Project).filter_by(user_id=user.id)
                 .order_by(Project.id.desc()).all())
     one_company = plan_store.one_project_only(user) and len(projects) >= 1
-    can_add = (user.email_confirmed
+    can_add = ((user.email_confirmed or user.is_admin)
                and len(projects) < plan_store.project_cap(user))
     return templates.TemplateResponse(
         request, "projects.html",
@@ -310,7 +310,7 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
             onboarding=onboarding_steps(db, user, projects),
             notice=request.query_params.get("notice"),
             can_add=can_add, one_company=one_company,
-            needs_confirm=not user.email_confirmed,
+            needs_confirm=not (user.email_confirmed or user.is_admin),
             countries=COUNTRIES, default_country=DEFAULT_COUNTRY,
             page_title=i18n.t("nav.projects", lang_of(request))))
 
@@ -1758,7 +1758,8 @@ def admin_toggle_user(request: Request, uid: int, db: Session = Depends(get_db))
 
 @router.post("/admin/users/add")
 def admin_add_user(request: Request, email: str = Form(...),
-                   plan: str = Form("free"), db: Session = Depends(get_db)):
+                   plan: str = Form("free"), is_admin: str = Form(""),
+                   db: Session = Depends(get_db)):
     """Ahmed adds a subscriber by email: a real, confirmed account on the
     chosen plan; the subscriber signs in with an email code."""
     redir, admin = require_admin(request, db)
@@ -1772,8 +1773,29 @@ def admin_add_user(request: Request, email: str = Form(...),
     valid = {p["key"] for p in plan_store.all_plans()}
     user = auth.create_user(db, email, confirmed=True)
     user.plan = plan if plan in valid else "free"
+    if is_admin == "1":
+        # a super account is confirmed by definition (auth.create_user already
+        # does this for is_admin=True); the flag is what /admin checks
+        user.is_admin = True
+        user.email_confirmed = True
     db.commit()
     return RedirectResponse("/admin?saved=added", status_code=303)
+
+
+@router.post("/admin/users/{uid}/super")
+def admin_toggle_super(uid: int, request: Request, db: Session = Depends(get_db)):
+    """Flip a user's super flag from the panel, so no one has to touch SQL."""
+    redir, admin = require_admin(request, db)
+    if redir:
+        return redir
+    target = db.query(User).filter_by(id=uid).first()
+    if not target or target.id == admin.id:  # never let an admin demote itself
+        return RedirectResponse("/admin?saved=super_skipped", status_code=303)
+    target.is_admin = not target.is_admin
+    if target.is_admin:
+        target.email_confirmed = True
+    db.commit()
+    return RedirectResponse("/admin?saved=super", status_code=303)
 
 
 @router.post("/admin/plans/{key}")
