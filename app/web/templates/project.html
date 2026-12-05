@@ -242,12 +242,12 @@
     </div>
     <div class="crawl-bar"><div class="crawl-bar-fill" id="cl-fill" style="width:{{ crawl_progress.pct if crawl_progress else 0 }}%"></div></div>
     <div class="cl-sum" id="cl-sum">
-      {% if live %}{{ t('live.sum', d=live.checks_done, s=live.checks_skipped, t=live.checks_total) }}{% else %}{{ t('live.wait') }}{% endif %}
+      {% if live %}{{ t('live.sum', d=live.checks_done, s=live.checks_skipped, t=live.checks_total) }}{% if live.checks_waiting %} · {{ t('live.waiting', n=live.checks_waiting) }}{% endif %}{% else %}{{ t('live.wait') }}{% endif %}
     </div>
     <ul class="cl-list" id="cl-list">
       {% for c in (live.checks if live else []) %}
       <li class="cl-item {{ c.state }}" data-cid="{{ c.id }}">
-        <span class="cl-ic">{% if c.state == 'done' %}✅{% elif c.state == 'failed' %}⚠️{% elif c.state == 'skipped' %}⏭️{% elif c.state == 'running' %}🔄{% else %}⏳{% endif %}</span>
+        <span class="cl-ic">{% if c.state == 'done' %}✅{% elif c.state == 'failed' %}⚠️{% elif c.state == 'skipped' %}⏭️{% elif c.state == 'running' %}🔄{% elif c.state == 'waiting' %}🕒{% else %}⏳{% endif %}</span>
         <span class="cl-t">{{ c.title }}</span>
         {% if c.n %}<span class="cl-n">{{ t('live.issues', n=c.n) }}</span>{% endif %}
       </li>

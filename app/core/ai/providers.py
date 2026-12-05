@@ -254,6 +254,35 @@ def _delta(provider: str, obj) -> str:
         return ""
 
 
+def _finish(provider: str, obj) -> str:
+    """Why the provider stopped, in its own words, whatever shape it uses.
+
+    Without it a reply that ends mid-sentence looks the same as one the model
+    chose to finish: the chat stopped at 130 characters on the live build and
+    nothing recorded whether that was 'stop' or 'length' (Fathi, item 77,
+    2026-12-05)."""
+    if not isinstance(obj, dict):
+        return ""
+    try:
+        if provider == "anthropic":
+            if obj.get("type") == "message_delta":
+                return str((obj.get("delta") or {}).get("stop_reason") or "")
+            return ""
+        if provider == "cohere":
+            if obj.get("event_type") == "stream-end":
+                return str(obj.get("finish_reason") or "")
+            return ""
+        if provider == "gemini":
+            cands = obj.get("candidates") or []
+            return str((cands[0] or {}).get("finishReason") or "") if cands else ""
+        choices = obj.get("choices") or []
+        if not choices:
+            return ""
+        return str((choices[0] or {}).get("finish_reason") or "")
+    except (AttributeError, IndexError, TypeError):
+        return ""
+
+
 def _plain_text(provider: str, body: str) -> str:
     """The answer out of a whole-body response: a plain call, or a provider
     that answered a streaming request with one JSON object."""
@@ -291,6 +320,9 @@ def _stream(provider: str, url: str, headers: dict, payload: dict,
     """
     parts: list[str] = []
     body = ""
+    chunks = 0
+    finish = ""
+    cut = False
     with c.stream("POST", url, headers=headers, params=params, json=payload) as r:
         if r.status_code >= 400:
             # The error body is not readable until it is read: an unread
@@ -302,9 +334,13 @@ def _stream(provider: str, url: str, headers: dict, payload: dict,
                 pass
         _check(r, api_key, provider)
         for obj in _iter_sse(r):
+            fr = _finish(provider, obj)
+            if fr:
+                finish = fr
             chunk = _delta(provider, obj)
             if not chunk:
                 continue
+            chunks += 1
             if not parts:
                 LAST_TIMING["first_token_ms"] = max(1, int((time.monotonic() - t0) * 1000))
                 LAST_TIMING["streamed"] = True
@@ -316,6 +352,7 @@ def _stream(provider: str, url: str, headers: dict, payload: dict,
                 except Exception:  # noqa: BLE001 - a dead pipe must not kill the call
                     pass
             if time.monotonic() - t0 > STREAM_CEILING_S:
+                cut = True
                 log.warning("ai stream %s stopped at the %.0fs ceiling",
                             provider, STREAM_CEILING_S)
                 break
@@ -326,7 +363,17 @@ def _stream(provider: str, url: str, headers: dict, payload: dict,
                 body = ""
     if not parts and body:
         parts = [_plain_text(provider, body)]
-    return "".join(p for p in parts if p)
+    text = "".join(p for p in parts if p)
+    # One line per stream, measured (item 77): the model, how long the first
+    # token took, how much text arrived, in how many deltas, and why it ended.
+    LAST_TIMING["finish_reason"] = finish or ("ceiling" if cut else "")
+    LAST_TIMING["chars"] = len(text)
+    LAST_TIMING["chunks"] = chunks
+    LAST_TIMING["model"] = str(payload.get("model") or "")
+    log.info("ai stream %s model=%s first=%sms chars=%s chunks=%s finish=%s",
+             provider, payload.get("model"), LAST_TIMING.get("first_token_ms"),
+             len(text), chunks, LAST_TIMING["finish_reason"] or "-")
+    return text
 
 
 def _plain(provider: str, url: str, headers: dict, payload: dict,

@@ -68,6 +68,12 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     # visual phase resolves them.
     from app.core.visual.checks import VISUAL_IDS as _VIS_SET
     _vis = set(_VIS_SET)
+    # Say out loud that they are queued, not running: the live counter used to
+    # read 45 done / 6 skipped for the whole text phase and jump to 45/23 at the
+    # end, so the person watching could not tell 17 checks were still coming
+    # (Fathi, item 76, 2026-12-05).
+    for cid in _vis:
+        _pg.check_waiting(run.id, cid, "بعد التحليل النصي")
     for check in order:
         if check.check_id in _vis:
             continue

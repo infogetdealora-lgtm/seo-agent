@@ -26,6 +26,13 @@ from app.core.ai.llm import LLMError, LLMBalanceExhausted
 _STATE: dict[str, dict] = {}
 # provider -> {"day": "YYYY-MM-DD", "calls": int}
 _USAGE: dict[str, dict] = {}
+# provider -> EWMA of the wait for its first token, in ms. Free tiers queue
+# differently from minute to minute: gemini took 10.3s to its first token on
+# the live build while groq answered in 0.9s. The order follows what this
+# account actually measured, so the fast one answers first (Fathi, item 78,
+# 2026-12-05).
+_LATENCY: dict[str, float] = {}
+LATENCY_ALPHA = 0.4
 
 COOLDOWN_S = 600          # 10 minutes after three consecutive failures
 FAILS_BEFORE_COOLDOWN = 3
@@ -54,6 +61,23 @@ def reset_state() -> None:
     """Tests (and an admin 'reset' button) start from a clean slate."""
     _STATE.clear()
     _USAGE.clear()
+    _LATENCY.clear()
+
+
+def note_latency(provider: str, first_token_ms) -> None:
+    """Remember how long this provider took to start talking."""
+    try:
+        ms = float(first_token_ms or 0)
+    except (TypeError, ValueError):
+        return
+    if ms <= 0:
+        return
+    prev = _LATENCY.get(provider)
+    _LATENCY[provider] = ms if prev is None else prev + LATENCY_ALPHA * (ms - prev)
+
+
+def latency(provider: str):
+    return _LATENCY.get(provider)
 
 
 def _calls(provider: str) -> int:
@@ -110,10 +134,19 @@ def note_success(provider: str) -> None:
 
 
 def order(keys: dict[str, object]) -> list[str]:
-    """The providers this account can use, in the order to try them."""
+    """The providers this account can use, in the order to try them.
+
+    The standard order is the default. Once two or more providers have a
+    measured first-token time on this account, the fast ones go first: a
+    question the person is watching must not wait ten seconds behind a model
+    that is queueing when another key answers in one (Fathi, item 78)."""
     out = [p for p in P.FALLBACK_ORDER if p in keys]
     # a provider the person saved that is not in the standard order still runs
     out += [p for p in keys if p not in out]
+    measured = [p for p in out if p in _LATENCY]
+    if len(measured) >= 2:
+        out = sorted(measured, key=lambda p: _LATENCY[p]) + \
+            [p for p in out if p not in _LATENCY]
     return out
 
 
@@ -161,6 +194,7 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
             reply = P.chat(name, key, model, system, messages, **_kw)
             if reply:
                 note_success(name)
+                note_latency(name, P.LAST_TIMING.get("first_token_ms"))
                 return reply, name
             raise LLMError("empty_reply")
         except Exception as e:  # noqa: BLE001 - any failure moves to the next

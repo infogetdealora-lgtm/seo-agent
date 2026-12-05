@@ -36,6 +36,11 @@ def clear(run_id: int) -> None:
 # reads it. Nothing here touches the database: the screen polls every 1.5s and
 # the DB is the thing we are trying not to hammer.
 PENDING, RUNNING, DONE, FAILED, SKIPPED = "pending", "running", "done", "failed", "skipped"
+# A check that is queued behind a later phase. It is not running yet, so the
+# live counter must not count it as anything: 17 visual checks sat at pending
+# through the whole text audit and the screen read 45/6 while the final answer
+# was 45/23 (Fathi, item 76, 2026-12-05).
+WAITING = "waiting"
 
 _runs: dict[int, dict] = {}
 _runs_lock = threading.Lock()
@@ -128,6 +133,11 @@ def check_skip(run_id, check_id, reason: str = "") -> None:
     _set(run_id, check_id, state=SKIPPED, err=(reason or "")[:200])
 
 
+def check_waiting(run_id, check_id, note: str = "") -> None:
+    """Queued for a later phase (the browser pass runs after the text checks)."""
+    _set(run_id, check_id, state=WAITING, err=(note or "")[:200])
+
+
 def finish(run_id) -> None:
     if run_id is None:
         return
@@ -152,6 +162,7 @@ def snapshot(run_id):
                 "checks_done": sum(1 for c in checks if c["state"] == DONE),
                 "checks_failed": sum(1 for c in checks if c["state"] == FAILED),
                 "checks_skipped": sum(1 for c in checks if c["state"] == SKIPPED),
+                "checks_waiting": sum(1 for c in checks if c["state"] == WAITING),
                 "checks_total": len(checks)}
 
 
