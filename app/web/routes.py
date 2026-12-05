@@ -1104,7 +1104,7 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
     plan_name = (eff_plan["name_ar"] if lang == "ar" else eff_plan["name_en"]) \
         if eff_plan else ""
     resumable = (run and run.status in ("failed", "done")
-                 and run.error in ("__interrupted__", "__time_budget__")
+                 and run.error in ("__interrupted__", "__time_budget__", "__audit_budget__")
                  and (run.pages_count or 0) > 0)
     # real Search Console state for the connections card on this page
     gsc_state = {"connected": False, "property": "", "email": "", "since": None}
@@ -1237,7 +1237,7 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
             .order_by(CrawlRun.id.desc()).first())
     if (request.query_params.get("resume") == "1" and last
             and last.status in ("failed", "done")
-            and last.error in ("__interrupted__", "__time_budget__")
+            and last.error in ("__interrupted__", "__time_budget__", "__audit_budget__")
             and (last.pages_count or 0) > 0):
         resume_id = last.id
 

@@ -160,12 +160,18 @@
 </div>
 
 {% if run %}
+{# A run stopped by the time budget is 'done' in the database but it is not a
+   finished scan. Printing «Done — 16 pages» next to a notice that says the
+   crawl stopped contradicted itself on screen (Fathi, 2026-12-05). #}
+{% set _cut = run.error in ('__time_budget__', '__interrupted__', '__audit_budget__') %}
+{% set _st = 'incomplete' if _cut else run.status %}
 <div class="card">
   <div class="title-row">
-    <span class="ic">{% if run.status == 'done' %}✅{% elif run.status == 'running' %}⏳{% else %}⚠️{% endif %}</span>
+    <span class="ic">{% if _cut %}⚠️{% elif run.status == 'done' %}✅{% elif run.status == 'running' %}⏳{% else %}⚠️{% endif %}</span>
     <div>
       <h3>{{ t('project.last_crawl') }}</h3>
-      <div class="muted">{{ fmt_dt(run.started_at) }} — {{ t('project.status.' + run.status) }} — {{ run.pages_count }} {{ t('project.pages_one') if run.pages_count == 1 else t('project.pages') }}</div>
+      <div class="muted">{{ fmt_dt(run.started_at) }} — {{ t('project.status.' + _st) }} — {{ run.pages_count }} {{ t('project.pages_one') if run.pages_count == 1 else t('project.pages') }}</div>
+      {% if _cut %}<div class="muted" style="margin-top:4px">{{ t('project.incomplete.' + ('audit' if run.error == '__audit_budget__' else ('budget' if run.error == '__time_budget__' else 'interrupted'))) }}</div>{% endif %}
     </div>
   </div>
   {% if run.status == 'running' %}

@@ -1,5 +1,10 @@
+import os
 import sys
 from pathlib import Path
+
+# Saved provider keys are encrypted at rest; without a key every key decrypts
+# to "" and a chat test looks like "no key on the account".
+os.environ.setdefault("ENCRYPTION_KEY", "3rZ8kM0aWQ2yTn5vBc1xLp7dHs4jFg6uKe9oRi2tYq8=")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 

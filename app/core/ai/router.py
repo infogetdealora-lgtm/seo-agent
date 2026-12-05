@@ -1,0 +1,170 @@
+"""Which provider answers, in what order, and when to give up.
+
+Ahmed, 2026-12-05: every free key he has should be usable on his account with
+automatic switching. So a chat request walks the free-tier order
+(gemini → groq → cloudflare → openrouter → cohere → openai → anthropic), skips
+a provider that is in cooldown or near its daily allowance, and only falls back
+to the crawl answer when every one of them failed.
+
+Three guards:
+  * a 429 / 402 / 5xx / timeout moves on to the next provider immediately;
+  * three consecutive failures put a provider in a 10-minute cooldown;
+  * a provider at 90% of its daily allowance is used only after the others.
+
+The whole answer has a wall-clock ceiling (8s by default), so a slow provider
+is cut off instead of holding the person for 20+ seconds.
+"""
+import time
+
+from app.core.ai import providers as P
+from app.core.ai.llm import LLMError, LLMBalanceExhausted
+
+# provider -> {"fails": int, "until": epoch seconds}
+_STATE: dict[str, dict] = {}
+# provider -> {"day": "YYYY-MM-DD", "calls": int}
+_USAGE: dict[str, dict] = {}
+
+COOLDOWN_S = 600          # 10 minutes after three consecutive failures
+FAILS_BEFORE_COOLDOWN = 3
+QUOTA_SOFT_RATIO = 0.9    # at 90% of the daily allowance, go to the next one
+TOTAL_BUDGET_S = 8.0      # the person waits at most this long
+PER_CALL_S = 6.0          # a single provider gets at most this long
+# Daily allowances for the free tiers; unknown providers are not gated.
+DAILY_CAP = {"gemini": 1000, "groq": 1000, "cloudflare": 10000,
+             "openrouter": 50, "mistral": 500, "cerebras": 1000,
+             "huggingface": 300, "cohere": 100, "openai": 500, "anthropic": 200}
+
+RETRYABLE = ("rate_limit", "balance", "timeout", "network", "provider http 5")
+
+
+def _today() -> str:
+    return time.strftime("%Y-%m-%d")
+
+
+def reset_state() -> None:
+    """Tests (and an admin 'reset' button) start from a clean slate."""
+    _STATE.clear()
+    _USAGE.clear()
+
+
+def _calls(provider: str) -> int:
+    u = _USAGE.get(provider)
+    if not u or u["day"] != _today():
+        return 0
+    return u["calls"]
+
+
+def _bump(provider: str) -> None:
+    day = _today()
+    u = _USAGE.setdefault(provider, {"day": day, "calls": 0})
+    if u["day"] != day:
+        u["day"], u["calls"] = day, 0
+    u["calls"] += 1
+
+
+def available(provider: str, now: float | None = None) -> bool:
+    """Not cooling down, and not past 90% of its daily allowance."""
+    now = time.time() if now is None else now
+    st = _STATE.get(provider)
+    if st and st.get("until", 0) > now:
+        return False
+    cap = DAILY_CAP.get(provider)
+    if cap and _calls(provider) >= cap * QUOTA_SOFT_RATIO:
+        return False
+    return True
+
+
+def note_failure(provider: str) -> None:
+    st = _STATE.setdefault(provider, {"fails": 0, "until": 0})
+    st["fails"] = st.get("fails", 0) + 1
+    if st["fails"] >= FAILS_BEFORE_COOLDOWN:
+        st["until"] = time.time() + COOLDOWN_S
+        st["fails"] = 0
+
+
+def note_success(provider: str) -> None:
+    _STATE[provider] = {"fails": 0, "until": 0}
+    _bump(provider)
+
+
+def order(keys: dict[str, object]) -> list[str]:
+    """The providers this account can use, in the order to try them."""
+    out = [p for p in P.FALLBACK_ORDER if p in keys]
+    # a provider the person saved that is not in the standard order still runs
+    out += [p for p in keys if p not in out]
+    return out
+
+
+def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
+           budget_s: float = TOTAL_BUDGET_S) -> tuple[str, str]:
+    """(reply, provider). Raises LLMError("all_providers_failed") when every
+    provider is unavailable or failed — the caller then answers from the crawl.
+
+    keys: {provider: {"key": str, "model": str}} for this account only.
+    """
+    if not keys:
+        raise LLMError("no_key")
+    deadline = time.monotonic() + budget_s
+    last = None
+    tried = 0
+    for name in order(keys):
+        if not available(name):
+            continue
+        left = deadline - time.monotonic()
+        if left <= 0.5:
+            break
+        row = keys[name] or {}
+        key = row.get("key") if isinstance(row, dict) else row
+        model = (row.get("model") if isinstance(row, dict) else "") or P.DEFAULT_MODELS.get(name, "")
+        if not key:
+            continue
+        tried += 1
+        try:
+            reply = P.chat(name, key, model, system, messages,
+                           client=P.client_for(min(left, PER_CALL_S)))
+            if reply:
+                note_success(name)
+                return reply, name
+            raise LLMError("empty_reply")
+        except Exception as e:  # noqa: BLE001 - any failure moves to the next
+            last = e
+            msg = str(e)
+            if isinstance(e, LLMBalanceExhausted):
+                msg = "balance"
+            if any(t in msg for t in RETRYABLE) or isinstance(e, (LLMBalanceExhausted,)):
+                note_failure(name)
+                continue
+            # an invalid key or a bad model name is this provider's problem,
+            # not the account's: skip it and keep the others working
+            note_failure(name)
+            continue
+    if not tried and keys:
+        # Everything on this account is cooling down. One key and no other
+        # option must not mean ten minutes of dead chat, so the best one gets
+        # one attempt anyway and its real error is what the person sees.
+        for name in order(keys):
+            row = keys[name] or {}
+            key = row.get("key") if isinstance(row, dict) else row
+            if not key:
+                continue
+            model = (row.get("model") if isinstance(row, dict) else "") or P.DEFAULT_MODELS.get(name, "")
+            tried += 1
+            try:
+                reply = P.chat(name, key, model, system, messages,
+                               client=P.client_for(PER_CALL_S))
+                if reply:
+                    note_success(name)
+                    return reply, name
+                raise LLMError("empty_reply")
+            except Exception as e:  # noqa: BLE001
+                last = e
+                note_failure(name)
+            break
+    if tried:
+        err = LLMError("all_providers_failed")
+        err.last = last          # the last real failure, for a precise message
+        err.tried = tried
+        raise err
+    if last is not None:
+        raise last
+    raise LLMError("no_provider_available")

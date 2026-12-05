@@ -1,8 +1,8 @@
 {# Landing: two real case studies side by side (.cs-grid), alternating sides via
    .cs-card--flip. Kuwait content is unchanged from the approved section: the
-   4 stats and the 3 steps stay verbatim. Free-scan numbers re-run live on
-   2026-12-02 22:47 Cairo (74/100, 5 pages); 500 pages and the 1 critical issue
-   come from the full crawl of 2026-12-02 ~04:00. Dr Osama Shaaban: 60-page
+   Kuwait numbers are the final measured full crawl of 2026-12-02 (Ahmed,
+   2026-12-05): 48/100, 492 pages, 2101 issues (1132 medium / 969 low / 0 high),
+   the 8 issue families and the 3 gzipped sizes. Nothing here is estimated. Dr Osama Shaaban: 60-page
    crawl of 2026-12-03 (208 issues, 12 links for 2 articles); no "after"
    numbers exist yet — nothing has been executed on that site. #}
 <section id="case-study" class="wrap">
@@ -16,27 +16,46 @@
       <div class="cs-text">
         <span class="cs-tag"><span class="ar">دراسة حالة · متجر حقيقي</span><span class="en">Case study · a real store</span></span>
         <h3 class="cs-title"><span class="ar">مكتبة الكويت</span><span class="en">Kuwait Bookstore</span></h3>
-        <p class="cs-sub"><span class="ar">فحص فعلي بمحرك ظهور على متجر kwbookstore.com بتاريخ ٢ ديسمبر ٢٠٢٦. الأرقام كما خرجت من الفحص، بلا تجميل.</span>
+        <p class="cs-sub"><span class="ar">فحص كامل بمحرك ظهور على متجر kwbookstore.com بتاريخ ٢ ديسمبر ٢٠٢٦: 492 صفحة. الأرقام كما خرجت من الفحص، بلا تجميل.</span>
            <span class="en">An actual Zuhoor engine scan of the kwbookstore.com store on December 2, 2026. Numbers exactly as the scan returned them, unedited.</span></p>
         <div class="stats">
-          <div class="stat"><b>74/100</b><span><span class="ar">درجة الفحص المجاني (5 صفحات)</span><span class="en">free-scan score (5 pages)</span></span></div>
-          <div class="stat"><b>500</b><span><span class="ar">صفحة في الفحص الكامل</span><span class="en">pages in the full crawl</span></span></div>
-          <div class="stat"><b>13</b><span><span class="ar">صورة بلا نص بديل في 5 صفحات</span><span class="en">images missing alt text across 5 pages</span></span></div>
-          <div class="stat"><b>1</b><span><span class="ar">مشكلة حرجة كشفها التدقيق</span><span class="en">critical issue caught by the audit</span></span></div>
+          <div class="stat"><b>48/100</b><span><span class="ar">درجة الموقع في الفحص الكامل</span><span class="en">site score, full crawl</span></span></div>
+          <div class="stat"><b>492</b><span><span class="ar">صفحة مفحوصة</span><span class="en">pages crawled</span></span></div>
+          <div class="stat"><b>2101</b><span><span class="ar">مشكلة (1132 متوسطة · 969 منخفضة · 0 عالية)</span><span class="en">issues (1132 medium · 969 low · 0 high)</span></span></div>
+          <div class="stat"><b>458 KB</b><span><span class="ar">إجمالي وزن الصفحة مضغوطًا</span><span class="en">total page weight, gzipped</span></span></div>
+        </div>
+        <div class="cs-big">
+          <div><b>1132</b><span><span class="ar">متوسطة</span><span class="en">medium</span></span></div>
+          <div><b>969</b><span><span class="ar">منخفضة</span><span class="en">low</span></span></div>
+          <div><b>0</b><span><span class="ar">عالية</span><span class="en">high</span></span></div>
+        </div>
+        <h4><span class="ar">أكثر 8 مشاكل انتشارًا (من 492 صفحة)</span><span class="en">The 8 most widespread issues (of 492 pages)</span></h4>
+        <div class="cs-row"><span><span class="ar">صور بدون نص بديل</span><span class="en">images without alt text</span></span><div class="cs-bar"><i style="width:100%"></i></div><b class="cs-num">492</b></div>
+        <div class="cs-row"><span><span class="ar">بيانات منظمة عامة فقط</span><span class="en">generic structured data</span></span><div class="cs-bar"><i style="width:99.8%"></i></div><b class="cs-num">491</b></div>
+        <div class="cs-row"><span><span class="ar">محتوى ضعيف</span><span class="en">thin content</span></span><div class="cs-bar"><i style="width:99%"></i></div><b class="cs-num">487</b></div>
+        <div class="cs-row"><span><span class="ar">وصف ميتا طويل</span><span class="en">long meta description</span></span><div class="cs-bar"><i style="width:79.5%"></i></div><b class="cs-num">391</b></div>
+        <div class="cs-row"><span><span class="ar">صفحة بطيئة</span><span class="en">slow page</span></span><div class="cs-bar"><i style="width:29.7%"></i></div><b class="cs-num">146</b></div>
+        <div class="cs-row"><span><span class="ar">رابط غير متحقق منه</span><span class="en">unverified link</span></span><div class="cs-bar"><i style="width:10.2%"></i></div><b class="cs-num">50</b></div>
+        <div class="cs-row"><span><span class="ar">نص مبتور</span><span class="en">truncated text</span></span><div class="cs-bar"><i style="width:7.5%"></i></div><b class="cs-num">37</b></div>
+        <div class="cs-row"><span><span class="ar">بدون إجابة مباشرة / تاريخ تحديث / sameAs</span><span class="en">no direct answer / update date / sameAs</span></span><div class="cs-bar"><i class="d" style="width:0.6%"></i></div><b class="cs-num">2 / 2 / 1</b></div>
+        <div class="cs-stats">
+          <div class="cs-stat"><b>90 KB</b><span><span class="ar">JavaScript · 8 ملفات</span><span class="en">JavaScript · 8 files</span></span></div>
+          <div class="cs-stat"><b>269 KB</b><span><span class="ar">CSS · 12 ملف</span><span class="en">CSS · 12 files</span></span></div>
+          <div class="cs-stat"><b>52 KB</b><span><span class="ar">صور · 7 ملفات</span><span class="en">images · 7 files</span></span></div>
         </div>
         <div class="steps">
           <div class="step"><div class="n">1</div><div>
-            <h3><span class="ar">الفحص المجاني أولًا</span><span class="en">The free scan first</span></h3>
-            <p><span class="ar">في 5 صفحات فقط كشف الفحص 13 صورة بلا نص بديل، و5 أوصاف ميتا أطول من الحد المثالي، وعناوين ومحتوى ناقص في صفحات المؤلفين، ودرجة صحة تقنية 74 من 100.</span>
-               <span class="en">Across just 5 pages, the scan found 13 images missing alt text, 5 over-long meta descriptions, thin author pages, and a technical health score of 74 out of 100.</span></p></div></div>
+            <h3><span class="ar">الفحص الكامل أولًا</span><span class="en">The full crawl first</span></h3>
+            <p><span class="ar">492 صفحة في فحص واحد: الدرجة 48 من 100، و2101 مشكلة — 1132 متوسطة و969 منخفضة، وصفر عالية. الأغلبية بنيوية: صور بلا نص بديل، وبيانات منظمة عامة، ومحتوى ضعيف.</span>
+               <span class="en">492 pages in one crawl: a score of 48 out of 100 and 2101 issues — 1132 medium, 969 low, none high. Most are structural: images without alt text, generic structured data, thin content.</span></p></div></div>
           <div class="step"><div class="n">2</div><div>
-            <h3><span class="ar">ثم الفحص الكامل</span><span class="en">Then the full crawl</span></h3>
-            <p><span class="ar">500 صفحة مفحوصة في فحص كامل واحد، مع حفظ التقدم أولًا بأول ومتابعة مباشرة لنسبة الإنجاز من صفحة المشروع.</span>
-               <span class="en">500 pages crawled in a single full crawl, with progress saved along the way and a live progress bar on the project page.</span></p></div></div>
+            <h3><span class="ar">الوزن مقيس لا مقدّر</span><span class="en">Weight measured, not guessed</span></h3>
+            <p><span class="ar">458 كيلوبايت مضغوطة للصفحة: 90 كيلو JavaScript في 8 ملفات، 269 كيلو CSS في 12 ملف، و52 كيلو صور في 7 ملفات. الـCSS أكبر من الصور، وده أول ما يتقلّص.</span>
+               <span class="en">458 KB gzipped per page: 90 KB of JavaScript in 8 files, 269 KB of CSS in 12 files, 52 KB of images in 7 files. CSS outweighs images, and that is the first thing to cut.</span></p></div></div>
           <div class="step"><div class="n">3</div><div>
-            <h3><span class="ar">والتدقيق يمسك ما يفوت العين</span><span class="en">And the audit catches what the eye misses</span></h3>
-            <p><span class="ar">وسط 500 صفحة سليمة ظاهريًا، وجد التدقيق مشكلة حرجة واحدة: رابط مكسور (خطأ 404) على صفحة <span dir="ltr" style="unicode-bidi:isolate">kwbookstore.com/authors/10262</span> — رابط واحد كفيل بإضاعة زحف جوجل وتشتيت ترتيب الصفحات المرتبطة به.</span>
-               <span class="en">Among 500 seemingly fine pages, the audit found one critical issue: a broken link (404) at <span dir="ltr" style="unicode-bidi:isolate">kwbookstore.com/authors/10262</span> — a single broken URL is enough to waste Google crawl budget and drag down the pages linking to it.</span></p></div></div>
+            <h3><span class="ar">ولا نتيجة «بعد» قبل التنفيذ</span><span class="en">No "after" before the fix</span></h3>
+            <p><span class="ar">الأرقام دي كلها «قبل». لما الإصلاحات تتنفذ على الموقع، يتكرر نفس الفحص بالنسخة نفسها من المحرك وتتنشر المقارنة بالأرقام.</span>
+               <span class="en">Every number here is a "before". Once the fixes ship on the site, the same scan runs again on the same engine and the comparison is published with numbers.</span></p></div></div>
         </div>
         <p class="cs-note"><span class="ar">المنهجية: فحص آلي كامل بالنسخة نفسها من المحرك المتاحة لك، دون أي تعديل يدوي على النتائج. تُحدَّث هذه الأرقام عند إعادة الفحص.</span>
            <span class="en">Methodology: a fully automated scan using the same engine available to you, with no manual edits to the results. These numbers are refreshed on re-scan.</span></p>

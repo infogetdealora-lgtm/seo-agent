@@ -132,7 +132,7 @@ def test_send_uses_the_session_project_not_the_request_body(two_accounts, monkey
     from app.core.ai import providers as P
     seen = {}
 
-    def fake_chat(provider, key, model, system, msgs):
+    def fake_chat(provider, key, model, system, msgs, **kw):
         seen["system"] = system
         return "تمام"
     monkeypatch.setattr(P, "chat", fake_chat)
@@ -221,3 +221,64 @@ def test_provider_timeout_ceiling_is_twenty_seconds():
     assert P.TIMEOUT.read <= 20 and P.TIMEOUT.write <= 20
     # no single phase may allow the 45s hang Fathi measured
     assert max(P.TIMEOUT.connect, P.TIMEOUT.read, P.TIMEOUT.write, P.TIMEOUT.pool) <= 20
+
+
+def test_a_budget_cut_run_is_not_reported_as_done():
+    """Fathi, 2026-12-05: the notice said the crawl stopped at the time limit
+    while «Last crawl» still said Done. One label now follows the other."""
+    tpl = (ROOT / "app/web/templates/project.html").read_text(encoding="utf-8")
+    assert "__time_budget__" in tpl and "__audit_budget__" in tpl
+    assert "_st = 'incomplete'" in tpl
+    from app.config import get_settings
+    s = get_settings()
+    assert 0 < s.audit_budget_s_manual <= s.audit_budget_s
+    routes = (ROOT / "app/web/routes.py").read_text(encoding="utf-8")
+    assert routes.count("__audit_budget__") >= 2
+
+
+def test_the_audit_stops_at_its_budget_and_says_so(monkeypatch):
+    """A long audit must not keep running for minutes after a short crawl."""
+    import app.core.audit.runner as R
+    import app.core.progress as progress
+    import app.core.heartbeat as heartbeat
+
+    class S:
+        audit_budget_s = -1          # already spent: every check is skipped
+        audit_budget_s_manual = -1
+        visual_audit = False
+        link_probe_max = 0
+        link_probe_max_manual = 0
+        link_probe_max_seconds = 0
+        link_probe_max_seconds_manual = 0
+
+        def model_copy(self, update=None):
+            for k, v in (update or {}).items():
+                setattr(self, k, v)
+            return self
+
+    for name in ("audit_start", "check_start", "check_done", "check_fail"):
+        monkeypatch.setattr(progress, name, lambda *a, **k: None, raising=False)
+    monkeypatch.setattr(heartbeat, "progress", lambda *a, **k: None, raising=False)
+    monkeypatch.setattr(R, "get_settings", lambda: S())
+
+    class Q:
+        def filter_by(self, **k): return self
+        def all(self): return []
+        def filter(self, *a, **k): return self
+        def first(self): return None
+        def delete(self, **k): return 0
+    class DB:
+        def query(self, *a): return Q()
+        def commit(self): pass
+        def rollback(self): pass
+        def add(self, *a): pass
+
+    class Run:
+        id = 1
+        project_id = 1
+        error = None
+        pages_count = 0
+
+    run = Run()
+    R.run_audit(DB(), run, "https://a.test", mode="manual")
+    assert run.error == "__audit_budget__"

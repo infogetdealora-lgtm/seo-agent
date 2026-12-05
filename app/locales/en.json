@@ -1186,5 +1186,19 @@
   "fc.no_key": "To chat, connect your AI key first.",
   "fc.no_key_cta": "Open settings",
   "fc.scan": "Last scan",
-  "fc.timeout": "The assistant took too long. Try again, or ask a shorter question."
+  "fc.timeout": "The assistant took too long. Try again, or ask a shorter question.",
+  "project.status.incomplete": "Incomplete",
+  "project.incomplete.budget": "The scan stopped at the time limit: the pages it reached are saved, and the button above continues from them.",
+  "project.incomplete.audit": "The audit stopped at its own time limit, so some checks did not run and the numbers are partial. Continue the scan for the full picture.",
+  "project.incomplete.interrupted": "The scan was interrupted (a server restart): what it reached is saved, and the button above continues.",
+  "ai.settings.fast_model": "Use the fast model",
+  "ai.settings.fast_eta": "Fast models usually answer in 3-8 seconds.",
+  "ai.settings.eta.gemini": "Gemini Flash: usually 2-6 seconds.",
+  "ai.settings.eta.openai": "GPT-4o mini: usually 3-8 seconds.",
+  "ai.settings.eta.anthropic": "Claude Haiku: usually 3-8 seconds.",
+  "ai.settings.chain_note": "13 providers available. With more than one key, the chat tries them in this order: Gemini, Groq, Cloudflare, OpenRouter, Mistral, Together, Cerebras, Hugging Face, Cohere, OpenAI, Anthropic, DeepSeek, xAI — a failing provider (429, 402, 5xx or a timeout) is skipped automatically.",
+  "ai.settings.cloudflare_hint": "Cloudflare Workers AI: enter the key as account_id:token (the account id is on the Cloudflare dashboard).",
+  "ai.settings.needs_key": "needs a key",
+  "ai.settings.connected": "connected",
+  "ai.settings.free_plan": "free plan"
 }

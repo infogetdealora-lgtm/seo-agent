@@ -16,11 +16,18 @@
   .topbar nav{position:relative}
   .nav-burger{display:flex}
   .nav-menu{display:none}
+  /* inset-inline:0 anchored the panel to a 200px-wide nav, so in RTL it started
+     71px off the left edge and opened a horizontal scrollbar (measured 390/360/
+     320: scrollWidth 461/431/391 vs 390/360/320). Anchor it to the header
+     instead and never let it pass the screen edge. */
   .topbar nav.open .nav-menu{
     display:flex;flex-direction:column;align-items:stretch;gap:4px;
-    position:absolute;top:calc(100% + 8px);inset-inline:0;
+    position:absolute;top:calc(100% + 8px);inset-inline-end:0;inset-inline-start:auto;
     background:var(--bg2);border:1px solid var(--stroke);
-    border-radius:var(--p-radius-card);padding:8px;z-index:60;min-width:200px;
+    border-radius:var(--p-radius-card);padding:8px;z-index:60;
+    inline-size:max(200px,min(260px,calc(100vw - 24px)));
+    max-inline-size:calc(100vw - 24px);
+    box-shadow:0 14px 34px rgba(10,30,24,.18);
   }
   .topbar nav.open .nav-menu a{padding:10px 14px;font-size:.95rem}
   .topbar nav a{padding:6px 8px;font-size:.85rem;white-space:nowrap}

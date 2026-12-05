@@ -62,12 +62,15 @@
 @keyframes ds-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){ .btn.is-loading::after{animation-duration:2s} }
 
-/* ---------- tablet: an odd card count never splits on two columns ----------
-   3-card grids stay 3 across from 1024 down to 768; 4-card grids stay 2+2. */
-@media (min-width:768px) and (max-width:1023px){
-  #services .grid,#why .grid,#api-mcp .grid,#personas .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #transparency .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #plans .plan-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* ---------- tablet 768-1024: one card under the other ----------
+   Ahmed, 2026-12-05: «نقطة الأقسام اللي فيها أكثر من كارت على التابلت خليهم
+   تحت بعض أفضل مش سلايد». Any section with more than one card stacks on a
+   tablet: no 3-across, no 2+2, no switch. Phones keep the swipe row and the
+   desktop keeps its grid. */
+@media (min-width:768px) and (max-width:1024px){
+  #services .grid,#why .grid,#api-mcp .grid,#personas .grid,
+  #transparency .grid,#plans .plan-cards,
+  .cs-grid,.cs-stack{grid-template-columns:1fr}
 }
 
 /* ---------- phones: rows become a horizontal slider, CSS only ----------

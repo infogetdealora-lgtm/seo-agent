@@ -14,15 +14,63 @@
       {{ csrf_field(request) }}
     <label for="ai_provider">{{ t('ai.settings.provider') }}</label>
     <select id="ai_provider" name="provider" required>
-      {% for p in providers %}<option value="{{ p }}">{{ {'openai':'OpenAI','anthropic':'Anthropic (Claude)','gemini':'Google Gemini'}[p] }}</option>{% endfor %}
+      {# generated from PROVIDER_INFO: a provider that exists in the code can
+         never be missing from this list again (Ahmed, 2026-12-05). #}
+      {# Every provider in the registry, in the switching order. One without a
+         key says so, and is greyed: the list is the account's real state, not
+         a wish list (Ahmed, 2026-12-05). #}
+      {% for p, info in provider_info.items() %}<option value="{{ p }}"{% if p not in keyed %} class="opt-needs-key"{% endif %}>{{ info.label }}{% if p not in keyed %} — {{ t('ai.settings.needs_key') }}{% endif %}</option>{% endfor %}
     </select>
     <label for="ai_key">{{ t('ai.settings.key') }}</label>
     <input id="ai_key" name="api_key" type="password" dir="ltr" required minlength="8" maxlength="400" autocomplete="new-password" spellcheck="false">
     <label for="ai_model">{{ t('ai.settings.model') }}</label>
     <input id="ai_model" name="model" type="text" dir="ltr" maxlength="80" autocomplete="off" spellcheck="false">
+    {# A slow model is what made the chat look broken (18s then a fallback).
+       One press fills the fastest model of the chosen provider and says how
+       long an answer usually takes (parent, 2026-12-05). #}
+    <div class="ai-fast">
+      <button type="button" class="btn" id="aiFast">{{ t('ai.settings.fast_model') }}</button>
+      <span class="muted" id="aiFastEta">{{ t('ai.settings.fast_eta') }}</span>
+    </div>
     <p class="muted" style="margin:0">{{ t('ai.settings.model_hint') }}</p>
+    <p class="muted" style="margin:0">{{ t('ai.settings.chain_note') }}</p>
+    {# Which of the 13 providers this account can actually use, in the order
+       the chat will try them (Ahmed, 2026-12-05). #}
+    <ul class="ai-prov">
+      {% for p, info in provider_info.items() %}
+      <li class="{% if p in keyed %}on{% else %}off{% endif %}">
+        <bdi>{{ info.label }}</bdi>
+        {% if p in keyed %}<span class="pill on">{{ t('ai.settings.connected') }}</span>
+        {% else %}<span class="pill off">{{ t('ai.settings.needs_key') }}</span>{% endif %}
+        {% if info.free %}<span class="pill free">{{ t('ai.settings.free_plan') }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="muted" style="margin:0">{{ t('ai.settings.cloudflare_hint') }}</p>
     <div class="action-bar"><button type="submit" class="btn primary">{{ t('ai.settings.save') }}</button></div>
   </form>
+<script>
+(function(){
+  /* Fastest model per provider, and roughly what it costs in wall time. */
+  var FAST = {gemini: 'gemini-flash-latest', openai: 'gpt-4o-mini',
+              anthropic: 'claude-3-5-haiku-latest'};
+  var ETA = {gemini: {{ t('ai.settings.eta.gemini')|tojson }},
+             openai: {{ t('ai.settings.eta.openai')|tojson }},
+             anthropic: {{ t('ai.settings.eta.anthropic')|tojson }}};
+  var sel = document.getElementById('ai_provider'),
+      inp = document.getElementById('ai_model'),
+      eta = document.getElementById('aiFastEta');
+  function syncEta(){ if (eta && sel) eta.textContent = ETA[sel.value] || ''; }
+  var btn = document.getElementById('aiFast');
+  if (btn) btn.addEventListener('click', function(){
+    if (!sel || !inp) return;
+    inp.value = FAST[sel.value] || '';
+    inp.focus();
+  });
+  if (sel) sel.addEventListener('change', syncEta);
+  syncEta();
+})();
+</script>
 </div>
 
 <div class="card">
@@ -49,7 +97,20 @@
 
 <style>
 .ai-form{display:flex;flex-direction:column;gap:8px;max-width:520px;margin-top:12px}
+.ai-fast{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 4px}
+.ai-fast .btn{margin:0}
+.ai-fast span{font-size:.8rem}
 .ai-form label{font-weight:700;margin-top:6px}
+.ai-prov{list-style:none;margin:10px 0 4px;padding:0;display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.ai-prov li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;
+  border:1px solid var(--stroke);border-radius:10px;background:var(--glass);font-size:.85rem}
+.ai-prov li.off{opacity:.62}
+.pill{font-size:.72rem;padding:2px 8px;border-radius:999px;border:1px solid var(--stroke)}
+.pill.on{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.4)}
+.pill.off{background:rgba(148,163,184,.16)}
+.pill.free{opacity:.8}
+.opt-needs-key{color:#94a3b8}
 .ai-keys{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:10px}
 .ai-keys li{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
   padding:12px 14px;border:1px solid var(--stroke);border-radius:12px;background:var(--glass)}

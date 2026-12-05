@@ -13,12 +13,59 @@ from app.core.ai.llm import LLMError, LLMBalanceExhausted
 
 log = logging.getLogger("zuhoor.ai")
 
-PROVIDERS = ("openai", "anthropic", "gemini")
+# One definition per provider: the settings dropdown, the fallback chain and
+# the adapters all read this, so a provider can never exist in the code and be
+# missing from the UI (Ahmed, 2026-12-05).
+PROVIDERS = ("gemini", "groq", "cloudflare", "openrouter", "mistral",
+             "together", "cerebras", "huggingface", "cohere", "openai",
+             "anthropic", "deepseek", "xai")
+# name -> everything the UI and the adapters need. "base" means an
+# OpenAI-compatible endpoint; "free" says whether there is a usable free plan,
+# so the person knows which ones need a card before he goes looking.
+PROVIDER_INFO = {
+    "gemini": {"label": "Google Gemini", "kind": "gemini",
+               "default_model": "gemini-flash-latest", "free": True},
+    "groq": {"label": "Groq", "kind": "openai", "free": True,
+             "default_model": "llama-3.3-70b-versatile",
+             "base": "https://api.groq.com/openai/v1"},
+    "cloudflare": {"label": "Cloudflare Workers AI", "kind": "cloudflare",
+                   "default_model": "@cf/meta/llama-3.1-8b-instruct", "free": True},
+    "openrouter": {"label": "OpenRouter", "kind": "openai", "free": True,
+                   "default_model": "google/gemini-2.0-flash-001",
+                   "base": "https://openrouter.ai/api/v1",
+                   "extra_headers": {"HTTP-Referer": "https://seo-agent-yq46.onrender.com",
+                                     "X-Title": "Zuhoor"}},
+    "mistral": {"label": "Mistral", "kind": "openai", "free": True,
+                "default_model": "mistral-small-latest",
+                "base": "https://api.mistral.ai/v1"},
+    "together": {"label": "Together AI", "kind": "openai", "free": False,
+                 "default_model": "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+                 "base": "https://api.together.xyz/v1"},
+    "cerebras": {"label": "Cerebras", "kind": "openai", "free": True,
+                 "default_model": "llama-3.3-70b",
+                 "base": "https://api.cerebras.ai/v1"},
+    "huggingface": {"label": "Hugging Face", "kind": "openai", "free": True,
+                    "default_model": "meta-llama/Llama-3.1-8B-Instruct",
+                    "base": "https://router.huggingface.co/v1"},
+    "cohere": {"label": "Cohere", "kind": "cohere", "free": True,
+               "default_model": "command-r7b-12-2024"},
+    "openai": {"label": "OpenAI", "kind": "openai", "free": False,
+               "default_model": "gpt-4o-mini"},
+    "anthropic": {"label": "Anthropic (Claude)", "kind": "anthropic",
+                  "free": False, "default_model": "claude-3-5-haiku-latest"},
+    "deepseek": {"label": "DeepSeek", "kind": "openai", "free": False,
+                 "default_model": "deepseek-chat",
+                 "base": "https://api.deepseek.com/v1"},
+    "xai": {"label": "xAI (Grok)", "kind": "openai", "free": False,
+            "default_model": "grok-3-mini", "base": "https://api.x.ai/v1"},
+}
+# The switching order Ahmed asked for: free tiers first, the paid-shaped ones
+# last. A 429/402/5xx/timeout moves to the next one immediately.
+FALLBACK_ORDER = PROVIDERS
 # Gemini ships model names that get retired (1.5 was shut down), so no default
 # is hardcoded: an empty model means "ask the API which models this key can
 # use" (parent, 2026-12-05 — a retired name answered every chat with 404).
-DEFAULT_MODELS = {"openai": "gpt-4o-mini", "anthropic": "claude-3-5-haiku-latest",
-                  "gemini": "gemini-flash-latest"}
+DEFAULT_MODELS = {k: v["default_model"] for k, v in PROVIDER_INFO.items()}
 # A provider that hangs must not hold the request for 45s: Fathi measured 48s
 # between send and error on the live build (2026-12-05). 20s total ceiling:
 # 5s to connect, 15s to read the answer.
@@ -28,6 +75,15 @@ _gemini_cache = {"at": 0.0, "ids": []}
 # The model a call actually used (a discovered or retried name differs from the
 # stored one); read by the admin diagnostic.
 LAST_MODEL = {"name": ""}
+
+
+def client_for(seconds: float) -> httpx.Client:
+    """A client whose every phase is capped at `seconds`, so the router can cut
+    a slow provider off instead of waiting out the full ceiling."""
+    t = max(1.0, float(seconds))
+    return httpx.Client(timeout=httpx.Timeout(t, connect=min(3.0, t),
+                                              read=t, write=min(t, 5.0),
+                                              pool=min(2.0, t)))
 
 
 class LLMInvalidKey(LLMError):
@@ -127,6 +183,44 @@ def chat(provider: str, api_key: str, model: str, system: str,
                                  "messages": messages})
                 _check(r, api_key, "anthropic")
                 return "".join(b.get("text", "") for b in r.json()["content"])
+            if PROVIDER_INFO[provider].get("base"):
+                # OpenAI-compatible endpoints (Groq, OpenRouter, Mistral,
+                # Together, Cerebras, Hugging Face, DeepSeek, xAI); only the
+                # base URL and the attribution headers differ.
+                info = PROVIDER_INFO[provider]
+                r = c.post(f"{info['base']}/chat/completions",
+                           headers={"Authorization": f"Bearer {api_key}",
+                                    **info.get("extra_headers", {})},
+                           json={"model": model,
+                                 "messages": [{"role": "system", "content": system}] + messages})
+                _check(r, api_key, provider)
+                return r.json()["choices"][0]["message"]["content"] or ""
+            if provider == "cloudflare":
+                # Workers AI wants the account id in the path: the saved key is
+                # "<account_id>:<token>" (documented in the settings hint).
+                acct, _, token = api_key.partition(":")
+                if not token:  # token only: nothing we can do without the account
+                    raise LLMInvalidKey("cloudflare needs account_id:token")
+                r = c.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model}",
+                           headers={"Authorization": f"Bearer {token}"},
+                           json={"messages": [{"role": "system", "content": system}] + messages})
+                _check(r, token, "cloudflare")
+                data = r.json()
+                res = (data.get("result") or {})
+                text = res.get("response") if isinstance(res, dict) else res
+                if not text:
+                    raise LLMError("empty_reply")
+                return text if isinstance(text, str) else str(text)
+            if provider == "cohere":
+                r = c.post("https://api.cohere.com/v1/chat",
+                           headers={"Authorization": f"Bearer {api_key}"},
+                           json={"model": model, "preamble": system, "message":
+                                 (messages[-1]["content"] if messages else ""),
+                                 "chat_history": [
+                                     {"role": "USER" if m["role"] == "user" else "CHATBOT",
+                                      "message": m["content"]} for m in messages[:-1]]})
+                _check(r, api_key, "cohere")
+                return (r.json().get("text") or "")
             # gemini: key goes in a header, never in the URL (URLs get logged)
             def _gen(name: str):
                 return c.post(f"{GEMINI_BASE}/models/{name}:generateContent",

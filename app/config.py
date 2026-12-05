@@ -44,6 +44,11 @@ class Settings(BaseSettings):
     link_probe_max_manual: int = 20  # manual scans probe at most this many targets (weekly does the full pass)
     link_probe_max_seconds_manual: int = 150
     link_probe_max_seconds: int = 1800
+    # The crawl had a time budget but the audit phase did not: 68 checks plus
+    # 20 link probes ran for 5 minutes after a 5s crawl (Fathi, 2026-12-05).
+    # Its own ceiling, and hitting it marks the run Incomplete.
+    audit_budget_s: int = 240
+    audit_budget_s_manual: int = 120
     link_probe_interval: float = 6.0  # seconds between probes; Sherif: 5-10s, honor Retry-After
     # Visual audit: the rendered page in a real browser at the three widths the
     # design is judged at. Off = the audit stays HTML-only. The page cap keeps a

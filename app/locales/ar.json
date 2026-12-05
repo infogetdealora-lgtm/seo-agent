@@ -1186,5 +1186,19 @@
   "fc.no_key": "لتتكلم مع المساعد، اربط مفتاح الذكاء الاصطناعي الأول.",
   "fc.no_key_cta": "افتح الإعدادات",
   "fc.scan": "آخر فحص",
-  "fc.timeout": "المساعد خد وقت أطول من المسموح. جرّب تاني، أو اسأل سؤال أقصر."
+  "fc.timeout": "المساعد خد وقت أطول من المسموح. جرّب تاني، أو اسأل سؤال أقصر.",
+  "project.status.incomplete": "غير مكتمل",
+  "project.incomplete.budget": "الفحص وقف عند ميزانية الوقت: الصفحات اللي اتفحصت محفوظة، والزرار فوق بيكمّل من عندها.",
+  "project.incomplete.audit": "التحليل وقف عند مقياسه الزمني: بعض الفحوصات ما اشتغلتش، فالأرقام ناقصة. كمّل الفحص عشان تبقى كاملة.",
+  "project.incomplete.interrupted": "الفحص اتقطع (إعادة تشغيل السيرفر): اللي اتفحص محفوظ، والزرار فوق بيكمّل.",
+  "ai.settings.fast_model": "استخدم الموديل السريع",
+  "ai.settings.fast_eta": "الموديلات السريعة بترد عادة في 3–8 ثواني.",
+  "ai.settings.eta.gemini": "Gemini Flash: عادة 2–6 ثواني.",
+  "ai.settings.eta.openai": "GPT-4o mini: عادة 3–8 ثواني.",
+  "ai.settings.eta.anthropic": "Claude Haiku: عادة 3–8 ثواني.",
+  "ai.settings.chain_note": "13 مزوّد متاحين. لو عندك أكتر من مفتاح، الشات بيجرّبهم بالترتيب ده: Gemini ثم Groq ثم Cloudflare ثم OpenRouter ثم Mistral ثم Together ثم Cerebras ثم Hugging Face ثم Cohere ثم OpenAI ثم Anthropic ثم DeepSeek ثم xAI — وأي مزوّد يفشل (429 أو 402 أو 5xx أو تايم أوت) ينتقل للي بعده أوتوماتيك.",
+  "ai.settings.cloudflare_hint": "Cloudflare Workers AI: اكتب المفتاح على شكل account_id:token (الـaccount id من لوحة Cloudflare).",
+  "ai.settings.needs_key": "محتاج مفتاح",
+  "ai.settings.connected": "متصل",
+  "ai.settings.free_plan": "خطة مجانية"
 }

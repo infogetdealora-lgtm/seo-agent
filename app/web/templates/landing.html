@@ -130,6 +130,23 @@ header{position:sticky;top:10px;z-index:50}
 .hd-burger[aria-expanded=true] i{background:transparent}
 .hd-burger[aria-expanded=true] i::before{top:0;transform:rotate(45deg)}
 .hd-burger[aria-expanded=true] i::after{top:0;transform:rotate(-45deg)}
+/* Tablet (Ahmed, 2026-12-05): «المنيو متصلحتش، الدروب داون من الهامبورجر».
+   Above 640 the burger was display:none, so on 768/820/1024 there was no
+   dropdown at all — the inline buttons just crowded the row. The burger and
+   its panel now run up to 1024. */
+@media (min-width:641px) and (max-width:1024px){
+  header .hd{position:relative;flex-wrap:nowrap;align-items:center}
+  .hd-burger{display:inline-flex;height:42px;align-self:center}
+  header .hd .acts{display:none}
+  header .hd .acts.open{display:flex;position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:80;
+    flex-direction:column;align-items:stretch;gap:8px;min-width:230px;padding:12px;
+    background:var(--bg2);border:1px solid var(--stroke);border-radius:var(--p-radius-card);
+    box-shadow:0 14px 34px rgba(10,30,24,.18)}
+  header .hd .acts.open .btn{width:100%;justify-content:center;text-align:center;padding:10px 14px;font-size:14px}
+  header .hd .acts.open .acct{width:100%;display:block}
+  header .hd .acts.open .acct-btn{width:100%}
+  header .hd .acts.open .acct-menu{position:static;display:flex;box-shadow:none;border:none;background:transparent;padding:0;margin-top:8px;min-width:0;max-width:none}
+}
 @media (max-width:640px){
   /* one header row: the menu panel and the burger share the same edge, and
      nothing moves when the panel opens (measured 5px gap + 1px shift, 390) */

@@ -27,7 +27,19 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     from app.core.heartbeat import progress as _hp
     from app.core import progress as _pg
     _pg.audit_start(run.id, len(ctx.pages))
+    # The audit gets its own wall-clock ceiling (Fathi, 2026-12-05: 68 checks +
+    # 20 link probes ran 5 minutes after a 5-second crawl). Stopping early is
+    # recorded, not hidden: the run comes back Incomplete with the checks that
+    # did not run, so nobody reads a partial audit as a finished one.
+    import time as _time
+    budget = (getattr(settings, "audit_budget_s_manual", 120) if mode == "manual"
+              else getattr(settings, "audit_budget_s", 240))
+    t_audit = _time.monotonic()
+    skipped: list[str] = []
     for check in REGISTRY.values():
+        if budget and _time.monotonic() - t_audit > budget:
+            skipped.append(check.check_id)
+            continue
         _hp(run.id)
         _pg.check_start(run.id, check.check_id)
         try:
@@ -45,6 +57,17 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
         found.extend(got)
         _pg.check_done(run.id, check.check_id, len(got))
     _hp(run.id)
+    if skipped:
+        # the ceiling is the reason the audit is short, and the caller turns it
+        # into run.error = "__audit_budget__" so the UI says Incomplete
+        run.error = "__audit_budget__"
+        try:
+            from app.core.debuglog import record_error
+            record_error(RuntimeError("audit budget reached"),
+                         where="audit budget", path=f"run={run.id}", method="BG",
+                         extra=f"budget={budget}s skipped={len(skipped)} first={skipped[0]}")
+        except Exception:
+            pass
     # What the browser sees (2026-12-05): the HTML checks above cannot judge a
     # box that overflows, grey-on-grey text or a grid that breaks at 320px.
     # Optional and never fatal: no browser, a timeout or a blocked page leaves

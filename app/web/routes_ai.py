@@ -12,6 +12,7 @@ from app.core.debuglog import record_errors as record_errors_route
 from app.core.ai import providers as P
 from app.core.ai.llm import LLMError, LLMBalanceExhausted
 from app.core.ai.chat_context import build_system, local_answer
+from app.core.ai import router as ai_router
 from app import i18n
 from app.web import auth
 from .routes import ctx, require_user, owned_project, lang_of, service_gate
@@ -25,6 +26,19 @@ def _user(request, db):
     return auth.current_user_obj(request, db)
 
 
+def _signed_in(request, db):
+    """(user, redirect). The session cookie can name an account that was
+    deleted or deactivated; the page used to read user.id on None and answer
+    500. It now clears the cookie and sends the person to /login
+    (Nader, 2026-12-05)."""
+    user = _user(request, db)
+    if user is None:
+        r = RedirectResponse("/login", status_code=303)
+        r.delete_cookie("sa_session")
+        return None, r
+    return user, None
+
+
 def _msg(code: str, lang: str) -> str:
     return i18n.t(f"ai.err.{code}", lang)
 
@@ -34,12 +48,16 @@ def ai_settings(request: Request, db: Session = Depends(get_db)):
     redir = require_user(request)
     if redir:
         return redir
-    user = _user(request, db)
+    user, _redir = _signed_in(request, db)
+    if _redir:
+        return _redir
     keys = db.query(UserAiKey).filter_by(user_id=user.id).all()
     from app.main import templates
     return templates.TemplateResponse(request, "settings_ai.html", ctx(
         request, db, keys=[{"provider": k.provider, "last4": k.last4, "model": k.model} for k in keys],
-        providers=P.PROVIDERS, saved=request.query_params.get("saved"),
+        providers=P.PROVIDERS, provider_info=P.PROVIDER_INFO,
+        keyed={k.provider for k in keys},
+        saved=request.query_params.get("saved"),
         err=request.query_params.get("err") if request.query_params.get("err") in
         ("invalid_key", "unsupported_provider", "balance", "bad_model", "error") else None,
         page_title=i18n.t("ai.settings.title", lang_of(request))))
@@ -51,7 +69,9 @@ def ai_save_key(request: Request, db: Session = Depends(get_db),
     redir = require_user(request)
     if redir:
         return redir
-    user = _user(request, db)
+    user, _redir = _signed_in(request, db)
+    if _redir:
+        return _redir
     if provider not in P.PROVIDERS:
         return RedirectResponse("/settings/ai?err=unsupported_provider", status_code=303)
     api_key = api_key.strip()
@@ -74,6 +94,29 @@ def ai_save_key(request: Request, db: Session = Depends(get_db),
     return RedirectResponse("/settings/ai?saved=1", status_code=303)
 
 
+LAST_PROVIDER = {"name": ""}
+
+
+def account_keys(db, user) -> dict:
+    """Every provider key on this account, newest row per provider. Used by the
+    fallback chain; _active_key stays the single-key view the settings page
+    shows."""
+    from app.db.models import UserAiKey
+    rows = (db.query(UserAiKey).filter_by(user_id=user.id)
+            .order_by(UserAiKey.id.desc()).all())
+    out = {}
+    for r in rows:
+        if r.provider in out:
+            continue
+        try:
+            key = decrypt_secret(r.encrypted_key)
+        except Exception:
+            continue
+        if key:
+            out[r.provider] = {"key": key, "model": r.model or ""}
+    return out
+
+
 def _active_key(db, user):
     """Most recently saved key (one active provider per user is enough for chat)."""
     return (db.query(UserAiKey).filter_by(user_id=user.id)
@@ -84,7 +127,9 @@ def _active_key(db, user):
 def ai_test(request: Request, db: Session = Depends(get_db)):
     if require_user(request):
         return JSONResponse({"ok": False, "code": "no_key"}, status_code=401)
-    user = _user(request, db)
+    user, _redir = _signed_in(request, db)
+    if _redir:
+        return _redir
     row = _active_key(db, user)
     if not row:
         return JSONResponse({"ok": False, "code": "no_key"})
@@ -110,7 +155,9 @@ def ai_delete(request: Request, db: Session = Depends(get_db), provider: str = F
     redir = require_user(request)
     if redir:
         return redir
-    user = _user(request, db)
+    user, _redir = _signed_in(request, db)
+    if _redir:
+        return _redir
     q = db.query(UserAiKey).filter_by(user_id=user.id)
     if provider in P.PROVIDERS:
         q = q.filter_by(provider=provider)
@@ -127,7 +174,9 @@ def chat_page(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
-    user = _user(request, db)
+    user, _redir = _signed_in(request, db)
+    if _redir:
+        return _redir
     from app.main import templates
     return templates.TemplateResponse(request, "chat.html", ctx(
         request, db, project=project, has_key=bool(_active_key(db, user)),
@@ -163,13 +212,19 @@ async def answer_chat(db, request, project, lang, path: str):
         if isinstance(m, dict) and m.get("role") in ("user", "assistant") and isinstance(m.get("content"), str):
             msgs.append({"role": m["role"], "content": m["content"][:_MAX_MSG]})
     msgs.append({"role": "user", "content": text.strip()[:_MAX_MSG]})
-    user = _user(request, db)
-    row = _active_key(db, user)
-    if not row:
+    user, _redir = _signed_in(request, db)
+    if _redir:
+        return _redir
+    keys = account_keys(db, user)
+    if not keys:
         return fail("no_key")
+    row = _active_key(db, user)  # kept for the error log below
     try:
-        reply = P.chat(row.provider, decrypt_secret(row.encrypted_key), row.model,
-                       build_system(db, project, lang), msgs)
+        # Every key on this account, in the free-tier order, with automatic
+        # switching: one provider's 429 no longer ends the conversation
+        # (Ahmed, 2026-12-05).
+        reply, used = ai_router.answer(keys, build_system(db, project, lang), msgs, lang)
+        LAST_PROVIDER["name"] = used
     except P.LLMInvalidKey:
         return fail("invalid_key")
     except LLMBalanceExhausted:
@@ -181,30 +236,53 @@ async def answer_chat(db, request, project, lang, path: str):
         # «حصلت مشكلة. جرّب تاني.» — 48s on the live build (Fathi, 2026-12-05).
         # Now the wait is capped at 20s and the person gets a real answer built
         # from their own crawl instead of an error.
-        if str(e) in ("timeout", "network"):
+        last = getattr(e, "last", None)
+        tried = getattr(e, "tried", 0)
+        if tried <= 1 and last is not None:
+            # One provider on the account: the person needs the real reason.
+            # "Your key is invalid" is actionable; a crawl answer hides it.
+            if isinstance(last, P.LLMInvalidKey):
+                return fail("invalid_key")
+            if isinstance(last, LLMBalanceExhausted):
+                return fail("balance")
+            if isinstance(last, P.LLMRateLimit):
+                return fail("rate_limit")
+            if str(last) in ("timeout", "network"):
+                return JSONResponse({"ok": True, "fallback": True,
+                                     "reply": local_answer(db, project, lang)})
+            return _error_reply(last, db, user, row, lang, path, fail, request)
+        # Every provider on the account was tried and none answered: a crawl
+        # answer beats an error box.
+        if str(e) in ("timeout", "network", "all_providers_failed",
+                      "no_provider_available"):
             return JSONResponse({"ok": True, "fallback": True,
                                  "reply": local_answer(db, project, lang)})
         raise
     except Exception as e:
-        safe_error(e, "ai chat")
-        from app.core.debuglog import record_error
-        err_id = record_error(
-            e, where="ai chat", path=path, method="POST",
-            user=(user.email if user else ""),
-            extra=f"provider={getattr(row, 'provider', '')} model={getattr(row, 'model', '')}")
-        if str(e) == "bad_model":
-            return fail("bad_model")
-        if str(e) == "empty_reply":
-            return fail("empty_reply")
-        out = {"ok": False, "code": "error", "message": _msg("error", lang)}
-        # An admin asking with ?debug=1 gets a key to read the stored row,
-        # never the stack itself (parent, 2026-12-05).
-        if getattr(user, "is_admin", False) and request.query_params.get("debug") == "1":
-            out["error_id"] = err_id
-            out["exception_type"] = type(e).__name__
-            out["exception_message"] = str(e)[:300]
-        return JSONResponse(out)
+        return _error_reply(e, db, user, row, lang, path, fail, request)
     return JSONResponse({"ok": True, "reply": reply})
+
+
+def _error_reply(e, db, user, row, lang, path, fail, request):
+    """The one place a failed answer becomes a reply the person can read."""
+    safe_error(e, "ai chat")
+    from app.core.debuglog import record_error
+    err_id = record_error(
+        e, where="ai chat", path=path, method="POST",
+        user=(user.email if user else ""),
+        extra=f"provider={getattr(row, 'provider', '')} model={getattr(row, 'model', '')}")
+    if str(e) == "bad_model":
+        return fail("bad_model")
+    if str(e) == "empty_reply":
+        return fail("empty_reply")
+    out = {"ok": False, "code": "error", "message": _msg("error", lang)}
+    # An admin asking with ?debug=1 gets a key to read the stored row,
+    # never the stack itself (parent, 2026-12-05).
+    if getattr(user, "is_admin", False) and request.query_params.get("debug") == "1":
+        out["error_id"] = err_id
+        out["exception_type"] = type(e).__name__
+        out["exception_message"] = str(e)[:300]
+    return JSONResponse(out)
 
 
 @router.post("/projects/{pid}/chat/send")
@@ -339,7 +417,9 @@ def visibility_page(request: Request, pid: int, db: Session = Depends(get_db)):
     gate = service_gate(request, db, "svc_ai_visibility")
     if gate:
         return gate
-    user = _user(request, db)
+    user, _redir = _signed_in(request, db)
+    if _redir:
+        return _redir
     rows = _vis_rows(db, project.id)
     total = len(rows)
     mentioned = sum(1 for r in rows if r.mentioned)
@@ -367,7 +447,9 @@ def visibility_run(request: Request, pid: int, db: Session = Depends(get_db),
     gate = service_gate(request, db, "svc_ai_visibility")
     if gate:
         return gate
-    user = _user(request, db)
+    user, _redir = _signed_in(request, db)
+    if _redir:
+        return _redir
     row = _active_key(db, user)
     if not row:
         return RedirectResponse(f"/projects/{pid}/visibility?err=no_key", status_code=303)
