@@ -11,11 +11,8 @@ Three guards:
   * three consecutive failures put a provider in a 10-minute cooldown;
   * a provider at 90% of its daily allowance is used only after the others.
 
-The 8s ceiling is the wait for a *first token*, not for the whole answer: a
-provider that starts answering inside it is allowed to finish, because an
-analysis, a report or a list of steps is never cut to fit the chat's clock
-(parent, 2026-12-05). A short question keeps the 320-token cap; a question
-that asks for the whole thing gets MAX_ANALYSIS_TOKENS.
+The whole answer has a wall-clock ceiling (8s by default), so a slow provider
+is cut off instead of holding the person for 20+ seconds.
 """
 import time
 
@@ -30,8 +27,8 @@ _USAGE: dict[str, dict] = {}
 COOLDOWN_S = 600          # 10 minutes after three consecutive failures
 FAILS_BEFORE_COOLDOWN = 3
 QUOTA_SOFT_RATIO = 0.9    # at 90% of the daily allowance, go to the next one
-TOTAL_BUDGET_S = 8.0      # the longest wait for a first token, all providers
-PER_CALL_S = 7.0          # a single provider gets most of that wait
+TOTAL_BUDGET_S = 8.0      # the person waits at most this long
+PER_CALL_S = 7.0          # a single provider gets most of the budget
 # Daily allowances for the free tiers; unknown providers are not gated.
 DAILY_CAP = {"gemini": 1000, "groq": 1000, "cloudflare": 10000,
              "openrouter": 50, "mistral": 500, "cerebras": 1000,
@@ -111,14 +108,6 @@ def order(keys: dict[str, object]) -> list[str]:
     return out
 
 
-def _last_question(messages: list[dict]) -> str:
-    """The person's own words: they decide the reply cap."""
-    for m in reversed(messages or []):
-        if (m or {}).get("role") == "user":
-            return str(m.get("content") or "")
-    return ""
-
-
 def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
            budget_s: float = TOTAL_BUDGET_S) -> tuple[str, str]:
     """(reply, provider). Raises LLMError("all_providers_failed") when every
@@ -128,8 +117,6 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
     """
     if not keys:
         raise LLMError("no_key")
-    cap = (P.MAX_ANALYSIS_TOKENS if P.wants_detail(_last_question(messages))
-           else P.MAX_ANSWER_TOKENS)
     deadline = time.monotonic() + budget_s
     last = None
     tried = 0
@@ -147,8 +134,7 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
         tried += 1
         try:
             reply = P.chat(name, key, model, system, messages,
-                           client=P.client_for(min(left, PER_CALL_S)),
-                           max_tokens=cap)
+                           client=P.client_for(min(left, PER_CALL_S)))
             if reply:
                 note_success(name)
                 return reply, name
@@ -184,7 +170,7 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
             tried += 1
             try:
                 reply = P.chat(name, key, model, system, messages,
-                               client=P.client_for(PER_CALL_S), max_tokens=cap)
+                               client=P.client_for(PER_CALL_S))
                 if reply:
                     note_success(name)
                     return reply, name
