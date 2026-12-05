@@ -6,6 +6,8 @@ import os
 import secrets
 from fastapi import Request, Response
 from itsdangerous import URLSafeSerializer, BadSignature
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db.models import User
@@ -53,18 +55,34 @@ def current_user(request: Request) -> str | None:
         return None
 
 
+def find_by_email(db: Session, email: str) -> User | None:
+    """The one account for an address, matched case-insensitively.
+
+    Addresses are stored lowercase everywhere, but a row written before that
+    rule (or by hand) can differ in case, and a case-sensitive lookup cannot see
+    it: the person is told the account does not exist and a second row gets
+    created for the same address. The oldest row wins when a legacy duplicate
+    already exists, so the account that owns the data is the one that signs in.
+    """
+    email = (email or "").strip().lower()
+    if not email:
+        return None
+    return (db.query(User).filter(func.lower(User.email) == email)
+            .order_by(User.id).first())
+
+
 def current_user_obj(request: Request, db: Session) -> User | None:
     email = current_user(request)
     if not email:
         return None
-    user = db.query(User).filter_by(email=email).first()
+    user = find_by_email(db, email)
     if not user or not user.is_active:
         return None
     return user
 
 
 def check_credentials(db: Session, email: str, password: str) -> User | None:
-    user = db.query(User).filter_by(email=email).first()
+    user = find_by_email(db, email)
     if not user or not user.is_active:
         return None
     if not verify_password(password, user.password_hash):
@@ -76,12 +94,28 @@ def create_user(db: Session, email: str, password: str | None = None,
                 is_admin: bool = False, confirmed: bool = False) -> User:
     """Create an account. Passwordless users get an unusable hash and sign in
     with email codes instead."""
+    norm = (email or "").strip().lower()
+    # Never a second row for one address: creating an account that already
+    # exists returns the existing one, so a case difference or a race cannot
+    # split someone's data across two accounts.
+    existing = find_by_email(db, norm)
+    if existing:
+        return existing
     pw_hash = hash_password(password) if password else "!" + secrets.token_hex(16)
-    user = User(email=email.strip().lower(), password_hash=pw_hash,
+    user = User(email=norm, password_hash=pw_hash,
                 is_admin=is_admin, email_confirmed=is_admin or confirmed,
                 confirm_token=None if (is_admin or confirmed) else secrets.token_urlsafe(24))
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # Two requests at once, or a unique index on the address: take the row
+        # the other request wrote instead of failing the sign-in.
+        db.rollback()
+        again = find_by_email(db, norm)
+        if again:
+            return again
+        raise
     db.refresh(user)
     return user
 

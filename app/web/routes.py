@@ -399,7 +399,7 @@ def do_signup(request: Request, email: str = Form(...),
             or authlimit.blocked("codereq", _ip, limit=20)):
         return RedirectResponse("/signup?err=locked", status_code=303)
     authlimit.record("codereq", f"{email}|{_ip}", email, _ip)
-    existing = db.query(User).filter_by(email=email).first()
+    existing = auth.find_by_email(db, email)
     if existing and existing.email_confirmed:
         return RedirectResponse("/signup?err=exists", status_code=303)
     if not existing:
@@ -446,7 +446,7 @@ def do_verify(request: Request, response: Response, email: str = Form(...),
         return RedirectResponse(
             f"/verify?email={quote(email)}&purpose={purpose}&err=bad",
             status_code=303)
-    user = db.query(User).filter_by(email=email).first()
+    user = auth.find_by_email(db, email)
     if not user or not user.is_active:
         return RedirectResponse("/login?err=1", status_code=303)
     if not user.email_confirmed:
@@ -472,7 +472,7 @@ def login_code(request: Request, email: str = Form(...),
             or authlimit.blocked("codereq", ip, limit=20)):
         return RedirectResponse("/login?err=locked", status_code=303)
     authlimit.record("codereq", f"{email}|{ip}", email, ip)
-    user = db.query(User).filter_by(email=email).first()
+    user = auth.find_by_email(db, email)
     if not user or not user.is_active:
         return RedirectResponse("/login?err=1", status_code=303)
     code = _send_code(request, db, email, "login")
@@ -541,7 +541,7 @@ def google_callback(request: Request, code: str = "", state: str = "",
     email = (info.get("email") or "").strip().lower()
     if not email or info.get("email_verified") is False:
         return RedirectResponse("/login?err=oauth", status_code=303)
-    user = db.query(User).filter_by(email=email).first()
+    user = auth.find_by_email(db, email)
     if not user:
         user = auth.create_user(db, email, confirmed=True)
     elif not user.is_active:
@@ -606,7 +606,7 @@ def forgot_page(request: Request):
 def do_forgot(request: Request, email: str = Form(...),
               db: Session = Depends(get_db)):
     import secrets as _secrets
-    user = db.query(User).filter_by(email=email.strip().lower()).first()
+    user = auth.find_by_email(db, email)
     if user:
         user.reset_token = _secrets.token_urlsafe(24)
         user.reset_expires = dt.datetime.utcnow() + dt.timedelta(hours=1)
@@ -1674,7 +1674,7 @@ def do_reset_code(request: Request, email: str = Form(...), code: str = Form(...
     ip = (request.client.host if request.client else "") or ""
     if authlimit.blocked("resetcode", email, ip):
         return RedirectResponse("/reset-code?err=too_many", status_code=303)
-    user = db.query(User).filter_by(email=email).first()
+    user = auth.find_by_email(db, email)
     if not (user and auth.verify_code(db, email, "reset", code)):
         authlimit.record("resetcode", email, ip)
         return RedirectResponse("/reset-code?err=code", status_code=303)

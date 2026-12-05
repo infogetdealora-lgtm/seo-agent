@@ -330,7 +330,7 @@ def admin_add_user(request: Request, email: str = Form(...), plan: str = Form("f
     email = (email or "").strip().lower()[:320]
     if "@" not in email or "." not in email.split("@")[-1]:
         return RedirectResponse("/admin?saved=bad_email", status_code=303)
-    if db.query(User).filter_by(email=email).first():
+    if auth.find_by_email(db, email):
         return RedirectResponse("/admin?saved=exists", status_code=303)
     valid = {p["key"] for p in plan_store.all_plans()}
     user = auth.create_user(db, email, confirmed=True)
