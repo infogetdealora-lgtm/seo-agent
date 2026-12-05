@@ -134,8 +134,18 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
                 for cid in _vid:
                     _pg.check_skip(run.id, cid, "audit budget")
                 raise _VisualSkipped()
-            vfound = _vrunner.run_visual_audit(ctx.pages, settings=settings, max_pages=cap,
-                                               max_seconds=left_total)
+            # Measured on live (run 38): the visual phase took ~125s against a
+            # 30s allowance, because browser launch/close and a stuck page sit
+            # outside its own between-pages clock. A hard wall here: past the
+            # ceiling the phase is abandoned and its checks count as skipped.
+            vfound = _run_with_deadline(
+                lambda: _vrunner.run_visual_audit(ctx.pages, settings=settings,
+                                                  max_pages=cap, max_seconds=left_total),
+                left_total + 2)
+            if vfound is None:
+                for cid in _vid:
+                    _pg.check_skip(run.id, cid, "audit budget")
+                raise _VisualSkipped()
             found.extend(vfound)
             for cid in _vid:
                 _pg.check_done(run.id, cid, sum(1 for i in vfound if i.get("check_id") == cid))
@@ -190,6 +200,19 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     except Exception:
         pass
     return count
+
+
+def _run_with_deadline(fn, seconds: float):
+    """Run fn in a worker thread; return its result, or None once `seconds`
+    have passed (the thread is abandoned, it cannot hold the audit)."""
+    from concurrent.futures import ThreadPoolExecutor, TimeoutError as _T
+    pool = ThreadPoolExecutor(max_workers=1)
+    try:
+        return pool.submit(fn).result(timeout=max(1.0, seconds))
+    except _T:
+        return None
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
 
 
 class _VisualSkipped(Exception):

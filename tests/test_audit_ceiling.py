@@ -16,3 +16,11 @@ def test_skip_marker_exists():
 def test_timeout_replaces_stuck_worker():
     src = inspect.getsource(runner)
     assert src.count("ThreadPoolExecutor(max_workers=1)") >= 2
+
+
+def test_deadline_abandons_slow_phase():
+    import time
+    t = time.monotonic()
+    assert runner._run_with_deadline(lambda: time.sleep(5) or [1], 1) is None
+    assert time.monotonic() - t < 3
+    assert runner._run_with_deadline(lambda: [1], 5) == [1]
