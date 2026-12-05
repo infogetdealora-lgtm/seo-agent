@@ -76,6 +76,11 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             fut = _pool.submit(check.issues, ctx)
             got = fut.result(timeout=max(1.0, min(per_check, left)))
         except _FTimeout:
+            # The worker is still stuck inside this check. With one worker the
+            # next checks queued behind it and each timed out too (cascade of
+            # skips, bug 71): abandon that thread and give the rest a fresh one.
+            _pool.shutdown(wait=False, cancel_futures=True)
+            _pool = ThreadPoolExecutor(max_workers=1)
             skipped.append(check.check_id)
             _pg.check_skip(run.id, check.check_id, "audit budget")
             continue

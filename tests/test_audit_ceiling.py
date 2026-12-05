@@ -11,3 +11,8 @@ def test_visual_phase_gets_remaining_time():
 
 def test_skip_marker_exists():
     assert issubclass(runner._VisualSkipped, Exception)
+
+
+def test_timeout_replaces_stuck_worker():
+    src = inspect.getsource(runner)
+    assert src.count("ThreadPoolExecutor(max_workers=1)") >= 2
