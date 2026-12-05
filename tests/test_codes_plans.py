@@ -62,7 +62,7 @@ def test_passwordless_user_cannot_password_login(db):
 def test_ensure_plans_seeds_defaults(db):
     plan_store.ensure_plans(db)
     keys = [p.key for p in db.query(plan_store.Plan).order_by(plan_store.Plan.order)]
-    assert keys == ["free", "pro", "business"]
+    assert keys == ["free", "start", "growth", "agency"]
     plan_store.invalidate()
 
 
