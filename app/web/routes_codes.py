@@ -29,6 +29,9 @@ def codes_page(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
+    # Code audit is hidden from the product until the owner decides (coupon
+    # wording does not belong in an SEO tool). Code and data stay untouched.
+    return RedirectResponse(f"/projects/{pid}", status_code=303)
     from app.main import templates
     from app.core.codes import evidence, report
     run = (db.query(CodeCheckRun).filter_by(project_id=pid)
