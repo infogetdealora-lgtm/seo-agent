@@ -55,6 +55,7 @@ a:hover { color: var(--p5); }
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800;
          font-size: 1.1rem; color: var(--txt); margin-inline-end: auto; }
+.brand { text-decoration: none; }
 .brand .dot {
   width: 34px; height: 34px; border-radius: 10px;
   background: linear-gradient(135deg, var(--p2), var(--p3));
