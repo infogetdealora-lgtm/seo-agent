@@ -1204,8 +1204,18 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
     groups: dict = {}
     by_sev: dict = {}
     for iss, page in rows:
-        g = groups.setdefault(iss.check_id, {"id": iss.check_id, "n": 0, "urls": [], "sev": "low", "pids": set()})
+        g = groups.setdefault(iss.check_id, {"id": iss.check_id, "n": 0, "urls": [], "sev": "low", "pids": set(), "evidence": []})
         g["n"] += 1
+        # a measured finding carries its own proof: the selector, the value the
+        # browser read and the limit it crossed. Shown with the fix, so nobody
+        # has to take the report's word for it.
+        det = iss.details if isinstance(iss.details, dict) else {}
+        if det.get("selector") and det.get("value") and len(g["evidence"]) < 3:
+            line = f"{det['selector']} — {det['value']}"
+            if det.get("threshold"):
+                line += f" — {det['threshold']}"
+            if line not in g["evidence"]:
+                g["evidence"].append(line)
         if page is not None and iss.page_id:
             g["pids"].add(iss.page_id)
         if SEVERITY_ORDER.index(iss.severity) < SEVERITY_ORDER.index(g["sev"]) \
@@ -1227,6 +1237,7 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
             "label": ((check.title_ar if lang == "ar" else check.title_en) if check else cid),
             "explain": ((check.explain_ar if lang == "ar" else check.explain_en) if check else ""),
             "fix": ((check.fix_ar if lang == "ar" else check.fix_en) if check else ""),
+            "evidence": g.get("evidence") or [],
         })
     ordered.sort(key=lambda g: (SEVERITY_ORDER.index(g["sev"])
                                 if g["sev"] in SEVERITY_ORDER else 99, -g["n"]))

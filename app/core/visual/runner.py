@@ -1,0 +1,157 @@
+"""The visual pass: render the page in a real browser and measure it.
+
+The crawl itself only ever sees the HTML source, so anything decided by CSS -
+a box that overflows, grey-on-grey text, a grid that breaks at 320px - was
+invisible to the audit. This pass opens a few pages of the run at the three
+widths that matter (desktop, phone, small phone), measures what the browser
+actually painted, and turns those measurements into the same Issue rows the
+text checks produce, so the report reads them the same way.
+
+It is deliberately optional and never fatal: no Playwright, a page that times
+out, a site that blocks the browser - the text audit is untouched and the run
+finishes with what it had. A page that could not be rendered produces no
+findings, never guessed ones.
+"""
+import logging
+import time
+
+from app.core.visual.checks import SEVERITY_OF, findings
+from app.core.visual.measure import MEASURE_JS
+
+log = logging.getLogger(__name__)
+
+# desktop, phone, small phone: the widths the design is judged at
+DEFAULT_VIEWPORTS = ((1440, 900), (390, 844), (320, 568))
+
+
+def viewports(raw: str = "") -> list[tuple[int, int]]:
+    """Parse "1440x900,390x844" into pairs; fall back to the default three."""
+    out = []
+    for part in (raw or "").split(","):
+        part = part.strip().lower()
+        if "x" not in part:
+            continue
+        w, _, h = part.partition("x")
+        try:
+            wi, hi = int(w), int(h)
+        except ValueError:
+            continue
+        if 200 <= wi <= 4000 and 200 <= hi <= 4000:
+            out.append((wi, hi))
+    return out or list(DEFAULT_VIEWPORTS)
+
+
+def _pages_to_render(pages, max_pages: int) -> list:
+    """The home page first, then the rest in crawl order: the pages a visitor
+    lands on are the ones a broken layout hurts most."""
+    pages = [p for p in pages if getattr(p, "url", "") and getattr(p, "id", None)]
+    home = [p for p in pages if (getattr(p, "url", "") or "").rstrip("/").count("/") <= 2]
+    rest = [p for p in pages if p not in home]
+    return (home + rest)[:max(0, max_pages)]
+
+
+def run_visual_audit(pages, settings=None, max_pages: int = 3) -> list[dict]:
+    """Measure up to max_pages pages at every viewport and return issue dicts.
+
+    A finding is reported once per selector, at the narrowest viewport where it
+    appeared, with the viewports it was seen at in its evidence - the same
+    defect at 320 and 390 is one defect, not two.
+    """
+    targets = _pages_to_render(pages or [], max_pages)
+    if not targets:
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:            # noqa: BLE001 - optional dependency
+        log.info("visual audit skipped: playwright is not installed")
+        return []
+
+    sizes = viewports(getattr(settings, "visual_viewports", "") or "")
+    timeout_ms = int(getattr(settings, "visual_timeout_ms", 20000) or 20000)
+    budget_s = float(getattr(settings, "visual_max_seconds", 240) or 240)
+    per_check = int(getattr(settings, "visual_max_per_check", 5) or 5)
+    started = time.monotonic()
+
+    seen: dict[tuple, dict] = {}
+    order: list[tuple] = []
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
+            try:
+                for width, height in sizes:
+                    if time.monotonic() - started > budget_s:
+                        log.info("visual audit budget reached at %sx%s", width, height)
+                        break
+                    ctx = browser.new_context(
+                        viewport={"width": width, "height": height},
+                        device_scale_factor=1)
+                    try:
+                        page = ctx.new_page()
+                        page.set_default_timeout(timeout_ms)
+                        for target in targets:
+                            if time.monotonic() - started > budget_s:
+                                break
+                            url = getattr(target, "url", "")
+                            try:
+                                page.goto(url, wait_until="load", timeout=timeout_ms)
+                                # settle lazy images so the layout measured is
+                                # the one a visitor sees, not the pre-scroll one
+                                page.evaluate("() => window.scrollTo(0, document.body.scrollHeight)")
+                                page.wait_for_timeout(120)
+                                page.evaluate("() => window.scrollTo(0, 0)")
+                                page.wait_for_timeout(120)
+                                measured = page.evaluate(MEASURE_JS)
+                            except Exception as exc:      # noqa: BLE001
+                                log.info("visual audit could not render %s: %s", url, exc)
+                                continue
+                            _collect(measured, target, width, height, per_check,
+                                     seen, order)
+                    finally:
+                        ctx.close()
+            finally:
+                browser.close()
+    except Exception as exc:      # noqa: BLE001 - a browser failure never fails the audit
+        log.info("visual audit stopped: %s", exc)
+        return _as_issues(seen, order)
+
+    return _as_issues(seen, order)
+
+
+def _collect(measured: dict, target, width: int, height: int, per_check: int,
+             seen: dict, order: list) -> None:
+    if not isinstance(measured, dict):
+        return
+    per_check_counts: dict[str, int] = {}
+    for f in findings(measured):
+        cid = f.get("check_id")
+        if cid not in SEVERITY_OF:
+            continue
+        key = (getattr(target, "id", None), cid, f.get("selector"))
+        vp = f"{width}x{height}"
+        if key in seen:
+            if vp not in seen[key]["details"]["viewports"]:
+                seen[key]["details"]["viewports"].append(vp)
+            continue
+        n = per_check_counts.get(cid, 0)
+        if n >= per_check:
+            continue        # one check must not flood a page
+        per_check_counts[cid] = n + 1
+        seen[key] = {
+            "page_id": getattr(target, "id", None),
+            "check_id": cid,
+            "severity": f.get("severity") or SEVERITY_OF[cid],
+            "details": {
+                "url": getattr(target, "url", ""),
+                "viewport": vp,
+                "viewports": [vp],
+                "selector": f.get("selector") or "",
+                "value": f.get("value") or "",
+                "threshold": f.get("threshold") or "",
+                **(f.get("extra") or {}),
+            },
+        }
+        order.append(key)
+
+
+def _as_issues(seen: dict, order: list) -> list[dict]:
+    return [seen[k] for k in order if k in seen]

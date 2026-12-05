@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Page, Issue, CrawlRun, Alert
 from .base import Ctx, REGISTRY
 from . import checks  # noqa: F401  (registers everything)
+from app.core.visual import checks as _visual_checks  # noqa: F401  (registers titles)
 from app.config import get_settings
 
 
@@ -27,6 +28,19 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     for check in REGISTRY.values():
         _hp(run.id)
         found.extend(check.issues(ctx))
+    _hp(run.id)
+    # What the browser sees (2026-12-05): the HTML checks above cannot judge a
+    # box that overflows, grey-on-grey text or a grid that breaks at 320px.
+    # Optional and never fatal: no browser, a timeout or a blocked page leaves
+    # the text audit exactly as it was.
+    if getattr(settings, "visual_audit", True) and ctx.pages:
+        try:
+            from app.core.visual.runner import run_visual_audit
+            cap = (getattr(settings, "visual_max_pages_manual", 1) if mode == "manual"
+                   else getattr(settings, "visual_max_pages", 3))
+            found.extend(run_visual_audit(ctx.pages, settings=settings, max_pages=cap))
+        except Exception:  # noqa: BLE001 - the text audit must still finish
+            pass
     _hp(run.id)
 
     def _write():
