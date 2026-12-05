@@ -25,8 +25,21 @@ class Settings(BaseSettings):
     salla_client_secret: str = ""
     zid_client_id: str = ""
     zid_client_secret: str = ""
-    max_crawl_pages: int = 500
-    crawl_rate_limit_rps: float = 2.0  # gentle default; shared hosts (e.g. Hostinger) 429 at 8 rps
+    # Default page cap (Ahmed, 2026-12-05: 'sites have a lot of pages').
+    # Env-configurable (MAX_CRAWL_PAGES); a project can override it in
+    # project_settings['max_pages']. The plan cap still lowers it, and a
+    # plan cap is a pricing decision, not a code one.
+    max_crawl_pages: int = 5000
+    # Ahmed, 2026-12-05: 492 pages took 10:36 (~1.3s/page). The crawler had
+    # 6 threads but a global 2 rps gate throttled them into a single file,
+    # and every fetch paid that gate twice. 4 rps + real parallelism; the
+    # adaptive 429 penalty below still backs a host off when it pushes back.
+    crawl_rate_limit_rps: float = 4.0
+    crawl_workers: int = 8  # parallel page workers
+    # Wall-clock budget for the page phase (was a hardcoded 480s, which cut
+    # every real site at ~480 pages and recorded the run as 'done').
+    crawl_time_budget_s: int = 3600
+    crawl_render_workers: int = 2  # concurrent JS renders (Playwright is heavy)
     link_probe_max: int = 300  # uncrawled internal link targets probed per run (weekly link checks)
     link_probe_max_manual: int = 20  # manual scans probe at most this many targets (weekly does the full pass)
     link_probe_max_seconds_manual: int = 150

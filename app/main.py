@@ -92,6 +92,25 @@ def _migrate_accounts():
     finally:
         session.close()
 
+    # The report and the dashboards read these by project/run; without them every
+    # page is a sequential scan of the whole table, which is what a remote
+    # database turns into tens of seconds (parent, 2026-12-05). Idempotent and
+    # additive: CREATE INDEX IF NOT EXISTS never rewrites a row.
+    for stmt in (
+        "CREATE INDEX IF NOT EXISTS ix_issues_run ON issues (crawl_run_id)",
+        "CREATE INDEX IF NOT EXISTS ix_issues_page ON issues (page_id)",
+        "CREATE INDEX IF NOT EXISTS ix_pages_run ON pages (crawl_run_id)",
+        "CREATE INDEX IF NOT EXISTS ix_gsc_project_date ON gsc_queries (project_id, date)",
+        "CREATE INDEX IF NOT EXISTS ix_opps_project_status ON opportunities (project_id, status)",
+        "CREATE INDEX IF NOT EXISTS ix_runs_project_status ON crawl_runs (project_id, status)",
+    ):
+        try:
+            with engine.begin() as conn:
+                conn.execute(text(stmt))
+        except Exception:
+            _logging.getLogger(__name__).warning("index skipped: %s", stmt)
+
+
 
 _migrate_accounts()
 

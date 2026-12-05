@@ -1154,5 +1154,13 @@
   "admin.user.transfer_to": "إيميل الحساب الهدف",
   "admin.user.transfer_confirm": "أكّد الإيميل",
   "admin.user.transfer_btn": "انقل المشروع",
-  "admin.flash.delete_failed": "الحذف ماحصلش. اتلغى بالكامل ومافيش أي داتا اتشالت — جرّب تاني أو راجع السجل."
+  "admin.flash.delete_failed": "الحذف ماحصلش. اتلغى بالكامل ومافيش أي داتا اتشالت — جرّب تاني أو راجع السجل.",
+  "live.page_of": "من {t} صفحة",
+  "live.phase.crawl": "بنحمّل الصفحات",
+  "live.phase.audit": "بنفحص الصفحات",
+  "live.sum": "{d} من {t} فحص خلص",
+  "live.wait": "الفحوصات هتبدأ بعد ما الصفحات تخلص",
+  "live.issues": "{n} مشكلة",
+  "live.done": "خلص — بنحدّث الصفحة",
+  "live.failed": "الفحص وقف — بنحدّث الصفحة"
 }

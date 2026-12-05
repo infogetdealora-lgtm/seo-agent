@@ -27,6 +27,8 @@ def run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
         rrun = session.get(CrawlRun, resume_id) if resume_id else None
         run = run_crawl(session, proj, max_pages=cap,
                         rps=s.crawl_rate_limit_rps,
+                        workers=int(getattr(s, "crawl_workers", 6)),
+                        time_budget_s=int(getattr(s, "crawl_time_budget_s", 480)),
                         resume_run=rrun, finalize=False)
         if run.status == "running":  # crawl phase finished without error
             session.refresh(run)

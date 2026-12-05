@@ -59,3 +59,33 @@ a,a:visited{color:var(--p-green-500)}
 /* the dark delta badge in the dashboard sim: its own text is light, but the
    .ar/.en spans inside it inherited the muted ink (1.55:1 on #0F3B2C) */
 .zsd-up,.zsd-up .ar,.zsd-up .en{color:#EEF5F1}
+
+/* ---------- live crawl checklist (Ahmed, 2026-12-05) ----------
+   The screen shows what is being checked right now, each check by name with
+   its state, plus "page X of Y" — polled, never a full reload mid-scan. */
+.crawl-live{margin:.7rem 0 .3rem}
+.cl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.88rem;margin-bottom:.35rem}
+.cl-count b{font-size:1.06rem}
+.cl-phase{font-size:.82rem}
+.cl-sum{font-size:.82rem;color:var(--mut);margin:.4rem 0 .5rem}
+.cl-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px;max-height:320px;overflow:auto}
+.cl-item{display:flex;align-items:center;gap:6px;font-size:.82rem;padding:3px 6px;border-radius:8px;color:var(--mut);min-width:0}
+.cl-item .cl-ic{flex:0 0 auto;line-height:1;font-size:.8rem}
+.cl-item .cl-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cl-item .cl-n{flex:0 0 auto;font-size:.72rem;opacity:.9}
+.cl-item.done{color:var(--txt)}
+.cl-item.running{background:var(--glass2);color:var(--txt);font-weight:700}
+.cl-item.failed{background:rgba(180,83,9,.10);color:#b45309}
+@media (max-width:640px){.cl-list{grid-template-columns:1fr;max-height:none}}
+
+/* ---------- one header line on phones: same 40px row, one edge gap ----------
+   Measured (390/360/320, AR+EN): the burger's box sat 4px above the bar's
+   centre line (34 vs 38) and moved 1px when the menu opened, while the
+   language button was already centred. Both controls now share one fixed
+   40px box and align-self:center, so neither can drift. */
+@media (max-width:1024px){
+  .topbar nav{align-items:center;align-self:center}
+  .nav-burger,.topbar nav a.lang{height:40px;box-sizing:border-box;align-self:center;margin:0}
+  .nav-burger{flex:0 0 40px;padding:0}
+  .topbar nav a.lang{display:inline-flex;align-items:center;justify-content:center;padding:0 12px}
+}

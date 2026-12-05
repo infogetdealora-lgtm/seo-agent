@@ -16,12 +16,12 @@ _penalty: list[float] = [1.0]
 
 def _penalize():
     with _throttle_lock:
-        _penalty[0] = min(_penalty[0] * 2.0, 20.0)
+        _penalty[0] = min(_penalty[0] * 2.0, 8.0)
 
 
 def _reward():
     with _throttle_lock:
-        _penalty[0] = max(1.0, _penalty[0] * 0.8)
+        _penalty[0] = max(1.0, _penalty[0] * 0.7)
 
 
 def _retry_after_seconds(resp: httpx.Response) -> float | None:
@@ -61,7 +61,9 @@ def fetch(client: httpx.Client, url: str, rps: float = 2.0,
           max_redirects: int = 5) -> dict:
     """Returns {final_url, status, html, load_ms, redirect_chain, error}."""
     from app.core.netguard import safe_url
-    _throttle(rps)
+    # NB: no _throttle() here — every hop inside the loop below throttles, and
+    # the extra call made each request pay the rate gate twice (one request
+    # every 1/rps became one every 2/rps).
     chain = []
     current = url
     start = time.monotonic()
@@ -118,11 +120,18 @@ def looks_empty(html: str) -> bool:
     return len(text) < 50
 
 
+# Chromium is memory-hungry: a render slot keeps the pool from launching one
+# browser per worker on a JS-heavy site (the 512MB instance died that way).
+_render_slots = threading.BoundedSemaphore(2)
+
+
 def render_with_playwright(url: str, timeout_ms: int = 15000) -> str | None:
     """Optional JS rendering. Returns rendered HTML or None if unavailable."""
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
+        return None
+    if not _render_slots.acquire(timeout=timeout_ms / 1000 + 5):
         return None
     try:
         with sync_playwright() as p:
@@ -134,3 +143,5 @@ def render_with_playwright(url: str, timeout_ms: int = 15000) -> str | None:
             return html
     except Exception:
         return None
+    finally:
+        _render_slots.release()

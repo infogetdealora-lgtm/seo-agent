@@ -126,13 +126,13 @@
       {{ csrf_field(request) }}
   <button type="submit" {% if run.status == 'running' %}disabled{% endif %}><i class="zi zi-scan"></i> {{ t('svc.rescan') }}</button>
 </form>{% endif %}
-{% if is_free %}<p class="hint">{{ t('crawl.cap.note', cap=limits.crawl_cap) }}</p>{% endif %}
+{% if is_free %}<p class="hint">{{ t('crawl.cap.note', cap=eff_cap) }}</p>{% endif %}
 
 <div class="card">
   <h3>{{ t('services.title') }}: {{ plan_name }}</h3>
   <ul class="feat-list">
     <li><i class="zi zi-folder zi-feat"></i> {{ t('feat.projects') }}: <b>{{ limits.projects }}</b></li>
-    <li><i class="zi zi-scan zi-feat"></i> {{ t('feat.crawl_cap') }}: <b>{{ limits.crawl_cap }}</b></li>
+    <li><i class="zi zi-scan zi-feat"></i> {{ t('feat.crawl_cap') }}: <b>{{ eff_cap }}</b></li>
     <li><i class="zi zi-report zi-feat"></i> {{ t('feat.report_issues') }}: <b>{{ limits.report_issues if limits.report_issues is not none else t('feat.unlimited') }}</b></li>
     <li><i class="zi zi-chat zi-feat"></i> {{ t('feat.queries') }}: <b>{{ limits.queries if limits.queries is not none else t('feat.unlimited') }}</b></li>
     <li><i class="zi zi-cal zi-feat"></i> {{ t('feat.tasks') }}: <b>{{ t('feat.included') if limits.tasks else t('feat.not_included') }}</b></li>
@@ -149,16 +149,40 @@
       <div class="muted">{{ fmt_dt(run.started_at) }} — {{ t('project.status.' + run.status) }} — {{ run.pages_count }} {{ t('project.pages_one') if run.pages_count == 1 else t('project.pages') }}</div>
     </div>
   </div>
-  {% if run.status == 'running' and crawl_progress %}
-  <div class="progress-wrap" style="margin:.7rem 0 .3rem">
-    <div style="display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:.3rem">
-      <span>{% if crawl_progress.phase == 'crawl' %}<b>{{ crawl_progress.pct }}%</b> · {% endif %}{{ crawl_progress.done }}/{{ crawl_progress.cap }} {{ t('project.pages_one') if crawl_progress.cap == 1 else t('project.pages') }}</span>
-      <span class="muted">{{ crawl_progress.eta_text }} · {{ crawl_progress.elapsed_text }}</span>
+  {% if run.status == 'running' %}
+  {# live checklist: what is being checked right now, not just how many issues
+     came out. Polls /projects/{id}/status; no full reload while it runs. #}
+  <div class="crawl-live" id="crawl-live" data-pid="{{ project.id }}"
+       data-stage="{{ live.stage if live else 'crawl' }}"
+       data-l-sum="{{ t('live.sum') }}" data-l-audit="{{ t('live.phase.audit') }}"
+       data-l-done="{{ t('live.done') }}" data-l-failed="{{ t('live.failed') }}"
+       data-l-issues="{{ t('live.issues') }}">
+    <div class="cl-top">
+      <div class="cl-count">
+        <b id="cl-pages">{{ live.page.done if live else (run.pages_count or 0) }}</b>
+        <span id="cl-pages-of">{{ t('live.page_of', t=(live.page.total if live else (crawl_progress.cap if crawl_progress else 0))) }}</span>
+      </div>
+      <div class="cl-phase muted" id="cl-phase">
+        {% if live and live.stage == 'audit' %}{{ t('live.phase.audit') }}
+        {% elif crawl_progress %}{{ crawl_progress.eta_text }} · {{ crawl_progress.elapsed_text }}
+        {% else %}{{ t('live.phase.crawl') }}{% endif %}
+      </div>
     </div>
-    <div class="crawl-bar{% if crawl_progress.phase != 'crawl' %} crawl-bar-busy{% endif %}">
-      <div class="crawl-bar-fill" style="width:{{ crawl_progress.pct }}%"></div>
+    <div class="crawl-bar"><div class="crawl-bar-fill" id="cl-fill" style="width:{{ crawl_progress.pct if crawl_progress else 0 }}%"></div></div>
+    <div class="cl-sum" id="cl-sum">
+      {% if live %}{{ t('live.sum', d=live.checks_done, t=live.checks_total) }}{% else %}{{ t('live.wait') }}{% endif %}
     </div>
+    <ul class="cl-list" id="cl-list">
+      {% for c in (live.checks if live else []) %}
+      <li class="cl-item {{ c.state }}" data-cid="{{ c.id }}">
+        <span class="cl-ic">{% if c.state == 'done' %}✅{% elif c.state == 'failed' %}⚠️{% elif c.state == 'running' %}🔄{% else %}⏳{% endif %}</span>
+        <span class="cl-t">{{ c.title }}</span>
+        {% if c.n %}<span class="cl-n">{{ t('live.issues', n=c.n) }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
   </div>
+  <script src="/static/crawl-live.js?v={{ asset_v }}"></script>
   {% endif %}
   <div class="card" style="margin-top:10px">
     <div class="wtabs" id="wtabs">

@@ -142,6 +142,16 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
         db.add(run)
         db.commit()
     t0 = dt.datetime.utcnow()
+    from app.core import progress as _pg
+    # The checklist is the same state the status endpoint serves: one row per
+    # registered check, all pending until the audit reaches them.
+    try:
+        from app.core.audit.base import REGISTRY as _REG
+        from app.core.audit import checks as _checks  # noqa: F401  (registers)
+        _pg.init_run(run.id, [(cid, c.title_ar, c.title_en) for cid, c in _REG.items()])
+    except Exception:  # noqa: BLE001 - progress must never break a crawl
+        pass
+    _pg.crawl(run.id, 0, max_pages)
     base = project.base_url.rstrip("/")
     seen: set[str] = set()
     queue: list[str] = []
@@ -211,19 +221,25 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
             from concurrent.futures import ThreadPoolExecutor
             pool = ThreadPoolExecutor(max_workers=workers)
 
-            def crawl_one(url: str):
-                result = fetch(client, url, rps)
-                return url, result
-
-            from concurrent.futures import ThreadPoolExecutor
-            pool = ThreadPoolExecutor(max_workers=workers)
-
             def crawl_one(u: str):
-                return u, fetch(client, u, rps)
+                """Fetch + (when the HTML looks empty) JS-render, inside the
+                worker. The render used to run in the collect loop, so a
+                JS-heavy site serialised every page behind one browser."""
+                result = fetch(client, u, rps)
+                if result["status"] == 200 and use_js and looks_empty(result["html"]):
+                    rendered = render_with_playwright(result["final_url"])
+                    if rendered:
+                        result["html"] = rendered
+                        result["js_rendered"] = True
+                return u, result
 
             while queue and len(seen) < max_pages:
                 if (dt.datetime.utcnow() - t0).total_seconds() > time_budget_s:
-                    run.error = "__time_budget__"
+                    # A plain attribute here died in _finalize_run's rollback,
+                    # so a budget cut was recorded as a clean 'done' with no
+                    # error: the UI said finished and the resume button (which
+                    # keys off __time_budget__) never appeared.
+                    outcome_err = "__time_budget__"
                     break
                 batch: list[str] = []
                 while queue and len(batch) < workers * 2 and len(seen) < max_pages:
@@ -240,12 +256,8 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                            else list(pool.map(crawl_one, batch)))
                 for url, result in results:
                     _record_fetch_issue(db, run.id, url, result)
-                    js_rendered = False
+                    js_rendered = bool(result.get("js_rendered"))
                     html = result["html"]
-                    if result["status"] == 200 and use_js and looks_empty(html):
-                        rendered = render_with_playwright(result["final_url"])
-                        if rendered:
-                            html, js_rendered = rendered, True
                     if result["status"] == 200 and html:
                         data = extract_page(html, result["final_url"], base)
                         page = Page(
@@ -278,6 +290,8 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                 hb_progress(run.id)
                 _set_pages_count(db, run)
                 db.commit()
+                # live checklist: the page counter the screen polls
+                _pg.crawl(run.id, len(seen), max_pages)
             pool.shutdown(wait=False)
         if finalize:
             outcome = "done"

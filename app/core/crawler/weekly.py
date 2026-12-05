@@ -87,7 +87,9 @@ def weekly_crawl_all(session_factory) -> dict:
             if user is None or not user.is_active or not user.email_confirmed:
                 results[project.id] = "skipped_user"
                 continue
-            cap = min(s.max_crawl_pages, plan_limits(user)["crawl_cap"])
+            from app.core.crawler.cap import crawl_cap as _cap_for
+            cap = _cap_for(session, user, project,
+                           plan_cap=plan_limits(user).get("crawl_cap"))
             session = session_factory()
             try:
                 running = (session.query(CrawlRun)

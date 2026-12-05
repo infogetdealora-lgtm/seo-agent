@@ -33,6 +33,9 @@ PLATFORM_NAMES = {"wordpress": "WordPress", "woocommerce": "WooCommerce",
 # plus audit time and margin; older "running" rows are zombies left by a
 # server restart (Render kills the thread, the row keeps saying running).
 STALE_RUNNING_MINUTES = 13
+# How many issue groups get their example URLs looked up. The report renders
+# one row per check; past this the list is collapsed behind 'more' anyway.
+URL_SAMPLE_GROUPS = 15
 
 
 _PLATFORM_AR = {"generic": "منصة مخصّصة", "auto": "تلقائي"}
@@ -129,6 +132,35 @@ def _short_date(d, lang: str) -> str:
     local = d.astimezone(CAIRO)
     return (f"{local.day} {_AR_MONTHS[local.month - 1]}" if lang == "ar"
             else f"{_EN_MONTHS[local.month - 1]} {local.day}")
+
+
+_SLOW = {"t": 0.0, "steps": []}
+
+
+def _slow(step: str, t0: float) -> None:
+    """Record how long one report step took; the route logs the total when it is
+    slow, so the next production load says which query hurt (no shell needed)."""
+    import time as _time
+    dt_ms = (_time.perf_counter() - t0) * 1000
+    _SLOW["t"] += dt_ms
+    if dt_ms >= 300:
+        _SLOW["steps"].append(f"{step}={dt_ms:.0f}ms")
+
+
+def _slow_report(request: Request, where: str) -> None:
+    """Write one row when the report was slow, then reset the counters."""
+    total, steps = _SLOW["t"], _SLOW["steps"]
+    _SLOW["t"], _SLOW["steps"] = 0.0, []
+    if total < 2000:
+        return
+    try:
+        from app.core.debuglog import record_error
+        record_error(RuntimeError(f"slow report: total {total:.0f}ms"),
+                     where=where, path=str(request.url.path), method="GET",
+                     user=str(request.query_params.get("_u", "")),
+                     extra="; ".join(steps)[:480])
+    except Exception:  # noqa: BLE001 - timing must never break the page
+        pass
 
 
 def safe_next(value: str) -> str:
@@ -1004,9 +1036,17 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
         issues = [iss for g in gmap.values() for iss in g["rows"]]
         issue_groups = [g for g in gmap.values() if g["rows"] or g["total"]]
     crawl_progress = None
+    live = None
+    from app.core.crawler.cap import crawl_cap as _cap_eff
+    eff_cap = _cap_eff(db, user, project)
+    if run:
+        from app.core import progress as _pg_live
+        _snap = _pg_live.snapshot(run.id)
+        if _snap:
+            live = _live_payload(_snap, lang_of(request))
     if run and run.status == "running" and run.started_at:
-        s = get_settings()
-        cap = min(s.max_crawl_pages, plan_limits(user)["crawl_cap"])
+        from app.core.crawler.cap import crawl_cap as _cap_for
+        cap = _cap_for(db, user, project)
         done = run.pages_count or 0
         elapsed = max(1, int((dt.datetime.utcnow() - run.started_at).total_seconds()))
         rate = done / elapsed if done else 0
@@ -1071,6 +1111,8 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
                                           issue_titles=issue_titles,
                                           countries=COUNTRIES,
                                           crawl_progress=crawl_progress,
+                                          live=live,
+                                          eff_cap=eff_cap,
                                           pagespeed=(db.query(PageSpeedResult)
                                                      .filter_by(project_id=pid)
                                                      .order_by(PageSpeedResult.id.desc())
@@ -1095,20 +1137,39 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
     if not run:
         return JSONResponse({"status": "none", "done": 0, "cap": 0, "pct": 0})
     user = auth.current_user_obj(request, db)
-    cap = min(get_settings().max_crawl_pages, plan_limits(user)["crawl_cap"])
+    from app.core.crawler.cap import crawl_cap as _cap_for
+    cap = _cap_for(db, user, project)
     done = run.pages_count or 0
     out = {"status": run.status, "done": done, "cap": cap,
            "pct": min(99, round(done * 100 / cap)) if cap else 0}
+    from app.core import progress as _pg
+    lg = lang_of(request)
+    snap = _pg.snapshot(run.id)
+    if snap:
+        # the live checklist: every registered check by its Arabic name, its
+        # state, and "page X of Y" — the same state the crawl thread writes.
+        out.update(_live_payload(snap, lg))
     if run.status == "running":
-        from app.core import progress as _pg
         ph = _pg.get(run.id)
-        lg = lang_of(request)
         if ph:
             out.update({"phase": "links", "links_done": ph["done"], "links_total": ph["total"],
                         "phase_text": i18n.t("progress.links", lg, d=ph["done"], t=ph["total"])})
         elif done >= cap:
             out.update({"phase": "audit", "phase_text": i18n.t("progress.analyzing", lg)})
     return JSONResponse(out)
+
+
+def _live_payload(snap: dict, lang: str) -> dict:
+    """Shape the in-memory checklist for the screen (JSON + first paint)."""
+    checks = [{"id": c["id"],
+               "title": c["ar"] if lang == "ar" else (c["en"] or c["ar"]),
+               "state": c["state"], "n": c["n"]} for c in snap["checks"]]
+    return {"stage": snap["stage"],
+            "page": {"done": snap["page_done"], "total": snap["page_total"]},
+            "checks": checks,
+            "checks_done": snap["checks_done"],
+            "checks_failed": snap["checks_failed"],
+            "checks_total": snap["checks_total"]}
 
 
 @router.post("/projects/{pid}/crawl")
@@ -1124,9 +1185,9 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
                .order_by(CrawlRun.id.desc()).first())
     if running and running.started_at and             dt.datetime.utcnow() - running.started_at < dt.timedelta(minutes=STALE_RUNNING_MINUTES):
         return RedirectResponse(dest, status_code=303)
-    s = get_settings()
     user = auth.current_user_obj(request, db)
-    cap = min(s.max_crawl_pages, plan_limits(user)["crawl_cap"])
+    from app.core.crawler.cap import crawl_cap as _cap_for
+    cap = _cap_for(db, user, project)
     resume_id = None
     last = (db.query(CrawlRun).filter_by(project_id=pid)
             .order_by(CrawlRun.id.desc()).first())
@@ -1253,7 +1314,9 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
     limits = plan_limits(user)
     run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
            .order_by(CrawlRun.id.desc()).first())
+    _t_tech = __import__("time").perf_counter()
     tech = _technical_summary(db, pid, lang)
+    _slow("tech", _t_tech)
     if not run:
         from .routes_gsc import _zx_nav
         nav, nav_tabs = _zx_nav(pid)
@@ -1267,23 +1330,31 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
             crawl_cap=limits.get("crawl_cap") or 0,
             page_title=i18n.t("zx.rep.title", lang)))
 
-    rows = (db.query(Issue, Page).outerjoin(Page, Issue.page_id == Page.id)
-            .options(load_only(Issue.check_id, Issue.severity, Issue.details),
-                     load_only(Page.url))
-            .filter(Issue.crawl_run_id == run.id).all())
+    # Only the three columns this page reads: details can carry a probe list per
+    # issue, and pulling it for thousands of rows is pure transfer on a remote
+    # database (parent, 2026-12-05: the report took over 110s on a 2446-issue run).
+    # The page shows one row per check (at most ~50), so it must not pull every
+    # issue row to build them: a 2446-issue run meant 2446 rows over the wire
+    # on a remote database, which is what made this route time out (parent,
+    # 2026-12-05). One GROUP BY answers the same question; the sample URLs are
+    # fetched per visible group below, a handful of indexed reads.
+    t_q = _t0 = __import__("time").perf_counter()
+    agg = (db.query(Issue.check_id, Issue.severity, _func.count(Issue.id),
+                    _func.count(_func.distinct(Issue.page_id)))
+           .filter(Issue.crawl_run_id == run.id)
+           .group_by(Issue.check_id, Issue.severity).all())
+    _slow("issues", _t0)
     groups: dict = {}
     by_sev: dict = {}
-    for iss, page in rows:
-        g = groups.setdefault(iss.check_id, {"id": iss.check_id, "n": 0, "urls": [], "sev": "low", "pids": set()})
-        g["n"] += 1
-        if page is not None and iss.page_id:
-            g["pids"].add(iss.page_id)
-        if SEVERITY_ORDER.index(iss.severity) < SEVERITY_ORDER.index(g["sev"]) \
-                if iss.severity in SEVERITY_ORDER else False:
-            g["sev"] = iss.severity
-        if page and page.url and len(g["urls"]) < 5 and page.url not in g["urls"]:
-            g["urls"].append(page.url)
-        by_sev[iss.severity] = by_sev.get(iss.severity, 0) + 1
+    for cid, sev, n, pn in agg:
+        g = groups.setdefault(cid, {"id": cid, "n": 0, "urls": [], "sev": "low", "pids": 0})
+        g["n"] += int(n or 0)
+        g["pids"] += int(pn or 0)
+        by_sev[sev] = by_sev.get(sev, 0) + int(n or 0)
+        if sev in SEVERITY_ORDER and (
+                g["sev"] not in SEVERITY_ORDER
+                or SEVERITY_ORDER.index(sev) < SEVERITY_ORDER.index(g["sev"])):
+            g["sev"] = sev
     ordered = []
     for cid, g in groups.items():
         check = REGISTRY.get(cid)
@@ -1292,7 +1363,7 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
         sev = g.get("sev") or (check.severity if check else "low")
         ordered.append({
             "id": cid, "n": g["n"], "urls": g["urls"], "sev": sev,
-            "pn": len(g["pids"]),
+            "pn": g["pids"],
             "category": category_of(cid),
             "label": ((check.title_ar if lang == "ar" else check.title_en) if check else cid),
             "explain": ((check.explain_ar if lang == "ar" else check.explain_en) if check else ""),
@@ -1300,6 +1371,17 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
         })
     ordered.sort(key=lambda g: (SEVERITY_ORDER.index(g["sev"])
                                 if g["sev"] in SEVERITY_ORDER else 99, -g["n"]))
+    # Example URLs only for the groups the page actually renders.
+    for g in ordered[:URL_SAMPLE_GROUPS]:
+        try:
+            urls = (db.query(Page.url)
+                    .join(Issue, Issue.page_id == Page.id)
+                    .filter(Issue.crawl_run_id == run.id, Issue.check_id == g["id"],
+                            Page.url.isnot(None))
+                    .distinct().limit(5).all())
+            g["urls"] = [u for (u,) in urls if u]
+        except Exception:  # noqa: BLE001 - a missing sample never breaks the report
+            g["urls"] = []
     categories = []
     for key in CATEGORY_ORDER:
         items = [g for g in ordered if g["category"] == key]
@@ -1312,6 +1394,7 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
     categories.sort(key=lambda c: c["_rank"])
 
     # progress log: the last five finished scans with their issue counts
+    _t_log = __import__("time").perf_counter()
     runs = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
             .order_by(CrawlRun.id.desc()).limit(5).all())
     ids = [r.id for r in runs]
@@ -1321,16 +1404,21 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
     log = [{"date": r.finished_at.strftime("%Y-%m-%d") if r.finished_at else "",
             "pages": r.pages_count or 0, "issues": counts.get(r.id, 0)} for r in runs]
 
+    _slow("log", _t_log)
     since = dt.datetime.utcnow() - dt.timedelta(days=28)
+    _t_kw = __import__("time").perf_counter()
     kw = (db.query(GscQuery.query, _func.sum(GscQuery.impressions),
                    _func.min(GscQuery.position), _func.sum(GscQuery.clicks))
           .filter(GscQuery.project_id == pid, GscQuery.date >= since)
           .group_by(GscQuery.query)
           .order_by(_func.sum(GscQuery.impressions).desc()).limit(5).all())
+    _slow("gsc", _t_kw)
     keywords = [{"q": r[0], "imps": int(r[1] or 0), "pos": round(r[2] or 0, 1),
                  "clicks": int(r[3] or 0)} for r in kw]
+    _t_opp = __import__("time").perf_counter()
     opps_all = (db.query(Opportunity).filter_by(project_id=pid, status="open")
                 .order_by(Opportunity.score.desc()).all())
+    _slow("opps", _t_opp)
     opps = [{"target": o.target, "type": o.type,
              "pos": (o.evidence or {}).get("avg_position", "")} for o in opps_all[:3]]
     from .routes_gsc import _zx_nav
@@ -1356,6 +1444,7 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
                                "n_phrase": _phrases(lang, 0, c["n"], 0, 0)[1]})
             for i, c in enumerate(categories)]
         keywords, opps = [], []
+    _slow_report(request, "report_page")
     return templates.TemplateResponse(request, "report_zx.html", ctx(
         request, db, project=project, run=run, tech=tech, groups=ordered,
         locked=locked, has_kw=has_kw, lock_kw=lock_kw, lock_opp=lock_opp,

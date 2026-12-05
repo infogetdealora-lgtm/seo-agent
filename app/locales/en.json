@@ -1154,5 +1154,13 @@
   "admin.user.transfer_to": "Target account address",
   "admin.user.transfer_confirm": "Confirm the address",
   "admin.user.transfer_btn": "Move project",
-  "admin.flash.delete_failed": "The delete did not happen. It was rolled back completely and nothing was removed."
+  "admin.flash.delete_failed": "The delete did not happen. It was rolled back completely and nothing was removed.",
+  "live.page_of": "of {t} pages",
+  "live.phase.crawl": "Fetching pages",
+  "live.phase.audit": "Running checks",
+  "live.sum": "{d} of {t} checks done",
+  "live.wait": "Checks start when the page crawl ends",
+  "live.issues": "{n} issues",
+  "live.done": "Done — refreshing",
+  "live.failed": "Scan stopped — refreshing"
 }

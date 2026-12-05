@@ -39,25 +39,6 @@
     if(e.code==='Escape'&&stage.classList.contains('zr-fs'))exitFs();
   });
 
-  /* ---------- crawl progress poller (replaces meta refresh) ---------- */
-  var doneRe=false;
-  setInterval(function(){
-    fetch(location.pathname+'/status',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(st){
-      if(st.status==='done'||st.status==='failed'){
-        if(doneRe)return;doneRe=true;
-        var note=document.createElement('div');
-        note.className='zr-done';
-        note.textContent='✅ '+t('crawlDone');
-        stage.appendChild(note);
-        setTimeout(function(){location.reload()},1600);
-        return;
-      }
-      if(typeof st.pct!=='number')return;
-      var bar=document.querySelector('.progress-wrap div[style*=linear-gradient]');
-      if(bar)bar.style.width=st.pct+'%';
-      var lbl=document.querySelector('.progress-wrap b');
-      if(lbl&&lbl.parentElement)lbl.parentElement.innerHTML='<b>'+st.pct+'%</b> · '+st.done+'/'+st.cap+' ';
-      if(st.phase_text){var mu=document.querySelector('.progress-wrap .muted');if(mu)mu.textContent=st.phase_text;}
-    }).catch(function(){});
-  },5000);
+  /* the crawl progress bar is owned by crawl-live.js now: two pollers
+     meant two requests every few seconds and both writing the bar */
 })();

@@ -26,7 +26,8 @@ def _cap_for(session: Session, project: Project) -> int:
     user = session.get(User, project.user_id) if project.user_id else None
     if user is None:
         return s.max_crawl_pages
-    return min(s.max_crawl_pages, plan_limits(user)["crawl_cap"])
+    from app.core.crawler.cap import crawl_cap
+    return crawl_cap(session, user, project)
 
 
 def resume_interrupted_runs(session_factory, *, max_attempts: int = 3,

@@ -24,10 +24,27 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
               all_pages=all_pages, base_url=base_url, settings=settings)
     found = []
     from app.core.heartbeat import progress as _hp
+    from app.core import progress as _pg
+    _pg.audit_start(run.id, len(ctx.pages))
     for check in REGISTRY.values():
         _hp(run.id)
-        found.extend(check.issues(ctx))
+        _pg.check_start(run.id, check.check_id)
+        try:
+            got = check.issues(ctx)
+        except Exception as e:  # noqa: BLE001
+            # One broken check must not kill the whole scan: mark it ⚠️ on the
+            # live checklist, log it, and let the remaining checks run.
+            _pg.check_fail(run.id, check.check_id, str(e)[:200])
+            try:
+                from app.core.debuglog import record_error
+                record_error(e, where="audit check", path=check.check_id, method="BG")
+            except Exception:
+                pass
+            continue
+        found.extend(got)
+        _pg.check_done(run.id, check.check_id, len(got))
     _hp(run.id)
+    _pg.finish(run.id)
 
     def _write():
         for issue in found:

@@ -1,0 +1,40 @@
+"""The effective page cap for one project.
+
+One place, so the page, the status poll, the crawl launcher and the weekly job
+can never disagree about how many pages a scan may fetch.
+
+Order (Ahmed, 2026-12-05 — the cap is a setting, not a number in the code):
+  settings.max_crawl_pages   (ENV MAX_CRAWL_PAGES, default 5000)
+  lowered by the account's plan cap (free 25 ... agency 1000)
+  replaced by a per-project override in project_settings['max_pages']
+"""
+from app.config import get_settings
+from app.core.plans import plan_limits
+
+# A project override may raise the cap past the ENV default (that is the point
+# of a per-project setting), but never past this: an unbounded crawl is a
+# memory and quota accident waiting to happen.
+HARD_MAX_PAGES = 50_000
+
+
+def crawl_cap(db, user, project=None, plan_cap=None) -> int:
+    """plan_cap may be passed by a caller that already resolved it (the weekly
+    job keeps its own seam there), so one lookup shape serves every caller."""
+    s = get_settings()
+    cap = int(s.max_crawl_pages)
+    if plan_cap is None:
+        try:
+            plan_cap = plan_limits(user).get("crawl_cap") if user is not None else None
+        except Exception:  # noqa: BLE001 - a plan lookup must never block a crawl
+            plan_cap = None
+    if plan_cap:
+        cap = min(cap, int(plan_cap))
+    if db is not None and project is not None:
+        from app.core import projsettings
+        raw = (projsettings.get_value(db, project.id, "max_pages", "") or "").strip()
+        if raw:
+            try:
+                cap = max(1, min(int(raw), HARD_MAX_PAGES))
+            except ValueError:
+                pass
+    return max(1, min(cap, HARD_MAX_PAGES))

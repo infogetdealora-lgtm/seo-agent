@@ -443,7 +443,8 @@ def overview(request: Request, pid: int, db: Session = Depends(get_db)):
     qw_rows = [{"target": o.target, "pos": (o.evidence or {}).get("avg_position", "")}
                for o in opps[:3]]
     fixes_done = db.query(func.count(Task.id)).filter_by(project_id=pid, status="done").scalar() or 0
-    cap = limits.get("crawl_cap") or 0
+    from app.core.crawler.cap import crawl_cap as _cap_eff
+    cap = _cap_eff(db, user, project)
     nav, nav_tabs = _zx_nav(pid)
     pill = None
     if is_free_user(user) and tech:

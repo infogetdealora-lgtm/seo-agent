@@ -27,3 +27,124 @@ def get(run_id: int) -> dict | None:
 def clear(run_id: int) -> None:
     with _lock:
         _phase.pop(run_id, None)
+
+
+# ---------------------------------------------------------------- checklist
+# The live checklist Ahmed asked for (2026-12-05): every registered check by
+# its Arabic name with a state, plus "page X of Y". Same in-memory pattern as
+# the link probe above — one process, one crawl thread, the status endpoint
+# reads it. Nothing here touches the database: the screen polls every 1.5s and
+# the DB is the thing we are trying not to hammer.
+PENDING, RUNNING, DONE, FAILED = "pending", "running", "done", "failed"
+
+_runs: dict[int, dict] = {}
+_runs_lock = threading.Lock()
+_RUNS_MAX = 60
+
+
+def _trim_runs() -> None:
+    if len(_runs) <= _RUNS_MAX:
+        return
+    for k in sorted(_runs, key=lambda k: _runs[k]["t"])[: max(1, _RUNS_MAX // 2)]:
+        _runs.pop(k, None)
+
+
+def init_run(run_id, checks) -> None:
+    """checks: [(check_id, title_ar, title_en)]. Idempotent per run."""
+    if run_id is None:
+        return
+    with _runs_lock:
+        cur = _runs.get(run_id)
+        if cur and cur.get("checks"):
+            cur["t"] = time.time()
+            return
+        _runs[run_id] = {
+            "stage": "crawl", "page_done": 0, "page_total": 0,
+            "checks": [{"id": cid, "ar": ar, "en": en, "state": PENDING,
+                        "n": 0, "err": ""} for cid, ar, en in checks],
+            "t": time.time(),
+        }
+        _trim_runs()
+
+
+def crawl(run_id, done: int, total: int) -> None:
+    if run_id is None:
+        return
+    with _runs_lock:
+        st = _runs.get(run_id)
+        if not st:
+            return
+        st["stage"] = "crawl"
+        st["page_done"] = int(done)
+        st["page_total"] = int(total)
+        st["t"] = time.time()
+
+
+def audit_start(run_id, pages: int) -> None:
+    if run_id is None:
+        return
+    with _runs_lock:
+        st = _runs.get(run_id)
+        if not st:
+            return
+        st["stage"] = "audit"
+        st["page_done"] = int(pages)
+        st["page_total"] = int(pages)
+        st["t"] = time.time()
+
+
+def _set(run_id, check_id, **kw) -> None:
+    if run_id is None:
+        return
+    with _runs_lock:
+        st = _runs.get(run_id)
+        if not st:
+            return
+        for c in st["checks"]:
+            if c["id"] == check_id:
+                c.update(kw)
+                break
+        st["t"] = time.time()
+
+
+def check_start(run_id, check_id) -> None:
+    _set(run_id, check_id, state=RUNNING)
+
+
+def check_done(run_id, check_id, n: int = 0) -> None:
+    _set(run_id, check_id, state=DONE, n=int(n))
+
+
+def check_fail(run_id, check_id, err: str = "") -> None:
+    _set(run_id, check_id, state=FAILED, err=(err or "")[:200])
+
+
+def finish(run_id) -> None:
+    if run_id is None:
+        return
+    with _runs_lock:
+        st = _runs.get(run_id)
+        if st:
+            st["stage"] = "done"
+            st["t"] = time.time()
+
+
+def snapshot(run_id):
+    """Copy of the live state, or None when this run never reported."""
+    if run_id is None:
+        return None
+    with _runs_lock:
+        st = _runs.get(run_id)
+        if not st:
+            return None
+        checks = [dict(c) for c in st["checks"]]
+        return {"stage": st["stage"], "page_done": st["page_done"],
+                "page_total": st["page_total"], "checks": checks,
+                "checks_done": sum(1 for c in checks if c["state"] in (DONE, FAILED)),
+                "checks_failed": sum(1 for c in checks if c["state"] == FAILED),
+                "checks_total": len(checks)}
+
+
+def clear_run(run_id) -> None:
+    with _runs_lock:
+        _runs.pop(run_id, None)
