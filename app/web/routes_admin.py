@@ -31,8 +31,11 @@ router = APIRouter()
 
 PER_PAGE = 25
 
-# Read-only in this panel: both accounts are handled elsewhere (طارق).
-PROTECTED_EMAILS = {"a7m9deid@gmail.com", "arabwan22@gmail.com"}
+# Read-only in this panel: the owner's account is handled elsewhere (طارق).
+# arabwan22 used to be here too; once he became an ordinary locked account there
+# was no reason to keep him out of reach, and a protected row cannot be demoted
+# at all — the panel refused every write (parent, 2026-12-05).
+PROTECTED_EMAILS = {"a7m9deid@gmail.com"}
 
 SORTS = {
     "created": User.created_at,
