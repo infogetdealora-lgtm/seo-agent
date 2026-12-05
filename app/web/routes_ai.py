@@ -179,6 +179,8 @@ async def chat_send(request: Request, pid: int, db: Session = Depends(get_db)):
         safe_error(e, "ai chat")
         if str(e) == "bad_model":
             return fail("bad_model")
+        if str(e) == "empty_reply":
+            return fail("empty_reply")
         return fail("error")
     return JSONResponse({"ok": True, "reply": reply})
 

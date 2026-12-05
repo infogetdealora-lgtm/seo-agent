@@ -145,8 +145,19 @@ def chat(provider: str, api_key: str, model: str, system: str,
                     r = _gen(model)
             _check(r, api_key, "gemini")
             LAST_MODEL["name"] = model
+            data = r.json()
+            try:
+                text = data["candidates"][0]["content"]["parts"][0]["text"]
+            except (KeyError, IndexError, TypeError):
+                # A blocked or empty candidate is not a crash: log exactly why
+                # (finishReason / blockReason) and answer with a real code.
+                cand = (data.get("candidates") or [{}])[0]
+                log.warning("gemini empty candidate: finish=%s block=%s",
+                            cand.get("finishReason"),
+                            (data.get("promptFeedback") or {}).get("blockReason"))
+                raise LLMError("empty_reply")
             log.info("ai chat answered by gemini/%s", model)
-            return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+            return text
         except httpx.HTTPError as e:
             raise LLMError("network") from e
         except (KeyError, IndexError, ValueError) as e:
