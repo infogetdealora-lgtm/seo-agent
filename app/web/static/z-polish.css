@@ -120,3 +120,9 @@ a:hover{color:var(--acc-hi)}
 @media (max-width:640px){.page-head .sub bdi{display:block;margin-bottom:2px}}
 /* native checkboxes/radios follow the brand accent (white boxes stood out in dark) */
 input[type="checkbox"],input[type="radio"]{accent-color:var(--p3,#a855f7)}
+
+/* App pages (project shortcuts, plan list): brand purple, not gold.
+   The gold stays on the landing and the tour. */
+.card.svc .ic-tile{background:linear-gradient(135deg,var(--p2),var(--p3));box-shadow:0 4px 14px rgba(124,58,237,.28)}
+.card.svc .ic-tile .zi{background:#fff}
+.feat-list .zi.zi-feat{background:var(--p2)}
