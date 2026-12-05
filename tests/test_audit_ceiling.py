@@ -24,3 +24,14 @@ def test_deadline_abandons_slow_phase():
     assert runner._run_with_deadline(lambda: time.sleep(5) or [1], 1) is None
     assert time.monotonic() - t < 3
     assert runner._run_with_deadline(lambda: [1], 5) == [1]
+
+
+def test_only_one_browser_at_a_time():
+    from app.core.visual import runner as v
+    assert v._BROWSER_SLOT.acquire(blocking=False)
+    try:
+        class P:
+            url = "https://x.test/"
+        assert v.run_visual_audit([P()], settings=None) == []
+    finally:
+        v._BROWSER_SLOT.release()

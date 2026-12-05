@@ -24,6 +24,13 @@ log = logging.getLogger(__name__)
 DEFAULT_VIEWPORTS = ((1440, 900), (390, 844), (320, 568))
 
 
+import threading
+
+# One Chromium at a time in the whole process: on the 512MB instance a second
+# browser next to a crawl and the app took it down with an OOM (11:18, 2026-12-05).
+_BROWSER_SLOT = threading.Semaphore(1)
+
+
 def viewports(raw: str = "") -> list[tuple[int, int]]:
     """Parse "1440x900,390x844" into pairs; fall back to the default three."""
     out = []
@@ -77,9 +84,23 @@ def run_visual_audit(pages, settings=None, max_pages: int = 3,
 
     seen: dict[tuple, dict] = {}
     order: list[tuple] = []
+    if not _BROWSER_SLOT.acquire(blocking=False):
+        log.info("visual audit skipped: another browser is already running")
+        return []
+    try:
+        return _render(pages, targets, sizes, timeout_ms, budget_s, per_check, started,
+                       seen, order, sync_playwright)
+    finally:
+        _BROWSER_SLOT.release()
+
+
+def _render(pages, targets, sizes, timeout_ms, budget_s, per_check, started,
+            seen, order, sync_playwright):
     try:
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
+            browser = pw.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage",
+                                               "--disable-gpu", "--disable-extensions",
+                                               "--js-flags=--max-old-space-size=128"])
             try:
                 for width, height in sizes:
                     if time.monotonic() - started > budget_s:
