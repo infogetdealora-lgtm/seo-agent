@@ -208,17 +208,19 @@ def test_subscription_lifecycle_is_recorded(env):
     db.close()
 
 
-def test_protected_accounts_are_never_changed(env):
+def test_only_the_owner_is_read_only_in_the_panel(env):
+    """arabwan22 left the protected list on 2026-12-05: he is an ordinary
+    locked account now, and the owner is the one row nobody writes from here."""
     from app.db.session import SessionLocal
     from app.db.models import AdminAudit, User
     db = SessionLocal()
     admin = db.get(User, env["admin"])
     before = {uid: (db.get(User, uid).plan, db.get(User, uid).is_admin,
                     db.get(User, uid).is_active)
-              for uid in (env["prot1"], env["prot2"])}
+              for uid in (env["prot1"],)}
     db.close()
     c = _client(admin)
-    for uid in (env["prot1"], env["prot2"]):
+    for uid in (env["prot1"],):
         for path, data in [
             (f"/admin/users/{uid}/plan", {"plan": "free"}),
             (f"/admin/users/{uid}/super", {}),
@@ -232,10 +234,10 @@ def test_protected_accounts_are_never_changed(env):
     db = SessionLocal()
     after = {uid: (db.get(User, uid).plan, db.get(User, uid).is_admin,
                    db.get(User, uid).is_active)
-             for uid in (env["prot1"], env["prot2"])}
+             for uid in (env["prot1"],)}
     assert before == after
     refusals = db.query(AdminAudit).filter_by(action="admin.refused").count()
-    assert refusals >= 2
+    assert refusals >= 1
     db.close()
 
 
