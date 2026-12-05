@@ -254,7 +254,9 @@ def test_landing_copy_title_meta_seo_term_and_scan_button():
     t = TestClient(app).get("/").text
     assert "<title>ظهور — أداة تحسين محركات البحث (سيو) الذكية لموقعك" in t
     assert "أداة تحسين محركات البحث (SEO) لأصحاب المواقع العربية" in t   # meta description
-    assert "أداة تحسين محركات البحث (SEO) · مدعومة" in t   # hero badge; marketing H1 kept
+    # hero badge chip was removed on Ahmed's instruction (reads as an AI gimmick);
+    # the SEO term must still come from the title and meta description above.
+    assert 'class="badge"' not in t
     assert "اجعل جوجل يراه" in t and 'href="#scan"' in t
     # three steps only (Ahmed, 5 Dec): add site → connect Search Console → tasks + report
     assert "أضف موقعك" in t and "اربط Search Console" in t

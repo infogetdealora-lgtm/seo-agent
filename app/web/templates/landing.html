@@ -83,8 +83,11 @@ header{position:sticky;top:10px;z-index:50}
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:.2s;font-family:inherit}
 .btn:hover{background:var(--glass2);transform:translateY(-1px)}
 .btn.primary{background:linear-gradient(135deg,var(--p2),var(--p3));border:none;font-weight:600;
-  box-shadow:none}
-.btn.primary:hover{box-shadow:none}
+  box-shadow:none;color:#FFFFFF}
+/* white ink on every green fill — measured 1.79:1 before, must be >= 4.5:1 */
+.btn.primary,.btn.primary:visited,.btn.primary:hover,.btn.primary:focus{color:#FFFFFF}
+.btn.primary:hover{box-shadow:none;color:#FFFFFF}
+.btn.zs-gold,.btn.zs-gold:hover{color:#FFFFFF}
 .btn.big{padding:14px 30px;font-size:1.05rem;border-radius:var(--p-radius-card)}
 /* plan card: WhatsApp call to action */
 .plan-cta{display:flex;align-items:center;justify-content:center;width:100%;margin-top:14px;
@@ -148,8 +151,6 @@ header{position:sticky;top:10px;z-index:50}
 .hero{padding:88px 0 60px;text-align:center}
 .hero-scan input{background:var(--glass2);color:var(--txt)}
 .hero-scan input::placeholder{color:var(--mut);opacity:1}
-.badge{display:inline-block;padding:6px 16px;border-radius:var(--p-radius-card);background:var(--glass);
-  border:1px solid var(--p3);color:var(--txt);font-size:.85rem;backdrop-filter:blur(8px);margin-bottom:22px}
 h1{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.25;font-weight:600;margin-bottom:18px}
 .grad{background:linear-gradient(90deg,var(--p4),var(--p3),var(--p4));-webkit-background-clip:text;
   background-clip:text;color:transparent}
@@ -231,6 +232,7 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 <link rel="preload" href="/static/fonts/plex-arabic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/fonts.css">
 <link rel="stylesheet" href="/static/landing-sections.css?v=ds1">
+<link rel="stylesheet" href="/static/ds-v1.css">
 <link rel="stylesheet" href="/static/z-icons.css">
 <link rel="stylesheet" href="/static/landing-fx.css">
 <link rel="stylesheet" href="/static/landing-v2.css?v=flow5">
@@ -262,7 +264,6 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 </header>
 
 <section class="hero wrap">
-  <span class="badge"><span class="ar">أداة تحسين محركات البحث (SEO) · مدعومة ببيانات Google Search Console الحقيقية</span><span class="en">SEO tool · Real Google Search Console data</span></span>
   <h1><span class="ar">موقعك موجود<br><span class="grad">اجعل جوجل يراه</span></span>
       <span class="en">Your site is live<br><span class="grad">Make sure Google sees it</span></span></h1>
   <p><span class="ar">ظهور يقرأ بيانات موقعك الحقيقية من جوجل، ويفحص صفحاتك، ويحدد لك ما تفعله هذا الأسبوع بالترتيب. دون تخمين.</span>
