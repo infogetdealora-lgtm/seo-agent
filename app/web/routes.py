@@ -217,6 +217,13 @@ def version():
 
 
 @router.get("/landing", response_class=HTMLResponse)
+def _sales_whatsapp() -> str:
+    """The one place the sales number lives: the SALES_WHATSAPP environment
+    variable (Render dashboard). Empty = the plan buttons are not rendered."""
+    import os
+    return os.environ.get("SALES_WHATSAPP", "")
+
+
 def landing_page(request: Request):
     from app.main import templates
     plans = plan_store.all_plans(active_only=True)
@@ -224,7 +231,7 @@ def landing_page(request: Request):
         request, "landing.html",
         ctx(request, plans=plans, feature_defs=plan_store.FEATURE_DEFS,
             wa_links=plan_store.plan_whatsapp_links(
-                plans, lang_of(request), get_settings().sales_whatsapp),
+                plans, lang_of(request), _sales_whatsapp()),
             scan_notice=request.query_params.get("scan_notice")))
 
 
@@ -286,7 +293,7 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
             request, "landing.html",
             ctx(request, plans=plans, feature_defs=plan_store.FEATURE_DEFS,
                 wa_links=plan_store.plan_whatsapp_links(
-                    plans, lang_of(request), get_settings().sales_whatsapp),
+                    plans, lang_of(request), _sales_whatsapp()),
                 scan_notice=request.query_params.get("scan_notice")))
     projects = (db.query(Project).filter_by(user_id=user.id)
                 .order_by(Project.id.desc()).all())
