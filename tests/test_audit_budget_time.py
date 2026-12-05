@@ -34,7 +34,7 @@ def _run(ids=("a", "b", "c")):
 
 def test_a_manual_scan_gets_the_scheduled_ceiling():
     s = get_settings()
-    assert s.audit_budget_s_manual == 300
+    assert s.audit_budget_s_manual == 450
     assert s.audit_budget_s_manual >= s.audit_budget_s
 
 

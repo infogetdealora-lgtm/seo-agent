@@ -39,6 +39,17 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     # only the one that hangs is skipped. The total budget stays as the last
     # resort for a run that is hopelessly slow.
     per_check = float(getattr(settings, "audit_check_timeout_s", 8) or 8)
+    # The shared link-probe pass is one check that costs ~120s by design: 20
+    # targets at 6s spacing, capped at link_probe_max_seconds_manual. An 8s
+    # ceiling cut it on every run, and because the abandoned thread never
+    # filled Ctx._run_cache the other three link ids each started the whole
+    # pass again — four passes at a stranger's server for one answer (Fathi,
+    # item 76, 2026-12-05).
+    _LINK_IDS = {"internal_broken_link", "arabic_link_dead",
+                 "arabic_slug_mismatch", "link_unverified"}
+    link_check_s = float(getattr(settings, "link_probe_max_seconds_manual", 150)
+                         if mode == "manual"
+                         else getattr(settings, "link_probe_max_seconds", 1800))
     # 0 or None used to mean "no ceiling" and the phase ran forever: on the
     # live build a 16-page audit was still running after 10 minutes with the
     # budget configured (Fathi, 2026-12-05). A missing or zero value now falls
@@ -90,7 +101,8 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             # no timeout inside a check used to overrun the whole budget while
             # the loop was waiting on it (Fathi, 2026-12-05).
             fut = _pool.submit(check.issues, ctx)
-            got = fut.result(timeout=max(1.0, min(per_check, left)))
+            ceiling = link_check_s if check.check_id in _LINK_IDS else per_check
+            got = fut.result(timeout=max(1.0, min(ceiling, left)))
         except _FTimeout:
             # The worker is still stuck inside this check. With one worker the
             # next checks queued behind it and each timed out too (cascade of
