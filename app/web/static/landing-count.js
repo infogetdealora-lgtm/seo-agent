@@ -1,30 +1,49 @@
-/* Counters in the landing number band: count up once, when the band scrolls in.
-   No dependency; shows the final value immediately under reduced motion. */
+/* Every number on the landing page counts up from 0 once, when it scrolls in.
+   Prefix, suffix, decimals and thousands separators are preserved.
+   No dependency; the final value shows immediately under reduced motion. */
 (function () {
-  var band = document.querySelector('.numbers');
-  if (!band) return;
-  var nums = [].slice.call(band.querySelectorAll('[data-count]'));
-  if (!nums.length) return;
+  var SEL = '.num-card b, .plan-amount, .cs-stat b, .cs-big b, .zsd-kpi b, .stat b[data-count]';
+  var els = [].slice.call(document.querySelectorAll(SEL));
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function set(el, v) { el.textContent = String(v); }
-  function run() {
-    nums.forEach(function (el) {
-      var target = parseInt(el.getAttribute('data-count'), 10) || 0;
-      if (reduce) { set(el, target); return; }
-      var start = null, dur = 1100;
-      function step(ts) {
-        if (!start) start = ts;
-        var p = Math.min(1, (ts - start) / dur);
-        var eased = 1 - Math.pow(1 - p, 3);
-        set(el, Math.round(target * eased));
-        if (p < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    });
+
+  function parts(text) {
+    var m = String(text).match(/-?\d[\d,.\u066C]*/);
+    if (!m) return null;
+    var raw = m[0];
+    var num = parseFloat(raw.replace(/[,\u066C]/g, ''));
+    if (!isFinite(num)) return null;
+    var decimals = (raw.split('.')[1] || '').length;
+    var grouped = /[,\u066C]/.test(raw);
+    return { pre: text.slice(0, m.index), post: text.slice(m.index + raw.length),
+             num: num, decimals: decimals, grouped: grouped };
   }
-  if (reduce || !('IntersectionObserver' in window)) { run(); return; }
-  var io = new IntersectionObserver(function (en) {
-    en.forEach(function (x) { if (x.isIntersecting) { run(); io.disconnect(); } });
-  }, { threshold: 0.25 });
-  io.observe(band);
+  function fmt(n, p) {
+    var s = p.decimals ? n.toFixed(p.decimals) : String(Math.round(n));
+    if (p.grouped) {
+      var bits = s.split('.');
+      bits[0] = bits[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      s = bits.join('.');
+    }
+    return p.pre + s + p.post;
+  }
+  function animate(el) {
+    var p = parts(el.textContent);
+    if (!p) return;
+    if (reduce) { el.textContent = fmt(p.num, p); return; }
+    var start = null, dur = 1000;
+    function step(ts) {
+      if (!start) start = ts;
+      var k = Math.min(1, (ts - start) / dur);
+      el.textContent = fmt(p.num * (1 - Math.pow(1 - k, 3)), p);
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if (reduce || !('IntersectionObserver' in window)) { els.forEach(animate); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { animate(e.target); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.4 });
+  els.forEach(function (el) { io.observe(el); });
 })();

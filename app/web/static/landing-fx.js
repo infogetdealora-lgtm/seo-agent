@@ -24,3 +24,41 @@
     c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px');
   },{passive:true});
 })();
+
+/* 3D tilt: cards lean towards the pointer, 6deg at most, perspective 900.
+   Off on touch devices and under reduced motion. */
+(function () {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia && matchMedia('(hover: none)').matches) return;
+  var MAX = 6, cards = [].slice.call(document.querySelectorAll('.card, .plan-card'));
+  cards.forEach(function (card) {
+    card.addEventListener('mousemove', function (ev) {
+      var r = card.getBoundingClientRect();
+      var dx = (ev.clientX - r.left) / r.width - 0.5;
+      var dy = (ev.clientY - r.top) / r.height - 0.5;
+      card.style.transform = 'perspective(900px) rotateX(' + (-dy * MAX).toFixed(2) +
+        'deg) rotateY(' + (dx * MAX).toFixed(2) + 'deg)';
+      card.style.transition = 'transform .08s linear';
+    });
+    card.addEventListener('mouseleave', function () {
+      card.style.transition = 'transform .3s ease';
+      card.style.transform = '';
+    });
+  });
+})();
+
+/* loading state for the hero scan form: the button shows a spinner and blocks
+   a second submit, so a slow scan never looks dead. */
+(function () {
+  var f = document.querySelector('.hero-scan');
+  if (!f || !f.tagName || f.tagName.toLowerCase() !== 'form') {
+    f = document.querySelector('form.hero-scan') || document.querySelector('.hero form');
+  }
+  if (!f) return;
+  f.addEventListener('submit', function () {
+    var btn = f.querySelector('button[type="submit"], .btn[type="submit"], button');
+    if (!btn || btn.classList.contains('is-loading')) return;
+    btn.classList.add('is-loading');
+    btn.setAttribute('aria-busy', 'true');
+  });
+})();

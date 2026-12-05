@@ -47,3 +47,17 @@
 
 /* transparency stays 2+2 at every width above the phone breakpoint */
 @media(min-width:640px){#transparency .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- disabled and loading states, same component as the app ---------- */
+.btn:disabled,.btn[aria-disabled="true"],.btn.disabled{
+  opacity:.55;cursor:not-allowed;pointer-events:none;filter:grayscale(.2);
+}
+.btn.is-loading{position:relative;color:transparent!important;pointer-events:none}
+.btn.is-loading::after{
+  content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.45);border-top-color:#FFFFFF;
+  animation:ds-spin .7s linear infinite;
+}
+.btn:not(.primary).is-loading::after{border-color:rgba(20,80,60,.25);border-top-color:#14503C}
+@keyframes ds-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){ .btn.is-loading::after{animation-duration:2s} }
