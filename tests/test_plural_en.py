@@ -26,9 +26,14 @@ def test_report_has_back_to_project_link():
     assert "رجوع للمشروع" in full and "Back to project" in full
 
 
-def test_landing_mobile_menu_labels_the_theme_button():
-    land = (pathlib.Path(__file__).resolve().parents[1] / "app" / "web" / "templates" / "landing.html").read_text(encoding="utf8")
-    assert ".theme-toggle::after" in land and "المظهر" in land
+def test_landing_has_no_theme_toggle():
+    """One light palette only (Ahmed's design, 2026-12-05): the dark/light toggle
+    and its localStorage hook are gone from the landing and the app shell."""
+    base = pathlib.Path(__file__).resolve().parents[1] / "app" / "web"
+    land = (base / "templates" / "landing.html").read_text(encoding="utf8")
+    base_tpl = (base / "templates" / "base.html").read_text(encoding="utf8")
+    assert "theme-toggle" not in land and "z-theme" not in land
+    assert "theme-toggle" not in base_tpl and "z-theme" not in base_tpl
 
 
 def test_schema_type_options_are_localised_with_technical_values():
