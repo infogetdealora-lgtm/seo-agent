@@ -82,7 +82,33 @@ def ctx(request: Request, db=None, **kw):
             "is_free": is_free_user(user_obj),
             "page_title": None}
     base.update(kw)
+    # last finished scan, shown lightly next to Reports in the mobile More menu
+    proj = kw.get("project")
+    base["nav_scan_date"] = ""
+    if proj is not None and db is not None and getattr(proj, "id", None):
+        try:
+            from app.db.models import CrawlRun
+            r = (db.query(CrawlRun.finished_at).filter_by(project_id=proj.id, status="done")
+                 .order_by(CrawlRun.id.desc()).first())
+            if r and r[0]:
+                base["nav_scan_date"] = _short_date(r[0], lang)
+        except Exception:
+            base["nav_scan_date"] = ""
     return base
+
+
+_AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو",
+              "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+_EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def _short_date(d, lang: str) -> str:
+    """'3 ديسمبر' / 'Dec 3' in Cairo time."""
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=dt.timezone.utc)
+    local = d.astimezone(CAIRO)
+    return (f"{local.day} {_AR_MONTHS[local.month - 1]}" if lang == "ar"
+            else f"{_EN_MONTHS[local.month - 1]} {local.day}")
 
 
 def require_user(request: Request):
@@ -655,6 +681,11 @@ def free_scan_page(request: Request, token: str, db: Session = Depends(get_db)):
             page_title="فحص مجاني" if lang == "ar" else "Free scan"))
 
 
+@router.get("/projects")
+def projects_redirect():
+    return RedirectResponse("/", status_code=303)
+
+
 @router.post("/projects")
 def create_project(request: Request, db: Session = Depends(get_db),
                    name: str = Form(""), base_url: str = Form(""),
@@ -1095,11 +1126,18 @@ def _phrases(lang, pages, issues, cats, qw):
 
     if lang == "ar":
         return (ar(pages, "صفحة واحدة", "صفحتان", "صفحات", "صفحة"),
-                ar(issues, "مشكلة واحدة", "مشكلتان", "مشاكل", "مشكلة"),
+                ar(issues, "مشكلة واحدة", "مشكلتان", "مشكلات", "مشكلة"),
                 ar(cats, "قسم واحد", "قسمين", "أقسام", "قسمًا"),
                 ar(qw, "كلمة واحدة", "كلمتان", "كلمات", "كلمة"))
     return (en(pages, "page", "pages"), en(issues, "issue", "issues"),
             en(cats, "category", "categories"), en(qw, "keyword", "keywords"))
+
+
+def _opp_phrase(lang, n):
+    if lang == "ar":
+        return ("فرصة واحدة" if n == 1 else "فرصتان" if n == 2
+                else f"{n} فرص" if 3 <= n <= 10 else f"{n} فرصة")
+    return f"{n} {'opportunity' if n == 1 else 'opportunities'}"
 
 
 @router.post("/api/tour/done")
@@ -1144,9 +1182,10 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
         return templates.TemplateResponse(request, "report_zx.html", ctx(
             request, db, project=project, run=None, tech=None, groups=[],
             nav=nav, nav_tabs=nav_tabs, nav_current="report",
-            pages_phrase="", issues_phrase="", cats_phrase="", qw_phrase="",
+            pages_phrase="", top_pages_phrase="", issues_phrase="", cats_phrase="", qw_phrase="",
             categories=[], by_sev={}, score=None, log=[], keywords=[],
             opps=[], qw_count=0, can_pdf=bool(limits.get("pdf")),
+            locked=False, has_kw=False, lock_kw="", lock_opp="",
             crawl_cap=limits.get("crawl_cap") or 0,
             page_title=i18n.t("zx.rep.title", lang)))
 
@@ -1157,8 +1196,10 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
     groups: dict = {}
     by_sev: dict = {}
     for iss, page in rows:
-        g = groups.setdefault(iss.check_id, {"id": iss.check_id, "n": 0, "urls": [], "sev": "low"})
+        g = groups.setdefault(iss.check_id, {"id": iss.check_id, "n": 0, "urls": [], "sev": "low", "pids": set()})
         g["n"] += 1
+        if page is not None and iss.page_id:
+            g["pids"].add(iss.page_id)
         if SEVERITY_ORDER.index(iss.severity) < SEVERITY_ORDER.index(g["sev"]) \
                 if iss.severity in SEVERITY_ORDER else False:
             g["sev"] = iss.severity
@@ -1173,6 +1214,7 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
         sev = g.get("sev") or (check.severity if check else "low")
         ordered.append({
             "id": cid, "n": g["n"], "urls": g["urls"], "sev": sev,
+            "pn": len(g["pids"]),
             "category": category_of(cid),
             "label": ((check.title_ar if lang == "ar" else check.title_en) if check else cid),
             "explain": ((check.explain_ar if lang == "ar" else check.explain_en) if check else ""),
@@ -1185,7 +1227,11 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
         items = [g for g in ordered if g["category"] == key]
         if items:
             categories.append({"key": key, "rows": items,
-                               "n": sum(i["n"] for i in items)})
+                               "n": sum(i["n"] for i in items),
+                               "_rank": (min(SEVERITY_ORDER.index(i["sev"]) if i["sev"] in SEVERITY_ORDER else 99
+                                             for i in items), -sum(i["n"] for i in items))})
+    # worst category first: the free plan opens the first one, so it is the one that matters most
+    categories.sort(key=lambda c: c["_rank"])
 
     # progress log: the last five finished scans with their issue counts
     runs = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
@@ -1213,11 +1259,31 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
     nav, nav_tabs = _zx_nav(pid)
     pages_phrase, issues_phrase, cats_phrase, qw_phrase = _phrases(
         lang, run.pages_count or 0, sum(by_sev.values()), len(categories), len(opps_all))
+    # the biggest issue's own page count (not the total pages scanned)
+    top_pages_phrase = (_phrases(lang, ordered[0]["pn"], 0, 0, 0)[0]
+                        if ordered and ordered[0]["pn"] else pages_phrase)
+    has_kw = bool(keywords)
+    locked = not limits.get("pdf")
+    lock_kw = lock_opp = ""
+    if locked:
+        # Free plan: the server sends counts only. Paid rows, fix steps and
+        # tables never reach the HTML, so there is nothing to un-hide.
+        n_kw = (db.query(_func.count(_func.distinct(GscQuery.query)))
+                .filter(GscQuery.project_id == pid, GscQuery.date >= since).scalar() or 0)
+        lock_kw = _phrases(lang, 0, 0, 0, n_kw)[3]
+        lock_opp = _opp_phrase(lang, len(opps_all))
+        ordered = ordered[:3]
+        categories = [
+            (c if i == 0 else {"key": c["key"], "n": c["n"], "rows": [], "locked": True,
+                               "n_phrase": _phrases(lang, 0, c["n"], 0, 0)[1]})
+            for i, c in enumerate(categories)]
+        keywords, opps = [], []
     return templates.TemplateResponse(request, "report_zx.html", ctx(
         request, db, project=project, run=run, tech=tech, groups=ordered,
+        locked=locked, has_kw=has_kw, lock_kw=lock_kw, lock_opp=lock_opp,
         categories=categories, by_sev=by_sev,
         nav=nav, nav_tabs=nav_tabs, nav_current="report",
-        pages_phrase=pages_phrase, issues_phrase=issues_phrase,
+        pages_phrase=pages_phrase, top_pages_phrase=top_pages_phrase, issues_phrase=issues_phrase,
         cats_phrase=cats_phrase, qw_phrase=qw_phrase,
         score=(tech or {}).get("score"), log=log, keywords=keywords, opps=opps,
         qw_count=len(opps_all), can_pdf=bool(limits.get("pdf")),
