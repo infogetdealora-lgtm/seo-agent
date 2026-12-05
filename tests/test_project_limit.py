@@ -1,4 +1,4 @@
-"""A normal (free) account can add and scan more than one company."""
+"""Project caps: one company per account, the owner account excepted."""
 import os
 
 os.environ.setdefault("DATABASE_URL", "sqlite:////tmp/proj_limit_test.db")
@@ -35,6 +35,7 @@ def _user(email="pl-a@zuhoor.dev"):
     user = db.query(auth.User).filter_by(email=email).first()
     if not user:
         user = auth.create_user(db, email, PW, confirmed=True)
+    user.password_hash = auth.hash_password(PW)
     db.query(Project).filter_by(user_id=user.id).delete()
     db.commit()
     uid = user.id
@@ -53,10 +54,12 @@ def _add(name):
 def test_ordinary_account_is_capped_at_one_project():
     uid = _user()
     first = _add("one")
-    assert first.status_code == 303 and "project_limit" not in first.headers["location"]
+    assert first.status_code == 303
+    assert "project_limit" not in first.headers["location"]
+    assert "one_company" not in first.headers["location"]
     blocked = _add("two")
     assert blocked.status_code == 303
-    assert "project_limit" in blocked.headers["location"]
+    assert "one_company" in blocked.headers["location"]
 
     from app.db.models import Project
     from app.db.session import SessionLocal
