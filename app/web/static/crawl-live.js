@@ -64,7 +64,7 @@
       }
       if (fillEl && typeof st.pct === 'number') fillEl.style.width = st.pct + '%';
       if (phaseEl && st.stage === 'audit') phaseEl.textContent = L('audit');
-      if (sumEl && st.checks_total) sumEl.textContent = fmt(L('sum'), {d: st.checks_done, t: st.checks_total});
+      if (sumEl && st.checks_total) sumEl.textContent = fmt(L('sum'), {d: st.checks_done, s: st.checks_skipped || 0, t: st.checks_total});
       paint(st.checks);
     }).catch(function () {}).then(function () {
       setTimeout(poll, stopped ? 60000 : 1500);

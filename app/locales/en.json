@@ -1160,7 +1160,7 @@
   "live.page_of": "of {t} pages",
   "live.phase.crawl": "Fetching pages",
   "live.phase.audit": "Running checks",
-  "live.sum": "{d} of {t} checks done",
+  "live.sum": "{d} checks ran · {s} skipped · of {t}",
   "live.wait": "Checks start when the page crawl ends",
   "live.issues": "{n} issues",
   "live.done": "Done — refreshing",

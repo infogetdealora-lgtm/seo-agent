@@ -232,7 +232,7 @@
     </div>
     <div class="crawl-bar"><div class="crawl-bar-fill" id="cl-fill" style="width:{{ crawl_progress.pct if crawl_progress else 0 }}%"></div></div>
     <div class="cl-sum" id="cl-sum">
-      {% if live %}{{ t('live.sum', d=live.checks_done, t=live.checks_total) }}{% else %}{{ t('live.wait') }}{% endif %}
+      {% if live %}{{ t('live.sum', d=live.checks_done, s=live.checks_skipped, t=live.checks_total) }}{% else %}{{ t('live.wait') }}{% endif %}
     </div>
     <ul class="cl-list" id="cl-list">
       {% for c in (live.checks if live else []) %}
