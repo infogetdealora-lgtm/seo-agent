@@ -85,17 +85,17 @@
   <line x1="0" y1="10" x2="600" y2="10" stroke="rgba(255,255,255,.14)" stroke-width="0.5" stroke-dasharray="3 3" />
   <line x1="0" y1="60" x2="600" y2="60" stroke="rgba(255,255,255,.14)" stroke-width="0.5" stroke-dasharray="3 3" />
   <line x1="0" y1="110" x2="600" y2="110" stroke="rgba(255,255,255,.3)" stroke-width="0.75" />
-  <text x="2" y="9" font-size="9" fill="#46534C">{{ t('dash.chart.max') }}: {{ maxv }}</text>
-  <text x="2" y="59" font-size="9" fill="#46534C">{{ (maxv / 2) | round | int }}</text>
-  <text x="2" y="120" font-size="9" fill="#46534C">0</text>
-  <polyline fill="none" stroke="#21795A" stroke-width="2"
+  <text x="2" y="9" font-size="9" fill="var(--p-neutral-600)">{{ t('dash.chart.max') }}: {{ maxv }}</text>
+  <text x="2" y="59" font-size="9" fill="var(--p-neutral-600)">{{ (maxv / 2) | round | int }}</text>
+  <text x="2" y="120" font-size="9" fill="var(--p-neutral-600)">0</text>
+  <polyline fill="none" stroke="var(--p-green-500)" stroke-width="2"
     points="{% for d in series %}{{ (loop.index0 * 600 / (n-1 if n>1 else 1)) | round(1) }},{{ 110 - (100 * d.impressions / maxv) | round(1) }}{% if not loop.last %} {% endif %}{% endfor %}" />
   <polyline fill="none" stroke="#34d399" stroke-width="2"
     points="{% for d in series %}{{ (loop.index0 * 600 / (n-1 if n>1 else 1)) | round(1) }},{{ 110 - (100 * d.clicks / maxc) | round(1) }}{% if not loop.last %} {% endif %}{% endfor %}" />
-  <text x="0" y="136" font-size="9" fill="#46534C">{{ series[0].date }}</text>
-  <text x="600" y="136" font-size="9" fill="#46534C" text-anchor="end">{{ series[-1].date }}</text>
+  <text x="0" y="136" font-size="9" fill="var(--p-neutral-600)">{{ series[0].date }}</text>
+  <text x="600" y="136" font-size="9" fill="var(--p-neutral-600)" text-anchor="end">{{ series[-1].date }}</text>
 </svg>
-<p class="muted"><span style="color:#21795A">—</span> {{ t('dash.impressions') }} ({{ t('dash.chart.max') }}: {{ maxv }}) ·
+<p class="muted"><span style="color:var(--p-green-500)">—</span> {{ t('dash.impressions') }} ({{ t('dash.chart.max') }}: {{ maxv }}) ·
    <span style="color:#34d399">—</span> {{ t('dash.clicks') }} ({{ t('dash.chart.max') }}: {{ maxc }}) ·
    {% if rtl %}{{ series[0].date }} ← {{ series[-1].date }}{% else %}{{ series[0].date }} → {{ series[-1].date }}{% endif %}</p>
 </div>

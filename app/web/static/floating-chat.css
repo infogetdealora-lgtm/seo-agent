@@ -37,7 +37,7 @@ body.zx:has(#zchatFab) .app{padding-block-end:calc(var(--tabbar-h) + 104px + env
   inline-size:min(384px, calc(100vw - 24px));
   block-size:min(560px, calc(100dvh - 150px));
   display:flex; flex-direction:column;
-  background:var(--bg2, #fff); color:var(--txt, #14201b);
+  background:var(--bg2, #fff); color:var(--txt, var(--p-neutral-900));
   border:1px solid var(--stroke, rgba(20,32,27,.14));
   border-radius:18px;
   box-shadow:0 18px 48px rgba(10,30,24,.28);

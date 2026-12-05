@@ -34,7 +34,13 @@ def test_primary_button_is_white_on_accent():
     css = (STATIC / "app.css").read_text(encoding="utf-8")
     block = re.search(r"\.btn\.primary,[^{]*\{([^}]*)\}", css)
     assert block, ".btn.primary rule missing"
-    assert "color: #FFFFFF" in block.group(1)
+    rule = block.group(1)
+    # white on the accent: either written out or through the one token that is
+    # white (item 8 — a colour has one name; the test checks the value, not the
+    # spelling)
+    tokens = (STATIC / "tokens.css").read_text(encoding="utf-8")
+    assert re.search(r"--p-neutral-0\s*:\s*#FFFFFF", tokens)
+    assert "color: #FFFFFF" in rule or "color: var(--p-neutral-0)" in rule
 
 
 def test_no_off_palette_purple_or_old_severity_hex():

@@ -2,8 +2,8 @@
    Loaded from landing.html AFTER the inline <style> so existing classes win nowhere and these only add. */
 
 /* severity pills matching the existing .pr pattern in landing.html */
-.pr.zs-crit{background:rgba(163,43,33,.18);color:#A32B21;border:1px solid rgba(163,43,33,.45)}
-.pr.zs-med{background:rgba(33,121,90,.14);color:#1A6249;border:1px solid rgba(33,121,90,.4)}
+.pr.zs-crit{background:rgba(163,43,33,.18);color:var(--p-danger);border:1px solid rgba(163,43,33,.45)}
+.pr.zs-med{background:rgba(33,121,90,.14);color:var(--p-green-600);border:1px solid rgba(33,121,90,.4)}
 .pr.zs-low{background:rgba(20,32,27,.08);color:var(--mut);border:1px solid var(--stroke)}
 
 /* "we scanned ourselves" card */
@@ -21,7 +21,7 @@
 .zs-method{text-align:center;color:var(--mut);font-size:.85rem;max-width:640px;margin:26px auto 0}
 
 /* roadmap chip inside card headings */
-.zs-chip{display:inline-block;vertical-align:middle;font-size:.68rem;font-weight:600;color:#0F3B2C;
+.zs-chip{display:inline-block;vertical-align:middle;font-size:.68rem;font-weight:600;color:var(--p-green-800);
   background:rgba(20,80,60,.12);border:1px solid rgba(20,80,60,.35);border-radius:var(--p-radius-card);
   padding:2px 10px;margin-inline-start:8px}
 
@@ -32,7 +32,7 @@
 
 /* ============ design refresh: gold accent + custom icons ============ */
 :root{
-  --acc:#14503C;--acc-hi:#21795A;--acc-lo:#0F3B2C;--acc-ink:#FFFFFF;
+  --acc:var(--p-green-700);--acc-hi:var(--p-green-500);--acc-lo:var(--p-green-800);--acc-ink:var(--p-neutral-0);
   --acc-glow:rgba(20,80,60,.35);
 }
 
@@ -59,7 +59,7 @@ h2::after{
 
 /* compare table glyphs */
 .cmp .us.yes .zi{width:18px;height:18px;background:var(--acc)}
-.cmp .no .zi{width:15px;height:15px;background:#A32B21;opacity:.85}
+.cmp .no .zi{width:15px;height:15px;background:var(--p-danger);opacity:.85}
 
 /* case study: gold numbers */
 #case-study .stat b{
@@ -150,7 +150,7 @@ h2::after{
 .zsd-kpi span{color:var(--mut);font-size:.78rem}
 .zsd-up{
   font-size:.66rem;font-style:normal;font-weight:600;
-  color:#EEF5F1;background:#0F3B2C;border:1px solid rgba(238,245,241,.35);
+  color:var(--p-green-50);background:var(--p-green-800);border:1px solid rgba(238,245,241,.35);
   border-radius:var(--p-radius-card);padding:2px 9px;box-shadow:none;white-space:nowrap;
 }
 .zsd-kws-title{text-align:center;color:var(--mut);font-size:.9rem;margin:30px 0 16px}
@@ -194,7 +194,7 @@ h2::after{
 }
 .hero .badge::before{
   content:"\2713";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:99px;flex:0 0 auto;
-  margin-inline-end:6px;font-size:.7rem;font-weight:600;color:var(--acc-ink,#FFFFFF);
+  margin-inline-end:6px;font-size:.7rem;font-weight:600;color:var(--acc-ink,var(--p-neutral-0));
   background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
   box-shadow:none;
 }
@@ -356,7 +356,7 @@ section{padding-block:72px}
 .cs-row{display:grid;grid-template-columns:minmax(120px,1fr) 1.6fr 34px;align-items:center;gap:10px;margin:7px 0;font-size:.85rem}
 .cs-bar{height:10px;background:var(--glass2);border:1px solid var(--stroke);border-radius:99px;overflow:hidden}
 .cs-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc-lo),var(--acc-hi))}
-.cs-bar i.d{background:linear-gradient(90deg,#1F7A46,#1F7A46)}
+.cs-bar i.d{background:linear-gradient(90deg,var(--p-success),var(--p-success))}
 .cs-num{font-weight:600;direction:ltr;text-align:start}
 .cs-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 .cs-stat{border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:8px 6px;text-align:center;background:var(--glass2)}
@@ -410,7 +410,7 @@ section{padding-block:72px}
 }
 .plan-badge{
   position:absolute;top:-13px;inset-inline-start:50%;transform:translateX(50%);
-  background:var(--accent);color:#FFFFFF;font-size:12px;font-weight:600;line-height:1.45;
+  background:var(--accent);color:var(--p-neutral-0);font-size:12px;font-weight:600;line-height:1.45;
   padding:2px 10px;border-radius:var(--r-pill);white-space:nowrap;
 }
 .plan-card h3{margin:0;font-size:19px;font-weight:600;color:var(--text)}

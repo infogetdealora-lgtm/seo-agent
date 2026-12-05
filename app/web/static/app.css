@@ -127,26 +127,26 @@ button:hover, .btn:hover { background: var(--glass2); transform: translateY(-1px
 .btn.primary, button.primary, .primary,
 .btn-danger, .btn-success, .btn.filled, button.filled, .filled {
   background: var(--accent); border: none; font-weight: 600;
-  color: #FFFFFF; box-shadow: none;
+  color: var(--p-neutral-0); box-shadow: none;
 }
 .btn.primary:hover, button.primary:hover, .primary:hover,
 .btn-danger:hover, .btn-success:hover, .btn.filled:hover, .filled:hover {
-  color: #FFFFFF; box-shadow: none;
+  color: var(--p-neutral-0); box-shadow: none;
 }
 .btn.primary:focus-visible, button.primary:focus-visible, .primary:focus-visible,
 .btn-danger:focus-visible, .btn-success:focus-visible, .filled:focus-visible {
-  color: #FFFFFF; box-shadow: var(--focus-ring); outline: none;
+  color: var(--p-neutral-0); box-shadow: var(--focus-ring); outline: none;
 }
 .btn.primary:active, button.primary:active, .primary:active,
 .btn-danger:active, .btn-success:active, .filled:active {
-  color: #FFFFFF; background: var(--accent-active);
+  color: var(--p-neutral-0); background: var(--accent-active);
 }
 .btn.primary:disabled, button.primary:disabled, .primary:disabled,
 .btn-danger:disabled, .filled:disabled {
-  color: #FFFFFF; opacity: .45;
+  color: var(--p-neutral-0); opacity: .45;
 }
 /* loading state: spinner + locked label, no layout jump */
-.btn.is-loading, button.is-loading { position: relative; color: #FFFFFF; pointer-events: none; }
+.btn.is-loading, button.is-loading { position: relative; color: var(--p-neutral-0); pointer-events: none; }
 .btn.is-loading::after, button.is-loading::after {
   content: ""; display: inline-block; width: 14px; height: 14px; margin-inline-start: 8px;
   border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%;
@@ -154,9 +154,9 @@ button:hover, .btn:hover { background: var(--glass2); transform: translateY(-1px
 }
 @keyframes ds-spin { to { transform: rotate(360deg); } }
 .btn-danger {
-  background: var(--danger); border: none; color: #FFFFFF;
+  background: var(--danger); border: none; color: var(--p-neutral-0);
 }
-.btn-danger:hover { background: var(--danger-ink); color: #FFFFFF; }
+.btn-danger:hover { background: var(--danger-ink); color: var(--p-neutral-0); }
 button[disabled], .btn[disabled] { opacity: .5; cursor: default; transform: none; }
 .action-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
               margin: 14px 0 6px; }
@@ -166,14 +166,14 @@ button[disabled], .btn[disabled] { opacity: .5; cursor: default; transform: none
 label { display: block; margin: .7rem 0; color: var(--mut); font-size: .92rem; }
 input, select, textarea {
   display: block; width: 100%; padding: 11px 14px; margin-block-start: 6px;
-  background: #FFFFFF; border: 1px solid #7C8A83;
+  background: var(--p-neutral-0); border: 1px solid #7C8A83;
   border-radius: 12px; color: var(--txt); font: inherit; font-size: .98rem;
 }
 textarea { resize: vertical; line-height: 1.6; }
-input::placeholder, textarea::placeholder { color: #5F6B64; }
+input::placeholder, textarea::placeholder { color: var(--p-neutral-500); }
 input:focus, select:focus, textarea:focus {
-  outline: none; border-color: #21795A;
-  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #21795A;
+  outline: none; border-color: var(--p-green-500);
+  box-shadow: 0 0 0 2px var(--p-neutral-0), 0 0 0 4px var(--p-green-500);
 }
 select option { background: var(--bg2); color: var(--txt); }
 input[type="radio"], input[type="checkbox"] { display: inline-block; width: auto;
@@ -212,11 +212,11 @@ bdi { unicode-bidi: isolate; }
   display: inline-block; padding: 2px 8px; border-radius: var(--r-sm); font-size: 12px;
   font-weight: 600; line-height: 1.45; border: 1px solid transparent;
 }
-.sev-critical { background: #FAEAE8; color: #8C1D18; }
-.sev-high { background: #FAEAE8; color: #8C1D18; }
-.sev-medium { background: #FBF1DF; color: #8A5306; }
-.sev-low { background: #E6F2EB; color: #17603A; }
-.sev-info { background: #DCE8F3; color: #123C69; }
+.sev-critical { background: var(--p-danger-tint); color: #8C1D18; }
+.sev-high { background: var(--p-danger-tint); color: #8C1D18; }
+.sev-medium { background: var(--p-warning-tint); color: #8A5306; }
+.sev-low { background: var(--p-success-tint); color: #17603A; }
+.sev-info { background: var(--p-nile-100); color: var(--p-info-ink); }
 
 /* ---------- tables ---------- */
 .table-wrap { overflow-x: auto; border-radius: var(--p-radius-card); border: 1px solid var(--stroke);
@@ -254,10 +254,10 @@ tr:last-child td { border-bottom: none; }
   font-size: 3rem; font-weight: 800;
   /* the score carries its verdict in colour: red under 50, amber under 75,
      green from 75 up. A 20/100 in brand green reads as a pass. */
-  color: #1F7A46;
+  color: var(--p-success);
 }
-.card.health .score[data-band="low"] { color: #A32B21; }
-.card.health .score[data-band="mid"] { color: #A8650A; }
+.card.health .score[data-band="low"] { color: var(--p-danger); }
+.card.health .score[data-band="mid"] { color: var(--p-warning); }
 .card.health .score span { font-size: 1.1rem; color: var(--mut);
   -webkit-text-fill-color: var(--mut); }
 .health-parts { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
@@ -469,8 +469,8 @@ a.btn.plan-cta:not(.primary) {
   background: var(--surface); color: var(--text); border: 1px solid var(--line-strong);
 }
 a.btn.plan-cta:not(.primary):hover { background: var(--surface-2); color: var(--text); }
-a.btn.plan-cta.primary { background: var(--accent); color: #FFFFFF; border: 0; }
-a.btn.plan-cta.primary:hover { background: var(--accent-hover); color: #FFFFFF; }
+a.btn.plan-cta.primary { background: var(--accent); color: var(--p-neutral-0); border: 0; }
+a.btn.plan-cta.primary:hover { background: var(--accent-hover); color: var(--p-neutral-0); }
 
 /* ---------- readable text on a phone ---------- */
 @media (max-width: 480px) {
@@ -479,12 +479,12 @@ a.btn.plan-cta.primary:hover { background: var(--accent-hover); color: #FFFFFF; 
   .muted, .hint, small { font-size: 13px; }
 }
 /* dropdown icon tiles: no purple anywhere in the app */
-.zsel-ico { background: #14503C; color: #FFFFFF; }
-.primary:disabled, .btn.primary:disabled { background: #E7ECE8; color: #5F6B64; border-color: #E7ECE8; }
+.zsel-ico { background: var(--p-green-700); color: var(--p-neutral-0); }
+.primary:disabled, .btn.primary:disabled { background: var(--p-neutral-100); color: var(--p-neutral-500); border-color: var(--p-neutral-100); }
 
 /* dropdown tiles: white SVG glyph on the brand green (no text symbols) */
-.zsel-ico{color:#FFFFFF}
-.zsel-ico .zi{width:16px;height:16px;background:#FFFFFF;vertical-align:0}
+.zsel-ico{color:var(--p-neutral-0)}
+.zsel-ico .zi{width:16px;height:16px;background:var(--p-neutral-0);vertical-align:0}
 .zsel-chev .zi{width:16px;height:16px;background:currentColor;vertical-align:0}
 
 /* ---------- one language at a time ----------
@@ -510,14 +510,14 @@ html[lang="en"] .ar{display:none}
 
 /* ---------- crawl progress bar ---------- */
 .crawl-bar{height:10px;border-radius:999px;background:rgba(20,32,27,.10);overflow:hidden;position:relative}
-.crawl-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#14503C,#21795A);transition:width .6s}
+.crawl-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--p-green-700),var(--p-green-500));transition:width .6s}
 /* after the pages are in, the bar sweeps instead of sitting at 99% */
 .crawl-bar-busy .crawl-bar-fill{width:35% !important;animation:crawlSweep 1.6s ease-in-out infinite}
 @keyframes crawlSweep{0%{margin-inline-start:-35%}100%{margin-inline-start:100%}}
 
 
 /* ---------- design system v1.0: interaction states ---------- */
-:root { --ds-focus: 0 0 0 2px var(--surface), 0 0 0 4px #21795A; }
+:root { --ds-focus: 0 0 0 2px var(--surface), 0 0 0 4px var(--p-green-500); }
 a, button, .btn, input, select, textarea, [tabindex] { transition: color var(--t-fast) var(--t-ease), background-color var(--t-fast) var(--t-ease), border-color var(--t-fast) var(--t-ease); }
 a:focus-visible, button:focus-visible, .btn:focus-visible,
 input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {

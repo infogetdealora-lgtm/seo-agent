@@ -89,7 +89,7 @@
   --accent-tint: var(--p-green-50);
   --accent-ink: var(--p-green-800);
   --accent-border: var(--p-green-200);
-  --on-accent: #FFFFFF;
+  --on-accent: var(--p-neutral-0);
 
   /* secondary — distinction only, never a second primary */
   --second: var(--p-nile-500);
@@ -120,9 +120,9 @@
   /* ظل واحد فقط، للعنصر العائم المساعد */
   --shadow-pop: 6px 22px 0 rgba(20, 32, 27, .12);
   /* حالات الخطورة — نمط فاتح واحد + حبر داكن */
-  --sev-high-bg: #FAEAE8; --sev-high-ink: #8C1D18;
-  --sev-med-bg:  #FBF1DF; --sev-med-ink:  #8A5306;
-  --sev-low-bg:  #E6F2EB; --sev-low-ink:  #17603A;
+  --sev-high-bg: var(--p-danger-tint); --sev-high-ink: #8C1D18;
+  --sev-med-bg:  var(--p-warning-tint); --sev-med-ink:  #8A5306;
+  --sev-low-bg:  var(--p-success-tint); --sev-low-ink:  #17603A;
   /* حركة: 150–200ms ease-out على اللون والحد والظل بس */
   --t-fast: 150ms;
   --t-base: 180ms;

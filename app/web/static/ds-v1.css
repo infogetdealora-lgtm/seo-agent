@@ -24,7 +24,7 @@
 
 /* contrast: the delta badge in the dashboard sim is dark (#0F3B2C), but
    .zsd-kpi span{color:var(--mut)} painted its .ar/.en spans dark grey (1.55:1) */
-.zsd-kpi .zsd-up,.zsd-kpi .zsd-up span{color:#EEF5F1}
+.zsd-kpi .zsd-up,.zsd-kpi .zsd-up span{color:var(--p-green-50)}
 
 /* the case-study eyebrow sat at 4.19:1 on its 14% green tint; #14503C is 7.3:1 */
 .cs-tag{color:var(--acc)}
@@ -55,10 +55,10 @@
 .btn.is-loading{position:relative;color:transparent!important;pointer-events:none}
 .btn.is-loading::after{
   content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:50%;
-  border:2px solid rgba(255,255,255,.45);border-top-color:#FFFFFF;
+  border:2px solid rgba(255,255,255,.45);border-top-color:var(--p-neutral-0);
   animation:ds-spin .7s linear infinite;
 }
-.btn:not(.primary).is-loading::after{border-color:rgba(20,80,60,.25);border-top-color:#14503C}
+.btn:not(.primary).is-loading::after{border-color:rgba(20,80,60,.25);border-top-color:var(--p-green-700)}
 @keyframes ds-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){ .btn.is-loading::after{animation-duration:2s} }
 

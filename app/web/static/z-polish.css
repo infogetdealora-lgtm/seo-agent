@@ -2,10 +2,10 @@
    Additive only: loads after app.css, never redefines base layout. */
 
 :root{
-  --acc:      #14503C;             /* the gold that breaks the purple */
-  --acc-hi:   #21795A;
-  --acc-lo:   #0F3B2C;
-  --acc-ink:  #FFFFFF;             /* glyph color on gold tiles */
+  --acc:      var(--p-green-700);             /* the gold that breaks the purple */
+  --acc-hi:   var(--p-green-500);
+  --acc-lo:   var(--p-green-800);
+  --acc-ink:  var(--p-neutral-0);             /* glyph color on gold tiles */
   --acc-glow: rgba(20,80,60,.35);
 }
 
@@ -84,7 +84,7 @@ a:hover{color:var(--acc-hi)}
 .svc-grid .svc > :last-child{margin-top:auto}
 @media (max-width:640px){.page-head .sub bdi{display:block;margin-bottom:2px}}
 /* native checkboxes/radios follow the brand accent (white boxes stood out in dark) */
-input[type="checkbox"],input[type="radio"]{accent-color:var(--p3,#21795A)}
+input[type="checkbox"],input[type="radio"]{accent-color:var(--p3,var(--p-green-500))}
 
 /* App pages (project shortcuts, plan list): brand purple, not gold.
    The gold stays on the landing and the tour. */

@@ -44,7 +44,7 @@ header .logo{
 .topbar .brand .dot,
 header .logo .dot{
   width:34px;height:34px;flex:0 0 auto;border-radius:var(--zh-r);
-  background:var(--zh-grad);color:#FFFFFF;
+  background:var(--zh-grad);color:var(--p-neutral-0);
   display:flex;align-items:center;justify-content:center;font-size:1.05rem;box-shadow:none;
 }
 .topbar .brand .dot i,
@@ -73,10 +73,10 @@ header .acts .btn.lang{border-color:var(--stroke);background:var(--glass);color:
 header .acts .btn.lang:hover{background:var(--glass2)}
 .topbar nav a.primary,
 header .acts .btn.primary{
-  background:var(--zh-grad);border-color:transparent;color:#FFFFFF;font-weight:600;
+  background:var(--zh-grad);border-color:transparent;color:var(--p-neutral-0);font-weight:600;
 }
 .topbar nav a.primary:hover,
-header .acts .btn.primary:hover{background:var(--zh-grad);color:#FFFFFF}
+header .acts .btn.primary:hover{background:var(--zh-grad);color:var(--p-neutral-0)}
 header .acts .acct-btn{width:var(--zh-btn);padding:0}
 header .acts .acct-btn svg{width:18px;height:18px}
 

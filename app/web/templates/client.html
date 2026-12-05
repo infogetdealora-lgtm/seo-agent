@@ -6,7 +6,7 @@
 .cl-grid{display:flex;flex-wrap:wrap;gap:8px}
 .cl-grid label.chk{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 12px;border-radius:999px;
   border:1px solid var(--stroke);cursor:pointer;color:var(--txt)}
-.cl-grid label.chk:has(input:checked){border-color:#21795A;background:rgba(20,80,60,.16)}
+.cl-grid label.chk:has(input:checked){border-color:var(--p-green-500);background:rgba(20,80,60,.16)}
 .client-form textarea{display:block;width:100%;box-sizing:border-box;padding:11px 14px;margin-top:6px;background:rgba(255,255,255,.06);border:1px solid var(--stroke);border-radius:12px;color:var(--txt);font:inherit;font-size:.98rem;resize:vertical}
 .client-form .actions{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
 </style>
@@ -20,7 +20,7 @@
 <div class="card">
   <h3>{{ t('client.profile') }} <span class="chip" id="clPct"{% if not pct %} hidden{% endif %}>{{ pct }}%</span></h3>
   <div id="clWrap"{% if not pct %} hidden{% endif %} style="height:8px;border-radius:999px;background:rgba(20,80,60,.15);overflow:hidden;margin-bottom:12px">
-    <div id="clBar" style="height:100%;width:{{ pct }}%;background:linear-gradient(90deg,#14503C,#21795A)"></div></div>
+    <div id="clBar" style="height:100%;width:{{ pct }}%;background:linear-gradient(90deg,var(--p-green-700),var(--p-green-500))"></div></div>
   <p class="muted" id="clHint"{% if pct %} hidden{% endif %} style="margin:0 0 12px">{{ t('client.empty_hint') }}</p>
   <form method="post" action="/projects/{{ project.id }}/client" class="client-form" id="clForm">
       {{ csrf_field(request) }}
