@@ -13,7 +13,10 @@ from app.config import get_settings
 def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -> int:
     """mode='manual' (user pressed "scan"): short link-probe budget so the
     result lands in minutes; the polite full pass stays in the weekly run."""
+    from app.core import memlog as _mem
+    _mem.note("audit start", f"run={run.id}")
     all_pages = db.query(Page).filter_by(crawl_run_id=run.id).all()
+    _mem.note("audit pages loaded", f"run={run.id} pages={len(all_pages)}")
     # release the pooled connection before the long link-probe pass: Neon/SSL
     # drops idle connections, and a held one died mid-audit (BUG-CRAWL3).
     # expire_on_commit=False keeps the loaded rows usable.
@@ -155,6 +158,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
         _save_checkpoint(db, run, _pg)
     _pool.shutdown(wait=False, cancel_futures=True)
     _hp(run.id)
+    _mem.note("audit text done", f"run={run.id} skipped={len(skipped)}")
     try:
         run.audit_resume_from = skipped[0] if skipped else None
         run.audit_skipped = len(skipped)
@@ -207,6 +211,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             for _p in _vpages:
                 getattr(_p, "url", None)
             _snap: dict = {"pages": 0, "issues": []}
+            _mem.note("visual start", f"run={run.id} cap={cap}")
             vfound = _run_with_deadline(
                 lambda: _vrunner.run_visual_audit(
                     _vpages, settings=settings, max_pages=cap,
@@ -223,6 +228,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             for cid in _vid:
                 _pg.check_done(run.id, cid, sum(1 for i in vfound if i.get("check_id") == cid))
             _save_checkpoint(db, run, _pg)
+            _mem.note("visual done", f"run={run.id} issues={len(vfound)}")
         except _VisualSkipped:
             pass
         except Exception as e:  # noqa: BLE001 - the text audit must still finish
@@ -237,6 +243,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     if unsaved:  # a check whose write hit a dead connection: retry the rest now
         _write_issues(db, run.id, unsaved)
     _phase["write_s"] = round(_time.monotonic() - t_post, 1)
+    _mem.note("audit end", f"run={run.id} issues={len(found)}")
     count = len(found)
     # Instant alert on NEW weekly link-check items (Sherif/Hossam): any
     # internal 404 / dead Arabic link / slug mismatch that was not in the

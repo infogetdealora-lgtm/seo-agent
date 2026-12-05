@@ -30,6 +30,22 @@ import threading
 # browser next to a crawl and the app took it down with an OOM (11:18, 2026-12-05).
 _BROWSER_SLOT = threading.Semaphore(1)
 
+# The second wall. The instance was OOM-killed twice on 512MB (Dec 5 11:18
+# instance zpsjp, Dec 6 01:05 instance plzml) and each kill threw away the whole
+# audit. Past this much resident memory the browser stops rendering and the
+# audit finishes with what it already measured, instead of the process dying
+# (Fathi, item 80, 2026-12-06).
+MEM_GUARD_MB = 400.0
+
+
+def _rss_over(limit_mb: float) -> tuple[bool, float | None]:
+    """Is this process already past the memory guard? (False when unknown.)"""
+    from app.core import memlog
+    mb = memlog.rss_mb()
+    if mb is None:
+        return False, None
+    return mb >= float(limit_mb), mb
+
 
 def viewports(raw: str = "") -> list[tuple[int, int]]:
     """Parse "1440x900,390x844" into pairs; fall back to the default three."""
@@ -99,15 +115,23 @@ def run_visual_audit(pages, settings=None, max_pages: int = 3,
 
 def _render(pages, targets, sizes, timeout_ms, budget_s, per_check, started,
             seen, order, snapshot=None):
+    guard_mb = MEM_GUARD_MB
     # Imported here so a test can drive the render loop without Playwright and
     # so a missing browser is a skipped phase, never a broken audit.
     from playwright.sync_api import sync_playwright
+    from app.core import memlog as _mem
+    # Say the parallelism out loud instead of leaving it to be guessed: one
+    # browser, one context, one page at a time (Fathi, item 80, 2026-12-06).
+    _mem.note("visual run", f"pages={len(targets)} viewports={len(sizes)} concurrency=1")
+    log.info("visual audit: %s page(s) x %s viewport(s), 1 browser, 1 page at a time",
+             len(targets), len(sizes))
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage",
                                                "--disable-gpu", "--disable-extensions",
                                                "--js-flags=--max-old-space-size=128"])
             try:
+                tripped = False
                 for width, height in sizes:
                     if time.monotonic() - started > budget_s:
                         log.info("visual audit budget reached at %sx%s", width, height)
@@ -120,6 +144,15 @@ def _render(pages, targets, sizes, timeout_ms, budget_s, per_check, started,
                         page.set_default_timeout(timeout_ms)
                         for target in targets:
                             if time.monotonic() - started > budget_s:
+                                break
+                            over, mb = _rss_over(guard_mb)
+                            if over:
+                                _mem.note("visual guard",
+                                          f"rss_mb={mb} guard={guard_mb} "
+                                          f"rendered={snapshot.get('pages', 0) if snapshot else 0}")
+                                log.warning("visual audit stopped: rss %sMB is over the "
+                                            "%sMB guard; keeping what was measured", mb, guard_mb)
+                                tripped = True
                                 break
                             url = getattr(target, "url", "")
                             try:
@@ -144,8 +177,11 @@ def _render(pages, targets, sizes, timeout_ms, budget_s, per_check, started,
                                 snapshot["issues"] = _as_issues(seen, order)
                     finally:
                         ctx.close()
+                    if tripped:
+                        break
             finally:
                 browser.close()
+                _mem.note("visual closed", f"rendered={snapshot.get('pages', 0) if snapshot else 0}")
     except Exception as exc:      # noqa: BLE001 - a browser failure never fails the audit
         log.info("visual audit stopped: %s", exc)
         return _as_issues(seen, order)
