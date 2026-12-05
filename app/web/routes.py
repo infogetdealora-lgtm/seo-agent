@@ -219,10 +219,12 @@ def version():
 @router.get("/landing", response_class=HTMLResponse)
 def landing_page(request: Request):
     from app.main import templates
+    plans = plan_store.all_plans(active_only=True)
     return templates.TemplateResponse(
         request, "landing.html",
-        ctx(request, plans=plan_store.all_plans(active_only=True),
-            feature_defs=plan_store.FEATURE_DEFS,
+        ctx(request, plans=plans, feature_defs=plan_store.FEATURE_DEFS,
+            wa_links=plan_store.plan_whatsapp_links(
+                plans, lang_of(request), get_settings().sales_whatsapp),
             scan_notice=request.query_params.get("scan_notice")))
 
 
@@ -279,21 +281,24 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
     if not user:
         if lang_of(request) == "en" and not getattr(request.state, "force_lang", None):
             return RedirectResponse("/en", status_code=303)
+        plans = plan_store.all_plans(active_only=True)
         return templates.TemplateResponse(
             request, "landing.html",
-            ctx(request, plans=plan_store.all_plans(active_only=True),
-                feature_defs=plan_store.FEATURE_DEFS,
+            ctx(request, plans=plans, feature_defs=plan_store.FEATURE_DEFS,
+                wa_links=plan_store.plan_whatsapp_links(
+                    plans, lang_of(request), get_settings().sales_whatsapp),
                 scan_notice=request.query_params.get("scan_notice")))
     projects = (db.query(Project).filter_by(user_id=user.id)
                 .order_by(Project.id.desc()).all())
+    one_company = plan_store.one_project_only(user) and len(projects) >= 1
     can_add = (user.email_confirmed
-               and len(projects) < plan_limits(user)["projects"])
+               and len(projects) < plan_store.project_cap(user))
     return templates.TemplateResponse(
         request, "projects.html",
         ctx(request, db, projects=projects,
             onboarding=onboarding_steps(db, user, projects),
             notice=request.query_params.get("notice"),
-            can_add=can_add,
+            can_add=can_add, one_company=one_company,
             needs_confirm=not user.email_confirmed,
             countries=COUNTRIES, default_country=DEFAULT_COUNTRY,
             page_title=i18n.t("nav.projects", lang_of(request))))
@@ -706,6 +711,8 @@ def create_project(request: Request, db: Session = Depends(get_db),
         except Exception:
             platform = "generic"
     count = db.query(Project).filter_by(user_id=user.id).count()
+    if plan_store.one_project_only(user) and count >= 1:
+        return RedirectResponse("/?notice=one_company", status_code=303)
     if count >= plan_limits(user)["projects"]:
         return RedirectResponse("/?notice=project_limit", status_code=303)
     import secrets as _sec
