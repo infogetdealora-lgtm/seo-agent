@@ -34,10 +34,12 @@ bdi{unicode-bidi:isolate}
 [dir="ltr"] .step:hover,html[lang="en"] .step:hover{transform:translateX(4px)}
 .step .n{box-shadow:none;transition:box-shadow .3s,transform .3s}
 .step:hover .n{box-shadow:none;transform:scale(1.06)}
+/* The services grid is a regular row: the middle card used to be shifted down
+   18px, which made six cards read as four ragged bands instead of two rows
+   (Fathi, item 14, 2026-12-05). Cards in a row share the same top and the same
+   height, so the section looks like a grid and not like a staircase. */
 @media(min-width:900px){
-  #services .grid>.card:nth-child(3n+2){translate:0 18px}
-  #services .grid>.card:nth-child(3n+2):hover{translate:0 14px}
-  #services .grid{padding-bottom:18px}
+  #services .grid{align-items:stretch}
 }
 /* floating glow orbs behind the hero */
 .hero{position:relative}
@@ -68,7 +70,6 @@ bdi{unicode-bidi:isolate}
 @media(max-width:640px){
   .hero::before,.hero::after{display:none}
   .card .ic{animation:none}
-  #services .grid>.card:nth-child(3n+2){translate:none}
 }
 
 /* 5) Anchors and in-page jumps land below the sticky header (all sections) */
