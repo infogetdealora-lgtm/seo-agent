@@ -93,7 +93,7 @@ def run(ctx):
 
 
 register(Check("og_twitter_missing", "medium", "وسوم المعاينة الاجتماعية ناقصة (OG/Twitter)", "Social preview tags missing (OG/Twitter)",
-               "الصفحة بدون og:title/og:description/og:image أو twitter:card، فروابطها بتظهر بلا صورة أو عنوان واضح عند المشاركة على السوشيال.",
+               "الصفحة بدون og:title/og:description/og:image أو twitter:card، فتظهر روابطها بلا صورة أو عنوان واضح عند المشاركة على مواقع التواصل.",
                "The page lacks og:title/og:description/og:image or twitter:card, so shared links show no clear title or image.",
                "أضف وسوم Open Graph وTwitter Card بعنوان ووصف وصورة مناسبة.",
                "Add Open Graph and Twitter Card tags with a proper title, description and image.", run))
