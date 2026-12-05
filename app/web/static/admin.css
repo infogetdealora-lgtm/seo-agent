@@ -1,0 +1,53 @@
+/* Admin dashboard — layout only. Colours, radii, buttons and states come from
+   tokens.css / app.css so the panel looks like the rest of the app. */
+
+.adm-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.adm-chips .stat-chip { text-decoration: none; }
+
+.adm-filters {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+  margin: 0 0 14px; padding: 14px 16px;
+  background: var(--glass); border: 1px solid var(--stroke);
+  border-radius: var(--p-radius-card);
+}
+.adm-filters label { margin: 0; font-size: .85rem; flex: 0 1 170px; }
+.adm-filters label.grow { flex: 1 1 260px; }
+.adm-filters input, .adm-filters select { margin-block-start: 4px; }
+.adm-filter-actions { display: flex; gap: 8px; align-items: center; }
+.adm-filter-actions button, .adm-filter-actions .btn { margin: 0; }
+
+.adm-pager { display: flex; gap: 12px; align-items: center; justify-content: center;
+             margin: 16px 0 24px; }
+.adm-pager .btn { margin: 0; }
+
+.adm-open { margin: 0; padding: 6px 14px; font-size: .88rem; }
+
+.adm-facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px 18px; margin: 0 0 12px;
+}
+.adm-facts > div { display: flex; flex-direction: column; gap: 2px; }
+.adm-facts .muted { font-size: .8rem; }
+.adm-facts b { font-size: .98rem; word-break: break-word; }
+
+.adm-inline-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+                   margin: 12px 0 0; }
+.adm-inline-form label { margin: 0; flex: 0 1 220px; }
+.adm-inline-form button { margin: 0; }
+
+.adm-projects { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.adm-projects li { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+
+.action-bar form { display: inline-block; margin: 0; }
+.action-bar button { margin: 0; }
+
+/* 390px: the shared table already turns into cards; keep the filters usable. */
+@media (max-width: 430px) {
+  .adm-filters { padding: 12px; }
+  .adm-filters label, .adm-filters label.grow { flex: 1 1 100%; }
+  .adm-filter-actions { width: 100%; }
+  .adm-filter-actions button, .adm-filter-actions .btn { flex: 1 1 auto; }
+  .adm-chips { gap: 6px; }
+  .adm-facts { grid-template-columns: 1fr; }
+  .adm-inline-form label { flex: 1 1 100%; }
+}

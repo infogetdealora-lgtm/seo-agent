@@ -78,3 +78,21 @@ def token_from_body(body: bytes, content_type: str = "") -> str:
 
 def new_cookie_value() -> str:
     return secrets.token_urlsafe(24)
+
+
+# --- compatibility with the admin dashboard's own checks (Nader) -----------
+# routes_admin.py verifies each admin POST itself. The middleware above
+# already refuses a bad token for /admin/*; these keep that module's
+# defence-in-depth check working against the same session-bound token.
+def submitted(request, form_token: str = "") -> str:
+    return (form_token or request.headers.get(HEADER, "") or "").strip()
+
+
+def ok(request, email: str = "", form_token: str = "") -> bool:
+    return verify(request, submitted(request, form_token))
+
+
+def set_cookie(response, email: str = "") -> str:
+    """The token is derived from the session cookie, so there is nothing to
+    store; kept so admin pages can call it unchanged."""
+    return ""

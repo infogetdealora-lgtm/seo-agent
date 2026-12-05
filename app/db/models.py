@@ -478,3 +478,48 @@ class UserFlag(Base):
     key = Column(String(50), nullable=False)
     created_at = Column(DateTime, default=utcnow)
     __table_args__ = (UniqueConstraint("user_id", "key", name="uq_user_flag"),)
+
+
+class Subscription(Base):
+    """One subscription period for one account.
+
+    The newest row in an active state is the account's current subscription;
+    older rows stay as history. The plan itself still lives on users.plan, so
+    every existing limit check keeps working unchanged. No billing is wired:
+    the admin records the period after the transfer arrives."""
+    __tablename__ = "subscriptions"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    plan_key = Column(String(20), nullable=False, default="free")
+    status = Column(String(20), default="active")  # active|trialing|canceled|expired
+    started_at = Column(DateTime, default=utcnow)
+    ends_at = Column(DateTime)
+    canceled_at = Column(DateTime)
+    note = Column(String(300), default="")
+    created_by = Column(String(320), default="")   # admin email that opened it
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow)
+
+    @property
+    def days_left(self):
+        """Whole days until the period ends (0 once it has passed)."""
+        if not self.ends_at:
+            return None
+        return max(0, (self.ends_at - utcnow()).days)
+
+
+class AdminAudit(Base):
+    """Who did what, to whom, and when, for every admin action.
+
+    Deliberately not foreign-keyed to users: the trail has to survive the
+    account it describes being deleted."""
+    __tablename__ = "admin_audit"
+    id = Column(Integer, primary_key=True)
+    ts = Column(DateTime, default=utcnow, index=True)
+    actor_id = Column(Integer)
+    actor_email = Column(String(320), default="", index=True)
+    action = Column(String(60), nullable=False, index=True)
+    target_user_id = Column(Integer, index=True)
+    target_email = Column(String(320), default="", index=True)
+    detail = Column(JSON, default=dict)
+    ip = Column(String(64), default="")

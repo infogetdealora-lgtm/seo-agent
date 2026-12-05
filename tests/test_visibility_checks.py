@@ -137,7 +137,7 @@ def test_ux_routes_render_and_admin_protected():
     r = c.get("/")
     assert r.status_code == 200 and 'class="hero-scan"' in r.text and "Available today" in r.text
     a = c.get("/admin")
-    assert a.status_code in (303, 307) and a.headers["location"] == "/"
+    assert a.status_code in (303, 307) and a.headers["location"] == "/login"
     assert c.post("/admin/users/1/toggle").status_code in (303, 307)
     from app.core.countries import DEFAULT_COUNTRY
     assert DEFAULT_COUNTRY == "EG"
