@@ -439,3 +439,19 @@ input[aria-invalid="true"]{border-color:var(--err)}
 /* AI bots list: whole row is the tap target (44px), checkbox 22px (UX list item 6) */
 .bot-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 0; cursor: pointer; }
 .bot-row input[type="checkbox"] { width: 22px; height: 22px; margin: 0; flex: none; }
+
+/* ---------- landing plans: features that are announced, not shipped ---------- */
+.soon-tag {
+  display: inline-block; margin-inline-end: 6px; padding: 1px 7px;
+  border-radius: 999px; font-size: 11px; font-weight: 700;
+  color: var(--mut); border: 1px solid rgba(148,163,184,.45);
+  background: rgba(148,163,184,.12);
+}
+
+/* ---------- landing plans: WhatsApp call to action ---------- */
+.plan-cta {
+  display: block; margin-top: 12px; text-align: center;
+  background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff;
+  border: 0; font-weight: 700; border-radius: 12px; padding: 10px 14px;
+}
+.plan-cta:hover { filter: brightness(1.08); }
