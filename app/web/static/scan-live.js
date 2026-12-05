@@ -45,7 +45,9 @@
     if (sumEl) {
       if (d.checks_total) {
         sumEl.textContent = fmt(L('sum'), {d: d.checks_done || 0,
-                                           s: d.checks_skipped || 0, t: d.checks_total});
+                                           s: d.checks_skipped || 0, t: d.checks_total})
+          + (d.checks_skipped_time && L('sum_time')
+             ? ' \u00b7 ' + fmt(L('sum_time'), {n: d.checks_skipped_time}) : '');
       } else if (L('scan')) {
         sumEl.textContent = fmt(L('scan'), {x: d.done || 0, y: d.cap || '\u2014'});
       } else {

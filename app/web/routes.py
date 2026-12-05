@@ -1208,6 +1208,7 @@ def _live_payload(snap: dict, lang: str) -> dict:
             "checks_done": snap["checks_done"],
             "checks_failed": snap["checks_failed"],
             "checks_skipped": snap["checks_skipped"],
+            "checks_skipped_time": snap.get("checks_skipped_time", 0),
             "checks_waiting": snap.get("checks_waiting", 0),
             "checks_total": snap["checks_total"]}
 

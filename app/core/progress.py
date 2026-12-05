@@ -36,6 +36,10 @@ def clear(run_id: int) -> None:
 # reads it. Nothing here touches the database: the screen polls every 1.5s and
 # the DB is the thing we are trying not to hammer.
 PENDING, RUNNING, DONE, FAILED, SKIPPED = "pending", "running", "done", "failed", "skipped"
+# A check the clock stopped is not the same as one we chose not to run: the
+# screen said «23 اتخطى» and nobody could tell whether the scan was too slow
+# or the check did not apply (Ahmed, item 76, 2026-12-05).
+SKIPPED_TIME = "skipped_time"
 # A check that is queued behind a later phase. It is not running yet, so the
 # live counter must not count it as anything: 17 visual checks sat at pending
 # through the whole text audit and the screen read 45/6 while the final answer
@@ -133,6 +137,14 @@ def check_skip(run_id, check_id, reason: str = "") -> None:
     _set(run_id, check_id, state=SKIPPED, err=(reason or "")[:200])
 
 
+def check_skip_time(run_id, check_id, reason: str = "") -> None:
+    """A check the clock stopped: it never ran, and time is the reason.
+
+    Kept apart from check_skip so the counter can say «متخطى بسبب الوقت»
+    instead of a bare «متخطى» that reads like the check did not apply."""
+    _set(run_id, check_id, state=SKIPPED_TIME, err=(reason or "")[:200])
+
+
 def check_waiting(run_id, check_id, note: str = "") -> None:
     """Queued for a later phase (the browser pass runs after the text checks)."""
     _set(run_id, check_id, state=WAITING, err=(note or "")[:200])
@@ -162,6 +174,8 @@ def snapshot(run_id):
                 "checks_done": sum(1 for c in checks if c["state"] == DONE),
                 "checks_failed": sum(1 for c in checks if c["state"] == FAILED),
                 "checks_skipped": sum(1 for c in checks if c["state"] == SKIPPED),
+                "checks_skipped_time": sum(1 for c in checks
+                                           if c["state"] == SKIPPED_TIME),
                 "checks_waiting": sum(1 for c in checks if c["state"] == WAITING),
                 "checks_total": len(checks)}
 

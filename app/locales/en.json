@@ -1216,5 +1216,7 @@
   "projects.scan_busy": "A scan is already running on this project — wait for it to finish; the page updates itself.",
   "project.edit_btn": "Edit project",
   "live.open": "Open the project page for the full checklist",
-  "live.waiting": "and {n} waiting for the browser phase"
+  "live.waiting": "and {n} waiting for the browser phase",
+  "live.sum_time": "and {n} out of time",
+  "project.audit_progress_time": "{done} of {total} checks ran · {skipped} skipped for time (the scan ran out of clock before them)"
 }

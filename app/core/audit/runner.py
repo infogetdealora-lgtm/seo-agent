@@ -80,7 +80,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
         left = budget - (_time.monotonic() - t_audit)
         if left <= 0:
             skipped.append(check.check_id)
-            _pg.check_skip(run.id, check.check_id, "audit budget")
+            _pg.check_skip_time(run.id, check.check_id, "audit budget")
             continue
         _hp(run.id)
         _pg.check_start(run.id, check.check_id)
@@ -97,7 +97,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             _pool.shutdown(wait=False, cancel_futures=True)
             _pool = ThreadPoolExecutor(max_workers=1)
             skipped.append(check.check_id)
-            _pg.check_skip(run.id, check.check_id, "audit budget")
+            _pg.check_skip_time(run.id, check.check_id, "audit budget")
             continue
         except Exception as e:  # noqa: BLE001
             # One broken check must not kill the whole scan: mark it ⚠️ on the
@@ -154,7 +154,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             left_total = min(left_total, float(getattr(settings, "audit_visual_extra_s", 30) or 30))
             if left_total < 5:
                 for cid in _vid:
-                    _pg.check_skip(run.id, cid, "audit budget")
+                    _pg.check_skip_time(run.id, cid, "audit budget")
                 raise _VisualSkipped()
             # Measured on live (run 38): the visual phase took ~125s against a
             # 30s allowance, because browser launch/close and a stuck page sit
@@ -173,7 +173,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             vfound, measured = _visual_findings(vfound, _snap)
             if not measured:
                 for cid in _vid:
-                    _pg.check_skip(run.id, cid, "audit budget")
+                    _pg.check_skip_time(run.id, cid, "audit budget")
                 raise _VisualSkipped()
             found.extend(vfound)
             for cid in _vid:
