@@ -1,0 +1,243 @@
+/* ============================================================
+   ظهور — توكنز التصميم v3 (النسخة النهائية المعتمدة)
+   د. أحمد وافق على الباليت والاتجاه في 5 ديسمبر 2026.
+   وضع واحد فاتح فقط — ممنوع أي وضع داكن.
+   لون أساسي واحد بعائلته (أخضر ظهور) + ثانوي للتمييز (أزرق النيل)
+   + محايد مائل للأخضر. مفيش ظلال. الحدود 4px / 3px. خط واحد: IBM Plex Sans Arabic.
+   الملف ده بديل كامل لـtokens.css v1.2 وtokens-v2.css — حمّل واحد بس.
+   ============================================================ */
+
+/* ---------- layer 1: palette (raw values — never used directly in components) ---------- */
+:root {
+  /* أساسي — أخضر ظهور (10 درجات) */
+  --p-green-900: #0A2A20;
+  --p-green-800: #0F3B2C;
+  --p-green-700: #14503C;   /* الأساسي */
+  --p-green-600: #1A6249;
+  --p-green-500: #21795A;
+  --p-green-400: #3E9273;
+  --p-green-300: #74AF96;
+  --p-green-200: #A9CFBE;
+  --p-green-100: #D6E7DF;
+  --p-green-50:  #EEF5F1;
+
+  /* ثانوي — أزرق النيل (6 درجات، للتمييز بس: علامة «قريبًا»، رابط ثانوي، رسم بياني تاني) */
+  --p-nile-700: #123C69;
+  --p-nile-600: #1A4E85;
+  --p-nile-500: #215FA3;
+  --p-nile-300: #7FA8CE;
+  --p-nile-100: #DCE8F3;
+  --p-nile-50:  #EFF5FA;
+
+  /* محايد مائل للأخضر (مش رمادي صافي) */
+  --p-neutral-900: #14201B;
+  --p-neutral-700: #2C3A33;
+  --p-neutral-600: #46534C;
+  --p-neutral-500: #5F6B64;
+  --p-neutral-300: #B9C4BD;
+  --p-neutral-200: #D7DED8;
+  --p-neutral-100: #E7ECE8;
+  --p-neutral-50:  #F3F6F3;
+  --p-neutral-25:  #F7F9F7;
+  --p-neutral-0:   #FFFFFF;
+
+  /* حالات (نص + لون، مش لون بس) */
+  --p-success: #1F7A46;  --p-success-tint: #E6F2EB;  --p-success-ink: #14532F;
+  --p-warning: #A8650A;  --p-warning-tint: #FBF1DF;  --p-warning-ink: #6E4206;
+  --p-danger:  #A32B21;  --p-danger-tint:  #FAEAE8;  --p-danger-ink:  #6F1D16;
+  --p-info:    #215FA3;  --p-info-tint:    #E7F0F8;  --p-info-ink:    #123C69;
+
+  /* spacing */
+  --p-space-1: 4px;  --p-space-2: 8px;  --p-space-3: 12px; --p-space-4: 16px;
+  --p-space-5: 24px; --p-space-6: 32px; --p-space-7: 48px; --p-space-8: 64px;
+
+  /* shape: حاد أو مدوّر قليلًا */
+  --p-radius-input: 4px;
+  --p-radius-card: 4px;
+  --p-radius-chip: 3px;
+  --p-radius-pill: 4px;
+
+  /* motion */
+  --p-dur-1: 120ms; --p-dur-2: 180ms; --p-dur-3: 240ms;
+  --p-ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* type — 4 أوزان بس: 400 / 500 / 600 */
+  --font-ui: "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --font-num: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+  --fs-11: 11px; --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-15: 15px; --fs-16: 16px;
+  --fs-20: 20px; --fs-24: 24px; --fs-28: 28px; --fs-34: 34px;
+  --weight-body: 400; --weight-strong: 500; --weight-title: 600;
+  --lh-dense: 1.5; --lh-body: 1.7; --lh-heading: 1.35;
+}
+
+/* ---------- layer 2: semantic (the only names components may use) ---------- */
+:root {
+  /* surfaces & text */
+  --surface: var(--p-neutral-0);
+  --surface-2: var(--p-neutral-25);
+  --page: var(--p-neutral-50);
+  --line: var(--p-neutral-200);
+  --line-soft: var(--p-neutral-100);
+  --text: var(--p-neutral-900);
+  --text-muted: var(--p-neutral-600);
+  --text-hint: var(--p-neutral-500);
+
+  /* brand */
+  --accent: var(--p-green-700);
+  --accent-hover: var(--p-green-800);
+  --accent-active: var(--p-green-900);
+  --accent-tint: var(--p-green-50);
+  --accent-ink: var(--p-green-800);
+  --accent-border: var(--p-green-200);
+  --on-accent: #FFFFFF;
+
+  /* secondary — distinction only, never a second primary */
+  --second: var(--p-nile-500);
+  --second-strong: var(--p-nile-700);
+  --second-tint: var(--p-nile-100);
+  --second-faint: var(--p-nile-50);
+
+  /* status */
+  --ok: var(--p-success);      --ok-tint: var(--p-success-tint);    --ok-ink: var(--p-success-ink);
+  --warn: var(--p-warning);    --warn-tint: var(--p-warning-tint);  --warn-ink: var(--p-warning-ink);
+  --danger: var(--p-danger);   --danger-tint: var(--p-danger-tint); --danger-ink: var(--p-danger-ink);
+  --info: var(--p-info);       --info-tint: var(--p-info-tint);     --info-ink: var(--p-info-ink);
+
+  /* focus: 2px حلقة + 2px فاصل — على كل عنصر تفاعلي */
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--p-green-500);
+
+  /* elevation: ممنوع */
+  --shadow-1: none;
+  --shadow-2: none;
+}
+
+/* ---------- layer 3: component tokens ---------- */
+:root {
+  --card-pad: var(--p-space-5);
+  --card-pad-sm: var(--p-space-4);
+  --card-radius: var(--p-radius-card);
+  --input-h: 44px;
+  --btn-h: 44px;
+  --btn-h-sm: 38px;
+  --tap-min: 44px;            /* مش أصغر من كده في أي مكان */
+  --container: 1180px;
+  --header-h: 64px;
+  --tabbar-h: 56px;           /* موبايل بس */
+}
+
+/* ---------- aliases: أسماء قديمة لسه الشاشات بتستخدمها (توافق للخلف) ---------- */
+:root {
+  --ink: var(--text);
+  --ink-2: var(--text-muted);
+  --ink-3: var(--text-hint);
+  --line-2: var(--line-soft);
+  --brand: var(--accent);
+  --brand-h: var(--accent-hover);
+  --brand-tint: var(--accent-tint);
+  --brand-ink: var(--accent-ink);
+  --bad: var(--danger);
+  --bad-tint: var(--danger-tint);
+  --r-card: var(--p-radius-card);
+  --r-in: var(--p-radius-input);
+  --sh-1: none;
+  --sh-2: none;
+  --s4: var(--p-space-4); --s5: var(--p-space-5); --s6: var(--p-space-6); --s7: var(--p-space-7);
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; max-width: 100%; }
+body {
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-16);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* أرقام ولاتيني جوه العربي: LTR + أرقام بعرض ثابت */
+.z-num, time, .metric {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+bdi { unicode-bidi: isolate; }
+
+/* كل عنصر تفاعلي له نفس حلقة التركيز */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--p-radius-input);
+}
+
+/* ---------- primitives ---------- */
+.z-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  box-shadow: none;
+  padding: var(--card-pad);
+}
+.z-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--p-space-2);
+  min-block-size: var(--btn-h);
+  padding-inline: var(--p-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--p-radius-input);
+  font: var(--weight-strong) var(--fs-16)/1 var(--font-ui);
+  cursor: pointer;
+  transition: background var(--p-dur-1) var(--p-ease),
+              border-color var(--p-dur-1) var(--p-ease),
+              transform var(--p-dur-1) var(--p-ease);
+}
+.z-btn:active { transform: translateY(1px); }
+.z-btn--primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.z-btn--primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.z-btn--secondary { background: var(--surface); border-color: var(--line); color: var(--text); }
+.z-btn--secondary:hover { background: var(--surface-2); border-color: var(--p-neutral-300); }
+.z-btn--ghost { background: transparent; color: var(--accent-ink); }
+.z-btn--ghost:hover { background: var(--accent-tint); }
+.z-btn--danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+.z-btn[disabled] { opacity: .45; cursor: not-allowed; }
+.z-btn--sm { min-block-size: var(--btn-h-sm); font-size: var(--fs-14); }
+
+.z-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: var(--p-radius-chip);
+  font-size: var(--fs-12); font-weight: var(--weight-strong); line-height: var(--lh-dense);
+}
+.z-chip--warn { background: var(--warn-tint); color: var(--warn-ink); }
+.z-chip--ok { background: var(--ok-tint); color: var(--ok-ink); }
+.z-chip--danger { background: var(--danger-tint); color: var(--danger-ink); }
+.z-chip--neutral { background: var(--line-soft); color: var(--text-muted); }
+.z-chip--brand { background: var(--accent-tint); color: var(--accent-ink); }
+.z-chip--soon { background: var(--second-faint); color: var(--second-strong); } /* علامة «قريبًا» */
+
+/* ---------- motion rules (documented, enforced in review) ----------
+   1. animate opacity + transform only; never width/height/top/left
+   2. durations: 120ms interaction, 180ms reveal, 240ms route
+   3. no number the user reads may animate, except one count-up <=600ms on first paint
+   4. loading = skeleton, never a full-page spinner
+   5. direction-aware motion must flip in RTL
+   6. reduced motion always honoured
+   7. ممنوع popup أو timer أو countdown
+----------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- حاجات لازم تتشال من الكود القديم (مرة واحدة) ----------
+   1. أي بلوك :root[data-theme="dark"] أو [data-theme="dark"] — يتحذف بالكامل.
+   2. أي @media (prefers-color-scheme: dark) — يتحذف بالكامل.
+   3. زرار تبديل الوضع (dark toggle) وأي localStorage بتحفظ الاختيار — يتحذفوا.
+   4. أي استخدام لـ--p-violet-* أو --accent بقيمة بنفسجية — يتشال.
+   5. أي box-shadow غير حلقة التركيز — يتشال.
+----------------------------------------------------------------- */
