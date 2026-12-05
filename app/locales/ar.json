@@ -1208,5 +1208,6 @@
   "scan.why.budget": "مقطوع (الميزانية خلصت)",
   "scan.why.failed": "فشل",
   "scan.why.running": "شغال دلوقتي",
-  "scan.why.done": "خلص"
+  "scan.why.done": "خلص",
+  "project.audit_partial": "{n} فحص ما اشتغلش في الفحص ده — هيترجع له في الفحص الجاي"
 }

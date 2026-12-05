@@ -1208,5 +1208,6 @@
   "scan.why.budget": "stopped at its budget",
   "scan.why.failed": "failed",
   "scan.why.running": "running now",
-  "scan.why.done": "finished"
+  "scan.why.done": "finished",
+  "project.audit_partial": "{n} checks did not run in this scan — the next scan picks them up"
 }

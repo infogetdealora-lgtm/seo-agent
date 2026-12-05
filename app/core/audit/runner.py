@@ -34,6 +34,11 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     import time as _time
     budget = (getattr(settings, "audit_budget_s_manual", 120) if mode == "manual"
               else getattr(settings, "audit_budget_s", 240))
+    # A whole scan should finish its checks, not drop the last 31 because the
+    # clock ran out (Ahmed, 2026-12-05): each check gets its own ceiling and
+    # only the one that hangs is skipped. The total budget stays as the last
+    # resort for a run that is hopelessly slow.
+    per_check = float(getattr(settings, "audit_check_timeout_s", 8) or 8)
     # 0 or None used to mean "no ceiling" and the phase ran forever: on the
     # live build a 16-page audit was still running after 10 minutes with the
     # budget configured (Fathi, 2026-12-05). A missing or zero value now falls
@@ -57,7 +62,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             # no timeout inside a check used to overrun the whole budget while
             # the loop was waiting on it (Fathi, 2026-12-05).
             fut = _pool.submit(check.issues, ctx)
-            got = fut.result(timeout=max(1.0, min(left, 45.0)))
+            got = fut.result(timeout=max(1.0, min(per_check, left)))
         except _FTimeout:
             skipped.append(check.check_id)
             _pg.check_fail(run.id, check.check_id, "audit budget")
@@ -76,6 +81,11 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
         _pg.check_done(run.id, check.check_id, len(got))
     _pool.shutdown(wait=False, cancel_futures=True)
     _hp(run.id)
+    try:
+        run.audit_skipped = len(skipped)
+        db.commit()
+    except Exception:  # noqa: BLE001 - reporting must never break the audit
+        db.rollback()
     if skipped:
         # the ceiling is the reason the audit is short, and the caller turns it
         # into run.error = "__audit_budget__" so the UI says Incomplete

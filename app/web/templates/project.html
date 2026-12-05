@@ -189,6 +189,7 @@
     <div>
       <h3>{{ t('project.last_crawl') }}</h3>
       <div class="muted">{{ fmt_dt(run.started_at) }} — {{ t('project.status.' + _st) }} — {{ run.pages_count }} {{ t('project.pages_one') if run.pages_count == 1 else t('project.pages') }}</div>
+      {% if run.audit_skipped %}<div class="muted" style="margin-top:4px">{{ t('project.audit_partial', n=run.audit_skipped) }}</div>{% endif %}
       {% if _cut %}<div class="muted" style="margin-top:4px">{{ t('project.incomplete.' + ('audit' if run.error == '__audit_budget__' else ('budget' if run.error == '__time_budget__' else 'interrupted'))) }}</div>{% endif %}
     </div>
   </div>

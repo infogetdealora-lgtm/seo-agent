@@ -58,6 +58,7 @@ class Settings(BaseSettings):
     crawl_max_html_bytes: int = 2_000_000
     audit_budget_s: int = 240
     audit_budget_s_manual: int = 120
+    audit_check_timeout_s: int = 8   # one slow check is skipped, not the rest
     link_probe_interval: float = 6.0  # seconds between probes; Sherif: 5-10s, honor Retry-After
     # Visual audit: the rendered page in a real browser at the three widths the
     # design is judged at. Off = the audit stays HTML-only. The page cap keeps a

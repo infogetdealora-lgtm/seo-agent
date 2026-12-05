@@ -112,6 +112,9 @@ class CrawlRun(Base):
     # Discovered but not yet crawled: the resume starts here instead of at the
     # home page, so a stopped scan continues where it stopped (2026-12-05).
     frontier = Column(JSON, default=list)
+    # checks the audit could not run (its own timeout or the run's budget):
+    # shown on the project page, not buried in the error log (2026-12-05)
+    audit_skipped = Column(Integer, default=0)
 
 
 class Page(Base):
