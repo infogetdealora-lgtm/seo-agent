@@ -8,7 +8,7 @@
 {% if tech %}
 <div class="card health tech">
   <div class="score">{{ tech.score }}<span>/100</span></div>
-  <div class="muted">{{ t('dash.tech') }} · {{ tech.pages }} {{ t('dash.pages_scanned_one') if tech.pages == 1 else t('dash.pages_scanned') }}</div>
+  <div class="muted">{{ t('dash.tech') }} · {{ tech.pages }} {{ t('dash.pages_scanned_one') if tech.pages == 1 else t('dash.pages_scanned') }}{% if tech_scan_at %} · {{ t('zx.nav.last_scan', d=tech_scan_at) }}{% endif %}</div>
   <div class="health-parts">
     {% for sev in ['critical', 'high', 'medium', 'low'] %}
     {% if tech.by_sev.get(sev) %}
@@ -34,13 +34,11 @@
 {% endif %}
 
 {% if not connection or connection.status != 'active' %}
-<div class="card">
-  <p>{{ t('dash.not_connected') }}</p>
-  <a class="btn primary" href="/projects/{{ project.id }}/connections">{{ t('dash.connect') }}</a>
-</div>
 <span id="queries"></span>
 <div class="card">
+  <p>{{ t('dash.not_connected') }}</p>
   <p class="muted">{{ t('dash.queries_empty') }}</p>
+  <a class="btn primary" href="/projects/{{ project.id }}/connections">{{ t('dash.connect') }}</a>
 </div>
 {% else %}
 <form method="post" action="/projects/{{ project.id }}/gsc/sync" style="display:inline">
