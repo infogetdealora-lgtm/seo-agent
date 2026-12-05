@@ -177,6 +177,11 @@ async def chat_send(request: Request, pid: int, db: Session = Depends(get_db)):
         return fail("rate_limit")
     except Exception as e:
         safe_error(e, "ai chat")
+        from app.core.debuglog import record_error
+        record_error(e, where="ai chat", path=f"/projects/{pid}/chat/send",
+                     method="POST",
+                     user=(user.email if user else ""),
+                     extra=f"provider={getattr(row, 'provider', '')} model={getattr(row, 'model', '')}")
         if str(e) == "bad_model":
             return fail("bad_model")
         if str(e) == "empty_reply":
@@ -217,6 +222,34 @@ def ai_diagnose(request: Request, db: Session = Depends(get_db), uid: int = 0):
                              "provider": row.provider, "model": row.model,
                              "secs": round(_t.time() - t0, 2),
                              "error": type(e).__name__, "code": str(e)[:120]})
+
+
+@router.get("/admin/debug-errors")
+def admin_debug_errors(request: Request, db: Session = Depends(get_db), limit: int = 30):
+    """Admin-only: the newest handled exceptions, as stored in the database."""
+    admin = _user(request, db)
+    if not admin or not admin.is_admin:
+        return JSONResponse({"ok": False, "error": "forbidden"}, status_code=403)
+    from app.db.models import DebugError
+    rows = (db.query(DebugError).order_by(DebugError.id.desc())
+            .limit(max(1, min(limit, 100))).all())
+    return JSONResponse({"ok": True, "count": len(rows), "errors": [
+        {"id": r.id, "ts": (r.ts.isoformat() + "Z") if r.ts else None,
+         "where": r.where, "path": r.path, "method": r.method,
+         "user": r.user_email, "type": r.exc_type, "message": r.exc_message,
+         "extra": r.extra, "stack": (r.stack or "")[-1500:]}
+        for r in rows]})
+
+
+@router.post("/admin/debug-errors/purge")
+def admin_debug_errors_purge(request: Request, db: Session = Depends(get_db)):
+    admin = _user(request, db)
+    if not admin or not admin.is_admin:
+        return JSONResponse({"ok": False, "error": "forbidden"}, status_code=403)
+    from app.db.models import DebugError
+    n = db.query(DebugError).delete()
+    db.commit()
+    return JSONResponse({"ok": True, "deleted": n})
 
 
 # ---- AI visibility probes (research plan phase 5) ----

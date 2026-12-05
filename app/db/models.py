@@ -523,3 +523,22 @@ class AdminAudit(Base):
     target_email = Column(String(320), default="", index=True)
     detail = Column(JSON, default=dict)
     ip = Column(String(64), default="")
+
+
+class DebugError(Base):
+    """One handled exception, readable from inside the app.
+
+    The hosting dashboard's log view stopped rendering, so a failure could not
+    be diagnosed from outside; this table is the in-app copy (parent,
+    2026-12-05)."""
+    __tablename__ = "debug_errors"
+    id = Column(Integer, primary_key=True)
+    ts = Column(DateTime, default=utcnow, index=True)
+    where = Column(String(120), default="")
+    path = Column(String(300), default="")
+    method = Column(String(10), default="")
+    user_email = Column(String(320), default="")
+    exc_type = Column(String(120), default="")
+    exc_message = Column(Text, default="")
+    stack = Column(Text, default="")
+    extra = Column(String(500), default="")
