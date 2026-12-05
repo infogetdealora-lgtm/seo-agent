@@ -130,6 +130,10 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             # on a separate 240s clock (Fathi, 2026-12-05, bug 69).
             total_cap = budget + float(getattr(settings, "audit_visual_extra_s", 30) or 30)
             left_total = total_cap - (_time.monotonic() - t_audit)
+            # The browser phase gets 30s, not "whatever the text checks left":
+            # when they finish in 35s it used to take the other 115s of the
+            # ceiling every time (measured: 152s total on runs 38 and 40, item 76).
+            left_total = min(left_total, float(getattr(settings, "audit_visual_extra_s", 30) or 30))
             if left_total < 5:
                 for cid in _vid:
                     _pg.check_skip(run.id, cid, "audit budget")
