@@ -68,7 +68,8 @@ a:hover { color: var(--p5); }
 
 /* ---------- layout ---------- */
 main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
-.page-head { margin-bottom: 22px; }
+.page-head { margin-bottom: 22px; min-width: 0; max-width: 100%; }
+.page-head h1, .page-head .sub { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 .page-head h1 {
   font-size: clamp(1.4rem, 3.5vw, 2rem); font-weight: 800; margin: 0 0 4px;
   background: linear-gradient(90deg, var(--txt), var(--p4));
