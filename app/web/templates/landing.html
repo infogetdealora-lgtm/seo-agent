@@ -148,7 +148,22 @@ header{position:sticky;top:10px;z-index:50}
   .hero *,.hero *::before,.hero *::after{animation:none!important;transition:none!important}
 }
 /* hero */
-.hero{padding:88px 0 60px;text-align:center}
+.hero{padding:88px 0 60px;text-align:center;position:relative;overflow:hidden}
+/* hero background chart: fill lives on the path, opacity on the group */
+.hero-chart{position:absolute;inset-inline:0;bottom:0;width:100%;height:min(300px,36vh);
+  pointer-events:none;z-index:0;fill:none;stroke:none;background:none;color:transparent}
+.hero-chart .hc-g{opacity:.15}
+.hero-chart .hc-area{fill:#14503C;stroke:none}
+.hero-chart .hc-line{fill:none;stroke:#14503C;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:2400;stroke-dashoffset:2400;animation:hc-draw 2.4s cubic-bezier(.2,.8,.2,1) forwards}
+.hero-chart .hc-line{animation-name:hc-draw}
+.hero>*:not(.hero-chart){position:relative;z-index:1}
+html[dir="rtl"] .hero-chart{transform:scaleX(-1)}
+@keyframes hc-draw{from{stroke-dashoffset:2400}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce){ .hero-chart .hc-line{animation:none;stroke-dashoffset:0} }
+/* at 390 the stacked hero buries the chart behind the stat cards, leaving a
+   stray wedge in one corner — decorative art is dropped, the hero stays clean */
+@media (max-width:640px){ .hero-chart{display:none} }
 .hero-scan input{background:var(--glass2);color:var(--txt)}
 .hero-scan input::placeholder{color:var(--mut);opacity:1}
 h1{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.25;font-weight:600;margin-bottom:18px}
@@ -264,6 +279,15 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 </header>
 
 <section class="hero wrap">
+  <svg class="hero-chart" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <g class="hc-g">
+      <path class="hc-area" fill="#14503C" stroke="none"
+            d="M0,300 L0,258 C90,246 150,262 220,250 C300,236 340,214 420,206 C500,198 540,176 620,170 C700,164 740,140 820,132 C900,124 950,104 1030,92 C1110,80 1160,64 1200,54 L1200,300 Z"/>
+      <path class="hc-line" fill="none" stroke="#14503C" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round"
+            d="M0,258 C90,246 150,262 220,250 C300,236 340,214 420,206 C500,198 540,176 620,170 C700,164 740,140 820,132 C900,124 950,104 1030,92 C1110,80 1160,64 1200,54"/>
+    </g>
+  </svg>
   <h1><span class="ar">موقعك موجود<br><span class="grad">اجعل جوجل يراه</span></span>
       <span class="en">Your site is live<br><span class="grad">Make sure Google sees it</span></span></h1>
   <p><span class="ar">ظهور يقرأ بيانات موقعك الحقيقية من جوجل، ويفحص صفحاتك، ويحدد لك ما تفعله هذا الأسبوع بالترتيب. دون تخمين.</span>
