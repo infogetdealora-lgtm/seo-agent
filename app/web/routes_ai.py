@@ -11,7 +11,7 @@ from app.core.errors import safe_error
 from app.core.debuglog import record_errors as record_errors_route
 from app.core.ai import providers as P
 from app.core.ai.llm import LLMError, LLMBalanceExhausted
-from app.core.ai.chat_context import build_system
+from app.core.ai.chat_context import build_system, local_answer
 from app import i18n
 from app.web import auth
 from .routes import ctx, require_user, owned_project, lang_of, service_gate
@@ -134,23 +134,19 @@ def chat_page(request: Request, pid: int, db: Session = Depends(get_db)):
         page_title=i18n.t("ai.chat.title", lang_of(request))))
 
 
-@router.post("/projects/{pid}/chat/send")
-@record_errors_route(where="ai chat send")
-async def chat_send(request: Request, pid: int, db: Session = Depends(get_db)):
-    lang = lang_of(request)
+async def answer_chat(db, request, project, lang, path: str):
+    """One project-scoped answer, shared by the project chat page and the
+    floating chat (app.web.routes_chat).
 
+    The caller decides which project this answers about: the project page
+    passes its own pid through owned_project(), the floating chat resolves it
+    from the session. Nothing here reads a project id out of the request body,
+    so no client can point the assistant at another account's project.
+    """
     def fail(code, status=200):
         return JSONResponse({"ok": False, "code": code, "message": _msg(code, lang)},
                             status_code=status)
 
-    if require_user(request):
-        return fail("no_key", 401)
-    project = owned_project(db, pid, request)  # per-account isolation
-    if not project:
-        # A project that is not on this account used to answer with the same
-        # generic text as a provider failure, so a wrong account looked like a
-        # broken assistant (parent, 2026-12-05).
-        return fail("no_project", 404)
     try:
         body = await request.json()
     except Exception:
@@ -180,11 +176,20 @@ async def chat_send(request: Request, pid: int, db: Session = Depends(get_db)):
         return fail("balance")
     except P.LLMRateLimit:
         return fail("rate_limit")
+    except P.LLMError as e:
+        # A slow or unreachable provider used to sit for 45s and then show
+        # «حصلت مشكلة. جرّب تاني.» — 48s on the live build (Fathi, 2026-12-05).
+        # Now the wait is capped at 20s and the person gets a real answer built
+        # from their own crawl instead of an error.
+        if str(e) in ("timeout", "network"):
+            return JSONResponse({"ok": True, "fallback": True,
+                                 "reply": local_answer(db, project, lang)})
+        raise
     except Exception as e:
         safe_error(e, "ai chat")
         from app.core.debuglog import record_error
         err_id = record_error(
-            e, where="ai chat", path=f"/projects/{pid}/chat/send", method="POST",
+            e, where="ai chat", path=path, method="POST",
             user=(user.email if user else ""),
             extra=f"provider={getattr(row, 'provider', '')} model={getattr(row, 'model', '')}")
         if str(e) == "bad_model":
@@ -200,6 +205,23 @@ async def chat_send(request: Request, pid: int, db: Session = Depends(get_db)):
             out["exception_message"] = str(e)[:300]
         return JSONResponse(out)
     return JSONResponse({"ok": True, "reply": reply})
+
+
+@router.post("/projects/{pid}/chat/send")
+@record_errors_route(where="ai chat send")
+async def chat_send(request: Request, pid: int, db: Session = Depends(get_db)):
+    lang = lang_of(request)
+    if require_user(request):
+        return JSONResponse({"ok": False, "code": "no_key",
+                             "message": _msg("no_key", lang)}, status_code=401)
+    project = owned_project(db, pid, request)  # per-account isolation
+    if not project:
+        # A project that is not on this account used to answer with the same
+        # generic text as a provider failure, so a wrong account looked like a
+        # broken assistant (parent, 2026-12-05).
+        return JSONResponse({"ok": False, "code": "no_project",
+                             "message": _msg("no_project", lang)}, status_code=404)
+    return await answer_chat(db, request, project, lang, f"/projects/{pid}/chat/send")
 
 
 @router.get("/admin/ai/diagnose")

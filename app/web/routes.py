@@ -324,6 +324,17 @@ def version():
     return {"commit": (os.environ.get("RENDER_GIT_COMMIT") or "unknown")[:8]}
 
 
+@router.get("/health")
+def health():
+    """Liveness for external monitors: 200 + the running commit. No DB call,
+    no provider call — it must answer even while a crawl is hammering the
+    database (a monitor that times out reads as an outage)."""
+    import os
+    import time
+    return {"ok": True, "commit": (os.environ.get("RENDER_GIT_COMMIT") or "unknown")[:8],
+            "ts": int(time.time())}
+
+
 def _sales_whatsapp() -> str:
     """The one place the sales number lives: the SALES_WHATSAPP environment
     variable (Render dashboard). Empty = the plan buttons are not rendered."""

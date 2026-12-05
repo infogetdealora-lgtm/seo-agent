@@ -1,0 +1,54 @@
+{% if user %}
+{# Floating assistant (Ahmed, 2026-12-05): one drawer on every page, answering
+   only about the signed-in account's own project. The project is resolved on
+   the server (app/web/routes_chat.py) — this markup never sends a project id. #}
+<button type="button" class="zchat-fab" id="zchatFab" aria-expanded="false"
+        aria-controls="zchatPanel" aria-label="{{ t('fc.open') }}" title="{{ t('fc.open') }}">
+  <i class="zi zi-chat" aria-hidden="true"></i>
+</button>
+<div class="zchat-back" id="zchatBack" hidden></div>
+<aside class="zchat-panel" id="zchatPanel" role="dialog" aria-modal="false"
+       aria-labelledby="zchatTitle" hidden>
+  <header class="zchat-head">
+    <span class="zchat-mark" aria-hidden="true">ظ</span>
+    <div class="zchat-id">
+      <b id="zchatTitle">{{ t('fc.title') }}</b>
+      <small id="zchatProj">{{ t('fc.subtitle') }}</small>
+    </div>
+    <button type="button" class="zchat-x" id="zchatClose" aria-label="{{ t('fc.close') }}" title="{{ t('fc.close') }}">
+      <i class="zi zi-x" aria-hidden="true"></i>
+    </button>
+  </header>
+  <div class="zchat-log" id="zchatLog" role="log" aria-live="polite"></div>
+  <div class="zchat-chips" id="zchatChips" hidden></div>
+  <form class="zchat-form" id="zchatForm" autocomplete="off">
+    {{ csrf_field(request) }}
+    <textarea id="zchatInput" rows="1" maxlength="2000"
+              placeholder="{{ t('fc.placeholder') }}" aria-label="{{ t('fc.placeholder') }}"></textarea>
+    <button class="zchat-send" type="submit" id="zchatSend" aria-label="{{ t('fc.send') }}" title="{{ t('fc.send') }}">
+      <span class="zchat-send-t">{{ t('fc.send') }}</span>
+    </button>
+  </form>
+  <p class="zchat-note">{{ t('fc.note') }}</p>
+</aside>
+<link rel="stylesheet" href="/static/floating-chat.css?v={{ asset_v }}">
+<script>
+window.ZCHAT = {
+  lang: {{ lang|tojson }},
+  user: {{ user|tojson }},
+  text: {
+    you: {{ t('fc.you')|tojson }},
+    bot: {{ t('fc.bot')|tojson }},
+    think: {{ t('fc.thinking')|tojson }},
+    err: {{ t('fc.error')|tojson }},
+    timeout: {{ t('fc.timeout')|tojson }},
+    noProject: {{ t('fc.no_project')|tojson }},
+    noProjectCta: {{ t('fc.no_project_cta')|tojson }},
+    noKey: {{ t('fc.no_key')|tojson }},
+    noKeyCta: {{ t('fc.no_key_cta')|tojson }},
+    scan: {{ t('fc.scan')|tojson }}
+  }
+};
+</script>
+<script src="/static/floating-chat.js" defer></script>
+{% endif %}

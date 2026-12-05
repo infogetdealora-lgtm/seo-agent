@@ -19,7 +19,10 @@ PROVIDERS = ("openai", "anthropic", "gemini")
 # use" (parent, 2026-12-05 — a retired name answered every chat with 404).
 DEFAULT_MODELS = {"openai": "gpt-4o-mini", "anthropic": "claude-3-5-haiku-latest",
                   "gemini": "gemini-flash-latest"}
-TIMEOUT = 45.0
+# A provider that hangs must not hold the request for 45s: Fathi measured 48s
+# between send and error on the live build (2026-12-05). 20s total ceiling:
+# 5s to connect, 15s to read the answer.
+TIMEOUT = httpx.Timeout(20.0, connect=5.0, read=15.0, write=10.0, pool=5.0)
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
 _gemini_cache = {"at": 0.0, "ids": []}
 # The model a call actually used (a discovered or retried name differs from the
@@ -158,6 +161,10 @@ def chat(provider: str, api_key: str, model: str, system: str,
                 raise LLMError("empty_reply")
             log.info("ai chat answered by gemini/%s", model)
             return text
+        except httpx.TimeoutException as e:
+            # its own code: the route answers with a fast local summary instead
+            # of the generic «حصلت مشكلة»
+            raise LLMError("timeout") from e
         except httpx.HTTPError as e:
             raise LLMError("network") from e
         except (KeyError, IndexError, ValueError) as e:

@@ -39,6 +39,7 @@ b.addEventListener('click',function(e){e.stopPropagation();var o=m.hidden;m.hidd
 document.addEventListener('click',function(e){if(!m.contains(e.target))close()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});})();
 </script>{% endif %}
+{% include "partials/floating_chat.html" %}
 <script src="/static/app.js" defer></script>
 </body>
 </html>

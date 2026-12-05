@@ -22,3 +22,37 @@ def build_system(db, project, lang: str) -> str:
     return (f"You are Zuhoor (ظهور), an SEO assistant for the site {project.base_url}. "
             f"Answer in {reply}, concisely, only about this site's SEO. "
             f"{prof_txt}\nLatest crawl top issues:\n" + ("\n".join(lines) or "- no completed crawl yet"))
+
+
+def local_answer(db, project, lang: str) -> str:
+    """A real answer with no provider call: the project's own top issues and
+    their fix text, straight from the last finished crawl. Used when the
+    provider times out, so a slow model never leaves the person with a
+    generic error (Fathi, 2026-12-05)."""
+    ar = lang != "en"
+    run = (db.query(CrawlRun).filter_by(project_id=project.id, status="done")
+           .order_by(CrawlRun.id.desc()).first())
+    head = ("الموديل ما ردّش في الوقت المسموح، فدي إجابة سريعة من بيانات فحصك:"
+            if ar else
+            "The model did not answer in time, so here is a quick answer from your own scan:")
+    if not run:
+        body = ("لسه مفيش فحص كامل على المشروع. ابدأ بفحص الموقع، وبعدها هقولك أهم المشاكل بالأرقام."
+                if ar else
+                "There is no finished scan on this project yet. Run a scan and I will give you the top issues with numbers.")
+        return head + "\n" + body
+    from app.core.audit.base import REGISTRY
+    rows = (db.query(Issue.check_id, func.count(Issue.id).label("n"))
+            .filter(Issue.crawl_run_id == run.id)
+            .group_by(Issue.check_id).order_by(func.count(Issue.id).desc()).limit(3).all())
+    lines = []
+    for i, (check_id, n) in enumerate(rows, 1):
+        c = REGISTRY.get(check_id)
+        title = (getattr(c, "title_ar", check_id) if ar else getattr(c, "title_en", check_id))
+        fix = (getattr(c, "fix_ar", "") if ar else getattr(c, "fix_en", ""))
+        if ar:
+            lines.append(f"{i}. {title} — {n} صفحة. {fix}")
+        else:
+            lines.append(f"{i}. {title} — {n} pages. {fix}")
+    if not lines:
+        lines = ["مفيش مشاكل مسجّلة في آخر فحص." if ar else "No issues recorded in the last scan."]
+    return head + "\n" + "\n".join(lines)

@@ -17,6 +17,7 @@ from app.web.routes_tracking import router as tracking_router
 from app.web.routes_account import router as account_router
 from app.web.routes_admin import router as admin_router
 from app.web.routes_llms import router as llms_router
+from app.web.routes_chat import router as chat_router
 
 import logging as _logging
 for _n in ("httpx", "httpcore"):
@@ -166,6 +167,23 @@ async def auth_before_validation(request, call_next):
 
 
 @app.middleware("http")
+async def remember_project(request, call_next):
+    """The floating chat answers about the project the person is looking at.
+    The project page records that here, on the server. It is only a hint: the
+    chat re-checks it against the account on every read, so a stale or forged
+    value can never reach another account's project."""
+    resp = await call_next(request)
+    path = request.url.path
+    if request.method == "GET" and path.startswith("/projects/"):
+        rest = path[len("/projects/"):]
+        pid = rest.split("/", 1)[0]
+        if pid.isdigit():
+            resp.set_cookie("sa_pid", pid, max_age=30 * 86400,
+                            httponly=True, samesite="lax")
+    return resp
+
+
+@app.middleware("http")
 async def security_headers(request, call_next):
     resp = await call_next(request)
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -238,6 +256,7 @@ app.include_router(tracking_router)
 app.include_router(account_router)
 app.include_router(admin_router)
 app.include_router(llms_router)
+app.include_router(chat_router)  # floating assistant: /chat/context, /chat/send
 app.include_router(probe_fixture_router)  # Kareem link-check probe fixture (test-only, noindex)
 
 

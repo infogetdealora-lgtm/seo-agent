@@ -1169,5 +1169,22 @@
   "limits.hint": "In effect now: {cap} pages · {budget} seconds. Leave a field empty to use the server default ({env_cap} pages / {env_budget} seconds).",
   "limits.max_pages": "Max pages",
   "limits.budget": "Time budget (seconds)",
-  "limits.save": "Save"
+  "limits.save": "Save",
+  "fc.open": "Open assistant",
+  "fc.close": "Close assistant",
+  "fc.title": "Zuhoor assistant",
+  "fc.subtitle": "Answers from your project's data",
+  "fc.placeholder": "Type your question...",
+  "fc.send": "Send",
+  "fc.note": "The assistant sees only your own project. Questions go to the provider of the key you connected.",
+  "fc.you": "You",
+  "fc.bot": "Zuhoor",
+  "fc.thinking": "Thinking...",
+  "fc.error": "Something went wrong. Try again.",
+  "fc.no_project": "You have no project yet. Create your first project or scan a site, and the assistant will work from its data.",
+  "fc.no_project_cta": "Create your first project",
+  "fc.no_key": "To chat, connect your AI key first.",
+  "fc.no_key_cta": "Open settings",
+  "fc.scan": "Last scan",
+  "fc.timeout": "The assistant took too long. Try again, or ask a shorter question."
 }

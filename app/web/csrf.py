@@ -23,7 +23,7 @@ SESSION_COOKIE = "sa_session"
 
 # Stage 1 (parent, 2026-12-05). Widen this list once the forms outside it are
 # all carrying the field.
-PROTECTED_PREFIXES = ("/admin", "/projects")
+PROTECTED_PREFIXES = ("/admin", "/projects", "/chat")
 UNSAFE_METHODS = ("POST", "PUT", "PATCH", "DELETE")
 
 _FIELD_RE = re.compile(rb'name="csrf_token"\r\n\r\n([^\r\n]+)')
