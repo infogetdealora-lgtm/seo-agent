@@ -114,3 +114,31 @@ def test_every_post_form_carries_the_hidden_field():
             if "csrf_field" not in window and "csrf_token" not in window:
                 missing.append(f.name)
     assert missing == []
+
+
+def test_seed_admin_never_touches_an_existing_password_when_env_is_empty():
+    from app.db.models import User
+    from app.db.session import SessionLocal
+    from app.web import auth as _auth
+    from app.config import get_settings
+
+    db = SessionLocal()
+    u = db.query(User).filter_by(email="keep@zuhoor.dev").first()
+    if not u:
+        u = User(email="keep@zuhoor.dev", password_hash=_auth.hash_password("MyOwnPass1"),
+                 is_admin=True, email_confirmed=True)
+        db.add(u)
+        db.commit()
+    before = u.password_hash
+    s = get_settings()
+    old_pw, old_email = s.admin_password, s.admin_email
+    try:
+        object.__setattr__(s, "admin_password", "")
+        object.__setattr__(s, "admin_email", "keep@zuhoor.dev")
+        _auth.seed_admin(db)
+    finally:
+        object.__setattr__(s, "admin_password", old_pw)
+        object.__setattr__(s, "admin_email", old_email)
+    db.expire_all()
+    assert db.query(User).filter_by(email="keep@zuhoor.dev").first().password_hash == before
+    db.close()

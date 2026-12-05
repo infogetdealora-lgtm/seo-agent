@@ -138,7 +138,10 @@ def seed_admin(db: Session) -> User:
     email = s.admin_email.strip().lower()
     admin = db.query(User).filter_by(email=email).first()
     if not admin:
-        admin = User(email=email, password_hash=hash_password(s.admin_password),
+        # No env password means the account can only sign in by code or by
+        # resetting the password itself — never with a shared default.
+        pw = hash_password(s.admin_password) if s.admin_password else ("!" + secrets.token_hex(16))
+        admin = User(email=email, password_hash=pw,
                      is_admin=True, email_confirmed=True)
         db.add(admin)
         db.commit()
@@ -148,8 +151,10 @@ def seed_admin(db: Session) -> User:
         if not admin.is_admin:
             admin.is_admin = True
             changed = True
-        # env password is the source of truth for the seeded admin: resync
-        # when it changed after the row was created (e.g. rotation).
+        # An env password, when one is set, is the source of truth for the
+        # seeded admin (rotation). With ADMIN_PASSWORD unset nothing touches
+        # the stored hash: the owner's own password stays theirs (parent,
+        # 2026-12-05 — Ahmed sets his password himself).
         if s.admin_password and not verify_password(s.admin_password, admin.password_hash):
             admin.password_hash = hash_password(s.admin_password)
             changed = True

@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./seo_agent.db"
     app_base_url: str = ""  # canonical public base (beacon JS must not trust Host header)
     admin_email: str = "admin@example.com"
-    admin_password: str = "admin"
+    admin_password: str = ""  # empty = the admin sets their own by reset
     llm_provider: str = "none"
     llm_api_key: str = ""
     llm_model: str = ""
