@@ -302,8 +302,11 @@ app.mount("/static", _CachedStatic(directory=str(Path(__file__).parent / "web" /
 def quiz_page():
     """The standalone SEO quiz: no scan, no project, no login."""
     from fastapi.responses import FileResponse
+    # Noindex until the page has real text and Quiz schema: it is JavaScript
+    # only, so a crawler lands on an empty shell — thin content (parent, 2026-12-06).
     return FileResponse(Path(__file__).parent / "web" / "static" / "quiz" / "index.html",
-                        media_type="text/html")
+                        media_type="text/html",
+                        headers={"X-Robots-Tag": "noindex, follow"})
 
 # The SEO quiz stands on its own: no scan, no project, no login. It fetches
 # bank.generated.json with a relative path, so it has to be served from the
