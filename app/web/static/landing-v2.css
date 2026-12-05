@@ -50,11 +50,8 @@ section.wrap > .sub{text-align:center}
 }
 .flow-step:hover .flow-body{transform:translateY(-4px);border-color:rgba(62,146,115,.45);
   box-shadow:none}
-.flow-ic{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:var(--p-radius-card);
-  background:radial-gradient(circle at 30% 25%,rgba(62,146,115,.28),rgba(20,80,60,.12));
-  color:#D6E7DF;margin-bottom:10px;border:1px solid rgba(62,146,115,.35);
-  box-shadow:none}
-.flow-ic .zi{width:30px;height:30px}
+.flow-ic{display:inline-flex;align-items:center;color:var(--accent);}
+.flow-ic .zi{width:20px;height:20px;stroke-width:1.5}
 .flow-body h3{font-size:1rem;margin:0 0 6px;line-height:1.5}
 .flow-body p{color:var(--mut);font-size:.9rem;line-height:1.75;margin:0}
 
@@ -124,8 +121,6 @@ section.wrap > .sub{text-align:center}
   .flow-num{flex:0 0 52px}
   .flow-body{text-align:start}
   .flow-turn{display:none}
-  .flow-ic{width:46px;height:46px;border-radius:13px}
-  .flow-ic .zi{width:24px;height:24px}
 }
 
 @media (prefers-reduced-motion: reduce){
