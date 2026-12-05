@@ -87,10 +87,12 @@ header{position:sticky;top:10px;z-index:50}
 .btn.primary:hover{box-shadow:none}
 .btn.big{padding:14px 30px;font-size:1.05rem;border-radius:var(--p-radius-card)}
 /* plan card: WhatsApp call to action */
-.plan-cta{display:block;width:100%;margin-top:14px;text-align:center;border:none;font-weight:600;
-  background:linear-gradient(135deg,var(--p2),var(--p3));color:#fff;padding:11px 16px;border-radius:var(--p-radius-card);
-  box-shadow:none}
-.plan-cta:hover{box-shadow:none;transform:translateY(-1px)}
+.plan-cta{display:flex;align-items:center;justify-content:center;width:100%;margin-top:14px;
+  text-align:center;font-weight:600;min-height:44px;padding:11px 16px;border-radius:var(--r);box-shadow:none}
+.plan-cta:not(.primary){background:var(--surface);color:var(--text);border:1px solid var(--line-strong)}
+.plan-cta:not(.primary):hover{background:var(--surface-2);color:var(--text);transform:none}
+.plan-cta.primary{background:var(--accent);color:#FFFFFF;border:0}
+.plan-cta.primary:hover{background:var(--accent-hover);color:#FFFFFF;transform:none}
 /* account menu (signed-in header) */
 .acct{position:relative;display:inline-flex}
 .acct-btn{width:42px;height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}
