@@ -173,40 +173,112 @@
     send.disabled = true;
     var wait = add('bot zchat-wait', T.bot, T.think);
     var tok = form.querySelector('input[name=csrf_token]');
-    /* The server caps the provider at 20s; the drawer gives it 25s and then
-       says so in words instead of spinning forever. */
+    var head = {
+      'Content-Type': 'application/json',
+      'x-csrf-token': tok ? tok.value : ''
+    };
+    var body = JSON.stringify({ message: text, history: history.slice(-10), lang: lang });
     var ctl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
-    fetch('/chat/send', {
+    var node = null, got = false, finished = false;
+
+    function paint(t) {
+      got = true;
+      if (!node) { wait.remove(); node = add('bot', T.bot, ''); }
+      node.lastChild.nodeValue = (node.lastChild.nodeValue || '') + t;
+      log.scrollTop = log.scrollHeight;
+    }
+    function done(reply) {
+      if (finished) return;
+      finished = true;
+      wait.remove();
+      var out = (reply || '').trim();
+      if (!out) { add('err', T.bot, T.err); return; }
+      if (node) node.lastChild.nodeValue = out;
+      else add('bot', T.bot, out);
+      history.push({ role: 'assistant', content: out });
+      save();
+      log.scrollTop = log.scrollHeight;
+    }
+    function fail(msg) {
+      if (finished) return;
+      finished = true;
+      wait.remove();
+      add('err', T.bot, msg || T.err);
+    }
+    function end() {
+      clearTimeout(timer);
+      send.disabled = false;
+      input.focus();
+    }
+    /* Stream first. The answer used to arrive whole or not at all, so a
+       detailed question sat on «Thinking...» and then said it took too long,
+       with zero tokens (Fathi: sent 17:31:08, failed 17:31:43 on dec660c2).
+       This timer now covers only the wait for the FIRST token; once text is
+       arriving the answer is never cut. */
+    var timer = setTimeout(function () { if (!got && ctl) ctl.abort(); }, 20000);
+
+    /* A JSON answer is what the server sends when it cannot stream at all
+       (no key, no project, a refused message). Read it as JSON, never as
+       frames: a JSON body read as a stream looks like an empty answer. */
+    function handleJson(j) {
+      if (j && j.ok) { done(j.reply); return; }
+      if (j && j.code === 'no_project') {
+        fail(j.message || T.noProject);
+        link((j.cta && j.cta.label) || T.noProjectCta, (j.cta && j.cta.href) || '/');
+        return;
+      }
+      if (j && j.code === 'no_key') { fail(T.noKey); link(T.noKeyCta, '/settings/ai'); return; }
+      fail((j && j.message) || T.err);
+    }
+    function whole() {  /* a browser without streams: the old whole-answer call */
+      return fetch('/chat/send', {
+        method: 'POST', credentials: 'same-origin', headers: head, body: body
+      })
+        .then(function (r) { return r.json(); })
+        .then(handleJson);
+    }
+
+    fetch('/chat/stream', {
       signal: ctl ? ctl.signal : undefined,
-      method: 'POST', credentials: 'same-origin',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-csrf-token': tok ? tok.value : ''
-      },
-      body: JSON.stringify({ message: text, history: history.slice(-10), lang: lang })
+      method: 'POST', credentials: 'same-origin', headers: head, body: body
     })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        wait.remove();
-        if (j && j.ok) {
-          add('bot', T.bot, j.reply);
-          history.push({ role: 'assistant', content: j.reply });
-          save();
-        } else if (j && j.code === 'no_project') {
-          add('err', T.bot, j.message || T.noProject);
-          link((j.cta && j.cta.label) || T.noProjectCta, (j.cta && j.cta.href) || '/');
-        } else if (j && j.code === 'no_key') {
-          add('err', T.bot, T.noKey);
-          link(T.noKeyCta, '/settings/ai');
-        } else {
-          add('err', T.bot, (j && j.message) || T.err);
+      .then(function (r) {
+        var ct = (r.headers.get('content-type') || '');
+        if (!r.ok || ct.indexOf('text/event-stream') < 0) {
+          return r.json().then(handleJson).catch(function () { fail(T.err); });
         }
+        if (!r.body || !r.body.getReader) return whole();
+        var reader = r.body.getReader(), dec = new TextDecoder(), buf = '';
+        function line(raw) {
+          var s = raw.replace(/^data: ?/, '');
+          if (!s || s === '[DONE]') return;
+          var j;
+          try { j = JSON.parse(s); } catch (err) { return; }
+          if (j.error) { fail(j.error); return; }
+          if (j.done) { done(j.reply); return; }
+          if (j.t) paint(j.t);
+        }
+        function pump() {
+          return reader.read().then(function (res) {
+            if (res.done) {
+              if (!finished) {
+                if (node) done(node.lastChild.nodeValue);
+                else fail(T.timeout);
+              }
+              return;
+            }
+            buf += dec.decode(res.value, { stream: true });
+            var parts = buf.split('\n\n');
+            buf = parts.pop();
+            parts.forEach(line);
+            return pump();
+          });
+        }
+        return pump();
       })
       .catch(function (e) {
-        wait.remove();
-        add('err', T.bot, (e && e.name === 'AbortError') ? T.timeout : T.err);
+        fail(e && e.name === 'AbortError' ? T.timeout : T.err);
       })
-      .then(function () { clearTimeout(timer); send.disabled = false; input.focus(); });
+      .then(end);
   });
 })();

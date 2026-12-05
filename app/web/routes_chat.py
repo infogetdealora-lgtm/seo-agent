@@ -19,7 +19,8 @@ from app import i18n
 from app.db.models import CrawlRun, Issue, Project
 from app.web import auth
 from app.web.routes import get_db, lang_of, require_user
-from app.web.routes_ai import _active_key, _msg, answer_chat
+from app.web.routes_ai import _active_key, _msg, answer_chat, account_keys, sse_answer
+from app.core.ai.chat_context import build_system
 
 router = APIRouter()
 
@@ -126,6 +127,55 @@ def chat_context(request: Request, db: Session = Depends(get_db)):
     out["issues"] = issues
     out["suggestions"] = _suggestions(db, project, lang, issues, run)
     return JSONResponse(out)
+
+
+@router.post("/chat/stream")
+async def floating_chat_stream(request: Request, db: Session = Depends(get_db)):
+    """The drawer's send, token by token — same answer, same project rules.
+
+    It used to wait for the whole reply and give up after 25s, so a detailed
+    question showed «Thinking...» and then «The assistant took too long» with
+    zero tokens (Fathi, 17:31:08 -> 17:31:43 on dec660c2). The provider was
+    slow to its first token, not broken; streaming shows the answer while it
+    is written instead of hiding it behind a clock.
+    """
+    lang = lang_of(request)
+    if require_user(request):
+        return JSONResponse({"ok": False, "code": "no_key",
+                             "message": _msg("no_key", lang)}, status_code=401)
+    project = session_project(db, request)
+    if not project:
+        return JSONResponse({"ok": False, "code": "no_project",
+                             "message": i18n.t("fc.no_project", lang),
+                             "cta": {"href": "/", "label": i18n.t("fc.no_project_cta", lang)}})
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    if not isinstance(body, dict):
+        body = {}
+    text = body.get("message")
+    if not isinstance(text, str) or not text.strip():
+        return JSONResponse({"ok": False, "code": "error",
+                             "message": _msg("error", lang)}, status_code=400)
+    if body.get("lang") in ("ar", "en"):
+        lang = body["lang"]
+    msgs = []
+    hist = body.get("history")
+    for m in (hist[-10:] if isinstance(hist, list) else []):
+        if (isinstance(m, dict) and m.get("role") in ("user", "assistant")
+                and isinstance(m.get("content"), str)):
+            msgs.append({"role": m["role"], "content": m["content"][:2000]})
+    msgs.append({"role": "user", "content": text.strip()[:2000]})
+    user = auth.current_user_obj(request, db)
+    if not user:
+        return JSONResponse({"ok": False, "code": "no_user",
+                             "message": _msg("no_key", lang)}, status_code=401)
+    keys = account_keys(db, user)
+    if not keys:
+        return JSONResponse({"ok": False, "code": "no_key",
+                             "message": _msg("no_key", lang)})
+    return sse_answer(db, project, lang, msgs, keys, build_system(db, project, lang))
 
 
 @router.post("/chat/send")

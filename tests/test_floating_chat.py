@@ -285,3 +285,67 @@ def test_the_audit_stops_at_its_budget_and_says_so(monkeypatch):
     run = Run()
     R.run_audit(DB(), run, "https://a.test", mode="manual")
     assert run.error == "__audit_budget__"
+
+
+def test_stream_answers_token_by_token(two_accounts, monkeypatch):
+    """The drawer streams now: tokens arrive as they are written.
+
+    It used to wait for the whole reply and give up at 25s, which is how a
+    129-character question produced «Thinking...», zero tokens and then «The
+    assistant took too long» 35s later (Fathi, dec660c2).
+    """
+    ids = two_accounts["ids"]
+    from app.core.ai import providers as P
+
+    def fake_chat(provider, key, model, system, msgs, **kw):
+        emit = kw.get("emit")
+        for piece in ("أهلا ", "بيك"):
+            if emit:
+                emit(piece)
+        return "أهلا بيك"
+
+    monkeypatch.setattr(P, "chat", fake_chat)
+    from app.core.crypto import encrypt_secret
+    s = two_accounts["SL"]()
+    s.add(UserAiKey(user_id=ids["a"], provider="openai", model="m",
+                    encrypted_key=encrypt_secret("sk-a") or "x", last4="sk-a"))
+    s.commit(); s.close()
+
+    c = two_accounts["client"]("a@x.test")
+    r = c.post("/chat/stream", json={"message": "إيه أهم مشكلة؟"})
+    assert r.status_code == 200, r.text
+    body = r.text
+    assert '"t": "أهلا "' in body or '"t":"أهلا "' in body
+    assert '"done": true' in body or '"done":true' in body
+    assert "أهلا بيك" in body
+
+
+def test_stream_reads_the_session_project_not_the_body(two_accounts, monkeypatch):
+    ids = two_accounts["ids"]
+    from app.core.ai import providers as P
+    seen = {}
+
+    def fake_chat(provider, key, model, system, msgs, **kw):
+        seen["system"] = system
+        return "تمام"
+    monkeypatch.setattr(P, "chat", fake_chat)
+    from app.core.crypto import encrypt_secret
+    s = two_accounts["SL"]()
+    s.add(UserAiKey(user_id=ids["a"], provider="openai", model="m",
+                    encrypted_key=encrypt_secret("sk-a") or "x", last4="sk-a"))
+    s.commit(); s.close()
+
+    c = two_accounts["client"]("a@x.test")
+    r = c.post("/chat/stream", json={"message": "إيه أهم مشكلة؟", "pid": ids["pb"]})
+    assert r.status_code == 200, r.text
+    assert "alpha.test" in seen["system"]
+    assert "beta.test" not in seen["system"]
+
+
+def test_the_drawer_streams_and_guards_only_the_first_token():
+    js = (ROOT / "app/web/static/floating-chat.js").read_text(encoding="utf-8")
+    assert "/chat/stream" in js
+    # the whole-answer call survives only as the no-streams fallback
+    assert js.count("'/chat/send'") == 1
+    assert "25000" not in js, "a 25s whole-answer abort is what hid the reply"
+    assert "!got" in js and "20000" in js

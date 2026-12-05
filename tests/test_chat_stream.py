@@ -57,7 +57,11 @@ def test_a_streamed_answer_emits_tokens_and_returns_the_reply(monkeypatch):
 
 
 def test_the_endpoint_is_an_event_stream_and_the_page_uses_it():
-    src = inspect.getsource(routes_ai.chat_stream)
+    # the SSE body lives in one helper now, shared with the floating drawer,
+    # so both surfaces deliver an answer the same way
+    src = inspect.getsource(routes_ai.sse_answer)
     assert "text/event-stream" in src
     assert "emit=" in src
+    assert "sse_answer(" in inspect.getsource(routes_ai.chat_stream)
     assert "/chat/stream" in (ROOT / "app/web/templates/chat.html").read_text()
+    assert "/chat/stream" in (ROOT / "app/web/static/floating-chat.js").read_text()

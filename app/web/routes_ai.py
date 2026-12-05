@@ -373,7 +373,18 @@ async def chat_stream(request: Request, pid: int, db: Session = Depends(get_db))
     if not keys:
         return JSONResponse({"ok": False, "code": "no_key",
                              "message": _msg("no_key", lang)})
-    system = build_system(db, project, lang)
+    return sse_answer(db, project, lang, msgs, keys, build_system(db, project, lang))
+
+
+def sse_answer(db, project, lang, msgs, keys, system):
+    """One answer as server-sent events, shared by both chat surfaces.
+
+    The project chat page and the floating drawer now deliver the answer the
+    same way: the drawer used to wait for the whole reply and gave up at 25s,
+    so a 129-character question showed nothing and then «The assistant took
+    too long» (Fathi, measured 17:31:08 -> 17:31:43 on dec660c2). The text and
+    the fallbacks are unchanged; only the delivery is.
+    """
     q: "queue.Queue" = queue.Queue()
 
     def worker():
