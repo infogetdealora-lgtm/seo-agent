@@ -139,14 +139,14 @@ button[disabled], .btn[disabled] { opacity: .5; cursor: default; transform: none
 label { display: block; margin: .7rem 0; color: var(--mut); font-size: .92rem; }
 input, select, textarea {
   display: block; width: 100%; padding: 11px 14px; margin-block-start: 6px;
-  background: rgba(20,32,27,.06); border: 1px solid #7C8A83;
+  background: #FFFFFF; border: 1px solid #7C8A83;
   border-radius: 12px; color: var(--txt); font: inherit; font-size: .98rem;
 }
 textarea { resize: vertical; line-height: 1.6; }
-input::placeholder, textarea::placeholder { color: var(--mut2); }
+input::placeholder, textarea::placeholder { color: #5F6B64; }
 input:focus, select:focus, textarea:focus {
-  outline: none; border-color: var(--p3);
-  box-shadow: var(--focus-ring);
+  outline: none; border-color: #21795A;
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #21795A;
 }
 select option { background: var(--bg2); color: var(--txt); }
 input[type="radio"], input[type="checkbox"] { display: inline-block; width: auto;
@@ -433,3 +433,13 @@ input[aria-invalid="true"]{border-color:var(--err)}
   border: 0; font-weight: 700; border-radius: 12px; padding: 10px 14px;
 }
 .plan-cta:hover { filter: brightness(1.08); }
+
+/* ---------- readable text on a phone ---------- */
+@media (max-width: 480px) {
+  body { font-size: 15px; }
+  p, li { font-size: 14px; line-height: 1.7; }
+  .muted, .hint, small { font-size: 13px; }
+}
+/* dropdown icon tiles: no purple anywhere in the app */
+.zsel-ico { background: #14503C; color: #FFFFFF; }
+.primary:disabled, .btn.primary:disabled { background: #E7ECE8; color: #5F6B64; border-color: #E7ECE8; }
