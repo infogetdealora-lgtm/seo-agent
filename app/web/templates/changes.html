@@ -28,6 +28,7 @@
 
 <div class="card">
   <form method="post" action="/projects/{{ project.id }}/changes/propose-alt">
+      {{ csrf_field(request) }}
     <button class="btn" type="submit">{{ t('changes.propose_alt') }}</button>
   </form>
   <p class="muted small">{{ t('changes.propose_alt_hint') }}</p>
@@ -37,6 +38,7 @@
   <details {% if request.query_params.get('entity_id') or task_prefill %}open{% endif %}>
     <summary class="muted">{{ t('changes.propose') }}</summary>
     <form method="post" action="/projects/{{ project.id }}/changes/propose" class="propose">
+      {{ csrf_field(request) }}
       <label>{{ t('changes.propose.entity_type') }}
         <input name="entity_type" value="{{ request.query_params.get('entity_type', task_prefill.get('entity_type', 'post')) }}" required></label>
       <label>{{ t('changes.propose.entity_id') }}
@@ -60,6 +62,7 @@
   <p class="muted small">{{ t('changes.adv.on_hint') }}</p>
   <form method="post" action="/projects/{{ project.id }}/changes/advanced"
         onsubmit="return confirm('{{ t('changes.adv.confirm_off') }}')">
+      {{ csrf_field(request) }}
     <button class="btn" type="submit">{{ t('changes.adv.disable') }}</button>
   </form>
   {% else %}
@@ -70,6 +73,7 @@
   </ul>
   <form method="post" action="/projects/{{ project.id }}/changes/advanced"
         onsubmit="return confirm('{{ t('changes.adv.confirm_on') }}')">
+      {{ csrf_field(request) }}
     <button class="btn" type="submit">{{ t('changes.adv.enable') }}</button>
   </form>
   {% endif %}
@@ -109,14 +113,20 @@
     {% if c.status == 'proposed' and is_advanced(c.field) and not advanced_on %}
       <span class="muted small">{{ t('changes.adv.blocked') }}</span>
     {% elif c.status == 'proposed' %}
-      <form method="post" action="/projects/{{ project.id }}/changes/{{ c.id }}/approve"><button class="btn primary" type="submit">{{ t('changes.approve') }}</button></form>
-      <form method="post" action="/projects/{{ project.id }}/changes/{{ c.id }}/reject"><button class="btn" type="submit">{{ t('changes.reject') }}</button></form>
+      <form method="post" action="/projects/{{ project.id }}/changes/{{ c.id }}/approve">
+      {{ csrf_field(request) }}<button class="btn primary" type="submit">{{ t('changes.approve') }}</button></form>
+      <form method="post" action="/projects/{{ project.id }}/changes/{{ c.id }}/reject">
+      {{ csrf_field(request) }}<button class="btn" type="submit">{{ t('changes.reject') }}</button></form>
     {% elif c.status == 'approved' %}
-      <form method="post" action="/projects/{{ project.id }}/changes/{{ c.id }}/apply"><button class="btn primary" type="submit" {% if not can_write %}disabled{% endif %}>{{ t('changes.apply') }}</button></form>
-      <form method="post" action="/projects/{{ project.id }}/changes/{{ c.id }}/reject"><button class="btn" type="submit">{{ t('changes.reject') }}</button></form>
+      <form method="post" action="/projects/{{ project.id }}/changes/{{ c.id }}/apply">
+      {{ csrf_field(request) }}<button class="btn primary" type="submit" {% if not can_write %}disabled{% endif %}>{{ t('changes.apply') }}</button></form>
+      <form method="post" action="/projects/{{ project.id }}/changes/{{ c.id }}/reject">
+      {{ csrf_field(request) }}<button class="btn" type="submit">{{ t('changes.reject') }}</button></form>
     {% elif c.status in ['applied', 'verified'] %}
-      <form method="post" action="/projects/{{ project.id }}/changes/{{ c.id }}/verify"><button class="btn" type="submit" {% if not can_write %}disabled{% endif %}>{{ t('changes.verify') }}</button></form>
-      <form method="post" action="/projects/{{ project.id }}/changes/{{ c.id }}/rollback"><button class="btn" type="submit" {% if not can_write %}disabled{% endif %}>{{ t('changes.rollback') }}</button></form>
+      <form method="post" action="/projects/{{ project.id }}/changes/{{ c.id }}/verify">
+      {{ csrf_field(request) }}<button class="btn" type="submit" {% if not can_write %}disabled{% endif %}>{{ t('changes.verify') }}</button></form>
+      <form method="post" action="/projects/{{ project.id }}/changes/{{ c.id }}/rollback">
+      {{ csrf_field(request) }}<button class="btn" type="submit" {% if not can_write %}disabled{% endif %}>{{ t('changes.rollback') }}</button></form>
     {% endif %}
   </div>
 </div>

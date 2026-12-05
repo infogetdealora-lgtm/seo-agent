@@ -10,6 +10,7 @@
   {% else %}
   {% if err %}<p class="notice-err">{{ t('signup.error.' + err) }}</p>{% endif %}
   <form method="post" action="/reset/{{ token }}" class="card">
+      {{ csrf_field(request) }}
     <label>{{ t('login.password') }} <input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
     <label>{{ t('signup.confirm') }} <input type="password" name="password2" autocomplete="new-password" minlength="8" required></label>
     <p class="hint">{{ t('signup.strength_hint') }}</p>

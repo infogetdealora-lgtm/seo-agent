@@ -34,6 +34,7 @@
   <p class="muted">{{ t('codes.note') }}</p>
   <p class="hint">{{ t('codes.note_limits', stale=stale_days, escalate=escalate_days) }}</p>
   <form method="post" action="/projects/{{ project.id }}/codes/run">
+      {{ csrf_field(request) }}
     <button type="submit" class="primary" {% if running_crawl or (run and run.status == 'running') %}disabled{% endif %}>{{ t('codes.run') }}</button>
   </form>
   <p class="hint">{{ t('codes.run_hint') }}</p>

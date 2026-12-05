@@ -22,6 +22,7 @@
   <div style="height:8px;border-radius:999px;background:rgba(20,80,60,.15);overflow:hidden;margin-bottom:12px">
     <div id="clBar" style="height:100%;width:{{ pct }}%;background:linear-gradient(90deg,#14503C,#21795A)"></div></div>
   <form method="post" action="/projects/{{ project.id }}/client" class="client-form" id="clForm">
+      {{ csrf_field(request) }}
     <fieldset class="cl-set"><legend>{{ t('client.markets') }}</legend>
       <div class="cl-grid">{% for c in countries %}<label class="chk"><input type="checkbox" name="markets" value="{{ c[0] }}"
         {% if prof and c[0] in (prof.markets or []) %}checked{% endif %}> {{ c[1] if lang == 'ar' else c[2] }}</label>{% endfor %}</div>

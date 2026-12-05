@@ -15,6 +15,7 @@
     <p class="muted chat-empty" id="chatEmpty">{{ t('ai.chat.empty') }}</p>
   </div>
   <form id="chatForm" class="chat-form" autocomplete="off">
+      {{ csrf_field(request) }}
     <textarea id="chatInput" rows="2" maxlength="2000" required placeholder="{{ t('ai.chat.placeholder') }}" aria-label="{{ t('ai.chat.placeholder') }}"></textarea>
     <button type="submit" class="btn primary" id="chatSend">{{ t('ai.chat.send') }}</button>
   </form>

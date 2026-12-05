@@ -24,6 +24,7 @@
     <span class="btn disabled" role="link" aria-disabled="true">{{ t('lock.coming_soon') }}</span>
     {% else %}
     <form method="post" action="/projects/{{ project.id }}/crawl{% if resumable %}?resume=1{% endif %}">
+      {{ csrf_field(request) }}
       <button type="submit" class="primary" {% if run and run.status == 'running' %}disabled{% endif %}>
         {% if run and run.status == 'running' %}{{ t('project.crawl_running') }}
         {% elif resumable %}{{ t('project.crawl_resume', n=run.pages_count) }}
@@ -122,6 +123,7 @@
   </div>
 </div>
 {% if run %}<form method="post" action="/projects/{{ project.id }}/crawl" class="rescan-bar">
+      {{ csrf_field(request) }}
   <button type="submit" {% if run.status == 'running' %}disabled{% endif %}><i class="zi zi-scan"></i> {{ t('svc.rescan') }}</button>
 </form>{% endif %}
 {% if is_free %}<p class="hint">{{ t('crawl.cap.note', cap=limits.crawl_cap) }}</p>{% endif %}
@@ -287,6 +289,7 @@
   {% endif %}
   {% if not (pagespeed and pagespeed.status == 'running') %}
   <form method="post" action="/projects/{{ project.id }}/pagespeed" style="margin-top:8px">
+      {{ csrf_field(request) }}
     <button class="btn" type="submit">{{ t('ps.rerun') if pagespeed and pagespeed.status == 'done' else t('ps.run') }}</button>
   </form>
   {% endif %}
@@ -296,6 +299,7 @@
   <summary>{{ t('project.settings') }}</summary>
   <p class="muted">{{ t('project.edit_intro') }}</p>
   <form method="post" action="/projects/{{ project.id }}/edit">
+      {{ csrf_field(request) }}
     <div class="form-grid">
       <label>{{ t('project.edit_name') }} <input name="name" value="{{ project.name }}" required></label>
       <label>{{ t('project.edit_url') }} <input name="base_url" type="url" value="{{ project.base_url }}" required dir="ltr"></label>
@@ -315,6 +319,7 @@
   </form>
   <form method="post" action="/projects/{{ project.id }}/delete"
         onsubmit="return confirm('{{ t('project.delete_confirm') }}')">
+      {{ csrf_field(request) }}
     <button type="submit" class="btn-danger">{{ t('project.delete') }}</button>
   </form>
 </details>

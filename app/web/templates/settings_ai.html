@@ -11,6 +11,7 @@
 <div class="card">
   <p class="muted"><i class="zi zi-lock" style="width:16px;height:16px;vertical-align:-3px"></i> {{ t('ai.settings.privacy') }}</p>
   <form method="post" action="/settings/ai/key" autocomplete="off" class="ai-form">
+      {{ csrf_field(request) }}
     <label for="ai_provider">{{ t('ai.settings.provider') }}</label>
     <select id="ai_provider" name="provider" required>
       {% for p in providers %}<option value="{{ p }}">{{ {'openai':'OpenAI','anthropic':'Anthropic (Claude)','gemini':'Google Gemini'}[p] }}</option>{% endfor %}
@@ -32,6 +33,7 @@
     <li>
       <span><bdi>{{ k.provider }}</bdi> <span class="muted">{{ t('ai.settings.ends_with') }} <bdi dir="ltr">&bull;&bull;&bull;&bull;{{ k.last4 }}</bdi>{% if k.model %} &middot; <bdi dir="ltr">{{ k.model }}</bdi>{% endif %}</span></span>
       <form method="post" action="/settings/ai/delete" style="display:inline" onsubmit="return confirm('{{ t('ai.settings.delete_confirm') }}')">
+      {{ csrf_field(request) }}
         <input type="hidden" name="provider" value="{{ k.provider }}">
         <button type="submit" class="btn-danger">{{ t('ai.settings.delete') }}</button>
       </form>

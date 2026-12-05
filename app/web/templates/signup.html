@@ -10,8 +10,14 @@
   <a class="btn" href="/auth/google" style="width:100%;text-align:center;margin-bottom:14px">
     <b>G</b> {{ t('login.google') }}</a>
   {% endif %}
+  {% if chosen_plan %}
+  <p class="plan-chosen"><b>{{ t('signup.plan_chosen', plan=(chosen_plan['name_ar'] if lang == 'ar' else chosen_plan['name_en'])) }}</b>
+    <span class="muted">{{ t('signup.plan_note') }}</span></p>
+  {% if chosen_wa %}<p><a class="btn" href="{{ chosen_wa }}" target="_blank" rel="noopener" style="width:100%;text-align:center">{{ t('signup.plan_wa') }}</a></p>{% endif %}
+  {% endif %}
   <p class="auth-value">{{ t('signup.value') }}</p>
   <form method="post" action="/signup" class="card" novalidate>
+      {{ csrf_field(request) }}
     <label>{{ t('login.email') }}
       <input type="email" name="email" id="signup-email" autocomplete="email" placeholder="{{ t('signup.email_placeholder') }}" required aria-describedby="signup-email-err">
     </label>

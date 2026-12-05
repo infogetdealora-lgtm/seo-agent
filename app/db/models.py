@@ -106,6 +106,9 @@ class CrawlRun(Base):
     status = Column(String(20), default="running")  # running|done|failed
     pages_count = Column(Integer, default=0)
     error = Column(Text)
+    # How many times startup auto-resume relaunched this run (deploy safety:
+    # a crawl that crashes the dyno must not become a boot loop).
+    resume_count = Column(Integer, default=0)
 
 
 class Page(Base):

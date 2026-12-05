@@ -293,6 +293,7 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
   <p><span class="ar">ظهور يقرأ بيانات موقعك الحقيقية من جوجل، ويفحص صفحاتك، ويحدد لك ما تفعله هذا الأسبوع بالترتيب. دون تخمين.</span>
      <span class="en">Zuhoor reads your real Google data, crawls your pages and tells you what to do this week, in order. No guessing.</span></p>
   <form method="post" action="/scan" class="hero-scan" id="scan">
+      {{ csrf_field(request) }}
     <input class="hero-url" type="text" name="url" required dir="ltr" inputmode="url" placeholder="https://example.com" aria-label="{% if lang == 'ar' %}رابط موقعك{% else %}Your site URL{% endif %}">
     <button class="btn primary" type="submit"><span class="ar">افحص موقعك مجانًا</span><span class="en">Scan your site free</span></button>
   </form>
@@ -467,9 +468,9 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
       {% if p['key'] == 'agency' and wa_links.get(p['key']) %}
       <a class="btn plan-cta" href="{{ wa_links[p['key']] }}" target="_blank" rel="noopener">{{ t('plan.cta.contact') }}</a>
       {% elif p['is_active'] and p['price_cents'] %}
-      <a class="btn{% if p['key'] == 'start' or p['order'] == 1 %} primary{% endif %} plan-cta" href="/signup">{{ t('plan.cta.subscribe') }}</a>
+      <a class="btn{% if p['key'] == 'start' or p['order'] == 1 %} primary{% endif %} plan-cta" href="/signup?plan={{ p['key'] }}">{{ t('plan.cta.subscribe') }}</a>
       {% else %}
-      <a class="btn plan-cta" href="/signup">{{ t('plan.cta.subscribe') }}</a>
+      <a class="btn plan-cta" href="/signup?plan={{ p['key'] }}">{{ t('plan.cta.subscribe') }}</a>
       {% endif %}
     </div>
     {% endfor %}

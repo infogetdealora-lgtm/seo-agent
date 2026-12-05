@@ -42,6 +42,7 @@
 </div>
 {% else %}
 <form method="post" action="/projects/{{ project.id }}/gsc/sync" style="display:inline">
+      {{ csrf_field(request) }}
   <button type="submit" class="primary">{{ t('dash.sync_now') }}</button>
 </form>
 
@@ -129,6 +130,7 @@
   </details>
   {% if task.status != 'done' %}
   <form method="post" action="/projects/{{ project.id }}/tasks/{{ task.id }}/done">
+      {{ csrf_field(request) }}
     <button type="submit">{{ t('dash.mark_done') }}</button>
   </form>
   {% else %}<p class="ok">✅</p>{% endif %}

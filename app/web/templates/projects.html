@@ -12,6 +12,7 @@
 {% if needs_confirm %}<div class="card upgrade-card">
   <p><b>{{ t('confirm.banner') }}</b> {{ t('confirm.required') }}</p>
   <form method="post" action="/resend-code" style="display:inline">
+      {{ csrf_field(request) }}
     <button type="submit" class="primary">{{ t('confirm.resend') }}</button>
   </form>
 </div>{% endif %}
@@ -63,6 +64,7 @@
 {% if can_add %}
 <h2 id="add-project">{{ t('projects.add') }}</h2>
 <form method="post" action="/projects" class="card">
+      {{ csrf_field(request) }}
   <div class="form-grid">
     <label>{{ t('projects.name') }} <input name="name" required maxlength="120" placeholder="{{ t('projects.name_ph') }}"></label>
     <label>{{ t('projects.base_url') }} <input name="base_url" id="proj-url" type="url" required dir="ltr" inputmode="url" autocomplete="url" placeholder="{{ t('projects.url_ph') }}" aria-describedby="proj-url-msg">
@@ -108,6 +110,7 @@ i.addEventListener('input',chk);i.addEventListener('blur',chk)})();
     <div class="zdel-actions">
       <button type="button" data-zdel-close>{{ t('project.delete_modal_cancel') }}</button>
       <form method="post" id="zdel-form" action="">
+      {{ csrf_field(request) }}
         <button type="submit" class="btn-danger">{{ t('project.delete') }}</button>
       </form>
     </div>

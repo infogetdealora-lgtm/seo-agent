@@ -9,7 +9,8 @@
   {% if not connection %}<h2>{{ t('zx.op.empty.title') }}</h2><p class="empty-note">{{ t('opps.empty') }} {{ t('opps.no_gsc') }}</p>
   <a class="z-btn z-btn--primary" href="/projects/{{ project.id }}/connections">{{ t('zx.ov.qw.empty.cta') }}</a>
   {% else %}<h2>{{ t('zx.op.empty.title') }}</h2><p class="empty-note">{{ t('opps.empty') }} {{ t('opps.empty_hint') }}</p>
-  <form method="post" action="/projects/{{ project.id }}/opportunities/refresh"><button class="z-btn z-btn--primary" type="submit">{{ t('zx.op.refresh') }}</button></form>{% endif %}
+  <form method="post" action="/projects/{{ project.id }}/opportunities/refresh">
+      {{ csrf_field(request) }}<button class="z-btn z-btn--primary" type="submit">{{ t('zx.op.refresh') }}</button></form>{% endif %}
 </section>
 {% else %}
 <div class="chipbar"><span class="fchip" aria-current="true">{{ t('opps.total') }} <span class="z-num">{{ total }}</span></span>
@@ -38,6 +39,7 @@
 {% endfor %}{% endfor %}
 </div>
 <form method="post" action="/projects/{{ project.id }}/opportunities/refresh" style="margin-block:var(--p-space-4)">
+      {{ csrf_field(request) }}
   <button class="z-btn z-btn--secondary" type="submit">{{ t('zx.op.refresh') }}</button> <span class="sub">{{ t('opps.refresh_hint') }}</span></form>
 {% endif %}
 {% endblock %}

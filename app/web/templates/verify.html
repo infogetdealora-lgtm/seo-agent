@@ -8,6 +8,7 @@
   {% if err == 'locked' %}<p class="notice-err" role="alert">{{ t('login.locked') }}</p>{% endif %}
   {% if err == 'bad' %}<p class="notice-err">{{ t('verify.error') }}</p>{% endif %}
   <form method="post" action="/verify" class="card">
+      {{ csrf_field(request) }}
     <input type="hidden" name="email" value="{{ email }}">
     <input type="hidden" name="purpose" value="{{ purpose }}">
     <label>{{ t('verify.code') }}

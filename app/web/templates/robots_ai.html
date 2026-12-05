@@ -8,6 +8,7 @@
 <div class="card">
   <h3>{{ t('robots.controls') }}</h3>
   <form method="post" action="/projects/{{ project.id }}/robots">
+      {{ csrf_field(request) }}
     {% for key, token, pats, name_en, name_ar in bots %}
     <label class="bot-row">
       <input type="checkbox" name="block_{{ key }}" {% if key in blocked %}checked{% endif %}>

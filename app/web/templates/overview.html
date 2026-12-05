@@ -7,6 +7,7 @@
   </div>
   {% if connection and connection.status == 'active' and not scanning and not failed %}
   <form class="ov-sync" method="post" action="/projects/{{ project.id }}/gsc/sync?next=overview" data-busyform>
+      {{ csrf_field(request) }}
     <button class="z-btn z-btn--secondary" type="submit" data-idle="{{ t('zx.ov.sync') }}" data-busy="{{ t('zx.ov.syncing') }}">{{ t('zx.ov.sync') }}</button>
   </form>
   {% endif %}
@@ -26,6 +27,7 @@
   <h2 style="margin-block-end:6px">{{ t('zx.ov.error.title') }}</h2>
   <p class="empty-note">{{ t('zx.ov.error.body') }}</p>
   <form method="post" action="/projects/{{ project.id }}/crawl?next=overview">
+      {{ csrf_field(request) }}
     <button class="z-btn z-btn--primary" type="submit">{{ t('zx.ov.retry') }}</button>
   </form>
 </section>
@@ -38,6 +40,7 @@
   <p class="empty-note">{{ t('zx.ov.first_scan.body') }}</p>
   <div class="ov-url"><bdi dir="ltr">{{ project.base_url }}</bdi></div>
   <form method="post" action="/projects/{{ project.id }}/crawl?next=overview">
+      {{ csrf_field(request) }}
     <button class="z-btn z-btn--primary" type="submit">{{ t('zx.ov.first_scan.cta') }}</button>
   </form>
 </section>

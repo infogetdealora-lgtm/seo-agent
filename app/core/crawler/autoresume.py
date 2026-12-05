@@ -1,0 +1,82 @@
+"""Auto-resume crawls a deploy interrupted (parent, 2026-12-05).
+
+A Render deploy kills the process, so every thread dies; the run row keeps
+whatever it stored and the startup sweep marks it failed/__interrupted__.
+Until now the user had to notice and click "resume" (which needs ?resume=1) —
+so a scan that had reached 132/500 stayed dead. This relaunches those runs
+automatically, from the pages already stored, at the owner's plan cap.
+
+Guards: only runs interrupted in the last max_age_hours, only with pages
+already stored, and at most max_attempts auto-resumes per run (a crawl that
+crashes the dyno must not turn into a boot loop).
+"""
+import datetime as dt
+import threading
+
+from sqlalchemy.orm import Session
+
+from app.config import get_settings
+from app.core.plans import plan_limits
+from app.db.models import Project, CrawlRun, User
+
+
+def _cap_for(session: Session, project: Project) -> int:
+    s = get_settings()
+    user = session.get(User, project.user_id) if project.user_id else None
+    if user is None:
+        return s.max_crawl_pages
+    return min(s.max_crawl_pages, plan_limits(user)["crawl_cap"])
+
+
+def resume_interrupted_runs(session_factory, *, max_attempts: int = 3,
+                            max_age_hours: int = 24,
+                            delay_s: int = 0) -> list[int]:
+    """Relaunch every deploy-interrupted crawl. Returns the run ids resumed.
+
+    Each run is claimed (status -> running, resume_count += 1) inside the
+    same transaction that selects it, so two calls can never resume the same
+    row twice."""
+    if delay_s:
+        threading.Event().wait(delay_s)
+    session: Session = session_factory()
+    claimed: list[tuple[int, int, int]] = []
+    try:
+        cutoff = dt.datetime.utcnow() - dt.timedelta(hours=max_age_hours)
+        rows = (session.query(CrawlRun)
+                .filter(CrawlRun.status == "failed",
+                        CrawlRun.error == "__interrupted__",
+                        CrawlRun.pages_count > 0,
+                        CrawlRun.finished_at >= cutoff)
+                .order_by(CrawlRun.id.desc())
+                .limit(5)
+                .all())
+        for run in rows:
+            if (run.resume_count or 0) >= max_attempts:
+                continue
+            project = session.get(Project, run.project_id)
+            if project is None:
+                continue
+            # never stack on top of a run that is live for this project
+            live = (session.query(CrawlRun)
+                    .filter(CrawlRun.project_id == run.project_id,
+                            CrawlRun.status == "running",
+                            CrawlRun.id != run.id)
+                    .first())
+            if live:
+                continue
+            cap = _cap_for(session, project)
+            run.status = "running"
+            run.error = None
+            run.finished_at = None
+            run.last_activity_at = dt.datetime.utcnow()
+            run.resume_count = (run.resume_count or 0) + 1
+            claimed.append((run.id, project.id, cap))
+        if claimed:
+            session.commit()
+    finally:
+        session.close()
+
+    from app.core.crawler.job import launch_crawl_thread
+    for run_id, pid, cap in claimed:
+        launch_crawl_thread(pid, cap, run_id)
+    return [c[0] for c in claimed]

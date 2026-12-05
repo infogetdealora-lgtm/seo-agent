@@ -12,6 +12,7 @@
     {% if blocked_bots %}<br>{{ t('llms.bots_note', n=blocked_bots) }}{% endif %}
   </p>
   <form method="post" action="/projects/{{ project.id }}/llms/check" style="margin-top:8px">
+      {{ csrf_field(request) }}
     <button type="submit" class="btn"><i class="zi zi-scan"></i> {{ t('llms.check') }}</button>
     <a class="btn" href="{{ check_url }}" target="_blank" rel="noopener">{{ t('llms.open_file') }}</a>
   </form>

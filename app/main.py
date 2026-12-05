@@ -41,6 +41,10 @@ def _migrate_accounts():
     if "last_activity_at" not in [c["name"] for c in insp.get_columns("crawl_runs")]:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN last_activity_at TIMESTAMP"))
+    crcols = [c["name"] for c in insp.get_columns("crawl_runs")]
+    if "resume_count" not in crcols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN resume_count INTEGER DEFAULT 0"))
     pcols = [c["name"] for c in insp.get_columns("pages")]
     if "extras" not in pcols:
         with engine.begin() as conn:
@@ -174,6 +178,13 @@ async def not_found(request, exc):
         ctx(request, page_title=i18n.t("notfound.title", lang)), status_code=404)
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "web" / "templates"))
+
+# CSRF (parent, 2026-12-05): session-bound token in every POST form + a server
+# check on the way in. Staged: /admin/* and /projects/* enforce today.
+from app.web import csrf as _csrf  # noqa: E402
+from app.web.csrf_middleware import CSRFMiddleware  # noqa: E402
+templates.env.globals["csrf_field"] = _csrf.field_html
+app.add_middleware(CSRFMiddleware)
 import json as _json
 templates.env.filters.setdefault("tojson", lambda v, indent=None: _json.dumps(v, ensure_ascii=False, indent=indent, default=str))
 # Readable (non-ASCII-escaped) JSON for <pre> blocks; autoescape still applies. The built-in
@@ -256,6 +267,22 @@ def start_daily_sync():
         _cscr(_sess, stale_hours=0)
     finally:
         _sess.close()
+
+    # Auto-resume (parent, 2026-12-05): the sweep above turns every run the
+    # deploy killed into failed/__interrupted__. Relaunch those from the pages
+    # already stored — a scan at 132/500 used to sit dead until a human
+    # clicked resume. 20s delay so the health check and DB settle first.
+    def _autoresume_job():
+        import threading as _th3
+        from app.db.session import SessionLocal as _SLR
+        from app.core.crawler.autoresume import resume_interrupted_runs as _rir
+        try:
+            _rir(_SLR, delay_s=20)
+        except Exception:
+            pass
+
+    import threading as _threading
+    _threading.Thread(target=_autoresume_job, daemon=True).start()
 
     # Watchdog (Kareem, 2026-12-02): every 1 min, fail runs whose heartbeat
     # (last_activity_at, fallback started_at) went quiet > 2 min — a hung

@@ -354,9 +354,19 @@ def signup_page(request: Request, db: Session = Depends(get_db)):
     if auth.current_user_obj(request, db):
         return RedirectResponse("/", status_code=303)
     from app.main import templates
+    # The plan buttons carry ?plan=<key> so the choice survives the signup
+    # (parent, 2026-12-05). Unknown keys are ignored, never invented.
+    lang = lang_of(request)
+    plans = plan_store.all_plans(active_only=True)
+    key = (request.query_params.get("plan") or "").strip()
+    chosen = next((p for p in plans if p["key"] == key), None)
+    chosen_wa = ""
+    if chosen and chosen["key"] != "free":
+        chosen_wa = plan_store.plan_whatsapp_link(chosen, lang, _sales_whatsapp())
     return templates.TemplateResponse(
         request, "signup.html",
-        ctx(request, page_title=i18n.t("signup.title", lang_of(request)), page_desc=i18n.t("signup.desc", lang_of(request))))
+        ctx(request, chosen_plan=chosen, chosen_wa=chosen_wa,
+            page_title=i18n.t("signup.title", lang), page_desc=i18n.t("signup.desc", lang)))
 
 
 def _send_code(request: Request, db, email: str, purpose: str):
@@ -1055,49 +1065,8 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
             and (last.pages_count or 0) > 0):
         resume_id = last.id
 
-    def job():
-        from app.db.session import SessionLocal
-        session = SessionLocal()
-        try:
-            proj = session.get(Project, pid)
-            rrun = session.get(CrawlRun, resume_id) if resume_id else None
-            run = run_crawl(session, proj, max_pages=cap,
-                            rps=s.crawl_rate_limit_rps,
-                            resume_run=rrun, finalize=False)
-            if run.status == "running":  # crawl phase finished without error
-                session.refresh(run)
-                run.last_activity_at = dt.datetime.utcnow()  # heartbeat: audit phase
-                session.commit()
-                try:
-                    from app.core.heartbeat import run_heartbeat
-                    with run_heartbeat(run.id):
-                        run_audit(session, run, proj.base_url, mode="manual")
-                    # flip only after issues are committed — and only over
-                    # 'running' (Kareem note 4): a watchdog verdict must stick
-                    (session.query(CrawlRun)
-                     .filter(CrawlRun.id == run.id, CrawlRun.status == "running")
-                     .update({"status": "done",
-                              "finished_at": dt.datetime.utcnow(),
-                              "last_activity_at": dt.datetime.utcnow()},
-                             synchronize_session=False))
-                    session.commit()
-                    session.refresh(run)
-                except Exception as e:
-                    # Audit failure must never pin the run 'running' until the
-                    # watchdog: record the verdict (conditionally — a watchdog
-                    # flip still wins) with the real error for the UI.
-                    session.rollback()
-                    (session.query(CrawlRun)
-                     .filter(CrawlRun.id == run.id, CrawlRun.status == "running")
-                     .update({"status": "failed", "error": safe_error(e, "manual crawl audit"),
-                              "finished_at": dt.datetime.utcnow(),
-                              "last_activity_at": dt.datetime.utcnow()},
-                             synchronize_session=False))
-                    session.commit()
-        finally:
-            session.close()
-
-    threading.Thread(target=job, daemon=True).start()
+    from app.core.crawler.job import launch_crawl_thread
+    launch_crawl_thread(pid, cap, resume_id)
     return RedirectResponse(dest, status_code=303)
 
 

@@ -21,6 +21,7 @@
 <div class="card">
   <h3>{{ t('schema.manual') }}</h3>
   <form method="post" action="/projects/{{ project.id }}/schema">
+      {{ csrf_field(request) }}
     <label>{{ t('schema.type') }}
       <select name="type" id="zsc-type">
         {% for ty in ['Organization', 'Article', 'FAQPage', 'HowTo', 'Product'] %}<option value="{{ ty }}">{{ t('schema.t.' + ty) }}</option>{% endfor %}

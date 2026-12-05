@@ -20,6 +20,7 @@
 {% else %}
 <div class="card">
   <form method="post" action="/projects/{{ project.id }}/visibility/run">
+      {{ csrf_field(request) }}
     <label for="visQ"><b>{{ t('vis.questions') }}</b></label>
     <p class="muted small">{{ t('vis.questions_hint') }}</p>
     <textarea id="visQ" name="questions" rows="6" maxlength="3000" required

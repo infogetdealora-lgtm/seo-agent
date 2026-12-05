@@ -33,6 +33,7 @@
   <h3>{{ t('acct.pw_title') }}</h3>
   <p class="muted">{{ t('acct.pw_note') }}</p>
   <form method="post" action="/settings/account/password" autocomplete="off">
+      {{ csrf_field(request) }}
     <label for="pw_cur">{{ t('acct.pw_current') }}</label>
     <input id="pw_cur" name="current" type="password" required autocomplete="current-password">
     <label for="pw_new">{{ t('acct.pw_new') }}</label>
@@ -48,6 +49,7 @@
   <p class="muted">{{ t('acct.danger_note') }}</p>
   <form method="post" action="/settings/account/delete" autocomplete="off"
         onsubmit="return confirm('{{ t('acct.danger_confirm') }}');">
+      {{ csrf_field(request) }}
     <label for="del_pw">{{ t('acct.pw_current') }}</label>
     <input id="del_pw" name="password" type="password" required autocomplete="current-password">
     <label for="del_word">{{ t('acct.danger_word') }}</label>

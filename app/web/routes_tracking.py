@@ -13,7 +13,8 @@ from app.core.projsettings import get_value
 from app.db.models import Connection
 from app.db.session import get_db
 
-from .routes import ctx, owned_project, require_user
+from app import i18n
+from .routes import ctx, lang_of, owned_project, require_user
 
 router = APIRouter()
 
@@ -37,7 +38,7 @@ def tracking_page(request: Request, pid: int, db: Session = Depends(get_db)):
         request, db, project=project, gsc=_gsc(db, pid),
         ga4=state["ga4"], tiktok=state["tiktok"], last=state["last"],
         notice=request.query_params.get("notice", ""),
-        page_title="tracking.title"))
+        page_title=i18n.t("tracking.title", lang_of(request))))
 
 
 @router.post("/projects/{pid}/tracking")

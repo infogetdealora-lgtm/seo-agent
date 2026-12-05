@@ -7,6 +7,7 @@
 {% if error %}<div class="card notice-err" role="alert">{{ error }}</div>{% endif %}
 {% if not sites %}<div class="card"><p class="muted">{{ t('conn.gsc.no_properties') }}</p></div>{% endif %}
 <form method="post" action="{{ action or ('/projects/' ~ project.id ~ '/connect/google/property') }}">
+      {{ csrf_field(request) }}
   {% for s in sites %}
   <label class="card" style="display:block;cursor:pointer">
     <input type="radio" name="site" value="{{ s }}" required{% if s == current %} checked{% endif %}> <bdi>{{ s }}</bdi>

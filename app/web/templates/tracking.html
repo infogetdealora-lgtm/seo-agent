@@ -26,6 +26,7 @@
 <h2>{{ t('tracking.tags.title') }}</h2>
 <div class="card">
   <form method="post" action="/projects/{{ project.id }}/tracking" class="tracking">
+      {{ csrf_field(request) }}
     <label>{{ t('tracking.ga4.label') }}
       <input name="ga4_id" value="{{ ga4 }}" placeholder="G-XXXXXXXXXX" autocomplete="off"></label>
     <label>{{ t('tracking.tiktok.label') }}

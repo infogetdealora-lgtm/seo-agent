@@ -30,7 +30,7 @@
 .cs-tag{color:var(--acc)}
 
 /* ---------- borders readable at 3:1 (was #D7DED8 = 1.37:1 on white) ---------- */
-:root{--line:#8F9A94;--stroke:#8F9A94;--line-strong:#6F7C75}
+:root{--line:#8A968F;--stroke:#8A968F;--line-strong:#6F7C75}
 
 /* ---------- hero headline: the box was 110px against 118px of text ---------- */
 .hero h1{line-height:1.45;overflow:visible;padding-block:2px}

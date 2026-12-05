@@ -43,6 +43,7 @@
     </span>
   </summary>
   <form method="post" action="/admin/plans/{{ p['key'] }}">
+      {{ csrf_field(request) }}
     <div class="form-grid">
       <label>{{ t('plan.name_ar') }} <input name="name_ar" value="{{ p['name_ar'] }}" required></label>
       <label>{{ t('plan.name_en') }} <input name="name_en" value="{{ p['name_en'] }}" required dir="ltr"></label>
@@ -88,6 +89,7 @@
   <summary><b>{{ t('admin.add_title') }}</b></summary>
   <p class="muted">{{ t('admin.add_note') }}</p>
   <form method="post" action="/admin/users/add">
+      {{ csrf_field(request) }}
     <div class="form-grid">
       <label>{{ t('login.email') }} <input type="email" name="email" required dir="ltr"></label>
       <label class="check-inline"><input type="checkbox" name="is_admin" value="1"> {{ t('admin.super') }}</label>
@@ -122,6 +124,7 @@
       {% else %}
       <form method="post" action="/admin/users/{{ u.id }}/plan" style="display:inline"
             onsubmit='return confirm("{{ t('admin.confirm_plan') }}")'>
+      {{ csrf_field(request) }}
         <select name="plan" class="inline">
           {% for p in plans %}
           <option value="{{ p['key'] }}" {% if u.plan == p['key'] %}selected{% endif %}>{{ p['name_ar'] if lang == 'ar' else p['name_en'] }}</option>
@@ -143,10 +146,12 @@
       {% if u.id != admin_id %}
       <form method="post" action="/admin/users/{{ u.id }}/lock" style="display:inline"
             onsubmit='return confirm("{{ t('admin.confirm_lock') }}")'>
+      {{ csrf_field(request) }}
         <button type="submit">{{ t('admin.unlock') if u.features_locked else t('admin.lock') }}</button>
       </form>
       <form method="post" action="/admin/users/{{ u.id }}/super" style="display:inline"
             onsubmit='return confirm("{{ t('admin.confirm_super') }}")'>
+      {{ csrf_field(request) }}
         <button type="submit">{{ t('admin.super_off') if u.is_admin else t('admin.super_on') }}</button>
       </form>
       {% endif %}
@@ -156,6 +161,7 @@
       <details class="settings" style="margin-bottom:8px">
         <summary class="muted">{{ t('admin.features_user') }}</summary>
         <form method="post" action="/admin/users/{{ u.id }}/features">
+      {{ csrf_field(request) }}
           {% for fkey, kind in feature_defs %}
             {% set ov = (u.feature_overrides or {}).get(fkey, None) %}
             {% if kind == 'bool' %}
@@ -177,11 +183,13 @@
       </details>
       <form method="post" action="/admin/users/{{ u.id }}/toggle" style="display:inline"
             onsubmit='return confirm("{{ t('admin.confirm_disable') if u.is_active else t('admin.confirm_enable') }}")'>
+      {{ csrf_field(request) }}
         <button type="submit" class="{{ 'btn-danger' if u.is_active else '' }}">
           {{ t('admin.disable') if u.is_active else t('admin.enable') }}</button>
       </form>
       <form method="post" action="/admin/users/{{ u.id }}/delete" style="display:inline"
             onsubmit='return confirm("{{ t('admin.confirm_delete') }}")'>
+      {{ csrf_field(request) }}
         <button type="submit" class="btn-danger">{{ t('admin.delete') }}</button>
       </form>
       {% endif %}
