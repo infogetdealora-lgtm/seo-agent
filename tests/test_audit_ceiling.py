@@ -35,3 +35,8 @@ def test_only_one_browser_at_a_time():
         assert v.run_visual_audit([P()], settings=None) == []
     finally:
         v._BROWSER_SLOT.release()
+
+
+def test_visual_checks_are_not_counted_by_the_text_loop():
+    src = inspect.getsource(runner)
+    assert "if check.check_id in _vis:" in src and "no visual phase" in src

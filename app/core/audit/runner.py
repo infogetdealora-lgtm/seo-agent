@@ -61,7 +61,16 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
         idx = next((i for i, c in enumerate(order) if c.check_id == resume_from), None)
         if idx:
             order = order[idx:] + order[:idx]
+    # The browser checks sit in the registry but have nothing to run in this
+    # loop (their issues come from the visual phase below). Counting them here
+    # showed 17 checks as "done" for minutes and then flipped them to skipped:
+    # 62/6 live, 45/23 final (Fathi, item 71/76). They stay pending until the
+    # visual phase resolves them.
+    from app.core.visual.checks import VISUAL_IDS as _VIS_SET
+    _vis = set(_VIS_SET)
     for check in order:
+        if check.check_id in _vis:
+            continue
         left = budget - (_time.monotonic() - t_audit)
         if left <= 0:
             skipped.append(check.check_id)
@@ -119,6 +128,9 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     # box that overflows, grey-on-grey text or a grid that breaks at 320px.
     # Optional and never fatal: no browser, a timeout or a blocked page leaves
     # the text audit exactly as it was.
+    if not (getattr(settings, "visual_audit", True) and ctx.pages):
+        for cid in _vis:  # the browser phase will not run: say so, never leave them pending
+            _pg.check_skip(run.id, cid, "no visual phase")
     if getattr(settings, "visual_audit", True) and ctx.pages:
         from app.core.visual import runner as _vrunner
         from app.core.visual.checks import VISUAL_IDS as _vid
