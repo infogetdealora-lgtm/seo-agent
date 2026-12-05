@@ -36,11 +36,11 @@
   /* ---------- icon dropdowns ---------- */
   var LETTERS = {
     platform: {
-      auto: ["✦", "#a855f7"], wordpress: ["W", "#21759b"],
+      auto: ["✦", "#14503C"], wordpress: ["W", "#21759b"],
       woocommerce: ["Woo", "#7f54b3"], salla: ["S", "#0d9488"],
       zid: ["Z", "#7c3aed"], shopify: ["Sh", "#5a8f3c"], generic: ["G", "#64748b"]
     },
-    language: { ar: ["ع", "#a855f7"], en: ["EN", "#3b82f6"] }
+    language: { ar: ["ع", "#14503C"], en: ["EN", "#1D4ED8"] }
   };
 
   function iconFor(kind, opt) {

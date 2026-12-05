@@ -167,3 +167,31 @@ window.addEventListener('scroll',function(){var n=window.scrollY;if(Math.abs(n-y
 function f(e){if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))b.classList.add('zt-away')}
 function o(){b.classList.remove('zt-away')}
 document.addEventListener('focusin',f);document.addEventListener('focusout',o)})();
+
+/* hide the help button whenever it would cover a control (buttons, links, fields)
+   at any width: the floating "؟" must never sit on top of a button the user needs */
+(function(){var b=document.getElementById('ztour-launch');if(!b||!document.elementsFromPoint)return;
+var raf=0;
+function overControl(){
+  var r=b.getBoundingClientRect();if(!r.width)return false;
+  var pts=[[r.left+r.width/2,r.top+r.height/2],[r.left+3,r.top+r.height/2],[r.right-3,r.top+r.height/2],[r.left+r.width/2,r.bottom-3]];
+  for(var i=0;i<pts.length;i++){
+    var stack=document.elementsFromPoint(pts[i][0],pts[i][1])||[];
+    for(var j=0;j<stack.length;j++){
+      var el=stack[j];if(el===b||b.contains(el))continue;
+      var tag=el.tagName;
+      if(tag==='BUTTON'||tag==='A'||tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return true;
+      if(el.getAttribute&&el.getAttribute('role')==='button')return true;
+      if(el.classList&&(el.classList.contains('btn')||el.classList.contains('z-btn')))return true;
+      break; /* only the element directly under the button decides */
+    }
+  }
+  return false;
+}
+function check(){raf=0;b.classList.toggle('zt-away',overControl())}
+function queue(){if(!raf)raf=requestAnimationFrame(check)}
+window.addEventListener('scroll',queue,{passive:true});
+window.addEventListener('resize',queue);
+window.addEventListener('load',queue);
+setTimeout(queue,500);
+})();
