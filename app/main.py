@@ -82,6 +82,13 @@ def _migrate_accounts():
         auth.seed_admin(session)
         from app.core import plans as plan_store
         plan_store.ensure_plans(session)
+        # every plan row that predates the service map gets its switches here,
+        # so a deploy never locks a paying account out of a service
+        plan_store.ensure_service_map(session)
+        # a paid account whose plan was set before subscriptions existed gets a
+        # row here, so switching the limits to the subscription locks nobody out
+        from app.core import subscriptions as _subs
+        _subs.backfill_from_plan(session)
     finally:
         session.close()
 
@@ -333,4 +340,25 @@ def start_daily_sync():
 
     sched.add_job(code_audit_watchdog_job, "interval", minutes=1,
                   id="code-audit-watchdog", replace_existing=True)
+
+    # Subscription expiry (parent, 2026-12-05): close the periods that ran out,
+    # drop the account to free limits and write the audit line. Reads nothing
+    # when nothing is due, and never blocks a request: its own job on the same
+    # scheduler the other jobs already use.
+    def subscription_expiry_job():
+        from app.db.session import SessionLocal as _SL6
+        from app.core.subscriptions import expire_due as _expire
+        _s6 = _SL6()
+        try:
+            closed = _expire(_s6)
+            if closed:
+                _logging.getLogger(__name__).info(
+                    "subscriptions expired: %s", len(closed))
+        except Exception:  # noqa: BLE001 - the next run picks it up
+            _s6.rollback()
+        finally:
+            _s6.close()
+
+    sched.add_job(subscription_expiry_job, "interval", minutes=15,
+                  id="subscription-expiry", replace_existing=True)
     sched.start()

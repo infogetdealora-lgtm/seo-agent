@@ -187,6 +187,40 @@ def is_free_user(user) -> bool:
     return plan_store.is_free_plan(user)
 
 
+def service_gate(request, db, key: str):
+    """403 page when the account's plan does not include this service.
+
+    Refused on the server before a single row is read, so a service the
+    account does not pay for never leaks through the page or a JSON route.
+    Returns None when the service is on for this account."""
+    from app import i18n
+    from app.main import templates
+    user = auth.current_user_obj(request, db)
+    if plan_store.service_enabled(user, key):
+        return None
+    return templates.TemplateResponse(
+        request, "service_locked.html",
+        ctx(request, db, page_title=i18n.t("feat.locked_title", lang_of(request))),
+        status_code=403)
+
+
+def service_gate(request, db, key: str):
+    """403 page when the account's plan does not include this service.
+
+    Refused on the server before a single row is read, so a service the
+    account does not pay for never leaks through the page or a JSON route.
+    Returns None when the service is on for this account."""
+    from app import i18n
+    from app.main import templates
+    user = auth.current_user_obj(request, db)
+    if plan_store.service_enabled(user, key):
+        return None
+    return templates.TemplateResponse(
+        request, "service_locked.html",
+        ctx(request, db, page_title=i18n.t("feat.locked_title", lang_of(request))),
+        status_code=403)
+
+
 @router.get("/lang/{lang}")
 def set_lang(lang: str, request: Request):
     from urllib.parse import urlsplit
@@ -1398,6 +1432,9 @@ def client_report_page(request: Request, pid: int, db: Session = Depends(get_db)
     if redir:
         return redir
     user = auth.current_user_obj(request, db)
+    gate = service_gate(request, db, "svc_client_report")
+    if gate:
+        return gate
     if not plan_limits(user)["pdf"]:
         return RedirectResponse(f"/projects/{pid}?notice=upgrade_pdf", status_code=303)
     html, run = _client_report_html(request, db, pid, user)
@@ -1412,6 +1449,9 @@ def client_report_pdf(request: Request, pid: int, db: Session = Depends(get_db))
     if redir:
         return redir
     user = auth.current_user_obj(request, db)
+    gate = service_gate(request, db, "svc_client_report")
+    if gate:
+        return gate
     if not plan_limits(user)["pdf"]:
         return RedirectResponse(f"/projects/{pid}?notice=upgrade_pdf", status_code=303)
     html, run = _client_report_html(request, db, pid, user)

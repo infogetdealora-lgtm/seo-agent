@@ -14,7 +14,7 @@ from app.core.ai.llm import LLMError, LLMBalanceExhausted
 from app.core.ai.chat_context import build_system
 from app import i18n
 from app.web import auth
-from .routes import ctx, require_user, owned_project, lang_of
+from .routes import ctx, require_user, owned_project, lang_of, service_gate
 
 router = APIRouter()
 _MODEL_RE = re.compile(r"^[A-Za-z0-9._:/-]{1,80}$")
@@ -314,6 +314,9 @@ def visibility_page(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
+    gate = service_gate(request, db, "svc_ai_visibility")
+    if gate:
+        return gate
     user = _user(request, db)
     rows = _vis_rows(db, project.id)
     total = len(rows)
@@ -339,6 +342,9 @@ def visibility_run(request: Request, pid: int, db: Session = Depends(get_db),
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
+    gate = service_gate(request, db, "svc_ai_visibility")
+    if gate:
+        return gate
     user = _user(request, db)
     row = _active_key(db, user)
     if not row:

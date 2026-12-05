@@ -17,7 +17,7 @@ from app.core.planner.weekly import generate_weekly_tasks, iso_week
 from app.core.planner.dashboard import health_score, daily_series
 from . import auth
 from app import i18n
-from .routes import (ctx, require_user, owned_project, plan_limits,
+from .routes import (ctx, require_user, owned_project, plan_limits, service_gate,
                      is_free_user, lang_of)
 
 router = APIRouter()
@@ -223,6 +223,9 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/", status_code=303)
+    gate = service_gate(request, db, "svc_gsc")
+    if gate:
+        return gate
     conn = _gsc_connection(db, pid)
     from .routes import auth as _a
     user = _a.current_user_obj(request, db)
@@ -408,6 +411,9 @@ def overview(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/", status_code=303)
+    gate = service_gate(request, db, "svc_analytics")
+    if gate:
+        return gate
     lang = lang_of(request)
     user = auth.current_user_obj(request, db)
     limits = plan_limits(user)
@@ -510,6 +516,9 @@ def opportunities_page(request: Request, pid: int, db: Session = Depends(get_db)
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
+    gate = service_gate(request, db, "svc_opportunities")
+    if gate:
+        return gate
     rows = (db.query(Opportunity).filter_by(project_id=pid, status="open")
             .order_by(Opportunity.score.desc()).all())
     groups = []
@@ -543,6 +552,9 @@ def opportunities_refresh(request: Request, pid: int,
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
+    gate = service_gate(request, db, "svc_opportunities")
+    if gate:
+        return gate
     collect_opportunities(db, pid)
     generate_weekly_tasks(db, pid)
     return RedirectResponse(f"/projects/{pid}/opportunities?notice=refreshed",

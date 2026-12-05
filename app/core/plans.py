@@ -19,29 +19,45 @@ FEATURE_DEFS = [
     ("queries", "int?"),
     ("tasks", "bool"),
     ("pdf", "bool"),
+    # Services the account is sold, one switch each (parent, 2026-12-05).
+    # Kept apart from the six caps above so a package can open a service
+    # without touching any limit. Every one of these gates a real page.
+    ("svc_gsc", "bool"),            # Search Console sync + dashboard
+    ("svc_codes", "bool"),          # published-code audit
+    ("svc_opportunities", "bool"),  # opportunity list
+    ("svc_analytics", "bool"),      # overview / analytics
+    ("svc_client_report", "bool"),  # client report + PDF
+    ("svc_ai_visibility", "bool"),  # AI visibility probes
 ]
 FEATURE_KEYS = [k for k, _ in FEATURE_DEFS]
+SERVICE_KEYS = [k for k, _ in FEATURE_DEFS if k.startswith("svc_")]
+
+_ALL_SERVICES = {k: True for k in SERVICE_KEYS}
 
 DEFAULT_PLANS = [
     {"key": "free", "name_ar": "مجانية", "name_en": "Free", "price_cents": 0,
      "currency": "EGP", "period": "monthly", "order": 0, "is_active": True,
      "features": {"projects": 1, "crawl_cap": 25, "report_issues": 5,
-                  "queries": 5, "tasks": False, "pdf": False}},
+                  "queries": 5, "tasks": False, "pdf": False,
+                  **_ALL_SERVICES}},
     {"key": "start", "name_ar": "بداية", "name_en": "Start", "price_cents": 39900,
      "currency": "EGP", "period": "monthly", "order": 1, "is_active": True,
      "features": {"projects": 1, "crawl_cap": 100, "report_issues": 20,
                   "queries": 10, "tasks": False, "pdf": True,
-                  "price_sar_cents": 7900, "annual_bonus": True}},
+                  "price_sar_cents": 7900, "annual_bonus": True,
+                  **_ALL_SERVICES}},
     {"key": "growth", "name_ar": "نمو", "name_en": "Growth", "price_cents": 99900,
      "currency": "EGP", "period": "monthly", "order": 2, "is_active": True,
      "features": {"projects": 3, "crawl_cap": 300, "report_issues": 50,
                   "queries": 50, "tasks": True, "pdf": True,
-                  "price_sar_cents": 19900, "annual_bonus": True}},
+                  "price_sar_cents": 19900, "annual_bonus": True,
+                  **_ALL_SERVICES}},
     {"key": "agency", "name_ar": "وكالات", "name_en": "Agencies", "price_cents": 229900,
      "currency": "EGP", "period": "monthly", "order": 3, "is_active": True,
      "features": {"projects": 10, "crawl_cap": 1000, "report_issues": None,
                   "queries": None, "tasks": True, "pdf": True,
-                  "price_sar_cents": 44900, "annual_bonus": True}},
+                  "price_sar_cents": 44900, "annual_bonus": True,
+                  **_ALL_SERVICES}},
 ]
 
 # Plan keys that older rows and old links still carry. Read as their
@@ -49,6 +65,12 @@ DEFAULT_PLANS = [
 LEGACY_PLAN_KEYS = {"pro": "growth", "business": "agency"}
 
 _cache: dict | None = None
+
+# Effective plan per account, read from the subscriptions table. Short TTL so a
+# page render never pays for the same query twice; every subscription write
+# calls invalidate() and drops it at once.
+_SUB_TTL_SECONDS = 20.0
+_sub_cache: dict[int, tuple[float, str]] = {}
 
 
 def migrate_plan_tiers(db) -> list:
@@ -119,6 +141,7 @@ def ensure_plans(db) -> None:
 def invalidate() -> None:
     global _cache
     _cache = None
+    _sub_cache.clear()
 
 
 def _load() -> dict:
@@ -185,6 +208,89 @@ def project_cap(user):
     return plan_limits(user).get("projects")
 
 
+def _norm_key(key) -> str:
+    key = LEGACY_PLAN_KEYS.get(key or "free", key or "free")
+    return key if key in _load() else "free"
+
+
+def _subscribed_plan(user_id: int):
+    """Plan key of the account's live subscription, "" when there is none, and
+    None when the table could not be read (so a hiccup keeps the stored field
+    instead of locking a paying customer out)."""
+    from app.db.models import Subscription
+    from app.db.session import SessionLocal
+    session = SessionLocal()
+    try:
+        row = (session.query(Subscription)
+               .filter(Subscription.user_id == user_id,
+                       Subscription.status.in_(("active", "trialing")))
+               .order_by(Subscription.id.desc()).first())
+        if row is None:
+            return ""
+        if row.ends_at is not None and row.ends_at <= _now():
+            return ""      # lapsed: the expiry job closes the row
+        return row.plan_key or ""
+    except Exception:  # noqa: BLE001 - never break a page over this lookup
+        return None
+    finally:
+        session.close()
+
+
+def _now():
+    import datetime as _dt
+    return _dt.datetime.now(_dt.timezone.utc).replace(tzinfo=None)
+
+
+def effective_plan_key(user) -> str:
+    """The plan the account actually holds right now.
+
+    The subscriptions table is the source of truth: the newest row in an active
+    state whose period has not ended. users.plan is the copy the panel shows, so
+    a canceled or lapsed subscription closes the paid limits without anyone
+    editing the account. No live row means free.
+    """
+    import time as _time
+    if not user:
+        return "free"
+    uid = getattr(user, "id", None)
+    if not uid:
+        # unsaved/transient object (tests, previews): use its own field
+        return _norm_key(getattr(user, "plan", "free"))
+    now = _time.monotonic()
+    hit = _sub_cache.get(uid)
+    if hit and hit[0] > now:
+        return hit[1]
+    key = _subscribed_plan(uid)
+    if key is None:                      # unreadable table: keep the stored copy
+        return _norm_key(getattr(user, "plan", "free"))
+    resolved = _norm_key(key) if key else "free"
+    _sub_cache[uid] = (now + _SUB_TTL_SECONDS, resolved)
+    return resolved
+
+
+def ensure_service_map(db) -> list:
+    """Give every existing plan row the service switches it predates.
+
+    Without this a plan stored before the map existed would read every service
+    as absent and lock every customer out on deploy. One time, idempotent, and
+    the value written is True: the map turns on without changing any account.
+    """
+    changes = []
+    for row in db.query(Plan).all():
+        feats = dict(row.features or {})
+        missing = [k for k in SERVICE_KEYS if k not in feats]
+        if not missing:
+            continue
+        for k in missing:
+            feats[k] = True
+        row.features = feats
+        changes.append(f"{row.key}: +{','.join(missing)}")
+    if changes:
+        db.commit()
+        invalidate()
+    return changes
+
+
 def plan_limits(user) -> dict:
     """Effective feature limits for a user: their plan's features plus any
     per-user overrides the admin set. Admins and the owner account preview the
@@ -193,8 +299,7 @@ def plan_limits(user) -> dict:
     top = max(plans.values(), key=lambda p: p["order"], default=None)
     if user and top and (getattr(user, "is_admin", False) or is_unlimited_account(user)):
         return dict(top["features"])
-    key = getattr(user, "plan", "free") or "free"
-    key = LEGACY_PLAN_KEYS.get(key, key)
+    key = effective_plan_key(user) if user else "free"
     plan = plans.get(key) or plans.get("free") or (top or {"features": {}})
     limits = dict(plan["features"])
     for key, value in (getattr(user, "feature_overrides", None) or {}).items():
@@ -203,9 +308,16 @@ def plan_limits(user) -> dict:
     return limits
 
 
+def service_enabled(user, key: str) -> bool:
+    """One service switch, after the plan and any per-account override."""
+    if not key:
+        return True
+    return bool(plan_limits(user).get(key))
+
+
 def is_free_plan(user) -> bool:
     return bool(user) and not getattr(user, "is_admin", False) \
-        and (getattr(user, "plan", "free") or "free") == "free"
+        and effective_plan_key(user) == "free"
 
 
 def coerce_value(kind: str, raw):
