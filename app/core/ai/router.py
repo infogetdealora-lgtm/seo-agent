@@ -28,7 +28,7 @@ COOLDOWN_S = 600          # 10 minutes after three consecutive failures
 FAILS_BEFORE_COOLDOWN = 3
 QUOTA_SOFT_RATIO = 0.9    # at 90% of the daily allowance, go to the next one
 TOTAL_BUDGET_S = 8.0      # the person waits at most this long
-PER_CALL_S = 6.0          # a single provider gets at most this long
+PER_CALL_S = 7.0          # a single provider gets most of the budget
 # Daily allowances for the free tiers; unknown providers are not gated.
 DAILY_CAP = {"gemini": 1000, "groq": 1000, "cloudflare": 10000,
              "openrouter": 50, "mistral": 500, "cerebras": 1000,

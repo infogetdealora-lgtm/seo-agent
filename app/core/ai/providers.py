@@ -75,6 +75,11 @@ _gemini_cache = {"at": 0.0, "ids": []}
 # The model a call actually used (a discovered or retried name differs from the
 # stored one); read by the admin diagnostic.
 LAST_MODEL = {"name": ""}
+# A chat answer is a few sentences, not an essay: output tokens are what the
+# 8s chat ceiling is actually spent on (a long Arabic answer pushed the live
+# chat past it and the person got the crawl fallback instead of the model).
+MAX_ANSWER_TOKENS = 320
+
 
 
 def client_for(seconds: float) -> httpx.Client:
@@ -172,14 +177,14 @@ def chat(provider: str, api_key: str, model: str, system: str,
             if provider == "openai":
                 r = c.post("https://api.openai.com/v1/chat/completions",
                            headers={"Authorization": f"Bearer {api_key}"},
-                           json={"model": model,
+                           json={"model": model, "max_tokens": MAX_ANSWER_TOKENS,
                                  "messages": [{"role": "system", "content": system}] + messages})
                 _check(r, api_key, "openai")
                 return r.json()["choices"][0]["message"]["content"] or ""
             if provider == "anthropic":
                 r = c.post("https://api.anthropic.com/v1/messages",
                            headers={"x-api-key": api_key, "anthropic-version": "2023-06-01"},
-                           json={"model": model, "max_tokens": 1024, "system": system,
+                           json={"model": model, "max_tokens": MAX_ANSWER_TOKENS, "system": system,
                                  "messages": messages})
                 _check(r, api_key, "anthropic")
                 return "".join(b.get("text", "") for b in r.json()["content"])
@@ -191,7 +196,7 @@ def chat(provider: str, api_key: str, model: str, system: str,
                 r = c.post(f"{info['base']}/chat/completions",
                            headers={"Authorization": f"Bearer {api_key}",
                                     **info.get("extra_headers", {})},
-                           json={"model": model,
+                           json={"model": model, "max_tokens": MAX_ANSWER_TOKENS,
                                  "messages": [{"role": "system", "content": system}] + messages})
                 _check(r, api_key, provider)
                 return r.json()["choices"][0]["message"]["content"] or ""
@@ -214,7 +219,8 @@ def chat(provider: str, api_key: str, model: str, system: str,
             if provider == "cohere":
                 r = c.post("https://api.cohere.com/v1/chat",
                            headers={"Authorization": f"Bearer {api_key}"},
-                           json={"model": model, "preamble": system, "message":
+                           json={"model": model, "max_tokens": MAX_ANSWER_TOKENS,
+                                 "preamble": system, "message":
                                  (messages[-1]["content"] if messages else ""),
                                  "chat_history": [
                                      {"role": "USER" if m["role"] == "user" else "CHATBOT",
@@ -226,6 +232,7 @@ def chat(provider: str, api_key: str, model: str, system: str,
                 return c.post(f"{GEMINI_BASE}/models/{name}:generateContent",
                               headers={"x-goog-api-key": api_key},
                               json={"system_instruction": {"parts": [{"text": system}]},
+                                    "generationConfig": {"maxOutputTokens": MAX_ANSWER_TOKENS},
                                     "contents": [{"role": "model" if m["role"] == "assistant" else "user",
                                                   "parts": [{"text": m["content"]}]} for m in messages]})
             if not model:  # discover instead of trusting a name that may be retired
