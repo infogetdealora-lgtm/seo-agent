@@ -248,6 +248,7 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
         request, "dashboard.html",
         ctx(request, db, project=project, connection=conn, tasks=tasks,
             top_queries=top_queries, locked_tasks=not limits["tasks"], tech=tech,
+            tech_scan_at=_dash_scan_at(db, pid, lang_of(request)),
             page_title=i18n.t("dash.title", lang_of(request)),
             health=_cached(("health", pid), lambda: health_score(db, pid)),
             series=_cached(("series", pid), lambda: daily_series(db, pid))))
@@ -314,7 +315,7 @@ def issues_zx(request: Request, pid: int, db: Session = Depends(get_db)):
                   "fix": (chk.fix_ar if lang == "ar" else chk.fix_en) if chk else "",
                   "platform_fix": platform_fix(sel["id"], project.platform or "", lang)}
     nav, nav_tabs = _zx_nav(pid)
-    last_scan = (run.finished_at.strftime("%Y-%m-%d %H:%M") if run and run.finished_at else "")
+    last_scan = _cairo_dt(run.finished_at, lang) if run and run.finished_at else ""
     return templates.TemplateResponse(
         request, "issues_zx.html",
         ctx(request, db, project=project, groups=shown, counts=counts, sev_sel=sev_sel,
@@ -379,6 +380,22 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
             page_title=i18n.t("zx.nav.keywords", lang)))
 
 
+
+def _dash_scan_at(db, pid: int, lang: str) -> str:
+    r = (db.query(CrawlRun.finished_at).filter_by(project_id=pid, status="done")
+         .order_by(CrawlRun.id.desc()).first())
+    return _cairo_dt(r[0], lang) if r and r[0] else ""
+
+
+def _cairo_dt(d, lang: str) -> str:
+    """Scan time in Cairo time with the zone named, same as the other pages."""
+    import datetime as _dt
+    from zoneinfo import ZoneInfo
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=_dt.timezone.utc)
+    return (d.astimezone(ZoneInfo("Africa/Cairo")).strftime("%Y-%m-%d %H:%M")
+            + f" ({i18n.t('time.tz', lang)})")
+
 @router.get("/projects/{pid}/overview", response_class=HTMLResponse)
 def overview(request: Request, pid: int, db: Session = Depends(get_db)):
     """Redesigned overview (design section 1): health, next step, issues, quick wins."""
@@ -425,7 +442,7 @@ def overview(request: Request, pid: int, db: Session = Depends(get_db)):
     pill = None
     if is_free_user(user) and tech:
         pill = i18n.t("zx.plan_pill", lang, n=tech["pages"], cap=cap)
-    last_scan = (run.finished_at.strftime("%Y-%m-%d %H:%M") if run and run.finished_at else "")
+    last_scan = _cairo_dt(run.finished_at, lang) if run and run.finished_at else ""
     # --- chart (impressions + clicks), tasks of the week, live scan progress ---
     rng = request.query_params.get("range", "28")
     rng = rng if rng in ("7", "28", "90") else "28"
