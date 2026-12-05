@@ -936,5 +936,15 @@
   "zx.ov.prev_score": "Last successful result: {n} out of 100. It updates when the scan ends.",
   "zx.ov.prev_label": "Last successful result",
   "issues.shown_of": "Showing the top {shown} of {total} issues.",
-  "zx.nav.last_scan": "Last scan {d}"
+  "zx.nav.last_scan": "Last scan {d}",
+  "one.company.title": "One company per account",
+  "one.company.body": "Your account holds one company, and the rule blocks adding a second one. To add a new one, delete the current company first with the delete button on the project.",
+  "one.company.notice": "A second company can't be added to this account. Delete the current one first, then add the new one.",
+  "one.company.body_many": "Your account holds {n} companies. The new rule blocks adding another one, so you need to keep a single company.",
+  "feat.white_label": "Client-branded reports",
+  "feat.api": "API access",
+  "feat.soon": "Soon",
+  "plan.cta_wa": "Subscribe on WhatsApp",
+  "admin.plan_after_payment": "Switch the plan after the transfer arrives, then press save.",
+  "plan.annual_bonus": "Yearly: pay for 10 months, get 12."
 }
