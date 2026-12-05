@@ -5,7 +5,7 @@
     <h1>{{ t('zx.ov.title') }}</h1>
     <div class="sub"><bdi>{{ project.base_url }}</bdi>{% if last_scan %} · {{ t('zx.ov.last_scan') }}: <bdi class="z-num">{{ last_scan }}</bdi>{% endif %}</div>
   </div>
-  {% if connection and connection.status == 'active' %}
+  {% if connection and connection.status == 'active' and not scanning and not failed %}
   <form class="ov-sync" method="post" action="/projects/{{ project.id }}/gsc/sync?next=overview" data-busyform>
     <button class="z-btn z-btn--secondary" type="submit" data-idle="{{ t('zx.ov.sync') }}" data-busy="{{ t('zx.ov.syncing') }}">{{ t('zx.ov.sync') }}</button>
   </form>
@@ -15,41 +15,46 @@
 {% if sync_notice == 'synced' %}<div class="card notice" role="status">{{ t('zx.ov.notice.synced') }}</div>{% endif %}
 
 {% if scanning %}
-<section class="card ov-scan" aria-live="polite">
+<section class="card ov-scan">
   <h2>{{ t('zx.ov.scanning.title') }}</h2>
-  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ scan_pct }}"><span style="inline-size:{{ scan_pct }}%"></span></div>
-  <p class="sub" style="margin:0">{{ t('zx.ov.scanning', x=scanning.pages_count or 0, y=crawl_cap or '—') }}</p>
+  <div class="bar" role="progressbar" aria-label="{{ t('zx.ov.scanning.title') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ scan_pct }}"><span style="inline-size:{{ scan_pct }}%"></span></div>
+  <p class="sub" style="margin:0" aria-live="polite">{{ t('zx.ov.scanning', x=scanning.pages_count or 0, y=crawl_cap or '—') }}</p>
+  <button class="z-btn z-btn--secondary" type="button" disabled aria-busy="true">{{ t('zx.ov.scanning.btn') }}</button>
 </section>
 {% elif failed %}
 <section class="card notice notice--warn" role="status">
   <h2 style="margin-block-end:6px">{{ t('zx.ov.error.title') }}</h2>
   <p class="empty-note">{{ t('zx.ov.error.body') }}</p>
   <form method="post" action="/projects/{{ project.id }}/crawl?next=overview">
-    <button class="z-btn z-btn--secondary" type="submit">{{ t('zx.ov.retry') }}</button>
+    <button class="z-btn z-btn--primary" type="submit">{{ t('zx.ov.retry') }}</button>
   </form>
 </section>
 {% endif %}
 
-{% if not tech and not scanning %}
+{% if not tech %}
+{% if not scanning and not failed %}
 <section class="card ov-first">
   <h2>{{ t('zx.ov.first_scan.title') }}</h2>
   <p class="empty-note">{{ t('zx.ov.first_scan.body') }}</p>
   <div class="ov-url"><bdi dir="ltr">{{ project.base_url }}</bdi></div>
   <form method="post" action="/projects/{{ project.id }}/crawl?next=overview">
-    <button class="z-btn z-btn--primary" type="submit" {% if scanning %}disabled{% endif %}>{{ t('zx.ov.first_scan.cta') }}</button>
+    <button class="z-btn z-btn--primary" type="submit">{{ t('zx.ov.first_scan.cta') }}</button>
   </form>
 </section>
+{% endif %}
+{% elif scanning %}
+<p class="sub ov-prev">{{ t('zx.ov.prev_score', n=tech.score) }}</p>
 {% else %}
 <section class="hero">
   <div class="card"><div class="health">
     <div class="ring {{ band_class }}" style="--v:{{ tech.score }}" role="img" aria-label="{{ t('zx.ov.score_label', n=tech.score) }}"><b>{{ tech.score }}</b></div>
-    <div><h2 style="margin:0 0 6px">{{ t('zx.ov.band.' + band) }}</h2>
+    <div>{% if failed %}<div class="sub ov-prev-tag">{{ t('zx.ov.prev_label') }}</div>{% endif %}<h2 style="margin:0 0 6px">{{ t('zx.ov.band.' + band) }}</h2>
       <div class="chips">{% for sev, cls in (('critical','h'),('high','h'),('medium','m'),('low','l')) %}{% if tech.by_sev.get(sev) %}<span class="chip {{ cls }}">{{ t('issues.severity.' + sev) }} <span class="z-num">{{ tech.by_sev.get(sev) }}</span></span>{% endif %}{% endfor %}</div>
       <div class="sub" style="margin-block-start:8px">{{ t('zx.ov.scope', n=tech.pages, cap=crawl_cap) }}</div></div>
   </div></div>
   {% if next_step %}<div class="next"><div class="tag">{{ t('zx.ov.next') }}</div>
     <h3>{{ next_step.label }}</h3><p>{{ next_step.explain }}</p>
-    <a class="z-btn z-btn--primary" href="/projects/{{ project.id }}/issues?check={{ next_step.id }}">{{ t('zx.ov.next.cta') }}</a></div>
+    <a class="z-btn {{ 'z-btn--secondary' if failed else 'z-btn--primary' }}" href="/projects/{{ project.id }}/issues?check={{ next_step.id }}">{{ t('zx.ov.next.cta') }}</a></div>
   {% else %}<div class="next"><div class="tag">{{ t('zx.ov.next') }}</div><h3>{{ t('zx.ov.clean.title') }}</h3><p>{{ t('zx.ov.clean.body') }}</p>
     <a class="z-btn z-btn--secondary" href="/projects/{{ project.id }}/issues">{{ t('zx.ov.all_issues') }}</a></div>{% endif %}
 </section>
@@ -57,7 +62,7 @@
 
 <section class="stats">
   <div class="stat"><b class="z-num">{{ open_issues if tech else t('zx.ov.stat.none') }}</b><span>{{ t('zx.ov.stat.open') }}</span></div>
-  <div class="stat"><b class="z-num">{% if tech %}{{ tech.pages }}/{{ crawl_cap }}{% else %}{{ t('zx.ov.stat.none') }}{% endif %}</b><span>{{ t('zx.ov.stat.pages') }}</span></div>
+  <div class="stat"><b class="z-num">{% if scanning %}{{ scanning.pages_count or 0 }}/{{ crawl_cap }}{% elif tech %}{{ tech.pages }}/{{ crawl_cap }}{% else %}{{ t('zx.ov.stat.none') }}{% endif %}</b><span>{{ t('zx.ov.stat.pages') }}</span></div>
   <div class="stat"><b class="z-num">{{ fixes_done }}</b><span>{{ t('zx.ov.stat.fixed') }}</span></div>
 </section>
 
