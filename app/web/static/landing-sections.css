@@ -388,3 +388,40 @@ section{padding-block:72px}
   .hero-scan{flex-direction:column;align-items:stretch;gap:12px}
   .hero-scan .btn{width:100%}
 }
+
+/* ============ plans (design system §3) ============
+   4 plans in one row at 1440, 2x2 at 768, 1-up at 390. One recommended plan:
+   2px green border, badge, primary CTA. Everything else is a secondary button. */
+.plan-cards{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:var(--p-space-5);align-items:stretch;margin:var(--p-space-6) 0;
+}
+.plan-card{
+  position:relative;display:flex;flex-direction:column;gap:var(--p-space-3);
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:var(--p-space-5);color:var(--text);backdrop-filter:none;
+}
+.plan-card.hl{
+  border:2px solid var(--accent);background:var(--accent-tint);
+  margin-top:-8px;padding-top:calc(var(--p-space-5) + 8px);
+}
+.plan-badge{
+  position:absolute;top:-13px;inset-inline-start:50%;transform:translateX(50%);
+  background:var(--accent);color:#FFFFFF;font-size:12px;font-weight:600;line-height:1.45;
+  padding:2px 10px;border-radius:var(--r-pill);white-space:nowrap;
+}
+.plan-card h3{margin:0;font-size:19px;font-weight:600;color:var(--text)}
+.plan-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+.plan-amount{font-size:34px;font-weight:600;line-height:1.15;color:var(--text)}
+.plan-period{font-size:13px;color:var(--text-muted)}
+.plan-alt{font-size:13px;color:var(--text-muted);flex-basis:100%}
+.plan-bonus{margin:0;font-size:12px;color:var(--text-muted)}
+.plan-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;flex:1 1 auto}
+.plan-rows li{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14.5px;line-height:1.65}
+.plan-row-label{color:var(--text-muted)}
+.plan-row-value{color:var(--text);font-weight:500;display:inline-flex;align-items:center}
+.plan-row-value .zi{width:16px;height:16px}
+.plan-row-value .zi.muted{color:var(--line-strong)}
+.plan-cta{margin:0;width:100%;text-align:center;justify-content:center}
+@media(max-width:1023px){ .plan-cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:640px){ .plan-cards{grid-template-columns:1fr} .plan-card.hl{margin-top:0} }
