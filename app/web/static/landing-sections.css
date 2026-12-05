@@ -2,27 +2,27 @@
    Loaded from landing.html AFTER the inline <style> so existing classes win nowhere and these only add. */
 
 /* severity pills matching the existing .pr pattern in landing.html */
-.pr.zs-crit{background:rgba(248,113,113,.18);color:#f87171;border:1px solid rgba(248,113,113,.45)}
-.pr.zs-med{background:rgba(251,191,36,.14);color:#fbbf24;border:1px solid rgba(251,191,36,.4)}
-.pr.zs-low{background:rgba(255,255,255,.08);color:var(--mut);border:1px solid var(--stroke)}
+.pr.zs-crit{background:rgba(163,43,33,.18);color:#A32B21;border:1px solid rgba(163,43,33,.45)}
+.pr.zs-med{background:rgba(33,121,90,.14);color:#3E9273;border:1px solid rgba(33,121,90,.4)}
+.pr.zs-low{background:rgba(20,32,27,.08);color:var(--mut);border:1px solid var(--stroke)}
 
 /* "we scanned ourselves" card */
 .zs-self{max-width:760px;margin:0 auto;padding:34px 26px}
 .zs-score{display:flex;align-items:baseline;justify-content:center;gap:4px}
-.zs-score b{font-size:3.2rem;font-weight:800;line-height:1;
+.zs-score b{font-size:3.2rem;font-weight:600;line-height:1;
   background:linear-gradient(90deg,var(--p4),var(--p3));-webkit-background-clip:text;background-clip:text;color:transparent}
 .zs-score span{color:var(--mut);font-size:1.1rem}
 .zs-findings{display:flex;flex-direction:column;gap:12px}
 .zs-row{display:flex;gap:14px;align-items:flex-start;background:var(--glass);border:1px solid var(--stroke);
-  border-radius:14px;padding:13px 16px;font-size:.95rem}
-.zs-row .pr{flex:0 0 auto;font-size:.72rem;padding:3px 12px;border-radius:999px;margin-top:2px}
+  border-radius:var(--p-radius-card);padding:13px 16px;font-size:.95rem}
+.zs-row .pr{flex:0 0 auto;font-size:.72rem;padding:3px 12px;border-radius:var(--p-radius-card);margin-top:2px}
 
 /* small methodology note under case study / we-scanned */
 .zs-method{text-align:center;color:var(--mut);font-size:.85rem;max-width:640px;margin:26px auto 0}
 
 /* roadmap chip inside card headings */
-.zs-chip{display:inline-block;vertical-align:middle;font-size:.68rem;font-weight:700;color:var(--p4);
-  background:rgba(168,85,247,.18);border:1px solid rgba(192,132,252,.45);border-radius:999px;
+.zs-chip{display:inline-block;vertical-align:middle;font-size:.68rem;font-weight:600;color:var(--p4);
+  background:rgba(20,80,60,.18);border:1px solid rgba(62,146,115,.45);border-radius:var(--p-radius-card);
   padding:2px 10px;margin-inline-start:8px}
 
 @media(max-width:640px){
@@ -32,12 +32,8 @@
 
 /* ============ design refresh: gold accent + custom icons ============ */
 :root{
-  --acc:#f2b73c;--acc-hi:#ffd98a;--acc-lo:#dd9718;--acc-ink:#3a2103;
-  --acc-glow:rgba(242,183,60,.35);
-}
-[data-theme="light"]{
-  --acc:#b45309;--acc-hi:#d97706;--acc-lo:#92400e;--acc-ink:#fff6e8;
-  --acc-glow:rgba(180,83,9,.25);
+  --acc:#14503C;--acc-hi:#21795A;--acc-lo:#0F3B2C;--acc-ink:#FFFFFF;
+  --acc-glow:rgba(20,80,60,.35);
 }
 
 /* section titles get a small gold marker */
@@ -49,7 +45,7 @@ h2::after{
 /* custom glyphs sit in gold tiles (the accent that breaks the purple) */
 .card .ic:has(.zi){
   background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
-  box-shadow:0 4px 14px var(--acc-glow);
+  box-shadow:none;
 }
 .card .ic .zi{width:24px;height:24px;background:var(--acc-ink);vertical-align:0}
 
@@ -59,11 +55,11 @@ h2::after{
 .plan-card li .zi-x{background:var(--mut2)}
 
 /* recommended plan: gold edge instead of purple glow */
-.plan-card.hl{border-color:var(--acc);box-shadow:0 0 26px var(--acc-glow)}
+.plan-card.hl{border-color:var(--acc);box-shadow:none}
 
 /* compare table glyphs */
 .cmp .us.yes .zi{width:18px;height:18px;background:var(--acc)}
-.cmp .no .zi{width:15px;height:15px;background:#f87171;opacity:.85}
+.cmp .no .zi{width:15px;height:15px;background:#A32B21;opacity:.85}
 
 /* case study: gold numbers */
 #case-study .stat b{
@@ -80,35 +76,34 @@ h2::after{
 /* the one gold primary action on the page */
 .btn.zs-gold{
   background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
-  color:var(--acc-ink);box-shadow:0 10px 30px var(--acc-glow);
+  color:var(--acc-ink);box-shadow:none;
 }
 .btn.zs-gold:hover{filter:brightness(1.06)}
 
 /* ============ animated dashboard simulation (#zs-dash) ============ */
 .zsd-card{
   position:relative;max-width:860px;margin:0 auto;padding:26px 26px 20px;
-  background:var(--glass);border:1px solid var(--stroke);border-radius:22px;
-  box-shadow:0 30px 70px rgba(0,0,0,.35);
+  background:var(--glass);border:1px solid var(--stroke);border-radius:var(--p-radius-card);
+  box-shadow:none;
 }
 .zsd-demo{
-  position:absolute;top:14px;inset-inline-end:14px;font-size:.68rem;font-weight:700;
-  color:var(--acc);background:rgba(242,183,60,.12);border:1px solid rgba(242,183,60,.4);
-  border-radius:999px;padding:3px 12px;
+  display:inline-block;margin-bottom:10px;font-size:.68rem;font-weight:600;
+  color:var(--accent-ink);background:var(--accent-tint);border:1px solid var(--accent-border);
+  border-radius:var(--p-radius-chip);padding:3px 12px;
 }
 .zsd-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .zsd-tabs{display:flex;gap:8px;flex-wrap:wrap}
 .zsd-tab{
   font-size:.8rem;font-weight:600;color:var(--mut);border:1px solid var(--stroke);
-  border-radius:999px;padding:5px 14px;background:rgba(255,255,255,.03);
+  border-radius:var(--p-radius-card);padding:5px 14px;background:rgba(20,32,27,.03);
 }
 .zsd-tab.on{
   color:var(--acc-ink);background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
-  border-color:transparent;box-shadow:0 6px 18px var(--acc-glow);
+  border-color:transparent;box-shadow:none;
 }
 .zsd-range{font-size:.75rem;color:var(--mut)}
 .zsd-chart{width:100%;height:auto;display:block}
-.zsd-grid line{stroke:rgba(255,255,255,.07);stroke-width:1}
-[data-theme="light"] .zsd-grid line{stroke:rgba(26,8,46,.09)}
+.zsd-grid line{stroke:rgba(20,32,27,.07);stroke-width:1}
 .zsd-bars rect{fill:url(#zsdg-bar);transform:scaleY(0);transform-origin:center 220px;transform-box:fill-box;transform-origin:50% 100%}
 .zsd-area{fill:url(#zsdg-area);opacity:0}
 .zsd-line{
@@ -144,29 +139,29 @@ h2::after{
 }
 .zsd-kpis{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .zsd-kpi{
-  min-width:130px;text-align:center;background:rgba(255,255,255,.04);
-  border:1px solid var(--stroke);border-radius:14px;padding:12px 16px;position:relative;
+  min-width:130px;text-align:center;background:rgba(20,32,27,.04);
+  border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:12px 16px;position:relative;
 }
 .zsd-kpi b{
-  display:block;font-size:1.5rem;font-weight:800;
+  display:block;font-size:1.5rem;font-weight:600;
   background:linear-gradient(90deg,var(--acc-hi),var(--acc-lo));
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .zsd-kpi span{color:var(--mut);font-size:.78rem}
 .zsd-up{
-  font-size:.66rem;font-style:normal;font-weight:700;
-  color:#fff7ea;background:#b45309;border:1px solid rgba(255,247,234,.35);
-  border-radius:999px;padding:2px 9px;box-shadow:0 4px 12px var(--acc-glow);white-space:nowrap;
+  font-size:.66rem;font-style:normal;font-weight:600;
+  color:#EEF5F1;background:#0F3B2C;border:1px solid rgba(238,245,241,.35);
+  border-radius:var(--p-radius-card);padding:2px 9px;box-shadow:none;white-space:nowrap;
 }
 .zsd-kws-title{text-align:center;color:var(--mut);font-size:.9rem;margin:30px 0 16px}
 .zsd-kws{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:820px;margin:0 auto}
 .zsd-kw{
   display:inline-flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;
-  background:var(--glass);border:1px solid var(--stroke);border-radius:999px;padding:8px 16px;
+  background:var(--glass);border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:8px 16px;
 }
 .zsd-kw b{
   font-size:.75rem;color:var(--acc-ink);background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
-  border-radius:999px;padding:1px 8px;
+  border-radius:var(--p-radius-card);padding:1px 8px;
 }
 #zs-dash.play .zsd-kw{animation:zsd-pop .5s cubic-bezier(.2,.9,.3,1.3) var(--d) forwards, zsd-float 3.4s ease-in-out calc(var(--d) + .6s) infinite alternate}
 @keyframes zsd-pop{from{transform:translateY(14px) scale(.92)}to{transform:translateY(0) scale(1)}}
@@ -194,16 +189,15 @@ h2::after{
 /* hero badge picks up the gold accent (was purple-only) */
 .hero .badge{
   display:inline-flex;align-items:center;gap:9px;
-  border:1.5px solid rgba(242,183,60,.7);
-  box-shadow:0 0 0 1px rgba(242,183,60,.15),0 8px 26px rgba(242,183,60,.18);
+  border:1.5px solid rgba(20,80,60,.7);
+  box-shadow:none;
 }
 .hero .badge::before{
   content:"\2713";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:99px;flex:0 0 auto;
-  margin-inline-end:6px;font-size:.7rem;font-weight:800;color:var(--acc-ink,#3a2103);
+  margin-inline-end:6px;font-size:.7rem;font-weight:600;color:var(--acc-ink,#FFFFFF);
   background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
-  box-shadow:0 0 10px var(--acc-glow);
+  box-shadow:none;
 }
-[data-theme="light"] .hero .badge{border-color:rgba(180,83,9,.6)}
 
 /* headline gradient now runs purple into gold — the two identity colors in one line,
    gold clearly from mid-line (user feedback: gold must be obvious up top) */
@@ -216,16 +210,13 @@ h2::after{
 .hero .cta .btn.primary{
   background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
   color:var(--acc-ink);border:none;
-  box-shadow:0 10px 32px var(--acc-glow);
+  box-shadow:none;
 }
-.hero .cta .btn.primary:hover{filter:brightness(1.06);box-shadow:0 12px 38px var(--acc-glow)}
+.hero .cta .btn.primary:hover{filter:brightness(1.06);box-shadow:none}
 
 /* brand tile carries a fine gold ring (header presence of the accent) */
 .logo .dot{
-  box-shadow:0 4px 18px rgba(168,85,247,.5),0 0 0 1.5px rgba(242,183,60,.6);
-}
-[data-theme="light"] .logo .dot{
-  box-shadow:0 4px 18px rgba(168,85,247,.35),0 0 0 1.5px rgba(180,83,9,.55);
+  box-shadow:none;
 }
 
 /* hero stat numbers in gold, matching the case-study stats */
@@ -273,21 +264,6 @@ h2::after{
 section{padding-block:72px}
 @media(max-width:640px){section{padding-block:56px}}
 
-/* 4) light theme readability: pills, "analysis only" cells, faded purple text, primary buttons */
-[data-theme="light"] .pr.high{color:#5b21b6;background:rgba(124,58,237,.14);border-color:rgba(124,58,237,.45)}
-[data-theme="light"] .pr.mid{color:#3f2d63;background:rgba(30,10,60,.08)}
-[data-theme="light"] .pr.zs-crit{color:#b91c1c;background:rgba(248,113,113,.14);border-color:rgba(185,28,28,.4)}
-[data-theme="light"] .pr.zs-med{color:#92610a;background:rgba(251,191,36,.22);border-color:rgba(146,97,10,.45)}
-[data-theme="light"] .pr.zs-low{color:#3f2d63;background:rgba(30,10,60,.06)}
-[data-theme="light"] .cmp .part{color:#92610a;font-weight:600}
-[data-theme="light"] .cmp .yes{color:#047857}
-[data-theme="light"] .cmp .no{color:#be123c}
-[data-theme="light"] .btn.primary{color:#fff}
-[data-theme="light"] .persona b{color:#6d28d9}
-[data-theme="light"] .plan-card h3{color:#5b21b6}
-[data-theme="light"] .mock-label{color:#6d28d9;opacity:1}
-[data-theme="light"] .zs-chip{color:#6d28d9;background:rgba(124,58,237,.12);border-color:rgba(124,58,237,.4)}
-
 /* 6) compare table on mobile: real horizontal scroll + readable feature column.
    The fade lives on .cmp-frame (a non-scrolling wrapper) so it covers only the
    table's own height, never the section heading above it */
@@ -302,16 +278,6 @@ section{padding-block:72px}
   html[dir="ltr"] .cmp-frame::after{background:linear-gradient(to right,var(--bg2) 12%,transparent);border-radius:0 18px 18px 0}
 }
 
-/* 7) light theme: cards get real separation from the lavender page (was dusty gray) */
-[data-theme="light"]{
-  --glass:rgba(255,255,255,.66);
-  --glass2:rgba(255,255,255,.85);
-}
-[data-theme="light"] .plan-card{background:rgba(255,255,255,.72);border-color:rgba(30,10,60,.16)}
-[data-theme="light"] .zsd-kpi{background:rgba(30,10,60,.04)}
-[data-theme="light"] .zsd-tab{background:rgba(30,10,60,.04)}
-[data-theme="light"] .zsd-tab.on{background:#b45309;color:#fff7ea;border-color:transparent;box-shadow:0 6px 18px var(--acc-glow)}
-
 /* ============ live QA round 4 (2026-12-02) ============ */
 /* 5) header under 390px: drop the wordmark so the eye tile never touches the theme button */
 @media(max-width:390px){
@@ -325,63 +291,6 @@ section{padding-block:72px}
     grid-template-columns:1fr;
   }
 }
-
-/* ============ Light theme v2 — full design pass (2026-12-02) ============ */
-/* Palette: airy violet-white page, solid white surfaces, soft purple shadows,
-   saturated brand purple for text accents, deep amber gold. */
-[data-theme="light"]{
-  --bg:#faf8ff; --bg2:#efe8fb;
-  --glass:#ffffff; --glass2:#ffffff;
-  --stroke:rgba(30,10,60,.10);
-  --txt:#22103f; --mut:#53447a;
-  --navbg:rgba(255,255,255,.78);
-}
-[data-theme="light"] body{
-  background:
-    radial-gradient(1100px 600px at 85% -10%,rgba(168,85,247,.14),transparent 60%),
-    radial-gradient(900px 500px at -10% 30%,rgba(124,58,237,.10),transparent 60%),
-    radial-gradient(700px 500px at 50% 110%,rgba(109,40,217,.09),transparent 60%),
-    linear-gradient(180deg,var(--bg),var(--bg2));
-}
-/* solid white surfaces with a soft purple shadow — the light equivalent of glass */
-[data-theme="light"] .card,[data-theme="light"] .step,[data-theme="light"] .stat,
-[data-theme="light"] details.faq,[data-theme="light"] .zs-row,[data-theme="light"] .cmp,
-[data-theme="light"] .plan-card,[data-theme="light"] .zsd-kw,[data-theme="light"] .hero .badge{
-  background:#fff;border-color:var(--stroke);
-  box-shadow:0 10px 28px rgba(76,29,149,.09);
-}
-[data-theme="light"] .card:hover{background:#fff;border-color:rgba(124,58,237,.4);box-shadow:0 14px 34px rgba(76,29,149,.14)}
-/* demo surfaces: white "product screenshots" instead of a dark slab */
-[data-theme="light"] .mock,[data-theme="light"] .zsd-card{
-  background:#fff;border-color:var(--stroke);
-  box-shadow:0 18px 44px rgba(76,29,149,.14);
-}
-[data-theme="light"] .mock .bar i{background:rgba(30,10,60,.08);border-color:rgba(30,10,60,.14)}
-[data-theme="light"] .task{background:rgba(30,10,60,.045)}
-/* headings + gradient text keep their strength on the light page */
-[data-theme="light"] h2{color:#1a0b33}
-[data-theme="light"] .hero h1 .grad{background:linear-gradient(90deg,#7c3aed,#b45309 52%,#d97706);-webkit-background-clip:text;background-clip:text;color:transparent}
-[data-theme="light"] .zs-score b{background:linear-gradient(90deg,#7c3aed,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
-
-/* gold actions in light: true gold with deep ink — the dark button's twin, not a brown */
-[data-theme="light"] .hero .cta .btn.primary,[data-theme="light"] .btn.zs-gold{
-  background:linear-gradient(135deg,#fbbf24,#d97706);color:#3a2103;
-  box-shadow:0 10px 30px rgba(217,119,6,.35);
-}
-[data-theme="light"] .hero .cta .btn.primary:hover,[data-theme="light"] .btn.zs-gold:hover{filter:brightness(1.05)}
-/* the embedded real app screenshot has a light twin, swapped by theme */
-.shot-light{display:none !important}
-[data-theme="light"] .shot-dark{display:none !important}
-[data-theme="light"] .shot-light{display:block !important}
-/* free-scan form: the inline dark background reads as a hole on the white card */
-[data-theme="light"] #scan input[name="url"]{
-  background:#fff !important;color:#22103f !important;border-color:rgba(30,10,60,.18) !important;
-}
-[data-theme="light"] #scan input[name="url"]::placeholder{color:#8b7fb0}
-[data-theme="light"] #scan input[name="url"]:focus{border-color:#7c3aed !important;box-shadow:0 0 0 3px rgba(124,58,237,.18)}
-/* scan notices: dark-theme inline colors are unreadable on white */
-[data-theme="light"] #scan p[style*="#fef08a"]{color:#92400e !important}
-[data-theme="light"] #scan p[style*="#fecaca"]{color:#b91c1c !important}
 
 /* ============ tablet grid fix (2026-12-02) ============ */
 /* Root fix for the broken 2+1 row Ahmed flagged at ~869px: the base .grid rule in
@@ -449,10 +358,10 @@ section{padding-block:72px}
 }
 .cs-card--flip .cs-text{order:2}
 .cs-tag{
-  display:inline-block;font-size:.72rem;font-weight:700;color:var(--acc-hi);
+  display:inline-block;font-size:.72rem;font-weight:600;color:var(--acc-hi);
   background:color-mix(in srgb,var(--acc) 14%,transparent);
   border:1px solid color-mix(in srgb,var(--acc) 38%,transparent);
-  border-radius:999px;padding:3px 12px;
+  border-radius:var(--p-radius-card);padding:3px 12px;
 }
 .cs-title{font-size:1.45rem;line-height:1.45;margin:10px 0 4px}
 .cs-sub{color:var(--mut);margin:0 0 14px;font-size:.92rem}
@@ -460,13 +369,13 @@ section{padding-block:72px}
 .cs-key{
   background:color-mix(in srgb,var(--acc) 12%,transparent);
   border-inline-start:3px solid var(--acc);
-  border-radius:10px;padding:10px 14px;font-weight:600;
+  border-radius:var(--p-radius-card);padding:10px 14px;font-weight:600;
 }
 .cs-note{font-size:.78rem;color:var(--mut);margin-top:12px}
 .cs-chart h4{margin:0 0 10px;font-size:.88rem;color:var(--mut);font-weight:600}
 .cs-big{display:flex;gap:10px;margin:0 0 16px}
 .cs-big div{
-  flex:1;border-radius:14px;background:var(--glass2);border:1px solid var(--stroke);
+  flex:1;border-radius:var(--p-radius-card);background:var(--glass2);border:1px solid var(--stroke);
   padding:10px 8px;text-align:center;
 }
 .cs-big b{display:block;font-size:1.7rem;line-height:1.2;direction:ltr}
@@ -474,10 +383,10 @@ section{padding-block:72px}
 .cs-row{display:grid;grid-template-columns:minmax(120px,1fr) 1.6fr 34px;align-items:center;gap:10px;margin:7px 0;font-size:.85rem}
 .cs-bar{height:10px;background:var(--glass2);border:1px solid var(--stroke);border-radius:99px;overflow:hidden}
 .cs-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc-lo),var(--acc-hi))}
-.cs-bar i.d{background:linear-gradient(90deg,#f59e0b,#ea580c)}
-.cs-num{font-weight:800;direction:ltr;text-align:start}
+.cs-bar i.d{background:linear-gradient(90deg,#1F7A46,#1F7A46)}
+.cs-num{font-weight:600;direction:ltr;text-align:start}
 .cs-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.cs-stat{border:1px solid var(--stroke);border-radius:14px;padding:8px 6px;text-align:center;background:var(--glass2)}
+.cs-stat{border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:8px 6px;text-align:center;background:var(--glass2)}
 .cs-stat b{display:block;font-size:1.02rem;direction:ltr}
 .cs-stat span{font-size:.7rem;color:var(--mut)}
 @media(max-width:860px){
