@@ -236,23 +236,6 @@ def service_gate(request, db, key: str):
         status_code=403)
 
 
-def service_gate(request, db, key: str):
-    """403 page when the account's plan does not include this service.
-
-    Refused on the server before a single row is read, so a service the
-    account does not pay for never leaks through the page or a JSON route.
-    Returns None when the service is on for this account."""
-    from app import i18n
-    from app.main import templates
-    user = auth.current_user_obj(request, db)
-    if plan_store.service_enabled(user, key):
-        return None
-    return templates.TemplateResponse(
-        request, "service_locked.html",
-        ctx(request, db, page_title=i18n.t("feat.locked_title", lang_of(request))),
-        status_code=403)
-
-
 @router.get("/lang/{lang}")
 def set_lang(lang: str, request: Request):
     from urllib.parse import urlsplit
