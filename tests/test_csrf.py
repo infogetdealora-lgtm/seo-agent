@@ -94,6 +94,13 @@ def test_token_is_bound_to_the_session():
     assert csrf.token_from_source("") == ""
 
 
+def test_the_field_renders_as_a_real_input_not_escaped_text():
+    _, pid = _login()
+    r = client.get(f"/projects/{pid}")
+    assert 'name="csrf_token"' in r.text
+    assert "&lt;input" not in r.text
+
+
 def test_every_post_form_carries_the_hidden_field():
     form_re = re.compile(r"<form\b[^>]*>", re.I)
     missing = []

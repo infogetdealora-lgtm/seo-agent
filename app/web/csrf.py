@@ -55,9 +55,11 @@ def token_for(request_or_email) -> str:
     return token_from_source(source_for(request_or_email))
 
 
-def field_html(request) -> str:
-    """Jinja global: the hidden input every POST form carries."""
-    return (f'<input type="hidden" name="{FIELD}" value="{token_for(request)}">')
+def field_html(request):
+    """Jinja global: the hidden input every POST form carries. Markup, or the
+    autoescaper renders it as visible text and the form posts no token."""
+    from markupsafe import Markup
+    return Markup(f'<input type="hidden" name="{FIELD}" value="{token_for(request)}">')
 
 
 def verify(request, supplied: str | None) -> bool:
