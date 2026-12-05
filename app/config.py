@@ -53,7 +53,8 @@ class Settings(BaseSettings):
     # the HTML kept per page.
     crawl_workers: int = 2
     crawl_max_concurrent: int = 1
-    crawl_gate_wait_s: int = 60
+    crawl_gate_wait_s: int = 30
+    crawl_queue_wait_s: int = 1800  # a queued scan waits for the slot, never fails
     crawl_max_html_bytes: int = 2_000_000
     audit_budget_s: int = 240
     audit_budget_s_manual: int = 120

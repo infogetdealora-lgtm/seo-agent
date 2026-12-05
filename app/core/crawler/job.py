@@ -9,11 +9,32 @@ import threading
 from app.config import get_settings
 
 
+def _crawl_when_free(session, proj, cap, s, rrun, wait_s: int | None = None):
+    """Wait for the crawl slot (the queue), then crawl. Never raises CrawlBusy
+    into the caller unless the wait itself runs out."""
+    import time as _t
+    from app.core.crawler.crawl import run_crawl, CrawlBusy
+    from app.core.crawler.cap import time_budget
+    wait_s = int(getattr(s, "crawl_queue_wait_s", 1800) if wait_s is None else wait_s)
+    deadline = _t.monotonic() + max(0, wait_s)
+    while True:
+        try:
+            return run_crawl(session, proj, max_pages=cap,
+                             rps=s.crawl_rate_limit_rps,
+                             workers=int(getattr(s, "crawl_workers", 2)),
+                             time_budget_s=time_budget(session, proj),
+                             resume_run=rrun, finalize=False)
+        except CrawlBusy:
+            if _t.monotonic() >= deadline:
+                raise
+            _t.sleep(5)
+
+
 def run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
     """Crawl (+ audit) one project in this thread. Never raises."""
     from app.db.session import SessionLocal
     from app.db.models import CrawlRun, Project
-    from app.core.crawler.crawl import run_crawl
+    from app.core.crawler.crawl import run_crawl, CrawlBusy
     from app.core.audit.runner import run_audit
     from app.core.heartbeat import run_heartbeat
     from app.core.errors import safe_error
@@ -26,11 +47,10 @@ def run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
         if not proj:
             return
         rrun = session.get(CrawlRun, resume_id) if resume_id else None
-        run = run_crawl(session, proj, max_pages=cap,
-                        rps=s.crawl_rate_limit_rps,
-                        workers=int(getattr(s, "crawl_workers", 6)),
-                        time_budget_s=time_budget(session, proj),
-                        resume_run=rrun, finalize=False)
+        # A scan that arrives while another one holds the single crawl slot
+        # waits for it instead of failing: on the live build the gate turned a
+        # second user's scan into status=failed in 13 seconds (2026-12-05).
+        run = _crawl_when_free(session, proj, cap, s, rrun)
         if run.status == "running":  # crawl phase finished without error
             session.refresh(run)
             run.last_activity_at = dt.datetime.utcnow()  # heartbeat: audit phase
