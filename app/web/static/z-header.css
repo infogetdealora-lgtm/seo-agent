@@ -142,6 +142,11 @@ header .logo .dot{animation:zh-dot-in .5s cubic-bezier(.2,.8,.2,1) .12s both}
 header .acts .btn,
 header .hd-burger{animation:zh-act-in .4s cubic-bezier(.2,.8,.2,1) .16s both}
 
+/* the language switch that lives inside the drop panel is for phones only */
+@media (min-width:1025px){
+  .topbar nav .nav-menu a.lang{display:none}
+}
+
 @media (min-width:641px){
   header.zh-scrolled .in,
   header.zh-scrolled .hd{height:var(--zh-h-scrolled);min-height:var(--zh-h-scrolled);box-shadow:0 10px 26px rgba(10,30,24,.12)}
@@ -179,7 +184,10 @@ header .hd-burger{animation:zh-act-in .4s cubic-bezier(.2,.8,.2,1) .16s both}
    8px gap + ~35px wordmark + 40px burger inside 390), and the app keeps its
    wordmark at that width, so the landing keeps it too. */
 @media (max-width:390px){
-  header .logo > span:not(.dot){display:inline}
+  header .logo > span.ar{display:inline}
+  html[lang="en"] header .logo > span.ar{display:none}
+  html[lang="en"] header .logo > span.en{display:inline}
+  html[lang="ar"] header .logo > span.en{display:none}
 }
 
 /* Motion is decoration: the header must not animate for anyone who asks. */
