@@ -9,6 +9,18 @@ import threading
 from app.config import get_settings
 
 
+# Written into run.frontier the moment the crawl phase is over. A deploy that
+# kills the audit then resumes straight into the audit: before this, the resume
+# re-queued every link of every stored page and the crawl "continued" behind a
+# screen that already said "analyzing" (Fathi, item 75, 2026-12-05).
+AUDIT_MARK = "__audit_phase__"
+
+
+def in_audit_phase(run) -> bool:
+    fr = list(run.frontier or []) if run is not None else []
+    return bool(fr) and fr[-1] == AUDIT_MARK
+
+
 def _crawl_when_free(session, proj, cap, s, rrun, wait_s: int | None = None):
     """Wait for the crawl slot (the queue), then crawl. Never raises CrawlBusy
     into the caller unless the wait itself runs out."""
@@ -50,9 +62,24 @@ def run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
         # A scan that arrives while another one holds the single crawl slot
         # waits for it instead of failing: on the live build the gate turned a
         # second user's scan into status=failed in 13 seconds (2026-12-05).
-        run = _crawl_when_free(session, proj, cap, s, rrun)
+        if in_audit_phase(rrun):
+            run = rrun  # the crawl already finished: no second crawl behind the audit
+            run.status = "running"
+            run.error = None
+            run.finished_at = None
+            session.commit()
+            try:
+                from app.core import progress as _pg
+                from app.core.audit.base import REGISTRY as _REG
+                from app.core.audit import checks as _checks  # noqa: F401
+                _pg.init_run(run.id, [(cid, c.title_ar, c.title_en) for cid, c in _REG.items()])
+            except Exception:  # noqa: BLE001
+                pass
+        else:
+            run = _crawl_when_free(session, proj, cap, s, rrun)
         if run.status == "running":  # crawl phase finished without error
             session.refresh(run)
+            run.frontier = [u for u in (run.frontier or []) if u != AUDIT_MARK] + [AUDIT_MARK]
             run.last_activity_at = dt.datetime.utcnow()  # heartbeat: audit phase
             session.commit()
             try:
@@ -68,6 +95,9 @@ def run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
                          synchronize_session=False))
                 session.commit()
                 session.refresh(run)
+                # audit finished: the mark goes, a later manual resume may crawl on
+                run.frontier = [u for u in (run.frontier or []) if u != AUDIT_MARK]
+                session.commit()
             except Exception as e:
                 # Audit failure must never pin the run 'running' until the
                 # watchdog: record the verdict (conditionally — a watchdog

@@ -267,6 +267,8 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
         # rediscovered the site from the home page and every page it had
         # already queued was fetched again (2026-12-05)
         for u in (resume_run.frontier or []):
+            if u == "__audit_phase__":  # marker, not a URL (job.AUDIT_MARK)
+                continue
             nu = normalize_url(u)
             if nu and nu not in seen and nu not in queue:
                 queue.append(nu)
