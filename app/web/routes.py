@@ -216,7 +216,6 @@ def version():
     return {"commit": (os.environ.get("RENDER_GIT_COMMIT") or "unknown")[:8]}
 
 
-@router.get("/landing", response_class=HTMLResponse)
 def _sales_whatsapp() -> str:
     """The one place the sales number lives: the SALES_WHATSAPP environment
     variable (Render dashboard). Empty = the plan buttons are not rendered."""
@@ -224,6 +223,7 @@ def _sales_whatsapp() -> str:
     return os.environ.get("SALES_WHATSAPP", "")
 
 
+@router.get("/landing", response_class=HTMLResponse)
 def landing_page(request: Request):
     from app.main import templates
     plans = plan_store.all_plans(active_only=True)
