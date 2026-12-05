@@ -193,3 +193,51 @@ def test_wordpress_writes_slug_and_content_and_verifies():
     got = wp.get_entity(12)
     assert got["slug"] == "new-slug"
     assert got["content"] == "<p>new</p>"
+
+
+class RefusingConnector(FakeConnector):
+    """A site that refuses the write outright."""
+
+    def update_entity(self, entity_id, fields):
+        raise WordPressError("http 403")
+
+
+class IgnoringConnector(FakeConnector):
+    """A site that answers 200 but keeps the value it had."""
+
+    def update_entity(self, entity_id, fields):
+        self.writes.append((entity_id, dict(fields)))
+
+
+def test_rollback_reports_a_refused_write(db):
+    c = engine.propose(db, 1, "post", 12, "title", "Old title", "New title")
+    conn = FakeConnector()
+    engine.approve(db, c, "qa@zuhoor.dev")
+    engine.apply(db, c, conn)
+    with pytest.raises(engine.ChangeError):
+        engine.rollback(db, c, RefusingConnector())
+    assert c.status == "applied"  # not marked rolled back when the site refused
+
+
+def test_rollback_reports_a_silently_ignored_write(db):
+    c = engine.propose(db, 1, "post", 12, "title", "Old title", "New title")
+    conn = FakeConnector()
+    engine.approve(db, c, "qa@zuhoor.dev")
+    engine.apply(db, c, conn)
+    ign = IgnoringConnector()
+    ign.store = conn.store  # same site, so the read sees the applied value
+    with pytest.raises(engine.ChangeError):
+        engine.rollback(db, c, ign)
+    assert c.status == "applied"
+
+
+def test_rollback_refuses_to_blank_page_content(db):
+    c = engine.propose(db, 1, "post", 12, "content", "", "<p>new body</p>")
+    conn = FakeConnector()
+    conn.store["12"]["content"] = "<p>new body</p>"
+    engine.approve(db, c, "qa@zuhoor.dev")
+    engine.apply(db, c, conn)
+    with pytest.raises(engine.ChangeError):
+        engine.rollback(db, c, conn)
+    assert c.status == "applied"
+    assert conn.store["12"]["content"] == "<p>new body</p>"

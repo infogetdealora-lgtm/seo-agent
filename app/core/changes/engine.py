@@ -105,9 +105,31 @@ def verify(db: Session, change: Change, connector) -> bool:
 
 
 def rollback(db: Session, change: Change, connector) -> Change:
+    """Put the previous value back on the site and confirm it landed.
+
+    A rollback that only *looks* done is worse than a failed one: the owner
+    would believe the site is back to its old state while it is not. So the
+    write is checked against a fresh read, and a site that refuses (or ignores)
+    the write leaves the change where it was and says why.
+    """
     if change.status not in ("applied", "verified"):
         raise ChangeError("only an applied or verified change can be rolled back")
-    connector.update_entity(change.entity_id, {change.field: change.before or ""})
+    if change.field == "content" and not _clean(change.before):
+        raise ChangeError(
+            "rollback refused: the previous content is empty, and writing it "
+            "would blank the page")
+    try:
+        connector.update_entity(change.entity_id, {change.field: change.before or ""})
+    except Exception as exc:  # the site refused: keep the row as it was, report why
+        raise ChangeError(f"platform refused the rollback: {exc}") from exc
+    try:
+        entity = connector.get_entity(change.entity_id) or {}
+    except Exception as exc:
+        raise ChangeError(f"rolled back but could not re-read the page: {exc}") from exc
+    if _clean(entity.get(change.field)) != _clean(change.before):
+        raise ChangeError(
+            "platform did not take the rollback: the page still shows a "
+            "different value")
     change.status = "rolled_back"
     db.commit()
     return change
