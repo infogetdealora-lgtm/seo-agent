@@ -922,5 +922,19 @@
   "zx.rep.log.date": "Date",
   "zx.rep.log.pages": "Pages",
   "zx.rep.log.issues": "Issues",
-  "zx.rep.jump": "Jump to section"
+  "zx.rep.jump": "Jump to section",
+  "zx.rep.lock.title": "You are seeing half of the report on the free plan",
+  "zx.rep.lock.body": "Upgrade to unlock the full report and the PDF download.",
+  "zx.rep.lock.cta": "View plans",
+  "zx.rep.lock.badge": "Locked · {n}",
+  "zx.rep.lock.fix_msg": "Fix steps for this category are on paid plans.",
+  "zx.rep.lock.kw_badge": "Locked · {kw} and {opp}",
+  "zx.rep.lock.kw_msg": "The keyword table and Search Console opportunities are on paid plans.",
+  "zx.rep.lock.end": "Unlock the full report",
+  "zx.rep.cases": "Occurrences: {n}",
+  "zx.ov.scanning.btn": "Scanning…",
+  "zx.ov.prev_score": "Last successful result: {n} out of 100. It updates when the scan ends.",
+  "zx.ov.prev_label": "Last successful result",
+  "issues.shown_of": "Showing the top {shown} of {total} issues.",
+  "zx.nav.last_scan": "Last scan {d}"
 }
