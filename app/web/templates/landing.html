@@ -95,6 +95,11 @@ header{position:sticky;top:10px;z-index:50}
   box-shadow:0 6px 24px rgba(139,92,246,.45)}
 .btn.primary:hover{box-shadow:0 8px 30px rgba(139,92,246,.65)}
 .btn.big{padding:14px 30px;font-size:1.05rem;border-radius:14px}
+/* plan card: WhatsApp call to action */
+.plan-cta{display:block;width:100%;margin-top:14px;text-align:center;border:none;font-weight:700;
+  background:linear-gradient(135deg,var(--p2),var(--p3));color:#fff;padding:11px 16px;border-radius:12px;
+  box-shadow:0 6px 24px rgba(139,92,246,.45)}
+.plan-cta:hover{box-shadow:0 8px 30px rgba(139,92,246,.65);transform:translateY(-1px)}
 /* account menu (signed-in header) */
 .acct{position:relative;display:inline-flex}
 .acct-btn{width:42px;height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}
@@ -434,10 +439,13 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
     <div class="plan-card{% if p['order'] == 1 %} hl{% endif %}">
       <h3>{{ p['name_ar'] if lang == 'ar' else p['name_en'] }}</h3>
       <p style="margin:.1rem 0 .6rem;font-size:1.05rem;font-weight:700">
-        {% if p['price_cents'] %}{{ (p['price_cents'] / 100) | round(2) }} {{ p['currency'] }}
+        {% if p['price_cents'] %}<bdi dir="ltr">{{ '%g' % (p['price_cents'] / 100) }} {{ p['currency'] }}{% set sar = p['features'].get('price_sar_cents') %}{% if sar %} / {{ '%g' % (sar / 100) }} SAR{% endif %}</bdi>
           <span style="font-weight:400;font-size:.85rem;color:var(--mut)">/ {{ t('period.' + p['period']) }}</span>
         {% elif p['key'] == 'free' and p['is_active'] %}{{ t('plan.price_free') }}{% else %}{{ t('plan.price_soon') }}{% endif %}
       </p>
+      {% if p['price_cents'] and p['features'].get('annual_bonus') %}
+      <p class="hint" style="margin:0 0 .5rem">{{ t('plan.annual_bonus') }}</p>
+      {% endif %}
       <ul>
         {% for fkey, kind in feature_defs %}
           {% set fv = p['features'].get(fkey) %}
@@ -450,11 +458,18 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
           {% endif %}
         </li>
         {% endfor %}
+        {% if p['key'] == 'agency' %}
+        <li><span class="soon-tag">{{ t('feat.soon') }}</span> {{ t('feat.white_label') }}</li>
+        <li><span class="soon-tag">{{ t('feat.soon') }}</span> {{ t('feat.api') }}</li>
+        {% endif %}
       </ul>
+      {% if p['key'] != 'free' and wa_links.get(p['key']) %}
+      <a class="btn plan-cta" href="{{ wa_links[p['key']] }}" target="_blank" rel="noopener">{{ t('plan.cta_wa') }}</a>
+      {% endif %}
     </div>
     {% endfor %}
   </div>
-  <p class="sub"><span class="ar">الأسعار وتفعيل الاشتراك يُعلنان قريبًا.</span><span class="en">Pricing and checkout are announced soon.</span></p>
+  <p class="sub"><span class="ar">للاشتراك اضغط زر الباقة وكلّمنا على واتساب. التفعيل يتم بعد وصول التحويل.</span><span class="en">Pick a plan and message us on WhatsApp. The plan is activated once the transfer arrives.</span></p>
 </section>
 
 {% include "partials/landing_final_cta.html" %}
