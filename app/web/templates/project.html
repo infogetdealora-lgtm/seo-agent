@@ -158,6 +158,16 @@
     {% else %}<span class="btn" disabled>{{ t('svc.after_scan') }}</span>{% endif %}
   </div>
 </div>
+{# Always mounted: if the page was rendered before a scan started (or the run
+   changed under it), the numbers on this card are stale while /status is fresh
+   — 11:08 / 62 of 68 next to 0/68 (Fathi, 2026-12-05). The script reloads once
+   when the run id differs from the one this page was rendered with. #}
+<div id="scan-live" data-pid="{{ project.id }}" data-run-id="{{ run.id if run else '' }}" hidden
+     data-l-sum="{{ t('live.sum') }}" data-l-wait="{{ t('live.wait') }}"
+     data-l-phase_crawl="{{ t('live.phase.crawl') }}"
+     data-l-phase_audit="{{ t('live.phase.audit') }}"></div>
+<script src="/static/scan-live.js?v={{ asset_v }}"></script>
+
 {% if run %}<form method="post" action="/projects/{{ project.id }}/crawl" class="rescan-bar">
       {{ csrf_field(request) }}
   {# Two clear choices, and a line that says where the last scan stopped:

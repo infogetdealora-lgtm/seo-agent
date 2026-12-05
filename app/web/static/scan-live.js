@@ -22,6 +22,16 @@
   var stopped = false;
   var reloaded = false;
   var key = 'scan-live-reload-' + pid;
+  var renderedRun = box.getAttribute('data-run-id') || '';
+
+  function reloadOnce() {
+    try {
+      if (reloaded || sessionStorage.getItem(key)) return;
+      reloaded = true;
+      sessionStorage.setItem(key, '1');
+      location.reload();
+    } catch (e) { /* private mode: leave the numbers as painted */ }
+  }
 
   function paint(d) {
     if (pagesEl) pagesEl.textContent = d.done || 0;
@@ -50,6 +60,12 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d) return;
+        // a run this page was not rendered with: everything on it is stale
+        if (renderedRun && d.run_id && String(d.run_id) !== String(renderedRun)) {
+          stopped = true;
+          reloadOnce();
+          return;
+        }
         if (d.status === 'running') {
           try { sessionStorage.removeItem(key); } catch (e) {}
           box.hidden = false;
@@ -61,13 +77,7 @@
         paint(d);
         // one refresh so the static cards (score, issue counts, last scan)
         // show the finished run, guarded so a stale render cannot loop
-        try {
-          if (!reloaded && !sessionStorage.getItem(key)) {
-            reloaded = true;
-            sessionStorage.setItem(key, '1');
-            location.reload();
-          }
-        } catch (e) { /* private mode: leave the numbers as painted */ }
+        reloadOnce();
       })
       .catch(function () { /* a failed poll must never break the page */ })
       .then(function () { if (!stopped) setTimeout(tick, 1500); });

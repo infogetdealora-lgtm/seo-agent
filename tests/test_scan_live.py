@@ -27,3 +27,11 @@ def test_both_languages_have_the_strip_keys():
               "live.phase.audit"):
         assert i18n.t(k, "ar") != k, k
         assert i18n.t(k, "en") != k, k
+
+
+def test_a_changed_run_reloads_a_stale_page():
+    js = (ROOT / "app/web/static/scan-live.js").read_text()
+    assert "data-run-id" in js
+    assert "d.run_id" in js
+    html = (ROOT / "app/web/templates/project.html").read_text()
+    assert 'data-run-id="{{ run.id if run else' in html
