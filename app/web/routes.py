@@ -1141,10 +1141,10 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
     # id: after a deploy the resume creates a fresh row while the interrupted
     # one still reads failed, so /status answered "failed" while pages were
     # climbing (Fathi, 2026-12-05).
-    run = (db.query(CrawlRun.id, CrawlRun.status, CrawlRun.pages_count)
+    run = (db.query(CrawlRun.id, CrawlRun.status, CrawlRun.pages_count, CrawlRun.error)
            .filter_by(project_id=pid, status="running")
            .order_by(CrawlRun.id.desc()).first()
-           or db.query(CrawlRun.id, CrawlRun.status, CrawlRun.pages_count)
+           or db.query(CrawlRun.id, CrawlRun.status, CrawlRun.pages_count, CrawlRun.error)
            .filter_by(project_id=pid).order_by(CrawlRun.id.desc()).first())
     if not run:
         return JSONResponse({"status": "none", "done": 0, "cap": 0, "pct": 0})
@@ -1152,7 +1152,10 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
     from app.core.crawler.cap import crawl_cap as _cap_for
     cap = _cap_for(db, user, project)
     done = run.pages_count or 0
-    out = {"status": run.status, "done": done, "cap": cap,
+    # run_id and error are for the screen and for measuring: a failed row used
+    # to say nothing at all about why it failed (Fathi, 2026-12-05)
+    out = {"status": run.status, "done": done, "cap": cap, "run_id": run.id,
+           "error": run.error,
            "pct": min(99, round(done * 100 / cap)) if cap else 0}
     from app.core import progress as _pg
     lg = lang_of(request)

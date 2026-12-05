@@ -1,12 +1,15 @@
 """Crawl orchestrator: robots.txt -> sitemaps + internal links -> pages.
 Respects robots.txt, configurable max pages and rate limit."""
 import datetime as dt
+import logging
 import threading
 
 import httpx
 from sqlalchemy.orm import Session
 
 from app.core.heartbeat import run_heartbeat, progress as hb_progress
+
+log = logging.getLogger(__name__)
 from app.db.models import CrawlRun, Page, Issue
 from .robots import parse_robots, sitemaps_from_robots, robots_url
 from .sitemap import parse_sitemap
@@ -45,13 +48,20 @@ def close_dead_runs(db: Session, project_id: int, stale_minutes: int = 2) -> int
                     func.coalesce(CrawlRun.last_activity_at,
                                   CrawlRun.started_at) < cutoff)
             .all())
+    from app.core.heartbeat import is_live
+    n = 0
     for r in rows:
+        if is_live(r.id):
+            log.warning("close_dead_runs: run %s is silent but its thread is alive; left running", r.id)
+            continue
+        log.warning("close_dead_runs: run %s -> failed/__interrupted__ (project %s)", r.id, project_id)
         r.status = "failed"
         r.error = "__interrupted__"
         r.finished_at = dt.datetime.utcnow()
-    if rows:
+        n += 1
+    if n:
         db.commit()
-    return len(rows)
+    return n
 
 
 _GATE_LOCK = threading.Lock()
@@ -177,6 +187,10 @@ def _finalize_run(db: Session, run: CrawlRun, status: str,
             n = _flip(fresh)
         finally:
             fresh.close()
+    if status == "failed":
+        # the silent failure فتحي chased: the verdict lands in the row and in
+        # no log at all, so a failed run left no trace anywhere
+        log.warning("run %s -> failed: %s", run.id, (error or "")[:300])
     db.refresh(run)
     return bool(n)
 
@@ -442,6 +456,9 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
     except Exception as e:  # never lose the run
         outcome, outcome_err = "failed", str(e)[:500]
     _hb.__exit__(None, None, None)
+    # the caller's audit gate needs the crawl's own verdict, not the row's
+    # status: a watchdog flip must not decide whether the pages get checked
+    run._crawl_outcome = outcome
     landed = _finalize_run(db, run, outcome, outcome_err)
     if run.status == "done" and landed:
         _prune_old_runs(db, project.id)

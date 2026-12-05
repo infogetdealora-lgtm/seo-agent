@@ -4,9 +4,12 @@ Extracted from routes.start_crawl so the startup auto-resume can relaunch an
 interrupted run with exactly the same code path (parent, 2026-12-05: a deploy
 killed a scan at 132/500 and the user had to click resume)."""
 import datetime as dt
+import logging
 import threading
 
 from app.config import get_settings
+
+log = logging.getLogger(__name__)
 
 
 # Written into run.frontier the moment the crawl phase is over. A deploy that
@@ -77,6 +80,20 @@ def run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
                 pass
         else:
             run = _crawl_when_free(session, proj, cap, s, rrun)
+        # The crawl's own verdict decides whether the audit runs. Keying this
+        # on run.status meant a watchdog/sweep verdict written while the thread
+        # was alive skipped the audit entirely: 1000 pages crawled, 0 checks
+        # (Fathi, 2026-12-05).
+        if getattr(run, "_crawl_outcome", None) != "failed" and run.status == "failed":
+            (session.query(CrawlRun)
+             .filter(CrawlRun.id == run.id, CrawlRun.status == "failed")
+             .update({"status": "running", "error": None, "finished_at": None},
+                     synchronize_session=False))
+            session.commit()
+            session.refresh(run)
+            log.warning("run %s: re-asserted running — the crawl phase finished, "
+                        "so the failed verdict came from a writer that did not "
+                        "know the thread was alive", run.id)
         if run.status == "running":  # crawl phase finished without error
             session.refresh(run)
             run.frontier = [u for u in (run.frontier or []) if u != AUDIT_MARK] + [AUDIT_MARK]

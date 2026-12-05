@@ -16,7 +16,21 @@ HEARTBEAT_SECONDS = 15
 HANG_CAP_SECONDS = 600  # no progress for 10 min -> stop beating, watchdog kills
 
 _progress: dict[int, float] = {}
+_live: set[int] = set()  # runs with an open heartbeat in THIS process
 _lock = threading.Lock()
+
+
+def is_live(run_id) -> bool:
+    """True while a heartbeat context for this run is open in this process.
+
+    A row can look silent and still have a thread working on it (between
+    beats, or inside a slow batch). A verdict written over such a row strands
+    the crawl: the audit gate in job.py only starts for a 'running' row, so
+    the pages get crawled and never checked (Fathi, 2026-12-05)."""
+    if run_id is None:
+        return False
+    with _lock:
+        return run_id in _live
 
 
 def progress(run_id) -> None:
@@ -50,6 +64,8 @@ def run_heartbeat(run_id, interval: float = HEARTBEAT_SECONDS,
         return
     stop = threading.Event()
     progress(run_id)
+    with _lock:
+        _live.add(run_id)
 
     def _loop():
         while not stop.wait(interval):
@@ -70,3 +86,4 @@ def run_heartbeat(run_id, interval: float = HEARTBEAT_SECONDS,
         stop.set()
         with _lock:
             _progress.pop(run_id, None)
+            _live.discard(run_id)

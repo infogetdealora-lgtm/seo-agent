@@ -583,7 +583,7 @@
   "project.crawl": "Start new crawl",
   "project.crawl_error_generic": "An unexpected error stopped the crawl. Try again, and contact support if it repeats.",
   "project.crawl_failed": "The crawl did not complete:",
-  "project.crawl_interrupted": "The crawl was interrupted by a server restart. Start a new crawl.",
+  "project.crawl_interrupted": "The crawl was interrupted: the server restarted, or the crawl stopped sending heartbeats (no activity for 2 minutes). Start a new crawl.",
   "project.crawl_progress": "The crawl is running… this page refreshes automatically every 15 seconds. Crawled so far:",
   "project.crawl_resume": "Resume crawl ({n} pages saved)",
   "project.crawl_resume_note": "Continues where it stopped without losing crawled pages.",

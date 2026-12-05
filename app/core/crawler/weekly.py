@@ -13,7 +13,10 @@ Kareem's review rulings baked in:
 - per project: skip when a crawl is already running, never interrupt it.
 """
 import datetime as dt
+import logging
 import threading
+
+log = logging.getLogger(__name__)
 
 from sqlalchemy.orm import Session
 
@@ -37,19 +40,31 @@ def fail_stalled_runs(session: Session,
     Heartbeat is last_activity_at; rows from before the column existed fall
     back to started_at."""
     from sqlalchemy import func
+    from ..heartbeat import is_live
     cutoff = dt.datetime.utcnow() - dt.timedelta(minutes=max_idle_minutes)
     stalled = (session.query(CrawlRun)
                .filter(CrawlRun.status == "running",
                        func.coalesce(CrawlRun.last_activity_at,
                                      CrawlRun.started_at) < cutoff)
                .all())
+    n = 0
     for run in stalled:
+        if is_live(run.id):
+            # a thread is working on this row right now: the silence is between
+            # beats, not a dead worker. Failing it here would strand the crawl
+            # (the audit only starts for a 'running' row).
+            log.warning("watchdog: run %s looks silent but its thread is alive; left running",
+                        run.id)
+            continue
+        log.warning("watchdog: run %s -> failed/__interrupted__ (silent since %s)",
+                    run.id, run.last_activity_at or run.started_at)
         run.status = "failed"
         run.error = "__interrupted__"
         run.finished_at = dt.datetime.utcnow()
-    if stalled:
+        n += 1
+    if n:
         session.commit()
-    return len(stalled)
+    return n
 
 
 def cleanup_stale_runs(session: Session,
