@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.db.models import UserAiKey
 from app.core.crypto import encrypt_secret, decrypt_secret
+from app.core import subscriptions as subs
 from app.core.errors import safe_error
 from app.core.debuglog import record_errors as record_errors_route
 from app.core.ai import providers as P
@@ -64,6 +65,14 @@ def ai_settings(request: Request, db: Session = Depends(get_db)):
         page_title=i18n.t("ai.settings.title", lang_of(request))))
 
 
+def _client_ip(request) -> str:
+    """The caller's address for the audit row; the proxy header first."""
+    fwd = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+    if fwd:
+        return fwd[:64]
+    return ((getattr(request.client, "host", "") or ""))[:64]
+
+
 @router.post("/settings/ai/key")
 def ai_save_key(request: Request, db: Session = Depends(get_db),
                 provider: str = Form(""), api_key: str = Form(""), model: str = Form("")):
@@ -92,6 +101,11 @@ def ai_save_key(request: Request, db: Session = Depends(get_db),
     row.encrypted_key, row.last4, row.model = enc, api_key[-4:], model
     row.last_ok_at = None
     db.commit()
+    # Who added which provider's key, and when: the audit trail used to say
+    # nothing at all about provider keys, so a key that vanished could not be
+    # traced (parent, 2026-12-05). The provider name only, never the key.
+    subs.audit(db, user, "ai.key.save", user, ip=_client_ip(request),
+               provider=provider)
     return RedirectResponse("/settings/ai?saved=1", status_code=303)
 
 
@@ -162,8 +176,13 @@ def ai_delete(request: Request, db: Session = Depends(get_db), provider: str = F
     q = db.query(UserAiKey).filter_by(user_id=user.id)
     if provider in P.PROVIDERS:
         q = q.filter_by(provider=provider)
+    gone = sorted({r.provider for r in q.all()})
     q.delete()
     db.commit()
+    if gone:
+        # the same trail as a save: which provider's key was removed, by whom
+        subs.audit(db, user, "ai.key.delete", user, ip=_client_ip(request),
+                   providers=gone)
     return RedirectResponse("/settings/ai?saved=deleted", status_code=303)
 
 

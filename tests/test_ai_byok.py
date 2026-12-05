@@ -175,3 +175,26 @@ def test_pages_render_ar_en_and_never_show_full_key(env):
     # no key: chat page asks to connect instead of showing the form
     r = _c(b).get(f"/projects/{pa.id}/chat")
     assert r.status_code in (303, 307)  # not the owner: bounced, not rendered
+
+
+def test_key_save_and_delete_leave_an_audit_row(env):
+    """A provider key that appears or vanishes must be traceable: the audit
+    trail records the provider name, never the key (parent, 2026-12-05)."""
+    from app.db.models import AdminAudit
+    s, a, b, pa = env
+    c = _c(a)
+    c.post("/settings/ai/key", data={"provider": "groq", "api_key": SECRET})
+    s.expire_all()
+    saved = (s.query(AdminAudit).filter_by(action="ai.key.save")
+             .order_by(AdminAudit.id.desc()).first())
+    assert saved is not None
+    assert saved.detail.get("provider") == "groq"
+    assert saved.actor_email == a.email and saved.target_user_id == a.id
+    assert SECRET not in str(saved.detail) and saved.detail.get("last4") is None
+
+    c.post("/settings/ai/delete", data={"provider": "groq"})
+    s.expire_all()
+    gone = (s.query(AdminAudit).filter_by(action="ai.key.delete")
+            .order_by(AdminAudit.id.desc()).first())
+    assert gone is not None and gone.detail.get("providers") == ["groq"]
+    assert SECRET not in str(gone.detail)
