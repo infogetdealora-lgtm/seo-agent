@@ -78,3 +78,29 @@ def test_groq_leads_the_fallback_order():
     assert order[0] == "groq"
     assert order[1] == "gemini"
     assert set(order) == set(P.PROVIDERS)
+
+
+def test_a_locked_account_gets_403_from_every_gated_service():
+    """features_locked used to hide the buttons and nothing else.
+
+    Ahmed, 2026-12-05: a locked account's gated endpoints must answer 403 on
+    the server, not quietly work. Admins keep the top plan (plan_limits
+    returns before this check).
+    """
+    from app.core import plans as PL
+
+    class U:
+        is_admin = False
+        features_locked = True
+        plan = "free"
+        feature_overrides = None
+
+    limits = PL.plan_limits(U())
+    for key in PL.SERVICE_KEYS:
+        assert limits[key] is False, key
+    assert limits.get("projects") is not None  # reading what it has still works
+
+    class Admin(U):
+        is_admin = True
+
+    assert any(PL.plan_limits(Admin()).get(k) for k in PL.SERVICE_KEYS)

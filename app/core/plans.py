@@ -302,6 +302,15 @@ def plan_limits(user) -> dict:
     key = effective_plan_key(user) if user else "free"
     plan = plans.get(key) or plans.get("free") or (top or {"features": {}})
     limits = dict(plan["features"])
+    # A locked account keeps its data and its pages, but no service switch is
+    # on: the buttons already said «قريبًا», and until now the endpoints behind
+    # them answered 200 anyway, so the lock was only a coat of paint (Ahmed,
+    # item: عرب ورلد — 2026-12-05). Numeric limits are left alone so the
+    # account can still read what it already has.
+    if user is not None and getattr(user, "features_locked", False):
+        for _k in SERVICE_KEYS:
+            limits[_k] = False
+        return limits
     for key, value in (getattr(user, "feature_overrides", None) or {}).items():
         if key in FEATURE_KEYS:
             limits[key] = value

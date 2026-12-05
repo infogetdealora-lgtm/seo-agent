@@ -93,3 +93,33 @@ def test_paid_report_shows_everything():
     assert "rep-lockbar" not in html
     assert "zzsecretkeyword" in html and "zzsecretopportunity" in html
     assert 'href="/projects/%d/report.pdf"' % pid in html
+
+
+def test_a_features_locked_account_gets_403_from_gated_pages():
+    """Ahmed, 2026-12-05 (عرب ورلد): a locked account's services answer 403.
+
+    The lock used to hide the buttons and leave every gated page open, so the
+    server still answered 200 with the full page behind a «قريبًا» badge.
+    """
+    pid = _seed("lock-free@zuhoor.dev", "free")
+    from app.db.session import SessionLocal
+    from app.db.models import User
+    db = SessionLocal()
+    u = db.query(User).filter_by(email="lock-free@zuhoor.dev").first()
+    u.features_locked = True
+    db.commit(); db.close()
+    from app.core import plans as plan_store
+    plan_store.invalidate()
+    try:
+        for path in ("/projects/%d/visibility" % pid, "/projects/%d/opportunities" % pid):
+            c = TestClient(__import__("app.main", fromlist=["app"]).app)
+            c.post("/login", data={"email": "lock-free@zuhoor.dev", "password": PW},
+                   follow_redirects=False)
+            resp = c.get(path, follow_redirects=False)
+            assert resp.status_code == 403, (path, resp.status_code)
+    finally:
+        db = SessionLocal()
+        u = db.query(User).filter_by(email="lock-free@zuhoor.dev").first()
+        u.features_locked = False
+        db.commit(); db.close()
+        plan_store.invalidate()
