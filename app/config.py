@@ -45,6 +45,16 @@ class Settings(BaseSettings):
     link_probe_max_seconds_manual: int = 150
     link_probe_max_seconds: int = 1800
     link_probe_interval: float = 6.0  # seconds between probes; Sherif: 5-10s, honor Retry-After
+    # Visual audit: the rendered page in a real browser at the three widths the
+    # design is judged at. Off = the audit stays HTML-only. The page cap keeps a
+    # weekly run's browser time bounded; manual scans render one page.
+    visual_audit: bool = True
+    visual_max_pages: int = 3
+    visual_max_pages_manual: int = 1
+    visual_viewports: str = "1440x900,390x844,320x568"
+    visual_timeout_ms: int = 20000
+    visual_max_seconds: int = 240
+    visual_max_per_check: int = 5
     monthly_token_budget_default: int = 1_000_000
     app_default_lang: str = "ar"
     # Sales WhatsApp for the plan buttons on the landing page (digits with the

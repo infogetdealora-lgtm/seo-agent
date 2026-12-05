@@ -99,6 +99,7 @@
             <span class="sub z-num">{{ g.n }}</span>
           </summary>
           {% if g.explain %}<p>{{ g.explain }}</p>{% endif %}
+          {% if g.evidence %}<h3>{{ t('zx.rep.evidence') }}</h3><ul class="urls rep-evidence">{% for e in g.evidence %}<li><bdi dir="ltr">{{ e }}</bdi></li>{% endfor %}</ul>{% endif %}
           {% if g.urls %}<h3>{{ t('zx.is.pages') }}</h3><ul class="urls">{% for u in g.urls %}<li><bdi>{{ u }}</bdi></li>{% endfor %}</ul>{% endif %}
           {% if g.fix %}<h3>{{ t('zx.rep.fix') }}</h3><ol class="steps"><li>{{ g.fix }}</li></ol>{% endif %}
         </details>

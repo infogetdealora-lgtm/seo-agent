@@ -9,8 +9,9 @@ PERFORMANCE = "performance"
 LINKS = "links"
 STRUCTURED = "structured"
 TECHNICAL = "technical"
+VISUAL = "visual"   # what the rendered page looks like (browser-measured)
 
-CATEGORY_ORDER = [CONTENT, PERFORMANCE, LINKS, STRUCTURED, TECHNICAL]
+CATEGORY_ORDER = [CONTENT, PERFORMANCE, LINKS, STRUCTURED, TECHNICAL, VISUAL]
 
 CATEGORY_OF = {
     # content: what the page says and how it is titled
@@ -37,6 +38,16 @@ CATEGORY_OF = {
     "schema_generic_only": STRUCTURED, "schema_type_missing": STRUCTURED,
     "video_schema_missing": STRUCTURED, "sameas_missing": STRUCTURED,
     "og_twitter_missing": STRUCTURED,
+    # visual: measured on the rendered page at 1440 / 390 / 320
+    "vis_page_hscroll": VISUAL, "vis_overflow_right": VISUAL,
+    "vis_overflow_left": VISUAL, "vis_fixed_width": VISUAL,
+    "vis_clipped_container": VISUAL,
+    "vis_contrast_text": VISUAL, "vis_contrast_large": VISUAL,
+    "vis_contrast_placeholder": VISUAL, "vis_contrast_link": VISUAL,
+    "vis_grid_uneven": VISUAL, "vis_grid_gap": VISUAL, "vis_grid_orphan": VISUAL,
+    "vis_clip_ellipsis": VISUAL, "vis_clip_vertical": VISUAL,
+    "vis_clip_line_clamp": VISUAL,
+    "vis_brand_off_color": VISUAL, "vis_brand_many_accents": VISUAL,
 }
 
 

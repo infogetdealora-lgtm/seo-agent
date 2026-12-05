@@ -1380,7 +1380,8 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
     groups: dict = {}
     by_sev: dict = {}
     for cid, sev, n, pn in agg:
-        g = groups.setdefault(cid, {"id": cid, "n": 0, "urls": [], "sev": "low", "pids": 0})
+        g = groups.setdefault(cid, {"id": cid, "n": 0, "urls": [], "sev": "low",
+                                    "pids": 0, "evidence": []})
         g["n"] += int(n or 0)
         g["pids"] += int(pn or 0)
         by_sev[sev] = by_sev.get(sev, 0) + int(n or 0)
@@ -1388,6 +1389,37 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
                 g["sev"] not in SEVERITY_ORDER
                 or SEVERITY_ORDER.index(sev) < SEVERITY_ORDER.index(g["sev"])):
             g["sev"] = sev
+    # Sample URLs and the measured evidence, one round trip each: a window
+    # function caps the rows per check_id, so a 2,446-issue run still sends a
+    # handful of rows to a remote database instead of all of them.
+    try:
+        _rn = _func.row_number().over(partition_by=Issue.check_id,
+                                      order_by=Issue.id).label("rn")
+        _u = (db.query(Issue.check_id.label("cid"), Page.url.label("url"), _rn)
+              .join(Page, Issue.page_id == Page.id)
+              .filter(Issue.crawl_run_id == run.id, Page.url.isnot(None)).subquery())
+        for cid, url in db.query(_u.c.cid, _u.c.url).filter(_u.c.rn <= 5).all():
+            g = groups.get(cid)
+            if g is not None and url and len(g["urls"]) < 5 and url not in g["urls"]:
+                g["urls"].append(url)
+        _rn2 = _func.row_number().over(partition_by=Issue.check_id,
+                                       order_by=Issue.id).label("rn")
+        _e = (db.query(Issue.check_id.label("cid"), Issue.details.label("det"), _rn2)
+              .filter(Issue.crawl_run_id == run.id).subquery())
+        for cid, det in db.query(_e.c.cid, _e.c.det).filter(_e.c.rn <= 30).all():
+            g = groups.get(cid)
+            if g is None or len(g["evidence"]) >= 3 or not isinstance(det, dict):
+                continue
+            # a measured finding carries its own proof: the selector, the value
+            # the browser read and the limit it crossed
+            if det.get("selector") and det.get("value"):
+                line = f"{det['selector']} — {det['value']}"
+                if det.get("threshold"):
+                    line += f" — {det['threshold']}"
+                if line not in g["evidence"]:
+                    g["evidence"].append(line)
+    except Exception:  # noqa: BLE001 - samples never break the report
+        pass
     ordered = []
     for cid, g in groups.items():
         check = REGISTRY.get(cid)
@@ -1401,20 +1433,10 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
             "label": ((check.title_ar if lang == "ar" else check.title_en) if check else cid),
             "explain": ((check.explain_ar if lang == "ar" else check.explain_en) if check else ""),
             "fix": ((check.fix_ar if lang == "ar" else check.fix_en) if check else ""),
+            "evidence": g.get("evidence") or [],
         })
     ordered.sort(key=lambda g: (SEVERITY_ORDER.index(g["sev"])
                                 if g["sev"] in SEVERITY_ORDER else 99, -g["n"]))
-    # Example URLs only for the groups the page actually renders.
-    for g in ordered[:URL_SAMPLE_GROUPS]:
-        try:
-            urls = (db.query(Page.url)
-                    .join(Issue, Issue.page_id == Page.id)
-                    .filter(Issue.crawl_run_id == run.id, Issue.check_id == g["id"],
-                            Page.url.isnot(None))
-                    .distinct().limit(5).all())
-            g["urls"] = [u for (u,) in urls if u]
-        except Exception:  # noqa: BLE001 - a missing sample never breaks the report
-            g["urls"] = []
     categories = []
     for key in CATEGORY_ORDER:
         items = [g for g in ordered if g["category"] == key]

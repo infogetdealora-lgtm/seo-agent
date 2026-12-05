@@ -39,7 +39,9 @@ def patch_plans(monkeypatch):
     monkeypatch.setattr(weekly, "plan_limits", lambda u: {"crawl_cap": 100})
 
 
-def fake_crawl_ok(session, project, max_pages, rps, finalize):
+def fake_crawl_ok(session, project, max_pages, rps, finalize, **kw):
+    # real run_crawl also takes workers= and time_budget_s=
+
     run = CrawlRun(project_id=project.id, status="running")
     session.add(run); session.commit()
     fake_crawl_ok.calls.append((project.id, max_pages))
@@ -125,7 +127,7 @@ def test_failed_crawl_no_audit(monkeypatch):
     uid = add_user(sf)
     pid = add_project(sf, uid)
 
-    def fake_crawl(session, project, max_pages, rps, finalize):
+    def fake_crawl(session, project, max_pages, rps, finalize, **kw):
         run = CrawlRun(project_id=project.id, status="failed")
         session.add(run); session.commit()
         return run

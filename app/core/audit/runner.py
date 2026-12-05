@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Page, Issue, CrawlRun, Alert
 from .base import Ctx, REGISTRY
 from . import checks  # noqa: F401  (registers everything)
+from app.core.visual import checks as _visual_checks  # noqa: F401  (registers titles)
 from app.config import get_settings
 
 
@@ -43,6 +44,24 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             continue
         found.extend(got)
         _pg.check_done(run.id, check.check_id, len(got))
+    _hp(run.id)
+    # What the browser sees (2026-12-05): the HTML checks above cannot judge a
+    # box that overflows, grey-on-grey text or a grid that breaks at 320px.
+    # Optional and never fatal: no browser, a timeout or a blocked page leaves
+    # the text audit exactly as it was.
+    if getattr(settings, "visual_audit", True) and ctx.pages:
+        from app.core.visual import runner as _vrunner
+        from app.core.visual.checks import VISUAL_IDS as _vid
+        try:
+            cap = (getattr(settings, "visual_max_pages_manual", 1) if mode == "manual"
+                   else getattr(settings, "visual_max_pages", 3))
+            vfound = _vrunner.run_visual_audit(ctx.pages, settings=settings, max_pages=cap)
+            found.extend(vfound)
+            for cid in _vid:
+                _pg.check_done(run.id, cid, sum(1 for i in vfound if i.get("check_id") == cid))
+        except Exception as e:  # noqa: BLE001 - the text audit must still finish
+            for cid in _vid:  # never leave a visual check sitting at ⏳
+                _pg.check_fail(run.id, cid, str(e)[:120])
     _hp(run.id)
     _pg.finish(run.id)
 
