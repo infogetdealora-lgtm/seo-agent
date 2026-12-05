@@ -5,6 +5,8 @@ Plans live in the `plans` table and are edited from the admin dashboard;
 deploy) and falls back to the built-in defaults when the table is not ready.
 Feature keys are fixed; each is either an int cap (None = unlimited) or a bool.
 """
+import logging
+
 from app.db.session import SessionLocal
 from app.db.models import Plan
 
@@ -49,12 +51,68 @@ LEGACY_PLAN_KEYS = {"pro": "growth", "business": "agency"}
 _cache: dict | None = None
 
 
+def migrate_plan_tiers(db) -> list:
+    """Move an existing free/pro/business table onto free/start/growth/agency.
+
+    Runs at startup and is idempotent: once the 'start' tier exists it does
+    nothing, so it never re-applies or overwrites a later admin edit.
+    """
+    from app.db.models import User
+
+    rows = {p.key: p for p in db.query(Plan).all()}
+    if "start" in rows:
+        return []
+    changes = []
+    for old, new in LEGACY_PLAN_KEYS.items():
+        row = rows.get(old)
+        if not row:
+            continue
+        if new in rows:
+            row.is_active = False
+            row.order = 90
+            changes.append(f"deactivated legacy plan {old}")
+        else:
+            row.key = new
+            rows[new] = row
+            changes.append(f"renamed plan {old} -> {new}")
+        rows.pop(old, None)
+    for spec in DEFAULT_PLANS:
+        row = rows.get(spec["key"])
+        if row is None:
+            db.add(Plan(**spec))
+            changes.append(f"added plan {spec['key']}")
+            continue
+        row.name_ar, row.name_en = spec["name_ar"], spec["name_en"]
+        row.price_cents = spec["price_cents"]
+        row.currency = spec["currency"]
+        row.period = spec["period"]
+        row.order = spec["order"]
+        row.is_active = True
+        row.features = dict(spec["features"])
+        changes.append(f"updated plan {spec['key']}")
+    for old, new in LEGACY_PLAN_KEYS.items():
+        n = db.query(User).filter(User.plan == old).update(
+            {"plan": new}, synchronize_session=False)
+        if n:
+            changes.append(f"moved {n} account(s) {old} -> {new}")
+    db.commit()
+    invalidate()
+    return changes
+
+
 def ensure_plans(db) -> None:
-    """Seed the plans table from the defaults when empty."""
+    """Seed the plans table from the defaults when empty, then bring an older
+    table up to the shipped tiers (one time, idempotent)."""
     if db.query(Plan).count() == 0:
         for spec in DEFAULT_PLANS:
             db.add(Plan(**spec))
         db.commit()
+    try:
+        for line in migrate_plan_tiers(db):
+            logging.getLogger(__name__).info("plans migration: %s", line)
+    except Exception:
+        db.rollback()
+        logging.getLogger(__name__).exception("plans migration failed")
     invalidate()
 
 
