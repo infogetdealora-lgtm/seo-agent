@@ -366,3 +366,25 @@ section{padding-block:72px}
   .cs-big b{font-size:1.35rem}
   .cs-title{font-size:1.25rem}
 }
+
+/* ============ hero (design system §4) ============
+   One primary action, 44px field, explicit flex row so RTL never stacks the
+   button on top of the input. */
+.hero h1{font-size:48px;line-height:1.15;font-weight:600;margin:0 0 14px;letter-spacing:-.01em}
+.hero p{font-size:17px;line-height:1.6;max-width:52ch;margin:0 auto 24px}
+.hero-scan{display:flex;align-items:center;gap:16px;max-width:600px;margin:0 auto 10px}
+.hero-scan .hero-url{
+  flex:1 1 auto;min-width:0;height:44px;padding:0 16px;font:inherit;font-size:16px;
+  border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--text);
+}
+.hero-scan .hero-url:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.hero-scan .btn{margin:0;height:44px;flex:0 0 auto;white-space:nowrap}
+.hero .sub{font-size:13px;color:var(--text-muted);margin:0 auto 16px;max-width:52ch}
+@media(max-width:899px){
+  .hero h1{font-size:34px}
+  .hero p{font-size:16px}
+}
+@media(max-width:640px){
+  .hero-scan{flex-direction:column;align-items:stretch;gap:12px}
+  .hero-scan .btn{width:100%}
+}

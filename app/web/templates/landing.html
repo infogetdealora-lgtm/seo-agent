@@ -256,10 +256,9 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
       <span class="en">Your site is live.<br><span class="grad">Make sure Google sees it.</span></span></h1>
   <p><span class="ar">ظهور يقرأ بيانات موقعك الحقيقية من جوجل، ويفحص صفحاتك، ويحدد لك ما تفعله هذا الأسبوع بالترتيب. دون تخمين.</span>
      <span class="en">Zuhoor reads your real Google data, crawls your pages and tells you what to do this week, in order. No guessing.</span></p>
-  <form method="post" action="/scan" class="hero-scan" id="scan" style="display:flex;gap:10px;max-width:600px;margin:0 auto 14px;flex-wrap:wrap;justify-content:center">
-    <input type="text" name="url" required dir="ltr" inputmode="url" placeholder="https://example.com" aria-label="{% if lang == 'ar' %}رابط موقعك{% else %}Your site URL{% endif %}"
-      style="flex:1;min-width:240px;padding:15px 18px;border-radius:var(--p-radius-card);border:1px solid var(--stroke);font-size:1rem;font-family:inherit">
-    <button class="btn primary big" type="submit"><span class="ar">افحص موقعك مجانًا</span><span class="en">Scan your site free</span></button>
+  <form method="post" action="/scan" class="hero-scan" id="scan">
+    <input class="hero-url" type="text" name="url" required dir="ltr" inputmode="url" placeholder="https://example.com" aria-label="{% if lang == 'ar' %}رابط موقعك{% else %}Your site URL{% endif %}">
+    <button class="btn primary" type="submit"><span class="ar">افحص موقعك مجانًا</span><span class="en">Scan your site free</span></button>
   </form>
     {% if scan_notice == 'limit' %}
     <p style="margin:0 auto 12px;max-width:600px;text-align:center;color:#D6E7DF"><span class="ar">وصلت للحد اليومي للفحص المجاني (3 فحوص). أنشئ حسابًا مجانيًا لفحص كامل بلا حدود يومية.</span><span class="en">You hit the daily free-scan limit (3 scans). Create a free account for a full scan without daily limits.</span></p>
