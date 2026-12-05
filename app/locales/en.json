@@ -1200,5 +1200,13 @@
   "ai.settings.cloudflare_hint": "Cloudflare Workers AI: enter the key as account_id:token (the account id is on the Cloudflare dashboard).",
   "ai.settings.needs_key": "needs a key",
   "ai.settings.connected": "connected",
-  "ai.settings.free_plan": "free plan"
+  "ai.settings.free_plan": "free plan",
+  "scan.new": "Start a new scan",
+  "scan.resume": "Resume the scan — continue from page {n}",
+  "scan.state": "{n} of {m} pages scanned — last update {when} — {why}",
+  "scan.why.restart": "interrupted (server restart)",
+  "scan.why.budget": "stopped at its budget",
+  "scan.why.failed": "failed",
+  "scan.why.running": "running now",
+  "scan.why.done": "finished"
 }

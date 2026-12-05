@@ -1200,5 +1200,13 @@
   "ai.settings.cloudflare_hint": "Cloudflare Workers AI: اكتب المفتاح على شكل account_id:token (الـaccount id من لوحة Cloudflare).",
   "ai.settings.needs_key": "محتاج مفتاح",
   "ai.settings.connected": "متصل",
-  "ai.settings.free_plan": "خطة مجانية"
+  "ai.settings.free_plan": "خطة مجانية",
+  "scan.new": "بدء فحص جديد",
+  "scan.resume": "استئناف الفحص — كمّل من صفحة {n}",
+  "scan.state": "اتفحص {n} من {m} صفحة — آخر تحديث {when} — {why}",
+  "scan.why.restart": "مقطوع (إعادة تشغيل السيرفر)",
+  "scan.why.budget": "مقطوع (الميزانية خلصت)",
+  "scan.why.failed": "فشل",
+  "scan.why.running": "شغال دلوقتي",
+  "scan.why.done": "خلص"
 }

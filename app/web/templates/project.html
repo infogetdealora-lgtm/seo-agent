@@ -143,8 +143,26 @@
 </div>
 {% if run %}<form method="post" action="/projects/{{ project.id }}/crawl" class="rescan-bar">
       {{ csrf_field(request) }}
-  <button type="submit" {% if run.status == 'running' %}disabled{% endif %}><i class="zi zi-scan"></i> {{ t('svc.rescan') }}</button>
-</form>{% endif %}
+  {# Two clear choices, and a line that says where the last scan stopped:
+     «اتفحص 16 من 2,987» beats a button with no context (Ahmed, 2026-12-05). #}
+  <button type="submit" {% if run.status == 'running' %}disabled{% endif %}><i class="zi zi-scan"></i> {{ t('scan.new') }}</button>
+</form>
+{% if resumable %}
+<form method="post" action="/projects/{{ project.id }}/crawl?resume=1" class="rescan-bar">
+      {{ csrf_field(request) }}
+  <button type="submit" class="btn primary"><i class="zi zi-refresh"></i> {{ t('scan.resume', n=run.pages_count) }}</button>
+</form>
+{% endif %}
+<p class="muted" style="margin:6px 0 0">
+  {{ t('scan.state', n=run.pages_count or 0, m=eff_cap,
+        when=fmt_dt(run.last_activity_at or run.finished_at or run.started_at),
+        why=(t('scan.why.restart') if run.error == '__interrupted__'
+             else t('scan.why.budget') if run.error in ('__time_budget__', '__audit_budget__')
+             else t('scan.why.failed') if run.status == 'failed'
+             else t('scan.why.running') if run.status == 'running'
+             else t('scan.why.done'))) }}
+</p>
+{% endif %}
 {% if is_free %}<p class="hint">{{ t('crawl.cap.note', cap=eff_cap) }}</p>{% endif %}
 
 <div class="card">

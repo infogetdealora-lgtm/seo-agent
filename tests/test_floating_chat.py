@@ -233,7 +233,10 @@ def test_a_budget_cut_run_is_not_reported_as_done():
     s = get_settings()
     assert 0 < s.audit_budget_s_manual <= s.audit_budget_s
     routes = (ROOT / "app/web/routes.py").read_text(encoding="utf-8")
-    assert routes.count("__audit_budget__") >= 2
+    # any run that stopped with pages stored is resumable now, not only the
+    # budget-marked ones (Ahmed, 2026-12-05)
+    assert 'run.status in ("failed", "done")' in routes
+    assert "(run.pages_count or 0) > 0" in routes
 
 
 def test_the_audit_stops_at_its_budget_and_says_so(monkeypatch):
