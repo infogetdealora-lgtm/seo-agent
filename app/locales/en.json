@@ -1211,5 +1211,6 @@
   "scan.why.done": "finished",
   "project.audit_partial": "{n} checks did not run in this scan — the next scan picks them up",
   "project.audit_progress": "{done} of {total} checks ran · {skipped} skipped (not judged)",
-  "project.audit_resume_from": "it resumes from: {name}"
+  "project.audit_resume_from": "it resumes from: {name}",
+  "project.aeo": "AEO/GEO readiness"
 }

@@ -1211,5 +1211,6 @@
   "scan.why.done": "خلص",
   "project.audit_partial": "{n} فحص ما اشتغلش في الفحص ده — هيترجع له في الفحص الجاي",
   "project.audit_progress": "{done} من {total} فحص اشتغل · {skipped} اتخطى (ناقص)",
-  "project.audit_resume_from": "هيستأنف من: {name}"
+  "project.audit_resume_from": "هيستأنف من: {name}",
+  "project.aeo": "جاهزية AEO/GEO"
 }

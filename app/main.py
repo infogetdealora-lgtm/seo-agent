@@ -17,6 +17,7 @@ from app.web.routes_tracking import router as tracking_router
 from app.web.routes_account import router as account_router
 from app.web.routes_admin import router as admin_router
 from app.web.routes_llms import router as llms_router
+from app.web.routes_aeo import router as aeo_router
 from app.web.routes_chat import router as chat_router
 
 import logging as _logging
@@ -277,6 +278,7 @@ app.include_router(tracking_router)
 app.include_router(account_router)
 app.include_router(admin_router)
 app.include_router(llms_router)
+app.include_router(aeo_router)
 app.include_router(chat_router)  # floating assistant: /chat/context, /chat/send
 app.include_router(probe_fixture_router)  # Kareem link-check probe fixture (test-only, noindex)
 
