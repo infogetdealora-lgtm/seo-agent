@@ -28,8 +28,19 @@
 {% block content %}{% endblock %}
 </div>
 {% if nav %}<nav class="tabbar" aria-label="{{ t('zx.nav.label') }}">
-  {% for it in nav_tabs %}<a href="{{ it.href }}"{% if it.key == nav_current %} aria-current="page"{% endif %}>{{ t('zx.nav.' + it.key) }}</a>{% endfor %}
-</nav>{% endif %}
+  {% for it in nav_tabs %}{% if it.key == 'more' %}<button type="button" class="tab-more" aria-haspopup="true" aria-expanded="false" aria-controls="zxMore"{% if nav_current == 'report' %} aria-current="page"{% endif %}>{{ t('zx.nav.more') }}</button>{% else %}<a href="{{ it.href }}"{% if it.key == nav_current %} aria-current="page"{% endif %}{% if it.key == 'issues' %} class="tab-main"{% endif %}>{{ t('zx.nav.' + it.key) }}</a>{% endif %}{% endfor %}
+</nav>
+<div class="more-sheet" id="zxMore" hidden>
+  <a href="{{ nav[-1].href }}"{% if nav_current == 'report' %} aria-current="page"{% endif %}><span>{{ t('zx.nav.reports') }}</span>{% if nav_scan_date %}<small>{{ t('zx.nav.last_scan', d=nav_scan_date) }}</small>{% endif %}</a>
+  <a href="/"><span>{{ t('nav.projects') }}</span></a>
+</div>
+<script>
+(function(){var b=document.querySelector('.tab-more'),m=document.getElementById('zxMore');if(!b||!m)return;
+function close(){m.hidden=true;b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(e){e.stopPropagation();var o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false')});
+document.addEventListener('click',function(e){if(!m.contains(e.target))close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});})();
+</script>{% endif %}
 <script src="/static/app.js" defer></script>
 </body>
 </html>
