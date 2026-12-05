@@ -119,3 +119,48 @@ def test_router_sends_the_analysis_cap_for_a_report(monkeypatch):
     assert seen["cap"] == P.MAX_ANALYSIS_TOKENS
     R.answer(keys, "sys", [{"role": "user", "content": "إيه أهم مشكلة؟"}])
     assert seen["cap"] == P.MAX_ANSWER_TOKENS
+
+
+def test_a_streamed_error_body_is_read_before_it_is_described():
+    """A provider that answers a streaming request with an error status must
+    come back as the mapped provider error, not as an unread-response crash
+    (seen live with groq, 2026-12-05)."""
+    class _Unread:
+        status_code = 400
+
+        def __init__(self):
+            self._read = False
+
+        def iter_lines(self):
+            return iter([])
+
+        def read(self):
+            self._read = True
+            return b'{"error": {"message": "model not found"}}'
+
+        @property
+        def text(self):
+            if not self._read:
+                raise httpx.ResponseNotRead()
+            return '{"error": {"message": "model not found"}}'
+
+        def json(self):
+            return json.loads(self.text)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    class _Client:
+        def stream(self, *a, **k):
+            return _Unread()
+
+        def close(self):
+            pass
+
+    with pytest.raises(P.LLMError) as e:
+        P.chat("groq", "k", "m", "sys", [{"role": "user", "content": "q"}],
+               client=_Client())
+    assert "400" in str(e.value)
