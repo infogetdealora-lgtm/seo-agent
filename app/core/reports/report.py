@@ -155,7 +155,7 @@ def build_client_report(project, run, issues, diff, lang: str = "ar",
         crawl_at = st.astimezone(cairo).strftime("%Y-%m-%d %H:%M") + tz_label
     return _env.get_template("client_report.html").render(
         fonts_css=Markup(_embedded_fonts_css()), lang=lang, rtl=(lang == "ar"),
-        project=project, by=(by or "").strip()[:80], score=health_score(by_sev, getattr(run, "pages_count", 0) or 0),
+        project=project, by=("" if (by or "").strip().lower() in ("null","none","undefined","nan") else (by or "").strip()[:80]), score=health_score(by_sev, getattr(run, "pages_count", 0) or 0),
         by_sev=by_sev, sev_order=SEVERITY_ORDER,
         sev_labels=SEVERITY_AR if lang == "ar" else SEVERITY_EN,
         total_issues=sum(by_sev.values()), pages_count=getattr(run, "pages_count", 0) or 0,
