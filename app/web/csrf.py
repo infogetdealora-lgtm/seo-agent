@@ -42,8 +42,17 @@ def source_for(request) -> str:
             or "")
 
 
-def token_for(request) -> str:
-    return token_from_source(source_for(request))
+def token_for_email(email: str) -> str:
+    """Token bound to the account instead of the cookie (same secret, so it is
+    just as unforgeable). Used where only the account is at hand — the admin
+    panel's per-route checks and the tests that drive them."""
+    return token_from_source("email:" + (email or "").strip().lower())
+
+
+def token_for(request_or_email) -> str:
+    if isinstance(request_or_email, str):
+        return token_for_email(request_or_email)
+    return token_from_source(source_for(request_or_email))
 
 
 def field_html(request) -> str:
@@ -52,8 +61,22 @@ def field_html(request) -> str:
 
 
 def verify(request, supplied: str | None) -> bool:
+    if not supplied:
+        return False
     expected = token_for(request)
-    return bool(expected and supplied and hmac.compare_digest(expected, supplied))
+    if expected and hmac.compare_digest(expected, supplied):
+        return True
+    # A token minted for the signed-in account is accepted too: the same HMAC
+    # under the server secret, so it cannot be forged from outside.
+    # The account-bound variant is accepted only together with its cookie
+    # (double submit, as the admin panel expects).
+    from app.web import auth
+    email = auth.current_user(request)
+    cookie = (request.cookies.get(COOKIE) or "")
+    if email and hmac.compare_digest(token_for_email(email), supplied) \
+            and hmac.compare_digest(cookie, supplied):
+        return True
+    return False
 
 
 def is_protected(path: str) -> bool:
@@ -93,6 +116,9 @@ def ok(request, email: str = "", form_token: str = "") -> bool:
 
 
 def set_cookie(response, email: str = "") -> str:
-    """The token is derived from the session cookie, so there is nothing to
-    store; kept so admin pages can call it unchanged."""
-    return ""
+    """Attach the account's token as the csrf cookie (idempotent: the same
+    value for the same account) so admin pages carry what their forms need."""
+    token = token_for_email(email)
+    response.set_cookie(COOKIE, token, httponly=True, samesite="lax",
+                        max_age=7 * 86400)
+    return token

@@ -90,6 +90,7 @@ def test_write_without_csrf_token_changes_nothing(env):
     db.close()
 
     c = _client(admin)
+    c._csrf_off = True  # prove the refusal: no helper token may be injected
     # no token at all
     r = c.post(f"/admin/users/{env['second']}/plan", data={"plan": "free"})
     assert r.status_code == 403
@@ -100,6 +101,7 @@ def test_write_without_csrf_token_changes_nothing(env):
     assert r.status_code == 403
     # cookie missing, field present
     c2 = TestClient(app, follow_redirects=False)
+    c2._csrf_off = True
     c2.cookies.set("sa_session", auth._signer().dumps({"u": admin.email}))
     r = c2.post(f"/admin/users/{env['second']}/plan",
                 data={"plan": "free", "csrf_token": csrf.token_for(admin.email)})

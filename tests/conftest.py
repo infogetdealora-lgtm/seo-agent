@@ -24,6 +24,8 @@ def _csrf_token_auto(monkeypatch):
         return None
 
     def post(self, url, *a, **kw):
+        if getattr(self, "_csrf_off", False):  # a test proving the refusal
+            return orig(self, url, *a, **kw)
         src = _cookie(self, csrf.SESSION_COOKIE) or _cookie(self, csrf.COOKIE)
         if not src:
             src = "test-csrf-source"

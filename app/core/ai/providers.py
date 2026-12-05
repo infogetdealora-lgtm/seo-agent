@@ -18,7 +18,7 @@ PROVIDERS = ("openai", "anthropic", "gemini")
 # is hardcoded: an empty model means "ask the API which models this key can
 # use" (parent, 2026-12-05 — a retired name answered every chat with 404).
 DEFAULT_MODELS = {"openai": "gpt-4o-mini", "anthropic": "claude-3-5-haiku-latest",
-                  "gemini": ""}
+                  "gemini": "gemini-flash-latest"}
 TIMEOUT = 45.0
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
 _gemini_cache = {"at": 0.0, "ids": []}

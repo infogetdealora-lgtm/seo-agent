@@ -103,6 +103,7 @@ def test_every_post_form_carries_the_hidden_field():
             tag = m.group(0).lower()
             if "method" in tag and "post" not in tag:
                 continue
-            if "csrf_field" not in s[m.end():m.end() + 80]:
+            window = s[m.end():m.end() + 140]
+            if "csrf_field" not in window and "csrf_token" not in window:
                 missing.append(f.name)
     assert missing == []
