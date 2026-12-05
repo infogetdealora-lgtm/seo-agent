@@ -238,6 +238,7 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
   section{padding:46px 0}
 }
 .mock-label{text-align:center;color:var(--text-muted);font-size:.85rem;margin:0 0 .8rem;opacity:.85}
+.mock-sub{text-align:center;color:var(--text-muted);font-size:.8rem;margin:-.5rem 0 .9rem;opacity:.7}
 
 /* comparison table + faq + personas */
 .cmp{width:100%;border-collapse:separate;border-spacing:0;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--p-radius-card);overflow:hidden;backdrop-filter:blur(10px)}
@@ -409,11 +410,19 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
     <div class="num-card"><b data-count="3">3</b><span><span class="ar">فحوص مجانية في اليوم</span><span class="en">free scans per day</span></span></div>
   </div>
 
-  <p class="mock-label" style="margin-top:44px"><span class="ar">لقطة حقيقية من داخل التطبيق</span><span class="en">A real screenshot from inside the app</span></p>
+  <p class="mock-label" style="margin-top:44px"><span class="ar">جوه التطبيق</span><span class="en">Inside the app</span></p>
+  <p class="mock-sub"><span class="ar">واجهة توضيحية بشكل داشبورد بعد فحص كامل</span><span class="en">An illustrative interface showing the dashboard after a completed audit</span></p>
   <div class="mock" style="padding:10px">
     <div class="bar" style="margin:4px 0 10px"><i></i><i></i><i></i></div>
-    <img src="/static/img/app-shot.svg" alt="{% if lang == 'ar' %}لقطة حقيقية من لوحة مشروع في ظهور{% else %}Real screenshot of a Zuhoor project page{% endif %}" loading="lazy"
-      style="width:100%;border-radius:var(--p-radius-card);display:block;border:1px solid var(--stroke)">
+    {# Illustrative UI mocks, not a real screenshot: the numbers inside are for layout only.
+       The vertical cut is the mobile render, so the dashboard stays readable under 720px. #}
+    <picture>
+      <source media="(max-width:720px)" srcset="/static/img/app-mock-mobile{% if lang != 'ar' %}-en{% endif %}.png">
+      <img src="/static/img/app-mock{% if lang != 'ar' %}-en{% endif %}.png"
+        alt="{% if lang == 'ar' %}واجهة توضيحية لداشبورد ظهور بعد فحص{% else %}An illustrative Zuhoor dashboard after a crawl{% endif %}"
+        loading="lazy"
+        style="display:block;width:100%;height:auto;max-height:none;border:1px solid var(--stroke);border-radius:var(--p-radius-card)">
+    </picture>
   </div>
 
   <p class="mock-label" style="margin-top:34px"><span class="ar">مثال توضيحي لمهام الأسبوع</span><span class="en">Illustrative example of weekly tasks</span></p>
