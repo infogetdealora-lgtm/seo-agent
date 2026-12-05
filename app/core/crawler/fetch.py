@@ -103,6 +103,16 @@ def fetch(client: httpx.Client, url: str, rps: float = 2.0,
             binary = any(t in ctype for t in ("image/", "video/", "audio/",
                          "octet-stream", "application/pdf", "font/"))
             html = "" if binary else resp.text
+            # A 30MB page kept per worker is how a 512MB instance dies: the
+            # HTML only feeds the checks, and the first two megabytes carry
+            # the head and every link a scan needs (2026-12-05).
+            try:
+                from app.config import get_settings
+                cap = int(getattr(get_settings(), "crawl_max_html_bytes", 2_000_000) or 0)
+            except Exception:  # noqa: BLE001
+                cap = 2_000_000
+            if cap and len(html) > cap:
+                html = html[:cap]
             return {"final_url": current, "status": resp.status_code, "html": html,
                     "load_ms": int((time.monotonic() - start) * 1000),
                     "redirect_chain": chain, "error": None}

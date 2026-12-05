@@ -181,3 +181,23 @@ def test_a_stale_session_goes_to_login_instead_of_500(two_accounts):
     r = c.get("/settings/ai")
     assert r.status_code == 303, r.status_code
     assert r.headers["location"].startswith("/login")
+
+
+def test_one_crawl_at_a_time_and_two_workers(monkeypatch):
+    """A second crawl must wait for the slot, not double the memory a free
+    instance does not have (502 while a scan ran, 2026-12-05)."""
+    from app.core.crawler import crawl as C
+    from app.config import get_settings
+    s = get_settings()
+    monkeypatch.setattr(s, "crawl_max_concurrent", 1, raising=False)
+    monkeypatch.setattr(s, "crawl_workers", 2, raising=False)
+    monkeypatch.setattr(s, "crawl_gate_wait_s", 0, raising=False)
+    gate = C._crawl_gate()
+    gate.acquire()          # a crawl is already running
+    try:
+        with pytest.raises(C.CrawlBusy):
+            C.run_crawl(None, None)
+    finally:
+        gate.release()
+    assert C._crawl_gate().acquire(timeout=1)
+    C._crawl_gate().release()

@@ -47,6 +47,14 @@ class Settings(BaseSettings):
     # The crawl had a time budget but the audit phase did not: 68 checks plus
     # 20 link probes ran for 5 minutes after a 5s crawl (Fathi, 2026-12-05).
     # Its own ceiling, and hitting it marks the run Incomplete.
+    # Render Free is 512MB on one instance: six parallel page fetches plus the
+    # audit pushed it over and the proxy answered 502 for the whole app
+    # (8:52, 2026-12-05). Two workers, one crawl at a time, and a hard cap on
+    # the HTML kept per page.
+    crawl_workers: int = 2
+    crawl_max_concurrent: int = 1
+    crawl_gate_wait_s: int = 60
+    crawl_max_html_bytes: int = 2_000_000
     audit_budget_s: int = 240
     audit_budget_s_manual: int = 120
     link_probe_interval: float = 6.0  # seconds between probes; Sherif: 5-10s, honor Retry-After

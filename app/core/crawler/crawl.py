@@ -1,6 +1,8 @@
 """Crawl orchestrator: robots.txt -> sitemaps + internal links -> pages.
 Respects robots.txt, configurable max pages and rate limit."""
 import datetime as dt
+import threading
+
 import httpx
 from sqlalchemy.orm import Session
 
@@ -10,6 +12,25 @@ from .robots import parse_robots, sitemaps_from_robots, robots_url
 from .sitemap import parse_sitemap
 from .fetch import fetch, looks_empty, render_with_playwright, USER_AGENT
 from .extract import extract_page, same_host, normalize_url, is_excluded_path
+
+
+class CrawlBusy(RuntimeError):
+    """Another crawl holds the process slot; this one never started."""
+
+
+_GATE_LOCK = threading.Lock()
+_GATE = {"n": None, "sem": None}
+
+
+def _crawl_gate() -> threading.BoundedSemaphore:
+    """One crawl at a time (configurable), so a second scan waits instead of
+    doubling the memory the instance is already short of."""
+    from app.config import get_settings
+    n = max(1, int(getattr(get_settings(), "crawl_max_concurrent", 1) or 1))
+    with _GATE_LOCK:
+        if _GATE["sem"] is None or _GATE["n"] != n:
+            _GATE["n"], _GATE["sem"] = n, threading.BoundedSemaphore(n)
+        return _GATE["sem"]
 
 
 def _clip(s, n=1000):
@@ -127,7 +148,36 @@ def _finalize_run(db: Session, run: CrawlRun, status: str,
 def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
               use_js: bool = True, time_budget_s: int = 480,
               resume_run: CrawlRun | None = None, finalize: bool = True,
-              workers: int = 6) -> CrawlRun:
+              workers: int | None = None) -> CrawlRun:
+    """The crawl slot, then the crawl.
+
+    Render Free has one instance and 512MB: six workers plus the audit phase
+    took the whole app down with a 502 while a scan was running (2026-12-05).
+    So one crawl runs at a time, with the worker count from the config, and a
+    second scan waits for the slot instead of fighting it for memory.
+    """
+    from app.config import get_settings
+    s = get_settings()
+    if workers is None:
+        workers = max(1, int(getattr(s, "crawl_workers", 2) or 2))
+    sem = _crawl_gate()
+    wait = getattr(s, "crawl_gate_wait_s", 60)
+    wait = 60.0 if wait is None else float(wait)
+    if not sem.acquire(timeout=wait):
+        raise CrawlBusy("another crawl is running")
+    try:
+        return _run_crawl_inner(db, project, max_pages=max_pages, rps=rps,
+                                use_js=use_js, time_budget_s=time_budget_s,
+                                resume_run=resume_run, finalize=finalize,
+                                workers=workers)
+    finally:
+        sem.release()
+
+
+def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.0,
+                     use_js: bool = True, time_budget_s: int = 480,
+                     resume_run: CrawlRun | None = None, finalize: bool = True,
+                     workers: int = 2) -> CrawlRun:
     """Concurrent crawl (threads share one httpx.Client; a global locked
     throttle keeps total request rate at rps). With resume_run, continues a
     failed/partial run: pages already stored are kept and skipped."""

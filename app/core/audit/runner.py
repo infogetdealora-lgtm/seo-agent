@@ -34,16 +34,34 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     import time as _time
     budget = (getattr(settings, "audit_budget_s_manual", 120) if mode == "manual"
               else getattr(settings, "audit_budget_s", 240))
+    # 0 or None used to mean "no ceiling" and the phase ran forever: on the
+    # live build a 16-page audit was still running after 10 minutes with the
+    # budget configured (Fathi, 2026-12-05). A missing or zero value now falls
+    # back to the default instead of disabling the guard.
+    if budget is None or float(budget) == 0:
+        budget = 120 if mode == "manual" else 240
+    budget = float(budget)
     t_audit = _time.monotonic()
     skipped: list[str] = []
+    from concurrent.futures import ThreadPoolExecutor, TimeoutError as _FTimeout
+    _pool = ThreadPoolExecutor(max_workers=1)  # one slow check cannot hang the phase
     for check in REGISTRY.values():
-        if budget and _time.monotonic() - t_audit > budget:
+        left = budget - (_time.monotonic() - t_audit)
+        if left <= 0:
             skipped.append(check.check_id)
             continue
         _hp(run.id)
         _pg.check_start(run.id, check.check_id)
         try:
-            got = check.issues(ctx)
+            # The check itself gets the time that is left: a network call with
+            # no timeout inside a check used to overrun the whole budget while
+            # the loop was waiting on it (Fathi, 2026-12-05).
+            fut = _pool.submit(check.issues, ctx)
+            got = fut.result(timeout=max(1.0, min(left, 45.0)))
+        except _FTimeout:
+            skipped.append(check.check_id)
+            _pg.check_fail(run.id, check.check_id, "audit budget")
+            continue
         except Exception as e:  # noqa: BLE001
             # One broken check must not kill the whole scan: mark it ⚠️ on the
             # live checklist, log it, and let the remaining checks run.
@@ -56,6 +74,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             continue
         found.extend(got)
         _pg.check_done(run.id, check.check_id, len(got))
+    _pool.shutdown(wait=False, cancel_futures=True)
     _hp(run.id)
     if skipped:
         # the ceiling is the reason the audit is short, and the caller turns it
