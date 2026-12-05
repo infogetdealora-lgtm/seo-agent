@@ -6,6 +6,22 @@
 <div class="page-head">
   <h1><bdi>{{ project.name }}</bdi></h1>
   <p class="sub"><span class="plat">{{ platform_name(project.platform) }}</span> <bdi dir="ltr" style="overflow-wrap:anywhere">{{ project.base_url }}</bdi></p>
+  {# the edit form lives in a folded card at the bottom; this opens it and
+     scrolls there, because nobody found it (Fathi, 2026-12-05) #}
+  <a class="btn" id="edit-project-btn" href="#project-settings">{{ t('project.edit_btn') }}</a>
+  <script>
+    (function () {
+      function open() {
+        var d = document.getElementById('project-settings');
+        if (!d) return;
+        d.open = true;
+        d.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      var b = document.getElementById('edit-project-btn');
+      if (b) b.addEventListener('click', function (e) { e.preventDefault(); open(); });
+      if (location.hash === '#project-settings') open();
+    })();
+  </script>
 </div>
 {% if features_locked %}<p class="notice-ok"><i class="zi zi-clock"></i> {{ t('lock.banner') }}</p>{% endif %}
 {% set _n = request.query_params.get('notice') %}
@@ -365,7 +381,7 @@
   {% endif %}
 </div>
 
-<details class="card settings">
+<details class="card settings" id="project-settings">
   <summary>{{ t('project.settings') }}</summary>
   <p class="muted">{{ t('project.edit_intro') }}</p>
   <form method="post" action="/projects/{{ project.id }}/edit">

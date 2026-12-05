@@ -1213,5 +1213,6 @@
   "project.audit_progress": "{done} من {total} فحص اشتغل · {skipped} اتخطى (ناقص)",
   "project.audit_resume_from": "هيستأنف من: {name}",
   "project.aeo": "جاهزية AEO/GEO",
-  "projects.scan_busy": "فحص شغال بالفعل على المشروع ده — استنى لحد ما يخلص، والشاشة بتتحدّث لوحدها."
+  "projects.scan_busy": "فحص شغال بالفعل على المشروع ده — استنى لحد ما يخلص، والشاشة بتتحدّث لوحدها.",
+  "project.edit_btn": "تعديل المشروع"
 }
