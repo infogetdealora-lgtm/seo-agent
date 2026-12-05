@@ -2,14 +2,14 @@
 
 #zxp{position:fixed;inset:0;z-index:1100}
 #zxp[hidden]{display:none}
-.zxp-back{position:absolute;inset:0;background:rgba(8,2,18,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.zxp-back{position:absolute;inset:0;background:rgba(20,32,27,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 
 .zxp-card{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:min(430px,calc(100vw - 28px));
   background:var(--bg2);color:var(--txt);
   border:1px solid var(--stroke);border-radius:22px;padding:26px 24px 20px;
-  box-shadow:0 26px 70px rgba(5,1,15,.6),0 0 0 1px rgba(255,217,138,.06);
+  box-shadow:none;border:1px solid var(--line);
   animation:zxp-in .28s ease;
 }
 @keyframes zxp-in{from{opacity:0;transform:translate(-50%,-47%)}to{opacity:1;transform:translate(-50%,-50%)}}
