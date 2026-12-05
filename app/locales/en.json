@@ -864,7 +864,7 @@
   "zx.is.empty.body": "The last scan found nothing to fix in this category.",
   "zx.is.scan": "New scan",
   "zx.is.nodata.title": "Your site has not been scanned yet",
-  "zx.is.nodata.body": "Run your first scan and we will list the issues by importance.",
+  "zx.is.nodata.body": "No scan results yet. If a scan is running now, wait for it to finish and the results appear here automatically.",
   "zx.is.why": "Why this matters",
   "zx.is.pages": "Affected pages",
   "zx.is.steps": "How to fix it",
@@ -996,5 +996,6 @@
   "llms.how_2": "Upload it to your site at /llms.txt (the domain root, not inside a folder).",
   "llms.how_3": "Come back and press \"Check if it is published\" to confirm.",
   "project.llms": "llms.txt file",
-  "svc.llms.desc": "Your site's map for AI assistants, in one file."
+  "svc.llms.desc": "Your site's map for AI assistants, in one file.",
+  "zx.rep.empty": "No scan results yet. If a scan is running now, wait for it to finish and the report appears here automatically."
 }

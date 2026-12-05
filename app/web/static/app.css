@@ -121,7 +121,7 @@ button, .btn {
   transition: .2s;
 }
 button:hover, .btn:hover { background: var(--glass2); transform: translateY(-1px); color: var(--txt); }
-.btn.primary, button.primary {
+.btn.primary, button.primary, .primary {
   background: var(--accent); border: none; font-weight: 700;
   color: #FFFFFF; box-shadow: none;
 }
