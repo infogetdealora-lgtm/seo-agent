@@ -1133,5 +1133,17 @@
   "mail.reset_code_body": "كود إعادة تعيين كلمة المرور في ظهور: {code}\n\nصالح {minutes} دقائق. أو استخدم الرابط: {link}\n\nإن لم تطلب إعادة التعيين، تجاهل هذه الرسالة.",
   "client.empty_hint": "ابدأ باختيار الأسواق أو القنوات، والنسبة هتتحرك لوحدها.",
   "ai.err.empty_reply": "الموديل رد برد فاضي. جرّب صياغة تانية أو موديل تاني من الإعدادات.",
-  "ai.err.no_project": "المشروع ده مش على حسابك. رجّع للرئيسية واختار مشروع من حسابك."
+  "ai.err.no_project": "المشروع ده مش على حسابك. رجّع للرئيسية واختار مشروع من حسابك.",
+  "admin.flash.transferred": "المشروع اتنقل للحساب الجديد.",
+  "admin.flash.transfer_missing": "المشروع مش موجود.",
+  "admin.flash.transfer_target_missing": "اكتب إيميل الحساب اللي هيستقبل المشروع.",
+  "admin.flash.transfer_bad_target": "مفيش حساب بالإيميل ده.",
+  "admin.flash.transfer_self": "المشروع بالفعل على الحساب ده.",
+  "admin.flash.transfer_protected": "الحساب ده للقراءة بس في اللوحة، فالنقل مرفوض من الطرفين.",
+  "admin.flash.transfer_confirm": "التأكيد مش مطابق للإيميل. اكتب الإيميل تاني بالظبط.",
+  "admin.user.transfer": "نقل ملكية مشروع",
+  "admin.user.transfer_hint": "اكتب إيميل الحساب الهدف مرتين. النقل بيتسجل في سجل النشاط ومش بيتمسح منه حاجة.",
+  "admin.user.transfer_to": "إيميل الحساب الهدف",
+  "admin.user.transfer_confirm": "أكّد الإيميل",
+  "admin.user.transfer_btn": "انقل المشروع"
 }

@@ -200,6 +200,28 @@
   {% endif %}
 </div>
 
+{% if projects and not is_self %}
+<h2>{{ t('admin.user.transfer') }}</h2>
+<div class="card">
+  <p class="hint">{{ t('admin.user.transfer_hint') }}</p>
+  {% for p in projects %}
+  <details class="adm-transfer">
+    <summary><b>{{ p.name }}</b> <span class="muted" dir="ltr">#{{ p.id }}</span></summary>
+    <form method="post" action="/admin/projects/{{ p.id }}/transfer">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>{{ t('admin.user.transfer_to') }}
+        <input type="email" name="to_email" dir="ltr" required autocomplete="off">
+      </label>
+      <label>{{ t('admin.user.transfer_confirm') }}
+        <input type="email" name="confirm" dir="ltr" required autocomplete="off">
+      </label>
+      <button class="btn" type="submit">{{ t('admin.user.transfer_btn') }}</button>
+    </form>
+  </details>
+  {% endfor %}
+</div>
+{% endif %}
+
 <h2>{{ t('admin.user.activity') }}</h2>
 <div class="card">
   {% if trail %}

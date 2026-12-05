@@ -1,6 +1,6 @@
 {# One place that turns the ?saved= code into a bilingual message. #}
 {% set _ok = ['1', 'added', 'plan', 'features', 'super', 'lock', 'status', 'deleted',
-              'canceled', 'renewed', 'started', 'reset', 'plan_saved'] %}
+              'canceled', 'renewed', 'started', 'reset', 'plan_saved', 'transferred'] %}
 {% if saved in _ok %}
 <p class="notice-ok">✅ {{ t('admin.flash.' + saved) }}{% if mail == 'outbox' %} — {{ t('admin.flash.reset_outbox') }}{% endif %}</p>
 {% elif saved %}

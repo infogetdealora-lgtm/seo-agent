@@ -1133,5 +1133,17 @@
   "mail.reset_code_body": "Your Zuhoor password reset code: {code}\n\nValid for {minutes} minutes, or use this link: {link}\n\nIf you did not ask for a reset, ignore this message.",
   "client.empty_hint": "Pick your markets or channels and this fills in by itself.",
   "ai.err.empty_reply": "The model returned an empty answer. Try rephrasing, or pick another model in settings.",
-  "ai.err.no_project": "This project is not on your account. Go back and pick one of your own projects."
+  "ai.err.no_project": "This project is not on your account. Go back and pick one of your own projects.",
+  "admin.flash.transferred": "The project moved to the new account.",
+  "admin.flash.transfer_missing": "That project does not exist.",
+  "admin.flash.transfer_target_missing": "Type the address of the account that should receive the project.",
+  "admin.flash.transfer_bad_target": "No account with that address.",
+  "admin.flash.transfer_self": "The project is already on that account.",
+  "admin.flash.transfer_protected": "That account is read-only in this panel, so the transfer is refused on either side.",
+  "admin.flash.transfer_confirm": "The confirmation does not match the address. Type the address again exactly.",
+  "admin.user.transfer": "Move project ownership",
+  "admin.user.transfer_hint": "Type the target address twice. The move is written to the activity log and nothing is deleted.",
+  "admin.user.transfer_to": "Target account address",
+  "admin.user.transfer_confirm": "Confirm the address",
+  "admin.user.transfer_btn": "Move project"
 }

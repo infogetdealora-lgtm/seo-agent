@@ -15,7 +15,7 @@ import datetime as dt
 import secrets
 
 from fastapi import APIRouter, Depends, Form, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -204,6 +204,90 @@ def admin_user_page(uid: int, request: Request, saved: str = "",
             protected=_protected(user), mail=mailer.mail_status(),
             saved=saved, page_title=i18n.t("admin.user_title", lang)))
     return _page(resp, admin)
+
+
+# ------------------------------------------------------- project ownership
+def _transfer_preview(db: Session, pid: int, to_email: str):
+    """Read-only check of a proposed transfer: who owns it now, who would own
+    it, and the reason it would be refused. Used by the form's preview and by
+    the POST itself, so the two can never disagree."""
+    project = db.get(Project, pid)
+    if not project:
+        return {"ok": False, "reason": "transfer_missing", "project": None,
+                "project_obj": None}
+    want = (to_email or "").strip().lower()
+    if not want:
+        return {"ok": False, "reason": "transfer_target_missing", "project": project,
+                "project_obj": project}
+    target = db.query(User).filter(func.lower(User.email) == want).first()
+    if not target:
+        return {"ok": False, "reason": "transfer_bad_target", "project": project,
+                "project_obj": project}
+    owner = db.get(User, project.user_id) if project.user_id else None
+    info = {
+        "project": {"id": project.id, "name": project.name,
+                    "base_url": project.base_url},
+        "project_obj": project,
+        "from": {"id": owner.id, "email": owner.email} if owner else None,
+        "to": {"id": target.id, "email": target.email},
+    }
+    if owner and owner.id == target.id:
+        return {**info, "ok": False, "reason": "transfer_self"}
+    # Both sides obey the panel's read-only rule: moving a project out of a
+    # protected account and moving one into it are both writes on that account.
+    if owner and _protected(owner):
+        return {**info, "ok": False, "reason": "transfer_protected"}
+    if _protected(target):
+        return {**info, "ok": False, "reason": "transfer_protected"}
+    return {**info, "ok": True, "reason": "", "target": target, "owner": owner}
+
+
+@router.get("/admin/projects/{pid}/transfer")
+def admin_project_transfer_preview(pid: int, request: Request, to_email: str = "",
+                                   db: Session = Depends(get_db)):
+    """Read-only preview, so an operator can see the outcome before typing the
+    confirmation. Never changes anything."""
+    resp, admin = guard(request, db)
+    if resp:
+        return resp
+    info = _transfer_preview(db, pid, to_email)
+    info.pop("target", None)
+    info.pop("owner", None)
+    info.pop("project_obj", None)
+    return JSONResponse({"ok": bool(info.get("ok")), **info})
+
+
+@router.post("/admin/projects/{pid}/transfer")
+def admin_project_transfer(pid: int, request: Request, to_email: str = Form(""),
+                           confirm: str = Form(""), csrf_token: str = Form(""),
+                           db: Session = Depends(get_db)):
+    """Move one project to another account.
+
+    Deliberately two locks on top of the admin session: the target address has
+    to be typed a second time in `confirm`, and the destination must not be a
+    read-only account. Nothing here runs from a link alone (parent, 2026-12-05:
+    a transfer happens only on the owner's explicit word for that account).
+    """
+    resp, admin = guard(request, db, csrf_token, post=True)
+    if resp:
+        return resp
+    info = _transfer_preview(db, pid, to_email)
+    if not info["ok"]:
+        obj = info.get("project_obj")
+        back_id = (obj.user_id if obj and obj.user_id else admin.id)
+        return _back(back_id, saved=info["reason"])
+    target, owner = info["target"], info["owner"]
+    if confirm.strip().lower() != (to_email or "").strip().lower():
+        return _back(owner.id if owner else admin.id, saved="transfer_confirm")
+    project = info["project_obj"]
+    was = owner.email if owner else None
+    project.user_id = target.id
+    db.commit()
+    _audit(db, admin, "project.transfer", target, request,
+           project_id=project.id, project=project.name, from_user=was,
+           to_user=target.email)
+    return RedirectResponse(f"/admin/users/{target.id}?saved=transferred",
+                            status_code=303)
 
 
 # ----------------------------------------------------------------- audit log
