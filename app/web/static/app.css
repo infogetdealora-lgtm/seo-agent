@@ -224,9 +224,12 @@ tr:last-child td { border-bottom: none; }
 .card.health { text-align: center; padding: 28px 22px; }
 .card.health .score {
   font-size: 3rem; font-weight: 800;
-  background: var(--accent);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+  /* the score carries its verdict in colour: red under 50, amber under 75,
+     green from 75 up. A 20/100 in brand green reads as a pass. */
+  color: #1F7A46;
 }
+.card.health .score[data-band="low"] { color: #A32B21; }
+.card.health .score[data-band="mid"] { color: #A8650A; }
 .card.health .score span { font-size: 1.1rem; color: var(--mut);
   -webkit-text-fill-color: var(--mut); }
 .health-parts { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
@@ -443,3 +446,8 @@ input[aria-invalid="true"]{border-color:var(--err)}
 /* dropdown icon tiles: no purple anywhere in the app */
 .zsel-ico { background: #14503C; color: #FFFFFF; }
 .primary:disabled, .btn.primary:disabled { background: #E7ECE8; color: #5F6B64; border-color: #E7ECE8; }
+
+/* dropdown tiles: white SVG glyph on the brand green (no text symbols) */
+.zsel-ico{color:#FFFFFF}
+.zsel-ico .zi{width:16px;height:16px;background:#FFFFFF;vertical-align:0}
+.zsel-chev .zi{width:16px;height:16px;background:currentColor;vertical-align:0}

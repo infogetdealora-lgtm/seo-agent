@@ -36,11 +36,11 @@
   /* ---------- icon dropdowns ---------- */
   var LETTERS = {
     platform: {
-      auto: ["✦", "#14503C"], wordpress: ["W", "#21759b"],
+      auto: ["zi:grid", "#14503C"], wordpress: ["W", "#21759b"],
       woocommerce: ["Woo", "#7f54b3"], salla: ["S", "#0d9488"],
       zid: ["Z", "#7c3aed"], shopify: ["Sh", "#5a8f3c"], generic: ["G", "#64748b"]
     },
-    language: { ar: ["ع", "#14503C"], en: ["EN", "#1D4ED8"] }
+    language: { ar: ["zi:globe", "#14503C"], en: ["EN", "#1D4ED8"] }
   };
 
   function iconFor(kind, opt) {
@@ -51,10 +51,16 @@
       return e;
     }
     var map = LETTERS[kind] || {};
-    var pair = map[opt.value] || ["•", "#8b5cf6"];
+    var pair = map[opt.value] || ["zi:grid", "#14503C"];
     var s = document.createElement("span");
     s.className = "zsel-ico";
-    s.textContent = pair[0];
+    if (String(pair[0]).indexOf("zi:") === 0) {
+      var ic = document.createElement("i");
+      ic.className = "zi zi-" + pair[0].slice(3);
+      s.appendChild(ic);
+    } else {
+      s.textContent = pair[0];
+    }
     s.style.background = pair[1];
     return s;
   }
@@ -85,7 +91,9 @@
       }
       var chev = document.createElement("span");
       chev.className = "zsel-chev";
-      chev.textContent = "▾";
+      var ci = document.createElement("i");
+      ci.className = "zi zi-chevron";
+      chev.appendChild(ci);
       btn.appendChild(chev);
     }
 

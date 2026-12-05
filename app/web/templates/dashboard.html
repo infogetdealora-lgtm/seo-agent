@@ -7,7 +7,7 @@
 
 {% if tech %}
 <div class="card health tech">
-  <div class="score">{{ tech.score }}<span>/100</span></div>
+  <div class="score" data-band="{{ 'low' if tech.score < 50 else ('mid' if tech.score < 75 else 'good') }}">{{ tech.score }}<span>/100</span></div>
   <div class="muted">{{ t('dash.tech') }} · {{ tech.pages }} {{ t('dash.pages_scanned_one') if tech.pages == 1 else t('dash.pages_scanned') }}{% if tech_scan_at %} · {{ t('zx.nav.last_scan', d=tech_scan_at) }}{% endif %}</div>
   <div class="health-parts">
     {% for sev in ['critical', 'high', 'medium', 'low'] %}
@@ -47,7 +47,7 @@
 
 {% if health %}
 <div class="card health">
-  <div class="score">{{ health.total }}<span>/100</span></div>
+  <div class="score" data-band="{{ 'low' if health.total < 50 else ('mid' if health.total < 75 else 'good') }}">{{ health.total }}<span>/100</span></div>
   <div class="muted">{{ t('dash.health') }}</div>
   <div class="health-parts">
     <span class="part" title="{{ t('dash.health.visibility.explain') }}">{{ t('dash.health.visibility') }}: <b>{{ health.visibility }}</b></span>
