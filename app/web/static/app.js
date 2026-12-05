@@ -1,26 +1,9 @@
-/* Zuhoor UI: theme toggle + icon dropdowns (TEYO-style). No deps. */
+/* Zuhoor UI: nav, dropdowns, small helpers. No deps. */
 (function () {
   "use strict";
 
-  /* ---------- theme ---------- */
-  function applyTheme(mode) {
-    document.documentElement.dataset.theme = mode;
-    try { localStorage.setItem("z-theme", mode); } catch (e) {}
-    document.querySelectorAll(".theme-toggle").forEach(function (b) {
-      b.textContent = mode === "dark" ? "☀" : "🌙";
-      b.setAttribute("aria-pressed", mode === "light" ? "true" : "false");
-    });
-  }
-  var initial = "dark";
-  try { initial = localStorage.getItem("z-theme") || "dark"; } catch (e) {}
-  document.documentElement.dataset.theme = initial;
+  /* one light theme only (5 Dec): no theme toggle, no stored choice */
   document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll(".theme-toggle").forEach(function (b) {
-      b.addEventListener("click", function () {
-        applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
-      });
-    });
-    applyTheme(document.documentElement.dataset.theme || "dark");
 
     /* ---------- mobile nav (hamburger) ---------- */
     var burger = document.querySelector(".nav-burger");
