@@ -16,12 +16,20 @@
 {% if sync_notice == 'synced' %}<div class="card notice" role="status">{{ t('zx.ov.notice.synced') }}</div>{% endif %}
 
 {% if scanning %}
-<section class="card ov-scan">
+{# the counter and the bar are repainted from /projects/{id}/status while the
+   run is live (Fathi, item 66): this card used to freeze at page-load values #}
+<section class="card ov-scan" id="scan-live" data-pid="{{ project.id }}"
+     data-l-scan="{{ t('zx.ov.scanning') }}" data-l-wait="{{ t('live.wait') }}"
+     data-l-phase_crawl="{{ t('live.phase.crawl') }}"
+     data-l-phase_audit="{{ t('live.phase.audit') }}">
   <h2>{{ t('zx.ov.scanning.title') }}</h2>
-  <div class="bar" role="progressbar" aria-label="{{ t('zx.ov.scanning.title') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ scan_pct }}"><span style="inline-size:{{ scan_pct }}%"></span></div>
-  <p class="sub" style="margin:0" aria-live="polite">{{ t('zx.ov.scanning', x=scanning.pages_count or 0, y=crawl_cap or '—') }}</p>
+  <div class="bar" role="progressbar" aria-label="{{ t('zx.ov.scanning.title') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ scan_pct }}"><span id="scan-bar" style="inline-size:{{ scan_pct }}%"></span></div>
+  <p class="sub" style="margin:0" aria-live="polite"><span id="scan-pages">{{ scanning.pages_count or 0 }}</span> <span id="scan-sum">{{ t('zx.ov.scanning', x=scanning.pages_count or 0, y=crawl_cap or '—') }}</span></p>
+  <p class="muted" id="scan-phase">{{ t('live.phase.crawl') }}</p>
   <button class="z-btn z-btn--secondary" type="button" disabled aria-busy="true">{{ t('zx.ov.scanning.btn') }}</button>
+  <p class="muted"><a href="/projects/{{ project.id }}">{{ t('live.open') }}</a></p>
 </section>
+<script src="/static/scan-live.js?v={{ asset_v }}"></script>
 {% elif failed %}
 <section class="card notice notice--warn" role="status">
   <h2 style="margin-block-end:6px">{{ t('zx.ov.error.title') }}</h2>

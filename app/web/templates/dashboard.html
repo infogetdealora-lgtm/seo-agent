@@ -5,6 +5,22 @@
   <p class="sub"><bdi>{{ project.base_url }}</bdi></p>
 </div>
 
+{# live counter while a scan runs (Fathi, item 66): painted from
+   /projects/{id}/status, not from the row as it stood at page load #}
+<div class="card crawl-live" id="scan-live" data-pid="{{ project.id }}" hidden
+     data-l-sum="{{ t('live.sum') }}" data-l-wait="{{ t('live.wait') }}"
+     data-l-phase_crawl="{{ t('live.phase.crawl') }}"
+     data-l-phase_audit="{{ t('live.phase.audit') }}">
+  <div class="cl-top">
+    <div class="cl-count"><b id="scan-pages">{{ tech.pages if tech else 0 }}</b>
+      <span>{{ t('live.page_of', t=crawl_cap or '—') }}</span></div>
+    <div class="cl-phase muted" id="scan-phase">{{ t('live.phase.crawl') }}</div>
+  </div>
+  <div class="cl-sum" id="scan-sum">{{ t('live.wait') }}</div>
+  <p class="muted"><a href="/projects/{{ project.id }}">{{ t('live.open') }}</a></p>
+</div>
+<script src="/static/scan-live.js?v={{ asset_v }}"></script>
+
 {% if tech %}
 <div class="card health tech">
   <div class="score" data-band="{{ 'low' if tech.score < 50 else ('mid' if tech.score < 75 else 'good') }}">{{ tech.score }}<span>/100</span></div>

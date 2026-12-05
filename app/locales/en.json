@@ -1214,5 +1214,6 @@
   "project.audit_resume_from": "it resumes from: {name}",
   "project.aeo": "AEO/GEO readiness",
   "projects.scan_busy": "A scan is already running on this project — wait for it to finish; the page updates itself.",
-  "project.edit_btn": "Edit project"
+  "project.edit_btn": "Edit project",
+  "live.open": "Open the project page for the full checklist"
 }

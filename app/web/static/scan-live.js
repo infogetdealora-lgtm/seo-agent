@@ -1,0 +1,76 @@
+/* Live scan numbers on the dashboard and the overview (Fathi, item 66).
+   Those two screens used to render the page counter once, from the row as it
+   stood at page load: 288 pages and "Last scan 11:05" stayed on screen while a
+   scan was at page 800. This polls /projects/<id>/status every 1.5s and paints
+   the real counter, the bar and the check summary while the run is running.
+   The full checklist lives on the project page; the strip links there. */
+(function () {
+  var box = document.getElementById('scan-live');
+  if (!box) return;
+  var pid = box.getAttribute('data-pid');
+  if (!pid) return;
+  function L(k) { return box.getAttribute('data-l-' + k) || ''; }
+  function fmt(s, o) {
+    return (s || '').replace(/\{(\w+)\}/g, function (m, k) {
+      return o[k] === undefined ? m : o[k];
+    });
+  }
+  var pagesEl = document.getElementById('scan-pages');
+  var sumEl = document.getElementById('scan-sum');
+  var barEl = document.getElementById('scan-bar');
+  var phaseEl = document.getElementById('scan-phase');
+  var stopped = false;
+  var reloaded = false;
+  var key = 'scan-live-reload-' + pid;
+
+  function paint(d) {
+    if (pagesEl) pagesEl.textContent = d.done || 0;
+    if (barEl && d.cap) {
+      barEl.style.inlineSize = Math.min(100, Math.round((d.done || 0) * 100 / d.cap)) + '%';
+    }
+    if (phaseEl) {
+      phaseEl.textContent = d.stage === 'audit' || d.phase === 'audit'
+        ? L('phase_audit') : L('phase_crawl');
+    }
+    if (sumEl) {
+      if (d.checks_total) {
+        sumEl.textContent = fmt(L('sum'), {d: d.checks_done || 0,
+                                           s: d.checks_skipped || 0, t: d.checks_total});
+      } else if (L('scan')) {
+        sumEl.textContent = fmt(L('scan'), {x: d.done || 0, y: d.cap || '\u2014'});
+      } else {
+        sumEl.textContent = L('wait');
+      }
+    }
+  }
+
+  function tick() {
+    fetch('/projects/' + pid + '/status', {cache: 'no-store',
+                                           headers: {'Accept': 'application/json'}})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        if (d.status === 'running') {
+          try { sessionStorage.removeItem(key); } catch (e) {}
+          box.hidden = false;
+          paint(d);
+          return;
+        }
+        if (stopped) return;
+        stopped = true;
+        paint(d);
+        // one refresh so the static cards (score, issue counts, last scan)
+        // show the finished run, guarded so a stale render cannot loop
+        try {
+          if (!reloaded && !sessionStorage.getItem(key)) {
+            reloaded = true;
+            sessionStorage.setItem(key, '1');
+            location.reload();
+          }
+        } catch (e) { /* private mode: leave the numbers as painted */ }
+      })
+      .catch(function () { /* a failed poll must never break the page */ })
+      .then(function () { if (!stopped) setTimeout(tick, 1500); });
+  }
+  tick();
+})();
