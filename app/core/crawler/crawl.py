@@ -222,6 +222,11 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
         run.status = "running"
         run.error = None
         run.finished_at = None
+        # A resumed row carries the heartbeat of its last run, hours old. The
+        # watchdog (every minute, 2 min of silence) failed it while the thread
+        # was still loading the stored pages, and the crawl went on behind a
+        # "failed" row (Fathi, item 70: failed at 828 after 47s).
+        run.last_activity_at = dt.datetime.utcnow()
         db.commit()
     else:
         # A new scan must not forget the checks the last one had no time for:
