@@ -265,7 +265,10 @@ def start_daily_sync():
     from app.core.codes.weekly import cleanup_stale_code_runs as _cscr
     _sess = _SL()
     try:
-        _csr(_sess, stale_hours=0)
+        # Crawl runs are NOT swept to failed here any more: a restart means the
+        # thread died but the scan is still resumable, so the row keeps saying
+        # "running" and the auto-resume below relaunches it from the pages
+        # already stored (parent, 2026-12-05).
         _cscr(_sess, stale_hours=0)
     finally:
         _sess.close()

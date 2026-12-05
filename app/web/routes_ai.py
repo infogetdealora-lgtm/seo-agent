@@ -183,6 +183,40 @@ async def chat_send(request: Request, pid: int, db: Session = Depends(get_db)):
     return JSONResponse({"ok": True, "reply": reply})
 
 
+@router.get("/admin/ai/diagnose")
+def ai_diagnose(request: Request, db: Session = Depends(get_db), uid: int = 0):
+    """Admin-only: one real call with an account's saved key, so a broken chat
+    can be diagnosed without the account holder's browser. Read-only: it
+    stores nothing and sends a single short prompt (parent, 2026-12-05)."""
+    admin = _user(request, db)
+    if not admin or not admin.is_admin:
+        return JSONResponse({"ok": False, "error": "forbidden"}, status_code=403)
+    from app.db.models import User
+    target = db.get(User, uid) if uid else None
+    if target is None:  # default: the newest account that saved a key
+        newest = db.query(UserAiKey).order_by(UserAiKey.id.desc()).first()
+        target = db.get(User, newest.user_id) if newest else None
+    row = _active_key(db, target) if target else None
+    if not row:
+        return JSONResponse({"ok": False, "error": "no_key"})
+    import time as _t
+    t0 = _t.time()
+    try:
+        reply = P.chat(row.provider, decrypt_secret(row.encrypted_key), row.model,
+                       "Reply with: ok", [{"role": "user", "content": "ping"}])
+        return JSONResponse({"ok": True, "account": target.email,
+                             "provider": row.provider,
+                             "model_used": P.LAST_MODEL.get("name") or row.model,
+                             "secs": round(_t.time() - t0, 2),
+                             "reply": (reply or "")[:100],
+                             "reply_chars": len(reply or "")})
+    except Exception as e:  # noqa: BLE001 - a diagnostic reports, never raises
+        return JSONResponse({"ok": False, "account": target.email,
+                             "provider": row.provider, "model": row.model,
+                             "secs": round(_t.time() - t0, 2),
+                             "error": type(e).__name__, "code": str(e)[:120]})
+
+
 # ---- AI visibility probes (research plan phase 5) ----
 VIS_MAX_QUESTIONS = 10     # per run
 VIS_KEEP_ROWS = 60         # per project; keeps the free DB footprint tiny

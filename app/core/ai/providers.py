@@ -22,6 +22,9 @@ DEFAULT_MODELS = {"openai": "gpt-4o-mini", "anthropic": "claude-3-5-haiku-latest
 TIMEOUT = 45.0
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
 _gemini_cache = {"at": 0.0, "ids": []}
+# The model a call actually used (a discovered or retried name differs from the
+# stored one); read by the admin diagnostic.
+LAST_MODEL = {"name": ""}
 
 
 class LLMInvalidKey(LLMError):
@@ -141,6 +144,7 @@ def chat(provider: str, api_key: str, model: str, system: str,
                     model = fresh
                     r = _gen(model)
             _check(r, api_key, "gemini")
+            LAST_MODEL["name"] = model
             log.info("ai chat answered by gemini/%s", model)
             return r.json()["candidates"][0]["content"]["parts"][0]["text"]
         except httpx.HTTPError as e:

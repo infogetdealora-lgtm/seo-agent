@@ -13,6 +13,7 @@ crashes the dyno must not turn into a boot loop).
 import datetime as dt
 import threading
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -40,18 +41,30 @@ def resume_interrupted_runs(session_factory, *, max_attempts: int = 3,
         threading.Event().wait(delay_s)
     session: Session = session_factory()
     claimed: list[tuple[int, int, int]] = []
+    touched = False
     try:
         cutoff = dt.datetime.utcnow() - dt.timedelta(hours=max_age_hours)
+        # A deploy leaves the row "running" with a dead thread behind it, so
+        # both shapes are claimed: still-running rows are relaunched without
+        # ever being written as failed (parent, 2026-12-05 — the blip to
+        # "failed" made the app look broken on the user's screen).
         rows = (session.query(CrawlRun)
-                .filter(CrawlRun.status == "failed",
-                        CrawlRun.error == "__interrupted__",
+                .filter(CrawlRun.status.in_(("running", "failed")),
                         CrawlRun.pages_count > 0,
-                        CrawlRun.finished_at >= cutoff)
+                        or_(CrawlRun.status == "running",
+                            CrawlRun.error == "__interrupted__"),
+                        or_(CrawlRun.status == "running",
+                            CrawlRun.finished_at >= cutoff))
                 .order_by(CrawlRun.id.desc())
                 .limit(5)
                 .all())
         for run in rows:
             if (run.resume_count or 0) >= max_attempts:
+                if run.status == "running":  # out of attempts: close it honestly
+                    run.status = "failed"
+                    run.error = "__interrupted__"
+                    run.finished_at = dt.datetime.utcnow()
+                    touched = True
                 continue
             project = session.get(Project, run.project_id)
             if project is None:
@@ -71,7 +84,7 @@ def resume_interrupted_runs(session_factory, *, max_attempts: int = 3,
             run.last_activity_at = dt.datetime.utcnow()
             run.resume_count = (run.resume_count or 0) + 1
             claimed.append((run.id, project.id, cap))
-        if claimed:
+        if claimed or touched:
             session.commit()
     finally:
         session.close()

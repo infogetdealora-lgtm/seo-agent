@@ -75,3 +75,32 @@ def test_no_double_resume_while_a_run_is_live(monkeypatch):
     calls = _launched(monkeypatch)
     assert autoresume.resume_interrupted_runs(sf) == []
     assert calls == []
+
+
+def test_a_running_row_is_resumed_without_a_failed_blip(monkeypatch):
+    """A deploy leaves the row 'running' with a dead thread: it is claimed
+    straight to running again, never written as failed on the way."""
+    sf, rid = _sf(monkeypatch, status="running", error=None, finished_at=None)
+    calls = _launched(monkeypatch)
+    assert autoresume.resume_interrupted_runs(sf) == [rid]
+    s = sf()
+    try:
+        r = s.get(CrawlRun, rid)
+        assert r.status == "running" and r.error is None
+    finally:
+        s.close()
+    assert len(calls) == 1
+
+
+def test_a_running_row_out_of_attempts_is_closed(monkeypatch):
+    sf, rid = _sf(monkeypatch, status="running", error=None, finished_at=None,
+                  resume_count=3)
+    calls = _launched(monkeypatch)
+    assert autoresume.resume_interrupted_runs(sf, max_attempts=3) == []
+    s = sf()
+    try:
+        r = s.get(CrawlRun, rid)
+        assert r.status == "failed" and r.error == "__interrupted__"
+    finally:
+        s.close()
+    assert calls == []
