@@ -81,8 +81,10 @@ def test_chat_uses_own_key_and_isolation(env, monkeypatch):
     s, a, b, pa = env
     seen = {}
 
-    def fake(provider, key, model, system, messages, client=None):
-        seen.update(provider=provider, key=key, system=system, messages=messages)
+    def fake(provider, key, model, system, messages, client=None,
+             max_tokens=None, stream=True):
+        seen.update(provider=provider, key=key, system=system, messages=messages,
+                    max_tokens=max_tokens)
         return "hello"
     monkeypatch.setattr(routes_ai.P, "chat", fake)
     ca = _c(a)
@@ -93,6 +95,8 @@ def test_chat_uses_own_key_and_isolation(env, monkeypatch):
     assert r.json() == {"ok": True, "reply": "hello"}
     assert seen["provider"] == "anthropic" and seen["key"] == SECRET
     assert [m["role"] for m in seen["messages"]] == ["user", "user"]
+    # a short chat question keeps the conversational cap (parent, 2026-12-05)
+    assert seen["max_tokens"] == P.MAX_ANSWER_TOKENS
     assert "a.test" in seen["system"]
     # user b: cannot chat on a's project, and a's key is never used for b
     cb = _c(b)

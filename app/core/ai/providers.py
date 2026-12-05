@@ -4,6 +4,7 @@ chat(provider, api_key, model, system, messages) -> str
 messages: [{"role": "user"|"assistant", "content": str}]
 Errors map to LLMInvalidKey / LLMBalanceExhausted / LLMRateLimit / LLMError;
 provider bodies are never surfaced to users (they can echo key fragments)."""
+import json
 import logging
 import time
 
@@ -75,11 +76,44 @@ _gemini_cache = {"at": 0.0, "ids": []}
 # The model a call actually used (a discovered or retried name differs from the
 # stored one); read by the admin diagnostic.
 LAST_MODEL = {"name": ""}
-# A chat answer is a few sentences, not an essay: output tokens are what the
-# 8s chat ceiling is actually spent on (a long Arabic answer pushed the live
-# chat past it and the person got the crawl fallback instead of the model).
+# A conversational reply is a few sentences, not an essay: output tokens are
+# what the 8s chat ceiling is spent on. A report, a plan or a list of steps is
+# a different request and is never cut to fit that ceiling (parent,
+# 2026-12-05: «التحليل/التقرير من غير سقف قصير»).
 MAX_ANSWER_TOKENS = 320
+MAX_ANALYSIS_TOKENS = 900
+# After the first token there is no deadline for the answer itself, only a
+# runaway guard set far above any real reply.
+STREAM_CEILING_S = 45.0
+# Words that ask for the whole thing, Arabic and English: they switch the cap.
+DETAIL_HINTS = (
+    "تقرير", "قائمة", "قايمة", "خطة", "خطه", "خطوات", "حلل", "تحليل", "اشرح",
+    "فسّر", "فسر", "قارن", "تفاصيل", "بالتفصيل", "كامل", "كاملة", "جدول",
+    "أمثلة", "امثلة", "اقترح",
+    "report", "list", "plan", "steps", "analy", "explain", "compare",
+    "detail", "full", "breakdown", "checklist", "table", "examples", "suggest",
+)
 
+
+def wants_detail(question: str) -> bool:
+    """Whether the person asked for something longer than a chat reply.
+
+    Two deterministic signals: an explicit ask for a report, a plan, a list or
+    an analysis, or a question long enough that three sentences cannot be the
+    answer. Everything else keeps the conversational cap.
+    """
+    q = (question or "").strip().lower()
+    if not q:
+        return False
+    if any(h in q for h in DETAIL_HINTS):
+        return True
+    return len(q.split()) >= 25
+
+
+# Timing of the last provider call, read by /admin/ai/diagnose so the
+# first-token wait is measured on the live build instead of guessed.
+LAST_TIMING = {"provider": "", "first_token_ms": 0, "total_ms": 0,
+               "streamed": False, "cap": 0}
 
 
 def client_for(seconds: float) -> httpx.Client:
@@ -165,103 +199,243 @@ def pick_gemini_model(ids: list[str]) -> str:
     return ""
 
 
+def _iter_sse(r):
+    """One decoded JSON per server-sent event. A provider that ignores
+    `stream: true` sends a plain body instead; the caller falls back to it."""
+    for line in r.iter_lines():
+        if not line:
+            continue
+        line = line.strip()
+        if line.startswith("data:"):
+            line = line[5:].strip()
+        if not line or line == "[DONE]":
+            continue
+        try:
+            yield json.loads(line)
+        except ValueError:
+            continue
+
+
+def _delta(provider: str, obj) -> str:
+    """The text one stream event carries, whatever shape the provider uses."""
+    if not isinstance(obj, dict):
+        return ""
+    try:
+        if provider == "anthropic":
+            if obj.get("type") == "content_block_delta":
+                return (obj.get("delta") or {}).get("text") or ""
+            return ""
+        if provider == "cohere":
+            if obj.get("event_type") == "text-generation":
+                return obj.get("text") or ""
+            return ""
+        if provider == "gemini":
+            cands = obj.get("candidates") or []
+            if not cands:
+                return ""
+            parts = ((cands[0] or {}).get("content") or {}).get("parts") or []
+            return "".join((p or {}).get("text") or "" for p in parts)
+        choices = obj.get("choices") or []
+        if not choices:
+            return ""
+        return ((choices[0] or {}).get("delta") or {}).get("content") or ""
+    except (AttributeError, IndexError, TypeError):
+        return ""
+
+
+def _plain_text(provider: str, body: str) -> str:
+    """The answer out of a whole-body response: a plain call, or a provider
+    that answered a streaming request with one JSON object."""
+    try:
+        data = json.loads(body or "")
+    except ValueError:
+        return ""
+    if not isinstance(data, dict):
+        return ""
+    if provider == "anthropic":
+        return "".join(b.get("text", "") for b in (data.get("content") or [])
+                       if isinstance(b, dict))
+    if provider == "cohere":
+        return data.get("text") or ""
+    if provider == "gemini":
+        try:
+            return data["candidates"][0]["content"]["parts"][0]["text"] or ""
+        except (KeyError, IndexError, TypeError):
+            return ""
+    try:
+        return data["choices"][0]["message"]["content"] or ""
+    except (KeyError, IndexError, TypeError):
+        return ""
+
+
+def _stream(provider: str, url: str, headers: dict, payload: dict,
+            c: httpx.Client, api_key: str, t0: float,
+            params: dict | None = None) -> str:
+    """Read the answer as it arrives.
+
+    The per-call timeout guards time-to-first-token, not the whole reply: a
+    provider that starts talking quickly is allowed to finish (parent,
+    2026-12-05). The first-token wait and the total are recorded in
+    LAST_TIMING so the live build can be measured instead of guessed.
+    """
+    parts: list[str] = []
+    body = ""
+    with c.stream("POST", url, headers=headers, params=params, json=payload) as r:
+        _check(r, api_key, provider)
+        for obj in _iter_sse(r):
+            chunk = _delta(provider, obj)
+            if not chunk:
+                continue
+            if not parts:
+                LAST_TIMING["first_token_ms"] = max(1, int((time.monotonic() - t0) * 1000))
+                LAST_TIMING["streamed"] = True
+            parts.append(chunk)
+            if time.monotonic() - t0 > STREAM_CEILING_S:
+                log.warning("ai stream %s stopped at the %.0fs ceiling",
+                            provider, STREAM_CEILING_S)
+                break
+        if not parts:
+            try:
+                body = r.read().decode("utf-8", "replace")
+            except Exception:  # noqa: BLE001 - already read, or empty
+                body = ""
+    if not parts and body:
+        parts = [_plain_text(provider, body)]
+    return "".join(p for p in parts if p)
+
+
+def _plain(provider: str, url: str, headers: dict, payload: dict,
+           c: httpx.Client, api_key: str) -> str:
+    r = c.post(url, headers=headers, json=payload)
+    _check(r, api_key, provider)
+    return _plain_text(provider, r.text)
+
+
+def _call(provider: str, api_key: str, model: str, system: str,
+          messages: list[dict], c: httpx.Client, cap: int, t0: float,
+          stream: bool) -> str:
+    info = PROVIDER_INFO[provider]
+    caps = {"max_tokens": cap} if cap else {}
+    if provider == "openai":
+        url = "https://api.openai.com/v1/chat/completions"
+        headers = {"Authorization": f"Bearer {api_key}"}
+        payload = {"model": model, **caps,
+                   "messages": [{"role": "system", "content": system}] + messages}
+        return (_stream(provider, url, headers, {**payload, "stream": True},
+                        c, api_key, t0)
+                if stream else _plain(provider, url, headers, payload, c, api_key))
+    if provider == "anthropic":
+        url = "https://api.anthropic.com/v1/messages"
+        headers = {"x-api-key": api_key, "anthropic-version": "2023-06-01"}
+        payload = {"model": model, "max_tokens": cap or MAX_ANSWER_TOKENS,
+                   "system": system, "messages": messages}
+        return (_stream(provider, url, headers, {**payload, "stream": True},
+                        c, api_key, t0)
+                if stream else _plain(provider, url, headers, payload, c, api_key))
+    if info.get("base"):
+        # OpenAI-compatible endpoints (Groq, OpenRouter, Mistral, Together,
+        # Cerebras, Hugging Face, DeepSeek, xAI); only the base URL and the
+        # attribution headers differ.
+        url = f"{info['base']}/chat/completions"
+        headers = {"Authorization": f"Bearer {api_key}", **info.get("extra_headers", {})}
+        payload = {"model": model, **caps,
+                   "messages": [{"role": "system", "content": system}] + messages}
+        return (_stream(provider, url, headers, {**payload, "stream": True},
+                        c, api_key, t0)
+                if stream else _plain(provider, url, headers, payload, c, api_key))
+    if provider == "cloudflare":
+        # Workers AI wants the account id in the path: the saved key is
+        # "<account_id>:<token>" (documented in the settings hint).
+        acct, _, token = api_key.partition(":")
+        if not token:  # token only: nothing we can do without the account
+            raise LLMInvalidKey("cloudflare needs account_id:token")
+        r = c.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model}",
+                   headers={"Authorization": f"Bearer {token}"},
+                   json={"messages": [{"role": "system", "content": system}] + messages})
+        _check(r, token, "cloudflare")
+        data = r.json()
+        res = (data.get("result") or {})
+        text = res.get("response") if isinstance(res, dict) else res
+        if not text:
+            raise LLMError("empty_reply")
+        return text if isinstance(text, str) else str(text)
+    if provider == "cohere":
+        url = "https://api.cohere.com/v1/chat"
+        headers = {"Authorization": f"Bearer {api_key}"}
+        payload = {"model": model, **caps, "preamble": system,
+                   "message": (messages[-1]["content"] if messages else ""),
+                   "chat_history": [
+                       {"role": "USER" if m["role"] == "user" else "CHATBOT",
+                        "message": m["content"]} for m in messages[:-1]]}
+        return (_stream(provider, url, headers, {**payload, "stream": True},
+                        c, api_key, t0)
+                if stream else _plain(provider, url, headers, payload, c, api_key))
+
+    # gemini: the key goes in a header, never in the URL (URLs get logged)
+    def payload_for(with_cap: int) -> dict:
+        p = {"system_instruction": {"parts": [{"text": system}]},
+             "contents": [{"role": "model" if m["role"] == "assistant" else "user",
+                           "parts": [{"text": m["content"]}]} for m in messages]}
+        if with_cap:
+            p["generationConfig"] = {"maxOutputTokens": with_cap}
+        return p
+
+    def run(name: str) -> str:
+        headers = {"x-goog-api-key": api_key}
+        if stream:
+            return _stream("gemini", f"{GEMINI_BASE}/models/{name}:streamGenerateContent",
+                           headers, payload_for(cap), c, api_key, t0,
+                           params={"alt": "sse"})
+        return _plain("gemini", f"{GEMINI_BASE}/models/{name}:generateContent",
+                      headers, payload_for(cap), c, api_key)
+
+    if not model:  # discover instead of trusting a name that may be retired
+        model = pick_gemini_model(gemini_models(api_key, c))
+        if not model:
+            raise LLMError("bad_model")
+    try:
+        text = run(model)
+    except LLMError as e:
+        if str(e) != "bad_model":
+            raise
+        # a saved model name went stale: ask the API and retry once
+        fresh = pick_gemini_model(gemini_models(api_key, c))
+        if not fresh or fresh == model:
+            raise
+        log.warning("gemini model %s is gone, retrying with %s", model, fresh)
+        model = fresh
+        text = run(model)
+    LAST_MODEL["name"] = model
+    if not text:
+        log.warning("gemini empty candidate for %s", model)
+        raise LLMError("empty_reply")
+    log.info("ai chat answered by gemini/%s", model)
+    return text
+
+
 def chat(provider: str, api_key: str, model: str, system: str,
-         messages: list[dict], client: httpx.Client | None = None) -> str:
+         messages: list[dict], client: httpx.Client | None = None,
+         max_tokens: int | None = None, stream: bool = True) -> str:
+    """The provider's answer as one string.
+
+    max_tokens: the reply cap. Omitted means the conversational cap; a report,
+    a plan or a list of steps passes MAX_ANALYSIS_TOKENS, and 0 means the
+    model's own ceiling.
+    stream: read token by token, so the per-call timeout measures the wait for
+    the first token instead of the length of the whole answer.
+    """
     if provider not in PROVIDERS:
         raise LLMError("unsupported provider")
     model = model or DEFAULT_MODELS[provider]
+    cap = MAX_ANSWER_TOKENS if max_tokens is None else int(max_tokens)
     own = client is None
     c = client or httpx.Client(timeout=TIMEOUT)
+    t0 = time.monotonic()
+    LAST_TIMING.update(provider=provider, first_token_ms=0, total_ms=0,
+                       streamed=False, cap=cap)
     try:
         try:
-            if provider == "openai":
-                r = c.post("https://api.openai.com/v1/chat/completions",
-                           headers={"Authorization": f"Bearer {api_key}"},
-                           json={"model": model, "max_tokens": MAX_ANSWER_TOKENS,
-                                 "messages": [{"role": "system", "content": system}] + messages})
-                _check(r, api_key, "openai")
-                return r.json()["choices"][0]["message"]["content"] or ""
-            if provider == "anthropic":
-                r = c.post("https://api.anthropic.com/v1/messages",
-                           headers={"x-api-key": api_key, "anthropic-version": "2023-06-01"},
-                           json={"model": model, "max_tokens": MAX_ANSWER_TOKENS, "system": system,
-                                 "messages": messages})
-                _check(r, api_key, "anthropic")
-                return "".join(b.get("text", "") for b in r.json()["content"])
-            if PROVIDER_INFO[provider].get("base"):
-                # OpenAI-compatible endpoints (Groq, OpenRouter, Mistral,
-                # Together, Cerebras, Hugging Face, DeepSeek, xAI); only the
-                # base URL and the attribution headers differ.
-                info = PROVIDER_INFO[provider]
-                r = c.post(f"{info['base']}/chat/completions",
-                           headers={"Authorization": f"Bearer {api_key}",
-                                    **info.get("extra_headers", {})},
-                           json={"model": model, "max_tokens": MAX_ANSWER_TOKENS,
-                                 "messages": [{"role": "system", "content": system}] + messages})
-                _check(r, api_key, provider)
-                return r.json()["choices"][0]["message"]["content"] or ""
-            if provider == "cloudflare":
-                # Workers AI wants the account id in the path: the saved key is
-                # "<account_id>:<token>" (documented in the settings hint).
-                acct, _, token = api_key.partition(":")
-                if not token:  # token only: nothing we can do without the account
-                    raise LLMInvalidKey("cloudflare needs account_id:token")
-                r = c.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model}",
-                           headers={"Authorization": f"Bearer {token}"},
-                           json={"messages": [{"role": "system", "content": system}] + messages})
-                _check(r, token, "cloudflare")
-                data = r.json()
-                res = (data.get("result") or {})
-                text = res.get("response") if isinstance(res, dict) else res
-                if not text:
-                    raise LLMError("empty_reply")
-                return text if isinstance(text, str) else str(text)
-            if provider == "cohere":
-                r = c.post("https://api.cohere.com/v1/chat",
-                           headers={"Authorization": f"Bearer {api_key}"},
-                           json={"model": model, "max_tokens": MAX_ANSWER_TOKENS,
-                                 "preamble": system, "message":
-                                 (messages[-1]["content"] if messages else ""),
-                                 "chat_history": [
-                                     {"role": "USER" if m["role"] == "user" else "CHATBOT",
-                                      "message": m["content"]} for m in messages[:-1]]})
-                _check(r, api_key, "cohere")
-                return (r.json().get("text") or "")
-            # gemini: key goes in a header, never in the URL (URLs get logged)
-            def _gen(name: str):
-                return c.post(f"{GEMINI_BASE}/models/{name}:generateContent",
-                              headers={"x-goog-api-key": api_key},
-                              json={"system_instruction": {"parts": [{"text": system}]},
-                                    "generationConfig": {"maxOutputTokens": MAX_ANSWER_TOKENS},
-                                    "contents": [{"role": "model" if m["role"] == "assistant" else "user",
-                                                  "parts": [{"text": m["content"]}]} for m in messages]})
-            if not model:  # discover instead of trusting a name that may be retired
-                model = pick_gemini_model(gemini_models(api_key, c))
-                if not model:
-                    raise LLMError("bad_model")
-            r = _gen(model)
-            if r.status_code == 404:
-                # a saved model name went stale: ask the API and retry once
-                fresh = pick_gemini_model(gemini_models(api_key, c))
-                if fresh and fresh != model:
-                    log.warning("gemini model %s is gone, retrying with %s", model, fresh)
-                    model = fresh
-                    r = _gen(model)
-            _check(r, api_key, "gemini")
-            LAST_MODEL["name"] = model
-            data = r.json()
-            try:
-                text = data["candidates"][0]["content"]["parts"][0]["text"]
-            except (KeyError, IndexError, TypeError):
-                # A blocked or empty candidate is not a crash: log exactly why
-                # (finishReason / blockReason) and answer with a real code.
-                cand = (data.get("candidates") or [{}])[0]
-                log.warning("gemini empty candidate: finish=%s block=%s",
-                            cand.get("finishReason"),
-                            (data.get("promptFeedback") or {}).get("blockReason"))
-                raise LLMError("empty_reply")
-            log.info("ai chat answered by gemini/%s", model)
-            return text
+            return _call(provider, api_key, model, system, messages, c, cap, t0, stream)
         except httpx.TimeoutException as e:
             # its own code: the route answers with a fast local summary instead
             # of the generic «حصلت مشكلة»
@@ -271,5 +445,8 @@ def chat(provider: str, api_key: str, model: str, system: str,
         except (KeyError, IndexError, ValueError) as e:
             raise LLMError("bad response") from e
     finally:
+        LAST_TIMING["total_ms"] = max(1, int((time.monotonic() - t0) * 1000))
+        if not LAST_TIMING["first_token_ms"]:
+            LAST_TIMING["first_token_ms"] = LAST_TIMING["total_ms"]
         if own:
             c.close()
