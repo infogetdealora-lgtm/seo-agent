@@ -457,12 +457,19 @@ input[aria-invalid="true"]{border-color:var(--err)}
 }
 
 /* ---------- landing plans: WhatsApp call to action ---------- */
+/* Plans: one primary CTA (the recommended plan), the rest are secondary.
+   Colour comes from .primary / .btn, never from this shared class. */
 .plan-cta {
-  display: block; margin-top: 12px; text-align: center;
-  background: var(--accent); color: #fff;
-  border: 0; font-weight: 700; border-radius: 12px; padding: 10px 14px;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 12px; text-align: center; min-height: 44px;
+  border-radius: var(--r); padding: 10px 14px; font-weight: 600;
 }
-.plan-cta:hover { filter: brightness(1.08); }
+a.btn.plan-cta:not(.primary) {
+  background: var(--surface); color: var(--text); border: 1px solid var(--line-strong);
+}
+a.btn.plan-cta:not(.primary):hover { background: var(--surface-2); color: var(--text); }
+a.btn.plan-cta.primary { background: var(--accent); color: #FFFFFF; border: 0; }
+a.btn.plan-cta.primary:hover { background: var(--accent-hover); color: #FFFFFF; }
 
 /* ---------- readable text on a phone ---------- */
 @media (max-width: 480px) {
