@@ -50,7 +50,8 @@ def _pages_to_render(pages, max_pages: int) -> list:
     return (home + rest)[:max(0, max_pages)]
 
 
-def run_visual_audit(pages, settings=None, max_pages: int = 3) -> list[dict]:
+def run_visual_audit(pages, settings=None, max_pages: int = 3,
+                     max_seconds: float | None = None) -> list[dict]:
     """Measure up to max_pages pages at every viewport and return issue dicts.
 
     A finding is reported once per selector, at the narrowest viewport where it
@@ -69,6 +70,8 @@ def run_visual_audit(pages, settings=None, max_pages: int = 3) -> list[dict]:
     sizes = viewports(getattr(settings, "visual_viewports", "") or "")
     timeout_ms = int(getattr(settings, "visual_timeout_ms", 20000) or 20000)
     budget_s = float(getattr(settings, "visual_max_seconds", 240) or 240)
+    if max_seconds is not None:  # the audit as a whole has a ceiling (2026-12-05)
+        budget_s = max(1.0, min(budget_s, float(max_seconds)))
     per_check = int(getattr(settings, "visual_max_per_check", 5) or 5)
     started = time.monotonic()
 

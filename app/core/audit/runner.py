@@ -120,10 +120,22 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
         try:
             cap = (getattr(settings, "visual_max_pages_manual", 1) if mode == "manual"
                    else getattr(settings, "visual_max_pages", 3))
-            vfound = _vrunner.run_visual_audit(ctx.pages, settings=settings, max_pages=cap)
+            # The audit as a whole stops at budget + 30s: the text checks have
+            # their own budget, and the browser phase after them used to run
+            # on a separate 240s clock (Fathi, 2026-12-05, bug 69).
+            total_cap = budget + float(getattr(settings, "audit_visual_extra_s", 30) or 30)
+            left_total = total_cap - (_time.monotonic() - t_audit)
+            if left_total < 5:
+                for cid in _vid:
+                    _pg.check_skip(run.id, cid, "audit budget")
+                raise _VisualSkipped()
+            vfound = _vrunner.run_visual_audit(ctx.pages, settings=settings, max_pages=cap,
+                                               max_seconds=left_total)
             found.extend(vfound)
             for cid in _vid:
                 _pg.check_done(run.id, cid, sum(1 for i in vfound if i.get("check_id") == cid))
+        except _VisualSkipped:
+            pass
         except Exception as e:  # noqa: BLE001 - the text audit must still finish
             for cid in _vid:  # never leave a visual check sitting at ⏳
                 _pg.check_fail(run.id, cid, str(e)[:120])
@@ -163,6 +175,10 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     except Exception:
         db.rollback()
     return count
+
+
+class _VisualSkipped(Exception):
+    """No time left for the browser phase; its checks are marked skipped."""
 
 
 _FETCH_CHECKS = {"fetch_error", "broken_link", "redirect", "redirect_chain"}
