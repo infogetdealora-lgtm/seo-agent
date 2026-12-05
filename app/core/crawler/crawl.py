@@ -208,6 +208,13 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
     if resume_run is not None:
         prev = db.query(Page).filter_by(crawl_run_id=run.id).all()
         seen = {p.url for p in prev if p.url}
+        # the queue as it stood when the run stopped: without it a resume
+        # rediscovered the site from the home page and every page it had
+        # already queued was fetched again (2026-12-05)
+        for u in (resume_run.frontier or []):
+            nu = normalize_url(u)
+            if nu and nu not in seen and nu not in queue:
+                queue.append(nu)
         for p in prev:
             for link in (p.internal_links or []):
                 nl = normalize_url(link)
@@ -337,6 +344,9 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                 # per-batch watchdog heartbeat + progress commit (the old
                 # %10 conditional could skip every commit on small crawls)
                 run.last_activity_at = dt.datetime.utcnow()
+                # checkpoint the frontier with every batch: a deploy or a crash
+                # resumes from here, not from page one
+                run.frontier = [u for u in queue if u not in seen][:20000]
                 hb_progress(run.id)
                 _set_pages_count(db, run)
                 db.commit()

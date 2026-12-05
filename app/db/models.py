@@ -109,6 +109,9 @@ class CrawlRun(Base):
     # How many times startup auto-resume relaunched this run (deploy safety:
     # a crawl that crashes the dyno must not become a boot loop).
     resume_count = Column(Integer, default=0)
+    # Discovered but not yet crawled: the resume starts here instead of at the
+    # home page, so a stopped scan continues where it stopped (2026-12-05).
+    frontier = Column(JSON, default=list)
 
 
 class Page(Base):

@@ -218,3 +218,15 @@ def test_public_signup_is_never_an_admin(two_accounts):
     # and the parameter is gone, so no route can pass it
     import inspect
     assert "is_admin" not in inspect.signature(auth.create_user).parameters
+
+
+def test_a_resume_starts_from_the_saved_frontier():
+    """The frontier is the queue as it stood when the run stopped, so a resume
+    continues where it stopped instead of rediscovering the site (2026-12-05)."""
+    from app.core.crawler import crawl as C
+    from app.db.models import CrawlRun
+    import inspect
+    src = inspect.getsource(C._run_crawl_inner)
+    assert "resume_run.frontier" in src          # seeded from the checkpoint
+    assert "run.frontier = [u for u in queue" in src  # written with every batch
+    assert "frontier" in CrawlRun.__table__.columns

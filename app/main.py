@@ -47,6 +47,9 @@ def _migrate_accounts():
     if "resume_count" not in crcols:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN resume_count INTEGER DEFAULT 0"))
+    if "frontier" not in crcols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN frontier JSON"))
     pcols = [c["name"] for c in insp.get_columns("pages")]
     if "extras" not in pcols:
         with engine.begin() as conn:
