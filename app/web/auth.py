@@ -75,19 +75,34 @@ def current_user_obj(request: Request, db: Session) -> User | None:
     email = current_user(request)
     if not email:
         return None
-    user = find_by_email(db, email)
+    # The cookie carries the row's own address, so an exact match is the
+    # deterministic one; the case-insensitive lookup is only the fallback for a
+    # cookie written before addresses were normalised.
+    user = (db.query(User).filter_by(email=email).first()
+            or find_by_email(db, email))
     if not user or not user.is_active:
         return None
     return user
 
 
 def check_credentials(db: Session, email: str, password: str) -> User | None:
-    user = find_by_email(db, email)
-    if not user or not user.is_active:
+    """The row the password belongs to.
+
+    One address can carry a legacy duplicate that differs only in case, and the
+    password is what says which row is the person's: the exact-case row is
+    tried first, then the rest oldest first. A case-sensitive lookup alone would
+    have locked out whoever's password sits on the other row.
+    """
+    email = (email or "").strip().lower()
+    if not email:
         return None
-    if not verify_password(password, user.password_hash):
-        return None
-    return user
+    rows = (db.query(User).filter(func.lower(User.email) == email)
+            .order_by(User.id).all())
+    rows.sort(key=lambda u: (u.email != email, u.id))
+    for u in rows:
+        if u.is_active and verify_password(password, u.password_hash):
+            return u
+    return None
 
 
 def create_user(db: Session, email: str, password: str | None = None,

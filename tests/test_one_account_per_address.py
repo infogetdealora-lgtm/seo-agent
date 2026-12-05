@@ -94,3 +94,44 @@ def test_admin_add_refuses_a_legacy_row_instead_of_duplicating():
                     follow_redirects=False)
     assert r.status_code == 303 and "saved=exists" in r.headers["location"]
     assert len(_rows("legacy.admin@zuhoor.dev")) == 1
+
+
+def test_both_rows_of_a_legacy_duplicate_can_sign_in():
+    """The password decides which row is the person's: a case-sensitive lookup
+    would have locked out whoever's hash sits on the other row."""
+    old = _legacy("Dup.Person@zuhoor.dev")          # password Passw0rd-one
+    from app.db.session import SessionLocal
+    from app.db.models import User
+    db = SessionLocal()
+    fresh = User(email="dup.person@zuhoor.dev",
+                 password_hash=auth.hash_password("Passw0rd-two"),
+                 email_confirmed=True)
+    db.add(fresh)
+    db.commit()
+    new = fresh.id
+    db.close()
+    assert old != new
+
+    for password, expected in (("Passw0rd-one", old), ("Passw0rd-two", new)):
+        c = TestClient(app)
+        r = c.post("/login", data={"email": "DUP.PERSON@zuhoor.dev", "password": password},
+                   follow_redirects=False)
+        assert r.status_code == 303 and "err" not in r.headers["location"]
+        db = SessionLocal()
+        assert db.get(User, expected).last_login_at is not None
+        db.close()
+    assert len(_rows("dup.person@zuhoor.dev")) == 2  # nothing was added or merged
+
+
+def test_login_still_works_for_a_normal_account():
+    from app.db.session import SessionLocal
+    db = SessionLocal()
+    auth.create_user(db, "normal.person@zuhoor.dev", "Passw0rd-three", confirmed=True)
+    db.close()
+    c = TestClient(app)
+    r = c.post("/login", data={"email": "normal.person@zuhoor.dev", "password": "Passw0rd-three"},
+               follow_redirects=False)
+    assert r.status_code == 303 and "err" not in r.headers["location"]
+    bad = c.post("/login", data={"email": "normal.person@zuhoor.dev", "password": "wrong"},
+                 follow_redirects=False)
+    assert "err=1" in bad.headers["location"]
