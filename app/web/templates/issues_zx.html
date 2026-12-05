@@ -31,5 +31,10 @@
     {% else %}<p class="empty-note">{{ t('zx.is.select') }}</p>{% endif %}
   </aside>
 </div>
+{% if not detail %}<script>
+/* Wide screens: open the first (most severe) issue so the detail column is never empty.
+   Phones keep the list first. */
+(function(){if(window.innerWidth<761)return;var a=document.querySelector('.iss-list a.issue-row');if(a)location.replace(a.getAttribute('href'));})();
+</script>{% endif %}
 {% endif %}
 {% endblock %}
