@@ -30,6 +30,31 @@ def _cap_for(session: Session, project: Project) -> int:
     return crawl_cap(session, user, project)
 
 
+def _memory_tags(session: Session, run_id: int) -> list[str]:
+    """The memory phases this run left in debug_errors, oldest first."""
+    from app.db.models import DebugError
+    rows = (session.query(DebugError.path)
+            .filter(DebugError.where == "memory",
+                    DebugError.extra.like(f"%run={run_id}%"))
+            .order_by(DebugError.id).all())
+    return [r[0] for r in rows]
+
+
+def died_in_visual(session: Session, run_id: int) -> bool:
+    """Did this run die inside the browser phase instead of finishing it?
+
+    The OOM killer leaves no trace in the row itself: the process is gone
+    before it can write `__interrupted__`. The memory notes do say it — the
+    run reached `visual start` and never reached `audit end`, so the browser
+    is what took the container over 512MB (measured 01:45: 386.2MB before the
+    browser, then instance vdvd9 "used over 512MB"). Relaunching that run just
+    kills the site again, so it is closed as `__oom__` and left alone (Fathi,
+    item 81, 2026-12-06).
+    """
+    tags = _memory_tags(session, run_id)
+    return ("visual start" in tags and "audit end" not in tags)
+
+
 def resume_interrupted_runs(session_factory, *, max_attempts: int = 3,
                             max_age_hours: int = 24,
                             delay_s: int = 0) -> list[int]:
@@ -60,6 +85,12 @@ def resume_interrupted_runs(session_factory, *, max_attempts: int = 3,
                 .limit(5)
                 .all())
         for run in rows:
+            if died_in_visual(session, run.id):
+                run.status = "failed"
+                run.error = "__oom__"
+                run.finished_at = dt.datetime.utcnow()
+                touched = True
+                continue
             if (run.resume_count or 0) >= max_attempts:
                 if run.status == "running":  # out of attempts: close it honestly
                     run.status = "failed"

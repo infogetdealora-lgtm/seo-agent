@@ -180,6 +180,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     # box that overflows, grey-on-grey text or a grid that breaks at 320px.
     # Optional and never fatal: no browser, a timeout or a blocked page leaves
     # the text audit exactly as it was.
+    _n_pages = len(ctx.pages)
     if not (getattr(settings, "visual_audit", True) and ctx.pages):
         for cid in _vis:  # the browser phase will not run: say so, never leave them pending
             _pg.check_skip(run.id, cid, "no visual phase")
@@ -207,9 +208,19 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             # outside its own between-pages clock. A hard wall here: past the
             # ceiling the phase is abandoned and its checks count as skipped.
             # Read the ORM rows on this thread: the worker must not touch the session.
-            _vpages = list(ctx.pages)
+            # Only the pages the browser will actually render cross over, and
+            # the other ~999 are let go first: the live curve showed 386.2MB
+            # already spent when the text checks ended, so the browser had no
+            # headroom left on a 512MB box (Fathi, item 81, 2026-12-06).
+            _vpages = _vrunner._pages_to_render(ctx.pages, cap)
             for _p in _vpages:
                 getattr(_p, "url", None)
+            ctx.pages = _vpages
+            ctx.all_pages = []
+            ctx.__dict__.pop("_run_cache", None)
+            all_pages = None
+            _mem.gc_now()
+            _mem.note("pages released", f"run={run.id} kept={len(_vpages)} of {_n_pages}")
             _snap: dict = {"pages": 0, "issues": []}
             _mem.note("visual start", f"run={run.id} cap={cap}")
             vfound = _run_with_deadline(
@@ -266,7 +277,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     try:  # measured, not guessed (bug 71): where the audit's time goes
         from app.core.debuglog import record_error
         record_error(RuntimeError("audit timing"), where="audit timing", path=f"run={run.id}",
-                     method="BG", extra=f"{_phase} issues={len(found)} pages={len(ctx.pages)}")
+                     method="BG", extra=f"{_phase} issues={len(found)} pages={_n_pages}")
     except Exception:
         pass
     return count

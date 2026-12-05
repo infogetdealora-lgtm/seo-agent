@@ -1,15 +1,28 @@
-"""Where the 512MB goes: log this process's RSS at each phase boundary.
+"""Where the 512MB goes: log the memory at each phase boundary.
 
-A 1000-page audit was killed by the OOM killer twice (Render: instance zpsjp
-on Dec 5 11:18, instance plzml on Dec 6 01:05, both "used over 512MB"), and the
-free plan's dashboard refuses to show memory ("upgrade to view application
-metrics"). Measured locally, loading the whole run's 1000 pages costs ~19MB and
-the audit path itself ~9MB, so the number has to come from the live process:
-one debug_errors row per phase with the RSS in MB (Fathi, item 80, 2026-12-06).
+A 1000-page audit was killed by the OOM killer three times (Render: instance
+zpsjp Dec 5 11:18, instance plzml Dec 6 01:05, instance vdvd9 Dec 6 01:45, all
+"used over 512MB"), and the free plan's dashboard refuses to show memory
+("upgrade to view application metrics"). The live curve of the 01:45 run, read
+back from these rows: 117.1MB at audit start, 212.0MB with the 1000 pages
+loaded, 386.2MB when the text checks finished, 387.2MB once Chromium opened its
+first page, then the container died. So the browser never had headroom, and the
+first guard could not see it: it read this process's own RSS while Chromium is
+a child process in the same container (Fathi, item 81, 2026-12-06).
+
+Two numbers now: `rss_mb()` is this process, `container_mb()` is every process
+in the container, Chromium included, which is what the 512MB limit counts.
 """
+import gc
 import logging
 
 log = logging.getLogger("zuhoor.debug")
+
+# cgroup v2 first, then v1. `anon` is the anonymous (process) memory of the
+# whole cgroup: it counts Chromium's pages and leaves out the file cache the
+# kernel reclaims on its own, so it is the honest number to guard on.
+_CGROUP_V2_STAT = "/sys/fs/cgroup/memory.stat"
+_CGROUP_V1_STAT = "/sys/fs/cgroup/memory/memory.stat"
 
 
 def rss_mb() -> float | None:
@@ -24,16 +37,57 @@ def rss_mb() -> float | None:
     return None
 
 
+def _cgroup_value(path: str, key: str) -> float | None:
+    try:
+        with open(path) as f:
+            for line in f:
+                parts = line.split()
+                if parts and parts[0] == key:
+                    return round(int(parts[1]) / (1024.0 * 1024.0), 1)
+    except (OSError, ValueError):
+        return None
+    return None
+
+
+def container_mb() -> float | None:
+    """Every process in this container in MB (Chromium included), or None.
+
+    cgroup v2 keeps it as `anon` in memory.stat; v1 as `total_rss`. Where
+    neither exists (a dev laptop, the test runner) this returns None and the
+    caller falls back to this process's RSS.
+    """
+    mb = _cgroup_value(_CGROUP_V2_STAT, "anon")
+    if mb is not None:
+        return mb
+    return _cgroup_value(_CGROUP_V1_STAT, "total_rss")
+
+
+def current_mb() -> float | None:
+    """The number a memory guard should use: the container when it is known."""
+    mb = container_mb()
+    return mb if mb is not None else rss_mb()
+
+
+def gc_now() -> None:
+    """Collect what the audit just let go of, before the browser starts."""
+    gc.collect()
+
+
 def note(tag: str, extra: str = "") -> float | None:
-    """Record one memory checkpoint. Never raises into the crawl."""
-    mb = rss_mb()
-    if mb is None:
+    """Record one memory checkpoint. Never raises into the crawl.
+
+    Returns this process's RSS (the number the first version logged); the
+    container total goes into the same row as `cg_mb`.
+    """
+    rss = rss_mb()
+    cg = container_mb()
+    if rss is None and cg is None:
         return None
     try:
         from app.core.debuglog import record_error
         record_error(RuntimeError("memory"), where="memory",
                      path=str(tag)[:60], method="BG",
-                     extra=f"rss_mb={mb} {extra}".strip())
+                     extra=f"rss_mb={rss} cg_mb={cg} {extra}".strip())
     except Exception:  # noqa: BLE001 - measuring must never break a scan
         log.warning("memory note failed at %s", tag)
-    return mb
+    return rss

@@ -56,14 +56,14 @@ def test_the_visual_phase_says_its_parallelism_and_has_a_guard():
     assert "concurrency=1" in src
     assert "1 page at a time" in src
     assert src.index("_rss_over(guard_mb)") < src.index("page.goto")
-    assert v.MEM_GUARD_MB == 400.0
+    assert v.MEM_GUARD_MB == 300.0
 
 
-def test_the_guard_reads_the_process_rss(monkeypatch):
+def test_the_guard_reads_the_whole_container(monkeypatch):
     from app.core.visual import runner as v
-    monkeypatch.setattr("app.core.memlog.rss_mb", lambda: 450.0)
-    assert v._rss_over(400) == (True, 450.0)
-    monkeypatch.setattr("app.core.memlog.rss_mb", lambda: 120.0)
-    assert v._rss_over(400) == (False, 120.0)
-    monkeypatch.setattr("app.core.memlog.rss_mb", lambda: None)
-    assert v._rss_over(400) == (False, None)
+    monkeypatch.setattr("app.core.memlog.current_mb", lambda: 450.0)
+    assert v._rss_over(300) == (True, 450.0)
+    monkeypatch.setattr("app.core.memlog.current_mb", lambda: 120.0)
+    assert v._rss_over(300) == (False, 120.0)
+    monkeypatch.setattr("app.core.memlog.current_mb", lambda: None)
+    assert v._rss_over(300) == (False, None)

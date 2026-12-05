@@ -30,18 +30,27 @@ import threading
 # browser next to a crawl and the app took it down with an OOM (11:18, 2026-12-05).
 _BROWSER_SLOT = threading.Semaphore(1)
 
-# The second wall. The instance was OOM-killed twice on 512MB (Dec 5 11:18
-# instance zpsjp, Dec 6 01:05 instance plzml) and each kill threw away the whole
-# audit. Past this much resident memory the browser stops rendering and the
-# audit finishes with what it already measured, instead of the process dying
-# (Fathi, item 80, 2026-12-06).
-MEM_GUARD_MB = 400.0
+# The second wall. The instance was OOM-killed three times on 512MB (Dec 5
+# 11:18 instance zpsjp, Dec 6 01:05 instance plzml, Dec 6 01:45 instance vdvd9)
+# and each kill threw away the whole audit. Past this much memory the browser
+# stops rendering and the audit finishes with what it already measured.
+#
+# 300, not 400: the 01:45 curve read 386.2MB when the text checks ended, and one
+# Chromium page on three viewports pushed the container over 512MB about 13
+# seconds later. At 400MB there was nothing left to spend (Fathi, item 81,
+# 2026-12-06).
+MEM_GUARD_MB = 300.0
 
 
 def _rss_over(limit_mb: float) -> tuple[bool, float | None]:
-    """Is this process already past the memory guard? (False when unknown.)"""
+    """Is the container already past the memory guard? (False when unknown.)
+
+    It reads the whole container, not this process: Chromium is a child process
+    in the same cgroup, so its memory never showed up in /proc/self/status and
+    the first guard was blind to the biggest consumer (Fathi, item 81).
+    """
     from app.core import memlog
-    mb = memlog.rss_mb()
+    mb = memlog.current_mb()
     if mb is None:
         return False, None
     return mb >= float(limit_mb), mb
@@ -148,9 +157,9 @@ def _render(pages, targets, sizes, timeout_ms, budget_s, per_check, started,
                             over, mb = _rss_over(guard_mb)
                             if over:
                                 _mem.note("visual guard",
-                                          f"rss_mb={mb} guard={guard_mb} "
+                                          f"guard={guard_mb} mb={mb} "
                                           f"rendered={snapshot.get('pages', 0) if snapshot else 0}")
-                                log.warning("visual audit stopped: rss %sMB is over the "
+                                log.warning("visual audit stopped: memory %sMB is over the "
                                             "%sMB guard; keeping what was measured", mb, guard_mb)
                                 tripped = True
                                 break
