@@ -275,7 +275,14 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
         _pg.init_run(run.id, [(cid, c.title_ar, c.title_en) for cid, c in _REG.items()])
     except Exception:  # noqa: BLE001 - progress must never break a crawl
         pass
-    _pg.crawl(run.id, 0, max_pages)
+    # A resume picks the checklist up where the interrupted attempt left it, and
+    # the page counter with it: rebuilding both from zero is what made the screen
+    # read «68 مستنيين · صفحة 0/0» over a run that had done 35 checks on 1000
+    # pages (Fathi, item 78, 2026-12-06).
+    _saved = _pg.saved_from(run)
+    if _saved:
+        _pg.restore(run.id, _saved)
+    _pg.crawl(run.id, int((_saved or {}).get("page_done") or 0), max_pages)
     base = project.base_url.rstrip("/")
     seen: set[str] = set()
     queue: list[str] = []

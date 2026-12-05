@@ -103,6 +103,9 @@ def run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
                 from app.core.audit.base import REGISTRY as _REG
                 from app.core.audit import checks as _checks  # noqa: F401
                 _pg.init_run(run.id, [(cid, c.title_ar, c.title_en) for cid, c in _REG.items()])
+                # this run already measured checks before the restart: put them
+                # back instead of showing a fresh «68 مستنيين» (item 78)
+                _pg.restore(run.id, _pg.saved_from(run))
             except Exception:  # noqa: BLE001
                 pass
         else:

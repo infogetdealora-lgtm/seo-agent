@@ -118,6 +118,11 @@ class CrawlRun(Base):
     # the first check the audit could not run: the next scan starts there
     # instead of re-running the 37 that already passed (2026-12-05)
     audit_resume_from = Column(String(60))
+    # The live checklist as it stood at the last checkpoint (JSON). The store
+    # itself is in memory; this is what a restart restores, so the screen never
+    # falls back to «68 مستنيين» over a run that already measured 35 checks
+    # (Fathi, item 78, 2026-12-06).
+    live_checks = Column(Text)
 
 
 class Page(Base):

@@ -1,4 +1,6 @@
 """Run all registered checks over a crawl run and store issues."""
+import json
+
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 from app.db.models import Page, Issue, CrawlRun, Alert
@@ -24,9 +26,16 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     ctx = Ctx(pages=[p for p in all_pages if p.status_code == 200],
               all_pages=all_pages, base_url=base_url, settings=settings)
     found = []
+    unsaved: list[dict] = []  # measured but not yet written (dead connection)
     from app.core.heartbeat import progress as _hp
     from app.core import progress as _pg
     _pg.audit_start(run.id, len(ctx.pages))
+    # A restart (deploy, crash, a recycled dyno) empties the in-memory
+    # checklist; the run row kept what it had already measured, so put it back
+    # before the first check runs (Fathi, item 78, 2026-12-06). Read the
+    # checkpoint first: the write below replaces it.
+    _ckpt = _pg.saved_from(run) or {}
+    _pg.restore(run.id, _ckpt)
     # The audit gets its own wall-clock ceiling (Fathi, 2026-12-05: 68 checks +
     # 20 link probes ran 5 minutes after a 5-second crawl). Stopping early is
     # recorded, not hidden: the run comes back Incomplete with the checks that
@@ -58,6 +67,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
         budget = 120 if mode == "manual" else 240
     budget = float(budget)
     _pg.budget(run.id, budget)  # the screen says which ceiling it ran under
+    _save_checkpoint(db, run, _pg)
     t_audit = _time.monotonic()
     skipped: list[str] = []
     from concurrent.futures import ThreadPoolExecutor, TimeoutError as _FTimeout
@@ -86,13 +96,24 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     # (Fathi, item 76, 2026-12-05).
     for cid in _vis:
         _pg.check_waiting(run.id, cid, "بعد التحليل النصي")
+    # A resumed audit does not redo what the interrupted attempt already
+    # measured: those checks keep their state and their issues, and the counter
+    # carries on from where it stopped instead of climbing from zero again.
+    # Read from the run's own checkpoint, not from the live store: the store is
+    # shared memory, and a check this run never reached is not this run's result.
+    _settled = {c["id"] for c in (_ckpt.get("checks") or [])
+                if c.get("state") in (_pg.DONE, _pg.FAILED)}
+    _save_checkpoint(db, run, _pg)
     for check in order:
         if check.check_id in _vis:
+            continue
+        if check.check_id in _settled:
             continue
         left = budget - (_time.monotonic() - t_audit)
         if left <= 0:
             skipped.append(check.check_id)
             _pg.check_skip_time(run.id, check.check_id, "audit budget")
+            _save_checkpoint(db, run, _pg)
             continue
         _hp(run.id)
         _pg.check_start(run.id, check.check_id)
@@ -111,11 +132,13 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             _pool = ThreadPoolExecutor(max_workers=1)
             skipped.append(check.check_id)
             _pg.check_skip_time(run.id, check.check_id, "audit budget")
+            _save_checkpoint(db, run, _pg)
             continue
         except Exception as e:  # noqa: BLE001
             # One broken check must not kill the whole scan: mark it ⚠️ on the
             # live checklist, log it, and let the remaining checks run.
             _pg.check_fail(run.id, check.check_id, str(e)[:200])
+            _save_checkpoint(db, run, _pg)
             try:
                 from app.core.debuglog import record_error
                 record_error(e, where="audit check", path=check.check_id, method="BG")
@@ -123,7 +146,13 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
                 pass
             continue
         found.extend(got)
+        # The issues land before the counter moves. Writing them only after all
+        # 68 checks meant a restart in the middle lost every result and the
+        # resumed audit began from zero (Fathi, item 78, 2026-12-06).
+        if not _write_issues(db, run.id, got):
+            unsaved.extend(got)
         _pg.check_done(run.id, check.check_id, len(got))
+        _save_checkpoint(db, run, _pg)
     _pool.shutdown(wait=False, cancel_futures=True)
     _hp(run.id)
     try:
@@ -189,8 +218,11 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
                     _pg.check_skip_visual(run.id, cid, "visual budget")
                 raise _VisualSkipped()
             found.extend(vfound)
+            if not _write_issues(db, run.id, vfound):
+                unsaved.extend(vfound)
             for cid in _vid:
                 _pg.check_done(run.id, cid, sum(1 for i in vfound if i.get("check_id") == cid))
+            _save_checkpoint(db, run, _pg)
         except _VisualSkipped:
             pass
         except Exception as e:  # noqa: BLE001 - the text audit must still finish
@@ -198,23 +230,12 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
                 _pg.check_fail(run.id, cid, str(e)[:120])
     _hp(run.id)
     _pg.finish(run.id)
+    _save_checkpoint(db, run, _pg)
     t_post = _time.monotonic()
     _phase = {"checks_visual_s": round(t_post - t_audit, 1)}
 
-    def _write():
-        for issue in found:
-            db.add(Issue(crawl_run_id=run.id, page_id=issue.get("page_id"),
-                         check_id=issue["check_id"], severity=issue["severity"],
-                         details=issue.get("details")))
-        db.commit()
-
-    try:
-        _write()
-    except DBAPIError:
-        # connection died while probing: start over once on a fresh connection
-        db.rollback()
-        db.query(Issue).filter(Issue.crawl_run_id == run.id).delete(synchronize_session=False)
-        _write()
+    if unsaved:  # a check whose write hit a dead connection: retry the rest now
+        _write_issues(db, run.id, unsaved)
     _phase["write_s"] = round(_time.monotonic() - t_post, 1)
     count = len(found)
     # Instant alert on NEW weekly link-check items (Sherif/Hossam): any
@@ -242,6 +263,55 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     except Exception:
         pass
     return count
+
+
+def _save_checkpoint(db: Session, run: CrawlRun, _pg) -> None:
+    """Persist the live checklist on the run row.
+
+    The checklist itself stays in memory (the screen polls every 1.5s and must
+    not hammer the DB), but the state it reached is written here so a restart
+    can restore it instead of showing «68 مستنيين» over a run that had already
+    measured 35 checks (Fathi, item 78, 2026-12-06)."""
+    try:
+        snap = _pg.snapshot(run.id)
+        if snap is None:
+            return
+        run.live_checks = json.dumps(snap, ensure_ascii=False)
+        db.commit()
+    except Exception:  # noqa: BLE001 - a checkpoint must never break the audit
+        db.rollback()
+
+
+def _write_issues(db: Session, run_id: int, issues: list[dict]) -> bool:
+    """Write one check's issues now, replacing that check's earlier rows.
+
+    Results used to be written once, after all 68 checks: a restart in the
+    middle lost every one of them and the resumed audit started from zero.
+    Replacing per check keeps a re-run of the same check idempotent."""
+    if not issues:
+        return True
+    ids = {i["check_id"] for i in issues}
+
+    def _rows():
+        for issue in issues:
+            db.add(Issue(crawl_run_id=run_id, page_id=issue.get("page_id"),
+                         check_id=issue["check_id"], severity=issue["severity"],
+                         details=issue.get("details")))
+
+    for attempt in (1, 2):
+        try:
+            (db.query(Issue)
+             .filter(Issue.crawl_run_id == run_id, Issue.check_id.in_(ids))
+             .delete(synchronize_session=False))
+            _rows()
+            db.commit()
+            return True
+        except DBAPIError:
+            # connection died while probing: one retry on a fresh connection
+            db.rollback()
+            if attempt == 2:
+                return False
+    return False
 
 
 def _visual_findings(vfound, snap) -> tuple[list[dict], bool]:

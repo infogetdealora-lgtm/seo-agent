@@ -1,6 +1,7 @@
 """In-memory crawl phase progress (one worker). Lets the UI show an honest
 'checking links 40/155' instead of a bar stuck at 99% while the polite
 link-probe pass runs after the page crawl."""
+import json
 import threading
 import time
 
@@ -116,6 +117,11 @@ def _set(run_id, check_id, **kw) -> None:
             return
         for c in st["checks"]:
             if c["id"] == check_id:
+                # A check that finished stays finished: a resumed audit must not
+                # push «خلص» back to «متخطى» when a later phase cannot run it
+                # (Fathi, item 78, 2026-12-06).
+                if c["state"] == DONE and kw.get("state") not in (None, DONE):
+                    break
                 c.update(kw)
                 break
         st["t"] = time.time()
@@ -202,6 +208,66 @@ def snapshot(run_id):
                                              if c["state"] == SKIPPED_VISUAL),
                 "budget_s": st.get("budget_s", 0),
                 "checks_total": len(checks)}
+
+
+def saved_from(row) -> dict | None:
+    """The checklist a run persisted on its own row before a restart, or None."""
+    blob = getattr(row, "live_checks", None)
+    if not blob:
+        return None
+    try:
+        data = json.loads(blob) if isinstance(blob, str) else blob
+    except (TypeError, ValueError):
+        return None
+    if isinstance(data, dict) and data.get("checks"):
+        return data
+    return None
+
+
+def restore(run_id, saved) -> bool:
+    """Put a run's persisted checklist back into the live store.
+
+    The checklist lives in this process's memory, so every restart (a deploy, a
+    crash, a recycled free dyno) emptied it and init_run rebuilt it all-pending:
+    the screen went from «35 خلصوا» back to «68 مستنيين» with the page counter at
+    0/0 while the run row still said 1000 pages, then climbed again from zero
+    (Fathi, item 78, 2026-12-06). Nothing here moves a check backwards.
+    """
+    if run_id is None or not saved:
+        return False
+    checks = saved.get("checks") or []
+    if not checks:
+        return False
+    with _runs_lock:
+        cur = _runs.get(run_id) or {}
+        old = {c["id"]: c for c in (cur.get("checks") or [])}
+        rows = []
+        for c in checks:
+            row = {"id": c.get("id"),
+                   "ar": c.get("ar") or "", "en": c.get("en") or "",
+                   "state": c.get("state") or PENDING,
+                   "n": int(c.get("n") or 0), "err": c.get("err") or ""}
+            live = old.get(row["id"])
+            if live and live["state"] == DONE and row["state"] != DONE:
+                row = live            # a finished check is never un-finished
+            elif live and live["state"] in (DONE, FAILED) and row["state"] == PENDING:
+                row = live
+            rows.append(row)
+        stage = saved.get("stage") or "crawl"
+        if cur.get("stage") == "done":
+            stage = "done"
+        _runs[run_id] = {
+            "stage": stage,
+            "page_done": max(int(saved.get("page_done") or 0),
+                             int(cur.get("page_done") or 0)),
+            "page_total": (int(saved.get("page_total") or 0)
+                           or int(cur.get("page_total") or 0)),
+            "checks": rows,
+            "budget_s": int(saved.get("budget_s") or cur.get("budget_s") or 0),
+            "t": time.time(),
+        }
+        _trim_runs()
+    return True
 
 
 def clear_run(run_id) -> None:
