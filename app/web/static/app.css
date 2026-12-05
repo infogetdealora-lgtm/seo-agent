@@ -451,3 +451,31 @@ input[aria-invalid="true"]{border-color:var(--err)}
 .zsel-ico{color:#FFFFFF}
 .zsel-ico .zi{width:16px;height:16px;background:#FFFFFF;vertical-align:0}
 .zsel-chev .zi{width:16px;height:16px;background:currentColor;vertical-align:0}
+
+/* ---------- one language at a time ----------
+   Landing has always toggled .ar/.en; the app screens did not, so a label
+   written for both languages rendered twice in the same spot (the Runner and
+   quiz tabs showed Arabic and English stacked on each other). */
+.en{display:none}
+html[lang="en"] .en{display:inline}
+html[lang="en"] .ar{display:none}
+
+/* ---------- feature list: never break a row into two columns ---------- */
+.feat-list li{min-width:0}
+.feat-list li b{white-space:nowrap}
+.feat-list li .zi.zi-feat{flex:0 0 auto}
+
+/* ---------- shortcut cards: wide enough for a sentence ---------- */
+.svc-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.svc-grid .svc{min-width:0}
+.svc-grid .svc p{overflow-wrap:anywhere}
+.svc-grid .svc .badge-soon,
+.svc-grid .svc .btn{max-width:100%;white-space:normal;text-align:center}
+.badge-soon{max-width:100%;white-space:normal}
+
+/* ---------- crawl progress bar ---------- */
+.crawl-bar{height:10px;border-radius:999px;background:rgba(20,32,27,.10);overflow:hidden;position:relative}
+.crawl-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#14503C,#21795A);transition:width .6s}
+/* after the pages are in, the bar sweeps instead of sitting at 99% */
+.crawl-bar-busy .crawl-bar-fill{width:35% !important;animation:crawlSweep 1.6s ease-in-out infinite}
+@keyframes crawlSweep{0%{margin-inline-start:-35%}100%{margin-inline-start:100%}}

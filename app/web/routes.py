@@ -937,8 +937,14 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
                         if eta_s is not None else i18n.t("progress.eta_soon", lang))
         elapsed_text = i18n.t("progress.elapsed", lang, m=elapsed // 60,
                               s=f"{elapsed % 60:02d}")
+        # A bar that reads "99% · 25/25" while the run is still working is a
+        # lie: after the page crawl the polite link-probe pass and the analysis
+        # still run, and the page count cannot move any further. Say which
+        # phase it is in and show a moving bar instead of a frozen percentage.
+        phase = "links" if _ph else ("analyzing" if cap and done >= cap else "crawl")
         crawl_progress = {"done": done, "cap": cap,
                           "pct": min(99, round(done * 100 / cap)) if cap else 0,
+                          "phase": phase,
                           "elapsed": elapsed, "eta": eta_s,
                           "eta_text": eta_text, "elapsed_text": elapsed_text}
     from app.core.audit.base import REGISTRY

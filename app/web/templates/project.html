@@ -133,17 +133,17 @@
   {% if run.status == 'running' and crawl_progress %}
   <div class="progress-wrap" style="margin:.7rem 0 .3rem">
     <div style="display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:.3rem">
-      <span><b>{{ crawl_progress.pct }}%</b> · {{ crawl_progress.done }}/{{ crawl_progress.cap }} {{ t('project.pages_one') if crawl_progress.cap == 1 else t('project.pages') }}</span>
+      <span>{% if crawl_progress.phase == 'crawl' %}<b>{{ crawl_progress.pct }}%</b> · {% endif %}{{ crawl_progress.done }}/{{ crawl_progress.cap }} {{ t('project.pages_one') if crawl_progress.cap == 1 else t('project.pages') }}</span>
       <span class="muted">{{ crawl_progress.eta_text }} · {{ crawl_progress.elapsed_text }}</span>
     </div>
-    <div style="height:10px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden">
-      <div style="height:100%;width:{{ crawl_progress.pct }}%;border-radius:999px;background:linear-gradient(90deg,#14503C,#21795A);transition:width .6s"></div>
+    <div class="crawl-bar{% if crawl_progress.phase != 'crawl' %} crawl-bar-busy{% endif %}">
+      <div class="crawl-bar-fill" style="width:{{ crawl_progress.pct }}%"></div>
     </div>
   </div>
   <div class="card" style="margin-top:10px">
     <div class="wtabs" id="wtabs">
-      <button type="button" class="wtab active" data-wt="zrun">🏃 <span class="ar">عدّاء ظهور</span><span class="en">Zuhoor Runner</span></button>
-      <button type="button" class="wtab" data-wt="zquiz">🎯 <span class="ar">كويز السيو</span><span class="en">SEO quiz</span></button>
+      <button type="button" class="wtab active" data-wt="zrun" aria-selected="true"><i class="zi zi-rocket"></i> <span class="ar">عدّاء ظهور</span><span class="en">Zuhoor Runner</span></button>
+      <button type="button" class="wtab" data-wt="zquiz" aria-selected="false"><i class="zi zi-gauge"></i> <span class="ar">كويز السيو</span><span class="en">SEO quiz</span></button>
     </div>
     <div id="zrun" data-key="zrun-p{{ project.id }}"></div>
     <div id="zquiz" data-key="zquiz-p{{ project.id }}" hidden></div>
