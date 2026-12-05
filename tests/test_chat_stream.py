@@ -65,3 +65,16 @@ def test_the_endpoint_is_an_event_stream_and_the_page_uses_it():
     assert "sse_answer(" in inspect.getsource(routes_ai.chat_stream)
     assert "/chat/stream" in (ROOT / "app/web/templates/chat.html").read_text()
     assert "/chat/stream" in (ROOT / "app/web/static/floating-chat.js").read_text()
+
+
+def test_groq_leads_the_fallback_order():
+    """Ahmed, 2026-12-05: a normal account must not meet the slowest provider.
+
+    Same question, same minute: gemini timed out after 15.15s with zero
+    characters, groq answered in 0.54s to its first token.
+    """
+    from app.core.ai import providers as P
+    order = list(P.FALLBACK_ORDER)
+    assert order[0] == "groq"
+    assert order[1] == "gemini"
+    assert set(order) == set(P.PROVIDERS)

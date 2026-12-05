@@ -66,7 +66,13 @@ PROVIDER_INFO = {
 }
 # The switching order Ahmed asked for: free tiers first, the paid-shaped ones
 # last. A 429/402/5xx/timeout moves to the next one immediately.
-FALLBACK_ORDER = PROVIDERS
+#
+# groq leads (Ahmed, 2026-12-05): on the same 129-character question gemini
+# returned nothing for 15s and then timed out, while groq had its first token
+# in 0.54s and the whole answer in 2.1s. A slow first provider must not be
+# what a normal account meets; the measured-latency reorder still refines the
+# rest per account.
+FALLBACK_ORDER = ["groq"] + [p for p in PROVIDERS if p != "groq"]
 # Gemini ships model names that get retired (1.5 was shut down), so no default
 # is hardcoded: an empty model means "ask the API which models this key can
 # use" (parent, 2026-12-05 — a retired name answered every chat with 404).

@@ -58,7 +58,8 @@ ORDER = ["gemini", "groq", "cloudflare", "openrouter", "mistral", "together",
 def test_registry_has_the_thirteen_providers_in_order():
     assert list(P.PROVIDERS) == ORDER
     assert list(P.PROVIDER_INFO) == ORDER
-    assert list(P.FALLBACK_ORDER) == ORDER
+    # groq first: the fast free tier leads the fallback order (Ahmed, 2026-12-05)
+    assert list(P.FALLBACK_ORDER) == ["groq"] + [p for p in ORDER if p != "groq"]
     for name, info in P.PROVIDER_INFO.items():
         assert info["label"] and info["default_model"], name
         assert info["kind"] in ("openai", "anthropic", "gemini", "cloudflare", "cohere")
@@ -104,15 +105,15 @@ def test_a_failing_provider_moves_to_the_next(monkeypatch, exc):
 
     def fake(provider, key, model, system, msgs, **kw):
         calls.append(provider)
-        if provider == "gemini":
+        if provider == "groq":      # first in the standard order (Ahmed, 2026-12-05)
             raise exc
-        return "من groq"
+        return "من gemini"
 
     monkeypatch.setattr(P, "chat", fake)
     keys = {"gemini": {"key": "a", "model": ""}, "groq": {"key": "b", "model": ""}}
     reply, used = R.answer(keys, "sys", [{"role": "user", "content": "hi"}])
-    assert reply == "من groq" and used == "groq"
-    assert calls == ["gemini", "groq"]
+    assert reply == "من gemini" and used == "gemini"
+    assert calls == ["groq", "gemini"]
 
 
 def test_every_provider_failing_raises_all_providers_failed(monkeypatch):
@@ -133,16 +134,16 @@ def test_three_failures_put_a_provider_in_cooldown(monkeypatch):
     R.reset_state()
 
     def fake(provider, *a, **k):
-        if provider == "gemini":
+        if provider == "groq":
             raise P.LLMError("provider http 500")
-        return "من groq"
+        return "من gemini"
 
     monkeypatch.setattr(P, "chat", fake)
     keys = {"gemini": {"key": "a", "model": ""}, "groq": {"key": "b", "model": ""}}
     for _ in range(3):
         R.answer(keys, "sys", [{"role": "user", "content": "hi"}])
-    assert R.available("gemini") is False        # cooling down
-    assert R.available("groq") is True
+    assert R.available("groq") is False          # cooling down
+    assert R.available("gemini") is True
 
 
 def test_a_single_key_in_cooldown_is_still_tried(monkeypatch):

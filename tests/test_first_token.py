@@ -13,13 +13,14 @@ def _keys(*names):
 
 def test_with_no_measurements_the_standard_order_stands():
     R.reset_state()
-    assert R.order(_keys("gemini", "groq", "cohere")) == ["gemini", "groq", "cohere"]
+    # groq leads the standard order since 2026-12-05 (Ahmed)
+    assert R.order(_keys("gemini", "groq", "cohere")) == ["groq", "gemini", "cohere"]
 
 
 def test_one_measurement_is_not_enough_to_reorder():
     R.reset_state()
-    R.note_latency("groq", 900)
-    assert R.order(_keys("gemini", "groq")) == ["gemini", "groq"]
+    R.note_latency("gemini", 900)
+    assert R.order(_keys("gemini", "groq")) == ["groq", "gemini"]
 
 
 def test_the_measured_fast_provider_goes_first():
