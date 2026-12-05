@@ -202,35 +202,54 @@ def _audit_bootstrap(db: Session, user, action: str) -> None:
 
 
 def seed_admin(db: Session) -> User | None:
-    """Adopt the one owner account from the environment — and only that one.
+    """Bootstrap the owner account once, into an installation with no admin.
 
-    The bootstrap used to create whatever ADMIN_EMAIL held, with is_admin=True.
-    A value typed as `a7m9deid@gmail.coml.com` therefore produced a super admin
-    on every boot, and deleting it by hand only lasted until the next deploy
-    (four times on 2026-12-05, /admin/audit actor=seed_admin). The email is now
-    matched literally against OWNER_EMAIL: anything else creates nothing at all
-    and is reported in the error log instead of silently becoming an owner.
+    Two things went wrong on 2026-12-05 and are fixed here (parent, items
+    72/73):
+      * the bootstrap ran on every boot, so it could mint or re-promote an
+        admin long after the app was set up, and it swept every project with
+        no owner on each start;
+      * a typo in ADMIN_EMAIL (`a7m9deid@gmail.coml.com`) produced a super
+        admin on every deploy.
+
+    So: the first successful bootstrap writes a marker into admin_audit and
+    nothing after that ever changes a role or adopts a row again. And the
+    function refuses outright when any admin account already exists — a
+    running installation belongs to its owner, not to a boot step.
     """
-    from app.db.models import Project
-    s = get_settings()
-    email = (s.admin_email or "").strip().lower()
-    if email != OWNER_EMAIL:
+    from app.db.models import AdminAudit, Project
+
+    def _refuse(reason: str, extra: str = "") -> None:
         try:
             from app.core.debuglog import record_error
-            record_error(RuntimeError("ADMIN_EMAIL does not match the owner account"),
-                         where="seed_admin", path=email or "(empty)", method="BOOT",
-                         extra=f"expected={OWNER_EMAIL} refused=true")
-        except Exception:  # noqa: BLE001
+            record_error(RuntimeError(reason), where="seed_admin",
+                         path=(get_settings().admin_email or "(empty)"),
+                         method="BOOT", extra=extra[:400])
+        except Exception:  # noqa: BLE001 - diagnostics must not block boot
             pass
-        # still adopt rows that predate accounts, on the real owner if present
-        owner = db.query(User).filter_by(email=OWNER_EMAIL).first()
-        if owner is not None:
-            db.query(Project).filter(Project.user_id.is_(None)).update(
-                {"user_id": owner.id}, synchronize_session=False)
-            db.commit()
+
+    s = get_settings()
+    owner = db.query(User).filter_by(email=OWNER_EMAIL).first()
+
+    # 1) once per database: the marker is the only thing that decides this
+    if db.query(AdminAudit).filter(
+            AdminAudit.action == "user.admin.bootstrap").first() is not None:
         return owner
-    admin = db.query(User).filter_by(email=OWNER_EMAIL).first()
-    if not admin:
+
+    # 2) an installation that already has an admin is not bootstrapped again
+    if db.query(User).filter(User.is_admin.is_(True)).first() is not None:
+        _refuse("an admin already exists: seed_admin refuses to run",
+                extra="refused=true marker=none")
+        return owner
+
+    email = (s.admin_email or "").strip().lower()
+    if email != OWNER_EMAIL:
+        _refuse("ADMIN_EMAIL does not match the owner account",
+                extra="expected=%s refused=true" % OWNER_EMAIL)
+        return owner
+
+    admin = owner
+    if admin is None:
         # No env password means the account can only sign in by code or by
         # resetting the password itself — never with a shared default.
         pw = hash_password(s.admin_password) if s.admin_password else ("!" + secrets.token_hex(16))
@@ -239,7 +258,7 @@ def seed_admin(db: Session) -> User | None:
         db.add(admin)
         db.commit()
         db.refresh(admin)
-        _audit_bootstrap(db, admin, "created")
+        _audit_bootstrap(db, admin, "created")     # writes the once-only marker
     else:
         changed = False
         if not admin.is_admin:
@@ -253,8 +272,9 @@ def seed_admin(db: Session) -> User | None:
         # himself). The env value only seeds a brand-new account.
         if changed:
             db.commit()
-            _audit_bootstrap(db, admin, "promoted")
-    # rows created before accounts existed belong to the admin
+        _audit_bootstrap(db, admin, "promoted" if changed else "present")
+
+    # rows created before accounts existed belong to the admin — once only
     db.query(Project).filter(Project.user_id.is_(None)).update(
         {"user_id": admin.id}, synchronize_session=False)
     db.commit()
