@@ -99,7 +99,7 @@ def test_tracking_page_requires_login():
     email, pid = _setup("trk3@zuhoor.dev")
     client.cookies.clear()
     r = client.get(f"/projects/{pid}/tracking", follow_redirects=False)
-    assert r.status_code == 303 and r.headers["location"] == "/login"
+    assert r.status_code == 303 and r.headers["location"].startswith("/login")
 
 
 def test_ai_bots_page_shows_each_token_once_and_saves_choice():

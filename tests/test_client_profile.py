@@ -82,7 +82,7 @@ def test_save_view_timeline_and_isolation(env):
     assert r.status_code == 303 and r.headers["location"].startswith("/?notice")
     assert s.query(ClientProfile).filter_by(project_id=pa.id).one().industry == "coupons"
     # anonymous is sent to login
-    assert TestClient(app, follow_redirects=False).get(f"/projects/{pa.id}/client").headers["location"] == "/login"
+    assert TestClient(app, follow_redirects=False).get(f"/projects/{pa.id}/client").headers["location"].startswith("/login")
 
 
 def test_english_page_and_project_link(env):

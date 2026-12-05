@@ -112,7 +112,7 @@ def test_opportunities_page_requires_login():
     client.cookies.clear()
     r = client.get(f"/projects/{pid}/opportunities", follow_redirects=False)
     assert r.status_code == 303
-    assert r.headers["location"] == "/login"
+    assert r.headers["location"].startswith("/login")
 
 
 def test_opportunity_links_to_a_prefilled_proposal():

@@ -420,7 +420,7 @@ def test_codes_page_is_owner_only(web_env):
     from app.main import app
     s, a, b, p = web_env
     assert TestClient(app, follow_redirects=False).get(
-        f"/projects/{p.id}/codes").headers["location"] == "/login"
+        f"/projects/{p.id}/codes").headers["location"].startswith("/login")
     assert _signed(b).get(f"/projects/{p.id}/codes").status_code == 303
     # Hidden from the product (owner decision): the owner is sent to the project.
     page = _signed(a).get(f"/projects/{p.id}/codes")

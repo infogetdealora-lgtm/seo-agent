@@ -66,8 +66,8 @@ def env():
 def test_signed_out_goes_to_login_and_non_admin_gets_403(env):
     anon = TestClient(app, follow_redirects=False)
     r = anon.get("/admin")
-    assert r.status_code == 303 and r.headers["location"] == "/login"
-    assert anon.get("/admin/audit").headers["location"] == "/login"
+    assert r.status_code == 303 and r.headers["location"].startswith("/login")
+    assert anon.get("/admin/audit").headers["location"].startswith("/login")
 
     from app.db.session import SessionLocal
     from app.db.models import User

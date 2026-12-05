@@ -137,7 +137,7 @@ def test_ux_routes_render_and_admin_protected():
     r = c.get("/")
     assert r.status_code == 200 and 'class="hero-scan"' in r.text and "Available today" in r.text
     a = c.get("/admin")
-    assert a.status_code in (303, 307) and a.headers["location"] == "/login"
+    assert a.status_code in (303, 307) and a.headers["location"].startswith("/login")
     assert c.post("/admin/users/1/toggle").status_code in (303, 307)
     from app.core.countries import DEFAULT_COUNTRY
     assert DEFAULT_COUNTRY == "EG"
@@ -232,8 +232,8 @@ def test_bing_parse_pick_site_and_isolated_routes(monkeypatch):
     from fastapi.testclient import TestClient
     from app.main import app
     c = TestClient(app, follow_redirects=False)
-    assert c.post("/projects/1/connections/bing/sync").headers["location"] == "/login"
-    assert c.post("/projects/1/connections/bing/disconnect").headers["location"] == "/login"
+    assert c.post("/projects/1/connections/bing/sync").headers["location"].startswith("/login")
+    assert c.post("/projects/1/connections/bing/disconnect").headers["location"].startswith("/login")
 
 
 def test_bing_sync_rate_limit_and_quiet_httpx_logs(monkeypatch):

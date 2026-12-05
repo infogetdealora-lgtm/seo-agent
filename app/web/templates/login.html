@@ -25,6 +25,7 @@
   <summary style="cursor:pointer;padding:16px 18px;font-weight:700;min-height:44px">{{ t('login.password.title') }}</summary>
   <form method="post" action="/login" style="padding:0 18px 16px">
       {{ csrf_field(request) }}
+    <input type="hidden" name="next_url" value="{{ next_url or '/' }}">
     <p class="hint">{{ t('login.password.note') }}</p>
     <label>{{ t('login.email') }} <input type="email" name="email" autocomplete="email" required></label>
     <label>{{ t('login.password') }} <input type="password" name="password" autocomplete="current-password" required></label>

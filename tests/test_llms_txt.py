@@ -197,4 +197,4 @@ def test_file_endpoint_requires_login():
     client.cookies.clear()
     r = client.get("/projects/999999/llms.txt", follow_redirects=False)
     assert r.status_code == 303
-    assert r.headers["location"] == "/login"
+    assert r.headers["location"].startswith("/login")

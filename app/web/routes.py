@@ -131,9 +131,28 @@ def _short_date(d, lang: str) -> str:
             else f"{_EN_MONTHS[local.month - 1]} {local.day}")
 
 
+def safe_next(value: str) -> str:
+    """Where to go after signing in: a path on this site, or the home page.
+
+    Only a local path is honoured, so a crafted link cannot bounce someone to
+    another host after login."""
+    value = (value or "").strip()
+    if not value.startswith("/") or value.startswith("//") or "\\" in value:
+        return "/"
+    if "://" in value or value.startswith("/login"):
+        return "/"
+    return value[:500]
+
+
 def require_user(request: Request):
     if not auth.current_user(request):
-        return RedirectResponse("/login", status_code=303)
+        # Keep the page the person asked for: opening a report link while
+        # signed out used to drop them on the home page after login, which
+        # reads as "the report is broken" (parent, 2026-12-05).
+        nxt = request.url.path
+        if request.url.query:
+            nxt += "?" + request.url.query
+        return RedirectResponse("/login?next=" + quote(nxt, safe=""), status_code=303)
     return None
 
 
@@ -193,13 +212,15 @@ def login_page(request: Request):
     from app.main import templates
     return templates.TemplateResponse(
         request, "login.html",
-        ctx(request, page_title=i18n.t("login.title", lang_of(request)), page_desc=i18n.t("login.desc", lang_of(request))))
+        ctx(request, page_title=i18n.t("login.title", lang_of(request)),
+            page_desc=i18n.t("login.desc", lang_of(request)),
+            next_url=safe_next(request.query_params.get("next", ""))))
 
 
 @router.post("/login")
 def do_login(request: Request, response: Response,
              email: str = Form(...), password: str = Form(...),
-             db: Session = Depends(get_db)):
+             next_url: str = Form(""), db: Session = Depends(get_db)):
     from app.core import authlimit
     from app.core.freescan import client_ip
     em, ip = email.strip().lower(), client_ip(request)
@@ -213,7 +234,7 @@ def do_login(request: Request, response: Response,
     if user:
         user.last_login_at = dt.datetime.utcnow()
         db.commit()
-        resp = RedirectResponse("/", status_code=303)
+        resp = RedirectResponse(safe_next(next_url), status_code=303)
         auth.login(resp, user.email)
         return resp
     import time as _t
