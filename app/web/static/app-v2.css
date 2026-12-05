@@ -89,3 +89,10 @@ a,a:visited{color:var(--p-green-500)}
   .nav-burger{flex:0 0 40px;padding:0}
   .topbar nav a.lang{display:inline-flex;align-items:center;justify-content:center;padding:0 12px}
 }
+
+/* ---------- per-project crawl limits (admin) ---------- */
+.limits-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:.4rem}
+.limits-form label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--mut);min-width:140px;flex:1 1 140px}
+.limits-form input{width:100%;box-sizing:border-box}
+.limits-form button{flex:0 0 auto}
+@media (max-width:640px){.limits-form label{flex:1 1 100%}.limits-form button{width:100%}}

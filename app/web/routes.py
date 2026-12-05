@@ -1037,8 +1037,14 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
         issue_groups = [g for g in gmap.values() if g["rows"] or g["total"]]
     crawl_progress = None
     live = None
-    from app.core.crawler.cap import crawl_cap as _cap_eff
+    from app.core.crawler.cap import crawl_cap as _cap_eff, time_budget as _budget_eff
     eff_cap = _cap_eff(db, user, project)
+    eff_budget = _budget_eff(db, project)
+    from app.core import projsettings as _ps
+    proj_max_pages = _ps.get_value(db, project.id, "max_pages", "")
+    proj_budget = _ps.get_value(db, project.id, "time_budget_s", "")
+    env_cap = get_settings().max_crawl_pages
+    env_budget = get_settings().crawl_time_budget_s
     if run:
         from app.core import progress as _pg_live
         _snap = _pg_live.snapshot(run.id)
@@ -1112,7 +1118,9 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
                                           countries=COUNTRIES,
                                           crawl_progress=crawl_progress,
                                           live=live,
-                                          eff_cap=eff_cap,
+                                          eff_cap=eff_cap, eff_budget=eff_budget,
+                                          proj_max_pages=proj_max_pages, proj_budget=proj_budget,
+                                          env_cap=env_cap, env_budget=env_budget,
                                           pagespeed=(db.query(PageSpeedResult)
                                                      .filter_by(project_id=pid)
                                                      .order_by(PageSpeedResult.id.desc())
@@ -1170,6 +1178,31 @@ def _live_payload(snap: dict, lang: str) -> dict:
             "checks_done": snap["checks_done"],
             "checks_failed": snap["checks_failed"],
             "checks_total": snap["checks_total"]}
+
+
+@router.post("/projects/{pid}/limits")
+def save_project_limits(request: Request, pid: int, db: Session = Depends(get_db),
+                        max_pages: str = Form(""), time_budget_s: str = Form("")):
+    """Per-project crawl limits (Ahmed, 2026-12-05).
+
+    A big site needs more pages; a support test needs a 5-second budget to
+    reproduce a truncated scan. Both live in project_settings, so neither
+    needs a deploy or a change to the server's environment. Admin only: these
+    two numbers decide how hard we hit someone's server.
+    """
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    user = auth.current_user_obj(request, db)
+    project = owned_project(db, pid, request)
+    if not project or not (user and getattr(user, "is_admin", False)):
+        return RedirectResponse(f"/projects/{pid}", status_code=303)
+    from app.core import projsettings
+    for key, raw in (("max_pages", max_pages), ("time_budget_s", time_budget_s)):
+        val = (raw or "").strip()
+        if val and not val.isdigit():  # empty clears the override
+            continue
+        projsettings.set_value(db, pid, key, val)
+    return RedirectResponse(f"/projects/{pid}#limits", status_code=303)
 
 
 @router.post("/projects/{pid}/crawl")

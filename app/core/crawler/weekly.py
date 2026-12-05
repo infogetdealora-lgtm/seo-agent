@@ -98,8 +98,12 @@ def weekly_crawl_all(session_factory) -> dict:
                 if running:
                     results[project.id] = "skipped_running"
                     continue
+                from app.core.crawler.cap import time_budget as _budget
                 run = run_crawl(session, project, max_pages=cap,
-                                rps=s.crawl_rate_limit_rps, finalize=False)
+                                rps=s.crawl_rate_limit_rps,
+                                workers=int(getattr(s, "crawl_workers", 6)),
+                                time_budget_s=_budget(session, project),
+                                finalize=False)
                 if run.status == "running":  # crawl phase finished without error
                     session.refresh(run)
                     with run_heartbeat(run.id):

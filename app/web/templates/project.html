@@ -33,6 +33,25 @@
     {% endif %}
     {% if resumable %}<p class="muted" style="margin-top:4px">{{ t('project.crawl_resume_note') }}</p>{% endif %}
   </div>
+  {% if is_admin %}
+  {# per-project crawl limits: a big site needs more pages, a support test
+     needs a short budget. Both saved in project_settings — no deploy, no
+     server env change. #}
+  <div class="card" id="limits" style="margin-top:10px">
+    <h3>{{ t('limits.title') }}</h3>
+    <p class="muted" style="font-size:.85rem">{{ t('limits.hint', cap=eff_cap, budget=eff_budget, env_cap=env_cap, env_budget=env_budget) }}</p>
+    <form method="post" action="/projects/{{ project.id }}/limits" class="limits-form">
+      {{ csrf_field(request) }}
+      <label>{{ t('limits.max_pages') }}
+        <input type="number" name="max_pages" min="1" max="50000" value="{{ proj_max_pages }}" placeholder="{{ env_cap }}" dir="ltr">
+      </label>
+      <label>{{ t('limits.budget') }}
+        <input type="number" name="time_budget_s" min="5" max="86400" value="{{ proj_budget }}" placeholder="{{ env_budget }}" dir="ltr">
+      </label>
+      <button class="btn primary" type="submit">{{ t('limits.save') }}</button>
+    </form>
+  </div>
+  {% endif %}
   {% set first_done = run and run.status == 'done' %}
   <div class="card svc{{ '' if first_done else ' locked' }}" data-step="2"{% if not first_done %} aria-disabled="true"{% endif %}>
     <h3><span class="ic-tile"><i class="zi zi-link"></i></span> {{ t('project.connections') }}

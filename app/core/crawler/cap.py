@@ -15,6 +15,7 @@ from app.core.plans import plan_limits
 # of a per-project setting), but never past this: an unbounded crawl is a
 # memory and quota accident waiting to happen.
 HARD_MAX_PAGES = 50_000
+MIN_BUDGET_S, MAX_BUDGET_S = 5, 86_400
 
 
 def crawl_cap(db, user, project=None, plan_cap=None) -> int:
@@ -38,3 +39,24 @@ def crawl_cap(db, user, project=None, plan_cap=None) -> int:
             except ValueError:
                 pass
     return max(1, min(cap, HARD_MAX_PAGES))
+
+
+def time_budget(db, project=None) -> int:
+    """Wall-clock budget for the page phase, seconds.
+
+    Same shape as the page cap: the ENV default (CRAWL_TIME_BUDGET_S) unless
+    the project carries its own 'time_budget_s'. A per-project budget is what
+    lets support reproduce a truncated scan on one project without touching
+    the server's settings.
+    """
+    from app.config import get_settings as _gs
+    budget = int(getattr(_gs(), "crawl_time_budget_s", 3600))
+    if db is not None and project is not None:
+        from app.core import projsettings
+        raw = (projsettings.get_value(db, project.id, "time_budget_s", "") or "").strip()
+        if raw:
+            try:
+                budget = int(raw)
+            except ValueError:
+                pass
+    return max(MIN_BUDGET_S, min(budget, MAX_BUDGET_S))

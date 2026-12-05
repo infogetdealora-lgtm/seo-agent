@@ -1162,5 +1162,10 @@
   "live.wait": "Checks start when the page crawl ends",
   "live.issues": "{n} issues",
   "live.done": "Done — refreshing",
-  "live.failed": "Scan stopped — refreshing"
+  "live.failed": "Scan stopped — refreshing",
+  "limits.title": "Crawl limits for this project",
+  "limits.hint": "In effect now: {cap} pages · {budget} seconds. Leave a field empty to use the server default ({env_cap} pages / {env_budget} seconds).",
+  "limits.max_pages": "Max pages",
+  "limits.budget": "Time budget (seconds)",
+  "limits.save": "Save"
 }

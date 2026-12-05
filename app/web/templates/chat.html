@@ -51,8 +51,14 @@
     e.preventDefault(); var text=input.value.trim(); if(!text) return;
     add('me',L.you,text); input.value=''; btn.disabled=true;
     var wait=add('bot',L.bot,L.think);
+    /* CSRFMiddleware protects every /projects POST, and this fetch sent no
+       token: the server answered 403 'csrf_failed', r.json() threw, and the
+       catch showed «حصلت مشكلة. جرّب تاني.» — the chat was dead for everyone
+       while /settings/ai/test (not under /projects) still said the key works. */
+    var csrfEl=document.querySelector('input[name=csrf_token]'),
+        csrf=csrfEl?csrfEl.value:'';
     fetch('/projects/{{ project.id }}/chat/send',{method:'POST',credentials:'same-origin',
-      headers:{'Content-Type':'application/json'},
+      headers:{'Content-Type':'application/json','x-csrf-token':csrf},
       body:JSON.stringify({message:text,history:history.slice(-10),lang:lang})})
     .then(function(r){return r.json()})
     .then(function(j){
