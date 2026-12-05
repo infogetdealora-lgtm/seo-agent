@@ -22,3 +22,6 @@
 /* contrast: the delta badge in the dashboard sim is dark (#0F3B2C), but
    .zsd-kpi span{color:var(--mut)} painted its .ar/.en spans dark grey (1.55:1) */
 .zsd-kpi .zsd-up,.zsd-kpi .zsd-up span{color:#EEF5F1}
+
+/* the case-study eyebrow sat at 4.19:1 on its 14% green tint; #14503C is 7.3:1 */
+.cs-tag{color:var(--acc)}
