@@ -90,7 +90,7 @@ p { margin: .5rem 0; }
 .cards .card { margin: 0; transition: .2s; }
 a.card-link { display: block; color: inherit; }
 a.card-link:hover { color: inherit; }
-a.card-link .card:hover { background: var(--glass2); border-color: rgba(192,132,252,.4);
+a.card-link .card:hover { background: var(--glass2); border-color: var(--accent-border);
                           transform: translateY(-2px); }
 .card .title-row { display: flex; align-items: center; gap: 12px; }
 .ic {
@@ -102,7 +102,7 @@ a.card-link .card:hover { background: var(--glass2); border-color: rgba(192,132,
 
 /* upgrade / notice cards */
 .upgrade-card {
-  border: 1px solid rgba(192,132,252,.45);
+  border: 1px solid var(--accent-border);
   background: linear-gradient(135deg, var(--accent-tint), var(--accent-tint));
 }
 .notice-ok, .notice-err {
@@ -121,15 +121,41 @@ button, .btn {
   transition: .2s;
 }
 button:hover, .btn:hover { background: var(--glass2); transform: translateY(-1px); color: var(--txt); }
-.btn.primary, button.primary, .primary {
-  background: var(--accent); border: none; font-weight: 700;
+/* ---------- filled buttons: white text, always (design system §1) ----------
+   كل زرار بخلفية غامقة نصه أبيض صريح، وكل الحالات كمان. */
+.btn.primary, button.primary, .primary,
+.btn-danger, .btn-success, .btn.filled, button.filled, .filled {
+  background: var(--accent); border: none; font-weight: 600;
   color: #FFFFFF; box-shadow: none;
 }
-.btn.primary:hover, button.primary:hover { color: #FFFFFF; box-shadow: none; }
-.btn-danger {
-  background: linear-gradient(135deg, #be123c, #e11d48); border: none; color: #fff;
+.btn.primary:hover, button.primary:hover, .primary:hover,
+.btn-danger:hover, .btn-success:hover, .btn.filled:hover, .filled:hover {
+  color: #FFFFFF; box-shadow: none;
 }
-.btn-danger:hover { background: linear-gradient(135deg, #e11d48, #f43f5e); }
+.btn.primary:focus-visible, button.primary:focus-visible, .primary:focus-visible,
+.btn-danger:focus-visible, .btn-success:focus-visible, .filled:focus-visible {
+  color: #FFFFFF; box-shadow: var(--focus-ring); outline: none;
+}
+.btn.primary:active, button.primary:active, .primary:active,
+.btn-danger:active, .btn-success:active, .filled:active {
+  color: #FFFFFF; background: var(--accent-active);
+}
+.btn.primary:disabled, button.primary:disabled, .primary:disabled,
+.btn-danger:disabled, .filled:disabled {
+  color: #FFFFFF; opacity: .45;
+}
+/* loading state: spinner + locked label, no layout jump */
+.btn.is-loading, button.is-loading { position: relative; color: #FFFFFF; pointer-events: none; }
+.btn.is-loading::after, button.is-loading::after {
+  content: ""; display: inline-block; width: 14px; height: 14px; margin-inline-start: 8px;
+  border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%;
+  vertical-align: -2px; animation: ds-spin .7s linear infinite;
+}
+@keyframes ds-spin { to { transform: rotate(360deg); } }
+.btn-danger {
+  background: var(--danger); border: none; color: #FFFFFF;
+}
+.btn-danger:hover { background: var(--danger-ink); color: #FFFFFF; }
 button[disabled], .btn[disabled] { opacity: .5; cursor: default; transform: none; }
 .action-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
               margin: 14px 0 6px; }
@@ -180,15 +206,16 @@ a[href="/version"]{display:inline-flex;align-items:center;justify-content:center
 bdi { unicode-bidi: isolate; }
 
 /* ---------- severity badges ---------- */
+/* severity chips: one light pattern, one ink colour per level (design system §1) */
 .sev {
-  display: inline-block; padding: 3px 12px; border-radius: var(--p-radius-pill); font-size: .78rem;
-  color: #fff; font-weight: 600;
+  display: inline-block; padding: 2px 8px; border-radius: var(--r-sm); font-size: 12px;
+  font-weight: 600; line-height: 1.45; border: 1px solid transparent;
 }
-.sev-critical { background: #e11d48; }
-.sev-high { background: #ea580c; }
-.sev-medium { background: #d97706; }
-.sev-low { background: #65a30d; }
-.sev-info { background: var(--info); }
+.sev-critical { background: #FAEAE8; color: #8C1D18; }
+.sev-high { background: #FAEAE8; color: #8C1D18; }
+.sev-medium { background: #FBF1DF; color: #8A5306; }
+.sev-low { background: #E6F2EB; color: #17603A; }
+.sev-info { background: #DCE8F3; color: #123C69; }
 
 /* ---------- tables ---------- */
 .table-wrap { overflow-x: auto; border-radius: var(--p-radius-card); border: 1px solid var(--stroke);
@@ -360,8 +387,8 @@ details summary { cursor: pointer; }
   color: var(--mut); background: transparent; border: 1px solid transparent;
 }
 .proj-del:hover {
-  color: #fb7185; background: rgba(244,63,94,.10);
-  border-color: rgba(244,63,94,.35); transform: none;
+  color: var(--danger-ink); background: var(--danger-tint);
+  border-color: var(--danger); transform: none;
 }
 .proj-del .zi { width: 17px; height: 17px; }
 #zdel { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; }
@@ -479,3 +506,22 @@ html[lang="en"] .ar{display:none}
 /* after the pages are in, the bar sweeps instead of sitting at 99% */
 .crawl-bar-busy .crawl-bar-fill{width:35% !important;animation:crawlSweep 1.6s ease-in-out infinite}
 @keyframes crawlSweep{0%{margin-inline-start:-35%}100%{margin-inline-start:100%}}
+
+
+/* ---------- design system v1.0: interaction states ---------- */
+:root { --ds-focus: 0 0 0 2px var(--surface), 0 0 0 4px #21795A; }
+a, button, .btn, input, select, textarea, [tabindex] { transition: color var(--t-fast) var(--t-ease), background-color var(--t-fast) var(--t-ease), border-color var(--t-fast) var(--t-ease); }
+a:focus-visible, button:focus-visible, .btn:focus-visible,
+input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: none; box-shadow: var(--ds-focus); border-radius: var(--r);
+}
+input, select, textarea { border: 1px solid var(--line-strong); border-radius: var(--r); }
+input:hover, select:hover, textarea:hover { border-color: var(--p-neutral-500); }
+a.card-link .card:hover, .card.is-interactive:hover {
+  border-color: var(--accent); box-shadow: none; transform: none;
+}
+a { color: var(--accent); }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
