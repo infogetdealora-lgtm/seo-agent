@@ -184,9 +184,15 @@ body {
 }
 bdi { unicode-bidi: isolate; }
 
-/* كل عنصر تفاعلي له نفس حلقة التركيز */
+/* كل عنصر تفاعلي له حلقة تركيز مرئية.
+   الـ:where() كان specificity صفر، فأي .btn أو input بيعرّف box-shadow بتاعه
+   بيلغي الحلقة: في اللاندنج 6 من أول 8 وقفات تاب ملهاش أي علامة (Fathi,
+   2026-12-05). الحلقة بقت outline حقيقي، فمفيش box-shadow ينافسها. */
+:focus-visible {
+  outline: 2px solid var(--p-green-500) !important;
+  outline-offset: 2px;
+}
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: none;
   box-shadow: var(--focus-ring);
   border-radius: var(--p-radius-input);
 }
