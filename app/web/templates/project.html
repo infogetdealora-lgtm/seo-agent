@@ -140,6 +140,7 @@
       <div class="crawl-bar-fill" style="width:{{ crawl_progress.pct }}%"></div>
     </div>
   </div>
+  {% endif %}
   <div class="card" style="margin-top:10px">
     <div class="wtabs" id="wtabs">
       <button type="button" class="wtab active" data-wt="zrun" aria-selected="true"><i class="zi zi-rocket"></i> <span class="ar">عدّاء ظهور</span><span class="en">Zuhoor Runner</span></button>
@@ -170,7 +171,6 @@
       });
     })();
   </script>
-  {% endif %}
   {% if run.status == 'done' and run.pages_count <= 1 %}
   <p class="muted" style="margin:.3rem 0 .6rem">{{ t('project.one_page_warn') }}</p>
   {% endif %}
