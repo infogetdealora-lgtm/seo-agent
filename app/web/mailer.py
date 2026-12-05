@@ -43,8 +43,16 @@ def _password():
 
 
 def _from():
-    addr = _env("SMTP_FROM", "MAIL_FROM_ADDRESS", default="no-reply@seo-agent.app")
-    name = _env("SMTP_FROM_NAME", "MAIL_FROM_NAME", default="ظهور | Zuhoor")
+    # The app's own sender identity lives in MAIL_*. While mail goes out over
+    # the Resend key that identity must win, because SMTP_FROM may still name
+    # the previous provider's mailbox. Without a Resend key the older SMTP_*
+    # values keep working exactly as before.
+    if _env("RESEND_API_KEY"):
+        addr = _env("MAIL_FROM_ADDRESS", "SMTP_FROM", default="no-reply@seo-agent.app")
+        name = _env("MAIL_FROM_NAME", "SMTP_FROM_NAME", default="ظهور | Zuhoor")
+    else:
+        addr = _env("SMTP_FROM", "MAIL_FROM_ADDRESS", default="no-reply@seo-agent.app")
+        name = _env("SMTP_FROM_NAME", "MAIL_FROM_NAME", default="ظهور | Zuhoor")
     return name, addr
 
 
