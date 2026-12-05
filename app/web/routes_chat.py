@@ -175,7 +175,8 @@ async def floating_chat_stream(request: Request, db: Session = Depends(get_db)):
     if not keys:
         return JSONResponse({"ok": False, "code": "no_key",
                              "message": _msg("no_key", lang)})
-    return sse_answer(db, project, lang, msgs, keys, build_system(db, project, lang))
+    return sse_answer(db, project, lang, msgs, keys, build_system(db, project, lang),
+                      user=user)
 
 
 @router.post("/chat/send")

@@ -274,6 +274,7 @@ async def answer_chat(db, request, project, lang, path: str):
             if isinstance(last, P.LLMRateLimit):
                 return fail("rate_limit")
             if str(last) in ("timeout", "network"):
+                _log_fallback(last, path, user)
                 return JSONResponse({"ok": True, "fallback": True,
                                      "reply": local_answer(db, project, lang)})
             return _error_reply(last, db, user, row, lang, path, fail, request)
@@ -281,6 +282,7 @@ async def answer_chat(db, request, project, lang, path: str):
         # answer beats an error box.
         if str(e) in ("timeout", "network", "all_providers_failed",
                       "no_provider_available"):
+            _log_fallback(e, path, user)
             return JSONResponse({"ok": True, "fallback": True,
                                  "reply": local_answer(db, project, lang)})
         raise
@@ -309,6 +311,36 @@ def _error_reply(e, db, user, row, lang, path, fail, request):
         out["exception_type"] = type(e).__name__
         out["exception_message"] = str(e)[:300]
     return JSONResponse(out)
+
+
+def _chain_note(e) -> str:
+    """Which providers were tried and how each one failed, for debug_errors.
+
+    Nothing here is a credential: the provider name, the failure class and the
+    milliseconds it took. A fallback answer used to leave no trace at all, so
+    «المساعد مردّش» could not be diagnosed from outside (Fathi, items 77/78,
+    2026-12-05).
+    """
+    attempts = getattr(e, "attempts", None) or []
+    tried = getattr(e, "tried", len(attempts))
+    parts = [f"{a.get('p', '?')}:{a.get('e', '?')}({a.get('ms', 0)}ms)"
+             for a in attempts[:6]]
+    note = f"tried={tried} " + " | ".join(parts)
+    fr = (P.LAST_TIMING or {}).get("finish_reason") or ""
+    if fr:
+        note += f" | finish_reason={fr}"
+    return note[:480]
+
+
+def _log_fallback(e, path: str, user) -> None:
+    """Store one row for an answer that came from the crawl, not a model."""
+    try:
+        from app.core.debuglog import record_error
+        record_error(e, where="ai fallback", path=path, method="POST",
+                     user=(getattr(user, "email", "") or ""),
+                     extra=_chain_note(e))
+    except Exception:  # noqa: BLE001 - a diagnostic never breaks the answer
+        pass
 
 
 @router.post("/projects/{pid}/chat/send")
@@ -373,10 +405,11 @@ async def chat_stream(request: Request, pid: int, db: Session = Depends(get_db))
     if not keys:
         return JSONResponse({"ok": False, "code": "no_key",
                              "message": _msg("no_key", lang)})
-    return sse_answer(db, project, lang, msgs, keys, build_system(db, project, lang))
+    return sse_answer(db, project, lang, msgs, keys, build_system(db, project, lang),
+                      user=user)
 
 
-def sse_answer(db, project, lang, msgs, keys, system):
+def sse_answer(db, project, lang, msgs, keys, system, user=None):
     """One answer as server-sent events, shared by both chat surfaces.
 
     The project chat page and the floating drawer now deliver the answer the
@@ -398,6 +431,7 @@ def sse_answer(db, project, lang, msgs, keys, system):
         except LLMBalanceExhausted:
             q.put(("err", _msg("balance", lang)))
         except Exception as e:  # noqa: BLE001 - the stream must always end
+            _log_fallback(e, "chat/stream", user)
             if str(e) in ("timeout", "network", "all_providers_failed"):
                 q.put(("fallback", local_answer(db, project, lang)))
             else:

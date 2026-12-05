@@ -17,6 +17,7 @@ analysis, a report or a list of steps is never cut to fit the chat's clock
 (parent, 2026-12-05). A short question keeps the 320-token cap; a question
 that asks for the whole thing gets MAX_ANALYSIS_TOKENS.
 """
+import re
 import time
 
 from app.core.ai import providers as P
@@ -38,13 +39,21 @@ COOLDOWN_S = 600          # 10 minutes after three consecutive failures
 FAILS_BEFORE_COOLDOWN = 3
 QUOTA_SOFT_RATIO = 0.9    # at 90% of the daily allowance, go to the next one
 TOTAL_BUDGET_S = 8.0      # the longest wait for a first token, all providers
-PER_CALL_S = 7.0          # a single provider gets most of that wait
+# A single provider gets less than half of that wait. 7 of the 8 seconds meant
+# one hung provider consumed the whole budget and no other was ever tried: the
+# live chat answered from the crawl after 6.5s with a single attempt (Fathi,
+# item 78, 2026-12-05). 3.5s leaves room for a second provider inside 8s, and
+# groq answers in half a second when it is healthy — a provider that hangs has
+# to be left behind quickly, not waited out.
+PER_CALL_S = 3.5
 # A question that asks for a report, a plan or a list needs a 900-token answer,
 # and 8s is not enough for the first token of one: a 206-char question fell
 # back to the local answer after 9s (measured on the live build, 2026-12-05).
 # The detail path gets its own, longer wait (parent, 2026-12-05).
 DETAIL_TOTAL_BUDGET_S = 25.0
-DETAIL_PER_CALL_S = 22.0
+# Same split for the long answer: the ceiling is per read, so a provider that
+# keeps streaming is never cut, and a stalled one still leaves time to switch.
+DETAIL_PER_CALL_S = 8.0
 # Daily allowances for the free tiers; unknown providers are not gated.
 DAILY_CAP = {"gemini": 1000, "groq": 1000, "cloudflare": 10000,
              "openrouter": 50, "mistral": 500, "cerebras": 1000,
@@ -150,6 +159,20 @@ def order(keys: dict[str, object]) -> list[str]:
     return out
 
 
+def _short(exc: BaseException, n: int = 90) -> str:
+    """A provider's failure in a few words, with any credential removed.
+
+    An exception's text can carry the URL it failed on, and some providers put
+    the key in that URL's query string: nothing that looks like a key may reach
+    the debug table (parent, 2026-12-05).
+    """
+    s = f"{type(exc).__name__}: {exc}"
+    s = re.sub(r"(?i)(key|token|api[_-]?key|authorization|bearer)"
+               r"(\s*[=:]\s*)[^\s&,'\")]+", r"\1\2***", s)
+    s = re.sub(r"[A-Za-z0-9_\-]{32,}", "***", s)
+    return s[:n]
+
+
 def _last_question(messages: list[dict]) -> str:
     """The person's own words: they decide the reply cap."""
     for m in reversed(messages or []):
@@ -175,6 +198,10 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
     deadline = time.monotonic() + budget_s
     last = None
     tried = 0
+    # One entry per provider we actually called: who, how it failed and how
+    # long it took. The caller stores this on the fallback's debug row, so the
+    # next «المساعد مردّش» has an answer instead of a guess (parent, 2026-12-05).
+    attempts: list[dict] = []
     for name in order(keys):
         if not available(name):
             continue
@@ -187,6 +214,7 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
         if not key:
             continue
         tried += 1
+        t_one = time.monotonic()
         try:
             _kw = {"client": P.client_for(min(left, per_call)), "max_tokens": cap}
             if emit is not None:
@@ -201,6 +229,8 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
             last = e
             msg = str(e)
             low = msg.lower()
+            attempts.append({"p": name, "e": _short(e),
+                             "ms": int((time.monotonic() - t_one) * 1000)})
             if (isinstance(e, (LLMBalanceExhausted, P.LLMInvalidKey))
                     or any(t in low for t in HARD_FAIL)):
                 # out for the session, not for three strikes
@@ -226,6 +256,7 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
                 continue
             model = (row.get("model") if isinstance(row, dict) else "") or P.DEFAULT_MODELS.get(name, "")
             tried += 1
+            t_one = time.monotonic()
             try:
                 _kw = {"client": P.client_for(per_call), "max_tokens": cap}
                 if emit is not None:
@@ -237,13 +268,17 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
                 raise LLMError("empty_reply")
             except Exception as e:  # noqa: BLE001
                 last = e
+                attempts.append({"p": name, "e": _short(e),
+                                 "ms": int((time.monotonic() - t_one) * 1000)})
                 note_failure(name)
             break
     if tried:
         err = LLMError("all_providers_failed")
         err.last = last          # the last real failure, for a precise message
         err.tried = tried
+        err.attempts = attempts
         raise err
     if last is not None:
+        last.attempts = attempts
         raise last
     raise LLMError("no_provider_available")
