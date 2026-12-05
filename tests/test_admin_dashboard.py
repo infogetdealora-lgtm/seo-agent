@@ -287,6 +287,20 @@ def test_reset_code_is_issued_and_works(env):
     assert r.status_code == 303 and r.headers["location"].startswith("/login")
 
 
+def test_weak_password_does_not_burn_the_reset_code(env):
+    from app.db.session import SessionLocal
+    db = SessionLocal()
+    code = auth.issue_code(db, "dash-plain@zuhoor.dev", "reset")
+    db.close()
+    cl = TestClient(app, follow_redirects=False)
+    r = cl.post("/reset-code", data={"email": "dash-plain@zuhoor.dev", "code": code,
+                                     "password": "weak", "password2": "weak"})
+    assert r.headers["location"].endswith("err=weak")
+    r = cl.post("/reset-code", data={"email": "dash-plain@zuhoor.dev", "code": code,
+                                     "password": "Fresh12345", "password2": "Fresh12345"})
+    assert r.headers["location"].startswith("/login")
+
+
 def test_audit_page_lists_actions_and_filters(env):
     from app.db.session import SessionLocal
     from app.db.models import User

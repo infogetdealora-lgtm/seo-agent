@@ -1917,15 +1917,16 @@ def do_reset_code(request: Request, email: str = Form(...), code: str = Form(...
     ip = (request.client.host if request.client else "") or ""
     if authlimit.blocked("resetcode", email, ip):
         return RedirectResponse("/reset-code?err=too_many", status_code=303)
-    user = auth.find_by_email(db, email)
-    if not (user and auth.verify_code(db, email, "reset", code)):
-        authlimit.record("resetcode", email, ip)
-        return RedirectResponse("/reset-code?err=code", status_code=303)
+    # password rules first: a weak password must not burn the emailed code
     if (len(password) < 8 or not any(c.isalpha() for c in password)
             or not any(c.isdigit() for c in password)):
         return RedirectResponse("/reset-code?err=weak", status_code=303)
     if password != password2:
         return RedirectResponse("/reset-code?err=mismatch", status_code=303)
+    user = auth.find_by_email(db, email)
+    if not (user and auth.verify_code(db, email, "reset", code)):
+        authlimit.record("resetcode", email, ip)
+        return RedirectResponse("/reset-code?err=code", status_code=303)
     user.password_hash = auth.hash_password(password)
     user.reset_token = None
     user.reset_expires = None
