@@ -139,7 +139,12 @@
       {% if u.is_active %}<span class="chip on">{{ t('admin.active') }}</span>
       {% else %}<span class="chip">{{ t('admin.disabled') }}</span>{% endif %}
       {% if u.is_admin %}<span class="chip on"><i class="zi zi-check"></i> {{ t('admin.super') }}</span>{% endif %}
+      {% if u.features_locked %}<span class="chip">{{ t('admin.locked') }}</span>{% endif %}
       {% if u.id != admin_id %}
+      <form method="post" action="/admin/users/{{ u.id }}/lock" style="display:inline"
+            onsubmit='return confirm("{{ t('admin.confirm_lock') }}")'>
+        <button type="submit">{{ t('admin.unlock') if u.features_locked else t('admin.lock') }}</button>
+      </form>
       <form method="post" action="/admin/users/{{ u.id }}/super" style="display:inline"
             onsubmit='return confirm("{{ t('admin.confirm_super') }}")'>
         <button type="submit">{{ t('admin.super_off') if u.is_admin else t('admin.super_on') }}</button>

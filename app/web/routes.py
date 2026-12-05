@@ -86,6 +86,7 @@ def ctx(request: Request, db=None, **kw):
     # every route that renders project.html needs a Search Console state; the
     # default keeps a new route from breaking the connections card.
     base.setdefault("gsc", {"connected": False, "property": "", "email": "", "since": None})
+    base["features_locked"] = bool(user_obj and getattr(user_obj, "features_locked", False))
     # last finished scan, shown lightly next to Reports in the mobile More menu
     proj = kw.get("project")
     base["nav_scan_date"] = ""
@@ -1780,6 +1781,20 @@ def admin_add_user(request: Request, email: str = Form(...),
         user.email_confirmed = True
     db.commit()
     return RedirectResponse("/admin?saved=added", status_code=303)
+
+
+@router.post("/admin/users/{uid}/lock")
+def admin_toggle_lock(uid: int, request: Request, db: Session = Depends(get_db)):
+    """Lock or unlock every new action on one account, without SQL."""
+    redir, admin = require_admin(request, db)
+    if redir:
+        return redir
+    target = db.query(User).filter_by(id=uid).first()
+    if not target:
+        return RedirectResponse("/admin?saved=lock_skipped", status_code=303)
+    target.features_locked = not bool(getattr(target, "features_locked", False))
+    db.commit()
+    return RedirectResponse("/admin?saved=lock", status_code=303)
 
 
 @router.post("/admin/users/{uid}/super")

@@ -55,7 +55,7 @@ def _migrate_accounts():
     ucols = [c["name"] for c in insp.get_columns("users")]
     adds = [("email_confirmed", "BOOLEAN"), ("confirm_token", "VARCHAR(80)"),
             ("reset_token", "VARCHAR(80)"), ("reset_expires", "TIMESTAMP"),
-            ("feature_overrides", "JSON")]
+            ("feature_overrides", "JSON"), ("features_locked", "BOOLEAN")]
     with engine.begin() as conn:
         for name, typ in adds:
             if name not in ucols:
@@ -65,6 +65,8 @@ def _migrate_accounts():
         # account promoted later never sit on step 1/4
         conn.execute(text("UPDATE users SET email_confirmed = TRUE "
                           "WHERE is_admin = TRUE AND email_confirmed IS NOT TRUE"))
+        conn.execute(text("UPDATE users SET features_locked = FALSE "
+                          "WHERE features_locked IS NULL"))
     session = SessionLocal()
     import secrets as _sec
     from app.db.models import Project as _P
@@ -82,6 +84,42 @@ def _migrate_accounts():
 _migrate_accounts()
 
 app = FastAPI(title="Zuhoor", docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@app.middleware("http")
+async def features_locked_guard(request, call_next):
+    """A locked account (users.features_locked) can sign in and read what it
+    already has, but no write/spend action runs — refused on the server, not
+    hidden in CSS. Reading routes (GET) stay open on purpose."""
+    if request.method == "POST":
+        path = request.url.path
+        if path.startswith("/projects/") or path.startswith("/api/"):
+            try:
+                from app.web import auth as _auth
+                from app.db.session import SessionLocal as _SL
+                from app.db.models import User as _U
+                email = _auth.current_user(request)
+                if email:
+                    _db = _SL()
+                    try:
+                        _u = _db.query(_U).filter_by(email=email).first()
+                        locked = bool(_u and getattr(_u, "features_locked", False))
+                    finally:
+                        _db.close()
+                    if locked:
+                        from fastapi.responses import JSONResponse as _JR
+                        from app import i18n as _i18n
+                        _lang = "ar"
+                        try:
+                            _lang = "en" if request.cookies.get("sa_lang") == "en" else "ar"
+                        except Exception:
+                            pass
+                        return _JR(status_code=403,
+                                   content={"error": "coming_soon",
+                                            "message": _i18n.t("lock.coming_soon", _lang)})
+            except Exception:  # noqa: BLE001 - a guard must never break the app
+                pass
+    return await call_next(request)
 
 
 @app.middleware("http")

@@ -15,6 +15,7 @@
     <button type="submit" class="primary">{{ t('confirm.resend') }}</button>
   </form>
 </div>{% endif %}
+{% if features_locked %}<p class="notice-ok"><i class="zi zi-clock"></i> {{ t('lock.banner') }}</p>{% endif %}
 {% if onboarding %}<div class="card onboard" id="onboarding">
   <h3>{{ t('onb.title') }} <span class="muted">({{ onboarding.done }}/{{ onboarding.total }})</span></h3>
   <div class="onb-bar" role="progressbar" aria-valuenow="{{ onboarding.pct }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ onboarding.pct }}%"></span></div>

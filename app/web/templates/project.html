@@ -7,6 +7,7 @@
   <h1><bdi>{{ project.name }}</bdi></h1>
   <p class="sub"><span class="plat">{{ platform_name(project.platform) }}</span> <bdi dir="ltr" style="overflow-wrap:anywhere">{{ project.base_url }}</bdi></p>
 </div>
+{% if features_locked %}<p class="notice-ok"><i class="zi zi-clock"></i> {{ t('lock.banner') }}</p>{% endif %}
 {% set _n = request.query_params.get('notice') %}
 {% if _n in ('url_invalid','url_unresolved','url_blocked') %}<p class="notice-err" role="alert">{{ t('projects.' + _n) }}</p>{% endif %}
 {% if request.query_params.get('notice') == 'upgrade_pdf' %}
@@ -19,12 +20,16 @@
   <div class="card svc" data-step="1">
     <h3><span class="ic-tile"><i class="zi zi-scan"></i></span> {{ t('project.crawl') }}</h3>
     <p class="muted">{{ t('svc.crawl.desc') }}</p>
+    {% if features_locked %}
+    <span class="btn disabled" role="link" aria-disabled="true">{{ t('lock.coming_soon') }}</span>
+    {% else %}
     <form method="post" action="/projects/{{ project.id }}/crawl{% if resumable %}?resume=1{% endif %}">
       <button type="submit" class="primary" {% if run and run.status == 'running' %}disabled{% endif %}>
         {% if run and run.status == 'running' %}{{ t('project.crawl_running') }}
         {% elif resumable %}{{ t('project.crawl_resume', n=run.pages_count) }}
         {% else %}{{ t('project.crawl') }}{% endif %}</button>
     </form>
+    {% endif %}
     {% if resumable %}<p class="muted" style="margin-top:4px">{{ t('project.crawl_resume_note') }}</p>{% endif %}
   </div>
   {% set first_done = run and run.status == 'done' %}
@@ -39,7 +44,10 @@
       {% if gsc.email %}<p class="muted">{{ t('conn.gsc.account') }}: <bdi dir="ltr">{{ gsc.email }}</bdi></p>{% endif %}
       {% if gsc.since %}<p class="muted">{{ t('project.gsc.since') }}: {{ gsc.since.strftime('%Y-%m-%d') }}</p>{% endif %}
       <a class="btn primary" href="/projects/{{ project.id }}/dashboard">{{ t('project.gsc.open_dashboard') }}</a>
-      <a class="btn" href="/projects/{{ project.id }}/connect/google">{{ t('conn.reconnect') }}</a>
+      {% if features_locked %}<span class="btn disabled" role="link" aria-disabled="true">{{ t('lock.coming_soon') }}</span>
+      {% else %}<a class="btn" href="/projects/{{ project.id }}/connect/google">{{ t('conn.reconnect') }}</a>{% endif %}
+    {% elif features_locked %}
+    <span class="btn disabled" role="link" aria-disabled="true">{{ t('lock.coming_soon') }}</span>
     {% elif first_done %}
     <a class="btn" href="/projects/{{ project.id }}/connections">{{ t('conn.connect') }}</a>
     {% else %}
@@ -75,7 +83,8 @@
     {% if run and run.status == 'done' %}
     <a class="btn" href="/projects/{{ project.id }}/report">{{ t('project.report') }}</a>
     <a class="btn" href="/projects/{{ project.id }}/client-report">{{ t('project.client_report') }}</a>
-    <a class="btn" href="/projects/{{ project.id }}/export/images.csv">{{ t('project.images_csv') }}</a>
+    {% if features_locked %}<span class="btn disabled" role="link" aria-disabled="true">{{ t('lock.coming_soon') }}</span>
+    {% else %}<a class="btn" href="/projects/{{ project.id }}/export/images.csv">{{ t('project.images_csv') }}</a>{% endif %}
     {% else %}<span class="btn" disabled>{{ t('svc.after_scan') }}</span>{% endif %}
   </div>
   <div class="card svc">

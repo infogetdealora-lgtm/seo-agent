@@ -1008,5 +1008,13 @@
  "admin.super": "Super admin",
  "admin.super_on": "Make super",
  "admin.super_off": "Remove super",
- "admin.confirm_super": "Change the super permission for this account?"
+ "admin.confirm_super": "Change the super permission for this account?",
+ "lock.coming_soon": "Coming soon",
+ "lock.title": "This service is coming soon",
+ "lock.body": "Your account keeps every existing result and report. New features open soon.",
+ "lock.banner": "New features are coming soon — your current results stay available.",
+ "admin.lock": "Lock features",
+ "admin.unlock": "Unlock features",
+ "admin.locked": "Locked",
+ "admin.confirm_lock": "Change the feature lock for this account?"
 }

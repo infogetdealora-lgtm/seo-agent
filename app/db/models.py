@@ -23,6 +23,9 @@ class User(Base):
     created_at = Column(DateTime, default=utcnow)
     last_login_at = Column(DateTime)
     email_confirmed = Column(Boolean, default=False)
+    # Account-level lock: the account can sign in and read everything it
+    # already has, but every action that writes or spends is refused.
+    features_locked = Column(Boolean, default=False)
     confirm_token = Column(String(80))
     reset_token = Column(String(80))
     reset_expires = Column(DateTime)
