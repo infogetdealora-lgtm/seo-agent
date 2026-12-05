@@ -23,6 +23,16 @@ from app.web.routes_chat import router as chat_router
 import logging as _logging
 for _n in ("httpx", "httpcore"):
     _logging.getLogger(_n).setLevel(_logging.WARNING)  # request URLs can carry API keys
+
+# Our own INFO lines (the measured "ai stream ..." line, the audit budget lines)
+# were being dropped: nothing configured the root logger, so it stayed at
+# WARNING and INFO never reached the host's log screen (live, 2026-12-05).
+_zuhoor_log = _logging.getLogger("zuhoor")
+if not _zuhoor_log.handlers:
+    _zh = _logging.StreamHandler()
+    _zh.setFormatter(_logging.Formatter("%(levelname)s %(name)s %(message)s"))
+    _zuhoor_log.addHandler(_zh)
+_zuhoor_log.setLevel(_logging.INFO)
 Base.metadata.create_all(bind=engine)
 
 
