@@ -1,5 +1,6 @@
 {% extends "base_zx.html" %}
 {% block content %}
+{% set lock_icon %}<svg class="rep-lock-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{% endset %}
 <header class="rep-head">
   <div>
     <h1>{{ t('zx.rep.title') }}</h1>
@@ -7,7 +8,8 @@
   </div>
   {% if run %}
   <div class="rep-actions no-print">
-    <a class="z-btn z-btn--primary" href="/projects/{{ project.id }}/report.pdf">{{ t('zx.rep.download') }}</a>
+    {% if can_pdf %}<a class="z-btn z-btn--primary" href="/projects/{{ project.id }}/report.pdf">{{ t('zx.rep.download') }}</a>
+    {% else %}<a class="z-btn z-btn--secondary" href="#rep-plans" aria-disabled="true">{{ lock_icon|safe }}{{ t('zx.rep.download') }}</a>{% endif %}
     <button class="z-btn z-btn--secondary" type="button" data-share>{{ t('zx.rep.share') }}</button>
     <span class="sub" data-share-status data-ok="{{ t('zx.rep.copied') }}" role="status"></span>
   </div>
@@ -22,7 +24,12 @@
 </section>
 {% else %}
 
-{% if not can_pdf %}<p class="card notice no-print">{{ t('zx.rep.free_note') }}</p>{% endif %}
+{% if locked %}
+<section class="card notice rep-lockbar no-print">
+  <div><h2>{{ t('zx.rep.lock.title') }}</h2><p>{{ t('zx.rep.lock.body') }}</p></div>
+  <a class="z-btn z-btn--primary" href="/#plans">{{ t('zx.rep.lock.cta') }}</a>
+</section>
+{% endif %}
 
 <div class="rep-layout">
   <aside class="rep-index no-print">
@@ -51,8 +58,8 @@
         <div class="ring rep-ring {{ 'good' if score and score >= 90 else 'bad' if score and score < 70 else '' }}" style="--v:{{ score or 0 }}" role="img" aria-label="{{ t('zx.ov.score_label', n=score or 0) }}"><b>{{ score if score is not none else t('zx.ov.stat.none') }}</b></div>
         <div>
           <div class="chips">{% for sev, cls in (('critical','h'),('high','h'),('medium','m'),('low','l')) %}{% if by_sev.get(sev) %}<span class="chip {{ cls }}">{{ t('issues.severity.' + sev) }} <span class="z-num">{{ by_sev.get(sev) }}</span></span>{% endif %}{% endfor %}</div>
-          <p class="rep-line">{{ t('zx.rep.line1', pages=pages_phrase, issues=issues_phrase, cats=cats_phrase, top=(groups[0].label if groups else t('zx.ov.clean.title')), topn=pages_phrase) }}</p>
-          <p class="rep-line">{% if keywords %}{{ t('zx.rep.line2a', score=score or 0, qw=qw_phrase) }}{% else %}{{ t('zx.rep.line2b', score=score or 0) }}{% endif %}</p>
+          <p class="rep-line">{{ t('zx.rep.line1', pages=pages_phrase, issues=issues_phrase, cats=cats_phrase, top=(groups[0].label if groups else t('zx.ov.clean.title')), topn=top_pages_phrase) }}</p>
+          <p class="rep-line">{% if has_kw %}{{ t('zx.rep.line2a', score=score or 0, qw=qw_phrase) }}{% else %}{{ t('zx.rep.line2b', score=score or 0) }}{% endif %}</p>
         </div>
       </div>
     </section>
@@ -61,11 +68,11 @@
       <h2>{{ t('zx.rep.s1') }}</h2>
       {% if groups %}
       <ol class="rep-top">
-        {% for g in groups[:8] %}<li>
+        {% for g in groups[:(3 if locked else 8)] %}<li>
           <span class="sev {{ 'h' if g.sev in ('critical','high') else 'm' if g.sev == 'medium' else '' }}"></span>
           <span class="t">{{ g.label }}</span>
           <span class="chip {{ 'h' if g.sev in ('critical','high') else 'm' if g.sev == 'medium' else 'l' }}">{{ t('issues.severity.' + g.sev) }}</span>
-          <span class="sub z-num">{{ t('zx.ov.affects', n=g.n) }}</span>
+          <span class="sub z-num">{% if g.pn %}{{ t('zx.ov.affects', n=g.pn) }}{% else %}{{ t('zx.rep.cases', n=g.n) }}{% endif %}</span>
         </li>{% endfor %}
       </ol>
       {% else %}<p class="empty-note">{{ t('zx.rep.clean') }}</p>{% endif %}
@@ -75,10 +82,17 @@
     <section class="card" id="rep-s2">
       <h2>{{ t('zx.rep.s2') }}</h2>
       {% for c in categories %}
+      {% if c.locked %}
+      <div class="rep-lock">
+        <div class="rep-lock-head"><h3>{{ t('zx.rep.cat.' ~ c.key) }}</h3><span class="chip rep-lockchip">{{ lock_icon|safe }}{{ t('zx.rep.lock.badge', n=c.n_phrase) }}</span></div>
+        <div class="rep-sk" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="rep-lock-msg"><span class="sub">{{ t('zx.rep.lock.fix_msg') }}</span><a class="z-btn z-btn--secondary" href="/#plans">{{ t('zx.rep.lock.cta') }}</a></div>
+      </div>
+      {% else %}
       <details class="rep-cat"{% if loop.first %} open{% endif %}>
         <summary><span>{{ t('zx.rep.cat.' ~ c.key) }}</span> <span class="sub z-num">{{ c.n }}</span></summary>
         {% for g in c.rows %}
-        <details class="rep-item">
+        <details class="rep-item"{% if loop.first %} open{% endif %}{% if c.key == categories[0].key %} open{% endif %}>
           <summary>
             <span class="sev {{ 'h' if g.sev in ('critical','high') else 'm' if g.sev == 'medium' else '' }}"></span>
             <span class="t">{{ g.label }}</span>
@@ -90,24 +104,31 @@
         </details>
         {% endfor %}
       </details>
+      {% endif %}
       {% endfor %}
     </section>
     {% endif %}
 
     <section class="card" id="rep-s3">
       <h2>{{ t('zx.rep.s3') }}</h2>
-      {% if keywords %}
+      {% if locked %}
+      <div class="rep-lock">
+        <div class="rep-lock-head"><span class="chip rep-lockchip">{{ lock_icon|safe }}{{ t('zx.rep.lock.kw_badge', kw=lock_kw, opp=lock_opp) }}</span></div>
+        <div class="rep-sk" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="rep-lock-msg"><span class="sub">{{ t('zx.rep.lock.kw_msg') }}</span><a class="z-btn z-btn--secondary" href="/#plans">{{ t('zx.rep.lock.cta') }}</a></div>
+      </div>
+      {% elif keywords %}
       <table class="kw-table rep-table">
         <thead><tr><th scope="col">{{ t('zx.kw.col.q') }}</th><th scope="col" class="num">{{ t('zx.kw.col.pos') }}</th><th scope="col" class="num">{{ t('zx.kw.col.imps') }}</th><th scope="col" class="num">{{ t('zx.kw.col.clicks') }}</th></tr></thead>
         <tbody>{% for k in keywords %}<tr>
           <td><bdi>{{ k.q }}</bdi></td>
-          <td class="num z-num">{{ k.pos }}</td>
-          <td class="num z-num">{{ k.imps }}</td>
-          <td class="num z-num">{{ k.clicks }}</td>
+          <td class="num"><bdi dir="ltr" class="z-num">{{ k.pos }}</bdi></td>
+          <td class="num"><bdi dir="ltr" class="z-num">{{ k.imps }}</bdi></td>
+          <td class="num"><bdi dir="ltr" class="z-num">{{ k.clicks }}</bdi></td>
         </tr>{% endfor %}</tbody>
       </table>
       {% else %}<p class="empty-note">{{ t('zx.ov.chart.empty') }}</p>{% endif %}
-      {% if opps %}
+      {% if opps and not locked %}
       <h3 class="rep-h3">{{ t('zx.rep.opps') }} <span class="sub z-num">{{ qw_count }}</span></h3>
       <ul class="rep-opps">{% for o in opps %}<li><bdi>{{ o.target }}</bdi><span class="sub">{{ t('opps.type.' ~ o.type) }}</span><span class="pos z-num">{{ o.pos }}</span></li>{% endfor %}</ul>
       {% endif %}
@@ -117,9 +138,15 @@
       <h2>{{ t('zx.rep.s4') }}</h2>
       <table class="kw-table rep-table">
         <thead><tr><th scope="col">{{ t('zx.rep.log.date') }}</th><th scope="col" class="num">{{ t('zx.rep.log.pages') }}</th><th scope="col" class="num">{{ t('zx.rep.log.issues') }}</th></tr></thead>
-        <tbody>{% for r in log %}<tr><td class="z-num">{{ r.date }}</td><td class="num z-num">{{ r.pages }}</td><td class="num z-num">{{ r.issues }}</td></tr>{% endfor %}</tbody>
+        <tbody>{% for r in log %}<tr><td><bdi dir="ltr" class="z-num">{{ r.date }}</bdi></td><td class="num"><bdi dir="ltr" class="z-num">{{ r.pages }}</bdi></td><td class="num"><bdi dir="ltr" class="z-num">{{ r.issues }}</bdi></td></tr>{% endfor %}</tbody>
       </table>
     </section>
+    {% if locked %}
+    <section class="card notice rep-lockbar no-print" id="rep-plans">
+      <div><h2>{{ t('zx.rep.lock.end') }}</h2></div>
+      <a class="z-btn z-btn--primary" href="/#plans">{{ t('zx.rep.lock.cta') }}</a>
+    </section>
+    {% endif %}
   </div>
 </div>
 
