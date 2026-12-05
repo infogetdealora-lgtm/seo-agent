@@ -12,27 +12,117 @@ if not log.handlers:
     log.setLevel(logging.INFO)
 
 
+def _env(*names, default=""):
+    """First non-empty value among the accepted names for one setting.
+
+    The Render service was configured with Laravel-style MAIL_* names, while
+    the code has always read SMTP_*; both work now, so neither side has to
+    rename anything.
+    """
+    for n in names:
+        v = os.environ.get(n)
+        if v:
+            return v
+    return default
+
+
+def _host():
+    return _env("SMTP_HOST", "MAIL_HOST")
+
+
+def _port():
+    return int(_env("SMTP_PORT", "MAIL_PORT", default="587"))
+
+
+def _user():
+    return _env("SMTP_USER", "MAIL_USERNAME")
+
+
+def _password():
+    return _env("SMTP_PASSWORD", "MAIL_PASSWORD")
+
+
+def _from():
+    addr = _env("SMTP_FROM", "MAIL_FROM_ADDRESS", default="no-reply@seo-agent.app")
+    name = _env("SMTP_FROM_NAME", "MAIL_FROM_NAME", default="ظهور | Zuhoor")
+    return name, addr
+
+
+def _from_header():
+    name, addr = _from()
+    return f"{name} <{addr}>" if name else addr
+
+
+def resend_configured() -> bool:
+    return bool(_env("RESEND_API_KEY"))
+
+
+def mail_mode() -> str:
+    """Which path an outgoing message would take right now."""
+    if resend_configured():
+        return "resend-api"
+    if brevo_configured():
+        return "brevo-api"
+    host = _host()
+    if host:
+        return "smtp:" + host
+    return "outbox"
+
+
+def mail_status() -> dict:
+    """What the admin diagnostics screen shows: no secrets, only the shape."""
+    name, addr = _from()
+    return {
+        "mode": mail_mode(),
+        "host": _host(),
+        "port": _port(),
+        "username": _user(),
+        "from_address": addr,
+        "from_name": name,
+        "resend_key": resend_configured(),
+        "brevo_key": brevo_configured(),
+        "tls": _env("MAIL_ENCRYPTION", "SMTP_ENCRYPTION", default="tls"),
+    }
+
+
+def _send_via_resend(to: str, subject: str, body: str) -> bool:
+    """Transactional email over HTTPS (Resend API)."""
+    import httpx
+    name, addr = _from()
+    payload = {"from": f"{name} <{addr}>" if name else addr,
+               "to": [to], "subject": subject, "text": body}
+    r = httpx.post("https://api.resend.com/emails", json=payload,
+                   headers={"Authorization": f"Bearer {_env('RESEND_API_KEY')}",
+                            "Content-Type": "application/json"}, timeout=15)
+    if r.status_code >= 300:
+        log.error("RESEND SEND FAILED to=%s status=%s body=%s", to,
+                  r.status_code, r.text[:200])
+        r.raise_for_status()
+    return True
+
+
 def smtp_configured() -> bool:
-    return bool(os.environ.get("SMTP_HOST"))
+    return bool(_host())
 
 
 def send_email(to: str, subject: str, body: str) -> bool:
-    host = os.environ.get("SMTP_HOST")
+    host = _host()
     if not host:
         log.info("MAIL OUTBOX to=%s subject=%s body=%s", to, subject, body)
         return False
     msg = EmailMessage()
-    msg["From"] = os.environ.get("SMTP_FROM", "no-reply@seo-agent.app")
+    msg["From"] = _from_header()
     msg["To"] = to
     msg["Subject"] = subject
     msg.set_content(body)
-    port = int(os.environ.get("SMTP_PORT", "587"))
+    port = _port()
     try:
         with smtplib.SMTP(host, port, timeout=15) as smtp:
-            smtp.starttls()
-            user = os.environ.get("SMTP_USER")
+            if _env("MAIL_ENCRYPTION", "SMTP_ENCRYPTION", default="tls") != "none":
+                smtp.starttls()
+            user = _user()
             if user:
-                smtp.login(user, os.environ.get("SMTP_PASSWORD", ""))
+                smtp.login(user, _password())
             smtp.send_message(msg)
     except Exception:
         log.exception("MAIL SEND FAILED to=%s", to)
@@ -71,6 +161,8 @@ _send_smtp = send_email
 
 
 def send_email(to: str, subject: str, body: str) -> bool:
+    if resend_configured():
+        return _send_via_resend(to, subject, body)
     if brevo_configured():
         return _send_via_brevo(to, subject, body)
     return _send_smtp(to, subject, body)

@@ -1700,6 +1700,7 @@ def admin_page(request: Request, db: Session = Depends(get_db)):
             count_labels=count_labels,
             feature_defs=plan_store.FEATURE_DEFS,
             admin_id=admin.id,
+            mail=mailer.mail_status(),
             page_title=i18n.t("admin.title", lang_of(request)),
             saved=request.query_params.get("saved")))
 
