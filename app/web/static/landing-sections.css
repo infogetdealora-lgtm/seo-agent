@@ -425,25 +425,3 @@ section{padding-block:72px}
 .plan-cta{margin:0;width:100%;text-align:center;justify-content:center}
 @media(max-width:1023px){ .plan-cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media(max-width:640px){ .plan-cards{grid-template-columns:1fr} .plan-card.hl{margin-top:0} }
-
-/* ============ hero background chart (design system: SVG + CSS only) ============
-   Draws itself once on load (2.5s), rises while it draws, then drifts gently.
-   Mirrored in RTL, static when the visitor asks for reduced motion. */
-.hero{position:relative;overflow:hidden}
-.hero-chart{
-  position:absolute;inset-inline:0;bottom:0;width:100%;height:min(320px,38vh);
-  pointer-events:none;z-index:0;opacity:.16;
-}
-.hero-chart .hc-line{
-  fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
-  stroke-dasharray:2600;stroke-dashoffset:2600;
-  animation:hc-draw 2.5s cubic-bezier(.2,.8,.2,1) forwards, hc-drift 9s ease-in-out 2.5s infinite alternate;
-}
-.hero-chart .hc-area{fill:var(--accent);opacity:.10}
-html[dir="rtl"] .hero-chart{transform:scaleX(-1)}
-.hero>*:not(.hero-chart){position:relative;z-index:1}
-@keyframes hc-draw{from{stroke-dashoffset:2600;transform:translateY(26px)}to{stroke-dashoffset:0;transform:translateY(0)}}
-@keyframes hc-drift{from{transform:translateY(0)}to{transform:translateY(-10px)}}
-@media (prefers-reduced-motion: reduce){
-  .hero-chart .hc-line{animation:none;stroke-dashoffset:0;transform:none}
-}
