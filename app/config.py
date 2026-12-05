@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     link_probe_interval: float = 6.0  # seconds between probes; Sherif: 5-10s, honor Retry-After
     monthly_token_budget_default: int = 1_000_000
     app_default_lang: str = "ar"
+    # Sales WhatsApp for the plan buttons on the landing page (digits with the
+    # country code, e.g. 201234567890). Empty = the buttons are not rendered:
+    # no number is ever invented in code (Ahmed owns the number).
+    sales_whatsapp: str = ""
     # Weekly published-code audit (parent decision, 2026-12-03): couponatkom
     # only for now. Empty string = no project gets it.
     code_audit_project_ids: str = "1"
