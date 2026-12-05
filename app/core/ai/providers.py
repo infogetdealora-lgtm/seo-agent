@@ -26,8 +26,11 @@ PROVIDERS = ("gemini", "groq", "cloudflare", "openrouter", "mistral",
 PROVIDER_INFO = {
     "gemini": {"label": "Google Gemini", "kind": "gemini",
                "default_model": "gemini-flash-latest", "free": True},
+    # llama-3.3-70b-versatile and llama-3.1-8b-instant were shut down on
+    # 2026-08-16; Groq's own deprecation table names openai/gpt-oss-120b as the
+    # replacement (Groq docs, checked 2026-12-05).
     "groq": {"label": "Groq", "kind": "openai", "free": True,
-             "default_model": "llama-3.3-70b-versatile",
+             "default_model": "openai/gpt-oss-120b",
              "base": "https://api.groq.com/openai/v1"},
     "cloudflare": {"label": "Cloudflare Workers AI", "kind": "cloudflare",
                    "default_model": "@cf/meta/llama-3.1-8b-instruct", "free": True},
