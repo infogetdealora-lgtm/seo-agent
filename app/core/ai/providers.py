@@ -281,6 +281,14 @@ def _stream(provider: str, url: str, headers: dict, payload: dict,
     parts: list[str] = []
     body = ""
     with c.stream("POST", url, headers=headers, params=params, json=payload) as r:
+        if r.status_code >= 400:
+            # The error body is not readable until it is read: an unread
+            # streaming response raises instead of returning text, which hid
+            # the provider's real status behind a crash (live 2026-12-05).
+            try:
+                r.read()
+            except Exception:  # noqa: BLE001 - the status code alone is enough
+                pass
         _check(r, api_key, provider)
         for obj in _iter_sse(r):
             chunk = _delta(provider, obj)
