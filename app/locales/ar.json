@@ -1190,7 +1190,7 @@
   "project.status.incomplete": "غير مكتمل",
   "project.incomplete.budget": "الفحص وقف عند ميزانية الوقت: الصفحات اللي اتفحصت محفوظة، والزرار فوق بيكمّل من عندها.",
   "project.incomplete.audit": "التحليل وقف عند مقياسه الزمني: بعض الفحوصات ما اشتغلتش، فالأرقام ناقصة. كمّل الفحص عشان تبقى كاملة.",
-  "project.incomplete.interrupted": "الفحص اتقطع (إعادة تشغيل السيرفر): اللي اتفحص محفوظ، والزرار فوق بيكمّل.",
+  "project.incomplete.interrupted": "جزئي — هيستأنف من آخر نقطة (الفحص اتقطع)",
   "ai.settings.fast_model": "استخدم الموديل السريع",
   "ai.settings.fast_eta": "الموديلات السريعة بترد عادة في 3–8 ثواني.",
   "ai.settings.eta.gemini": "Gemini Flash: عادة 2–6 ثواني.",

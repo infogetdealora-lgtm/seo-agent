@@ -1190,7 +1190,7 @@
   "project.status.incomplete": "Incomplete",
   "project.incomplete.budget": "The scan stopped at the time limit: the pages it reached are saved, and the button above continues from them.",
   "project.incomplete.audit": "The audit stopped at its own time limit, so some checks did not run and the numbers are partial. Continue the scan for the full picture.",
-  "project.incomplete.interrupted": "The scan was interrupted (a server restart): what it reached is saved, and the button above continues.",
+  "project.incomplete.interrupted": "partial — it resumes from where it stopped",
   "ai.settings.fast_model": "Use the fast model",
   "ai.settings.fast_eta": "Fast models usually answer in 3-8 seconds.",
   "ai.settings.eta.gemini": "Gemini Flash: usually 2-6 seconds.",

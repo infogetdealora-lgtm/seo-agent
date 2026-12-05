@@ -50,7 +50,16 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     skipped: list[str] = []
     from concurrent.futures import ThreadPoolExecutor, TimeoutError as _FTimeout
     _pool = ThreadPoolExecutor(max_workers=1)  # one slow check cannot hang the phase
+    # resume the audit where the last one stopped: the checks that already
+    # ran are not repeated, and the ones that were skipped run first
+    resume_from = getattr(run, "audit_resume_from", None)
+    _reached = not resume_from
     for check in REGISTRY.values():
+        if not _reached:
+            if check.check_id == resume_from:
+                _reached = True
+            else:
+                continue
         left = budget - (_time.monotonic() - t_audit)
         if left <= 0:
             skipped.append(check.check_id)
@@ -82,6 +91,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     _pool.shutdown(wait=False, cancel_futures=True)
     _hp(run.id)
     try:
+        run.audit_resume_from = skipped[0] if skipped else None
         run.audit_skipped = len(skipped)
         db.commit()
     except Exception:  # noqa: BLE001 - reporting must never break the audit

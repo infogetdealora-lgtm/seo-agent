@@ -230,3 +230,14 @@ def test_a_resume_starts_from_the_saved_frontier():
     assert "resume_run.frontier" in src          # seeded from the checkpoint
     assert "run.frontier = [u for u in queue" in src  # written with every batch
     assert "frontier" in CrawlRun.__table__.columns
+
+
+def test_the_audit_resumes_from_the_check_it_stopped_at():
+    from app.core.audit import runner as R
+    import inspect
+    src = inspect.getsource(R.run_audit)
+    assert "resume_from = getattr(run, \"audit_resume_from\"" in src
+    assert "run.audit_resume_from = skipped[0] if skipped else None" in src
+    from app.db.models import CrawlRun
+    assert "audit_resume_from" in CrawlRun.__table__.columns
+    assert "audit_skipped" in CrawlRun.__table__.columns

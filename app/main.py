@@ -50,6 +50,19 @@ def _migrate_accounts():
     if "frontier" not in crcols:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN frontier JSON"))
+    # A run that a deploy cut off is interrupted, not failed: 'failed' is for a
+    # run that broke, and the card says «جزئي — هيستأنف» for the other one
+    # (Ahmed, 2026-12-05). One-time migration over the old rows.
+    try:
+        with engine.begin() as conn:
+            conn.execute(text(
+                "UPDATE crawl_runs SET status='failed', error='__interrupted__' "
+                "WHERE status='failed' AND error IS NULL AND pages_count > 0"))
+    except Exception:
+        pass
+    if "audit_resume_from" not in crcols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN audit_resume_from VARCHAR(60)"))
     if "audit_skipped" not in crcols:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN audit_skipped INTEGER DEFAULT 0"))

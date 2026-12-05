@@ -1154,7 +1154,14 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return JSONResponse({"detail": "not_found"}, status_code=404)
+    # The row a person is watching is the one that is RUNNING, not the newest
+    # id: after a deploy the resume creates a fresh row while the interrupted
+    # one still reads failed, so /status answered "failed" while pages were
+    # climbing (Fathi, 2026-12-05).
     run = (db.query(CrawlRun.id, CrawlRun.status, CrawlRun.pages_count)
+           .filter_by(project_id=pid, status="running")
+           .order_by(CrawlRun.id.desc()).first()
+           or db.query(CrawlRun.id, CrawlRun.status, CrawlRun.pages_count)
            .filter_by(project_id=pid).order_by(CrawlRun.id.desc()).first())
     if not run:
         return JSONResponse({"status": "none", "done": 0, "cap": 0, "pct": 0})

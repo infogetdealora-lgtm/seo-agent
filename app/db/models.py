@@ -115,6 +115,9 @@ class CrawlRun(Base):
     # checks the audit could not run (its own timeout or the run's budget):
     # shown on the project page, not buried in the error log (2026-12-05)
     audit_skipped = Column(Integer, default=0)
+    # the first check the audit could not run: the next scan starts there
+    # instead of re-running the 37 that already passed (2026-12-05)
+    audit_resume_from = Column(String(60))
 
 
 class Page(Base):
