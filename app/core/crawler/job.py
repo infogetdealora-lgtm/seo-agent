@@ -33,13 +33,19 @@ def _close_run_done(session, run) -> None:
     note 4), but a stale failed/__interrupted__ written by a page render while
     this audit was running must not: run 41 finished all 68 checks, was left
     reading failed, and its report was never built (Fathi, 2026-12-05)."""
+    from sqlalchemy import case
     from app.db.models import CrawlRun
+    # A budget marker stays: the scan is finished, but some checks never ran,
+    # and the screen must keep saying "incomplete" instead of "complete"
+    # (item 76). Only the stale interrupted verdict is cleared.
+    keep = case((CrawlRun.error.in_(("__audit_budget__", "__time_budget__")),
+                 CrawlRun.error), else_=None)
     (session.query(CrawlRun)
      .filter(CrawlRun.id == run.id,
              or_(CrawlRun.status == "running",
                  and_(CrawlRun.status == "failed",
                       CrawlRun.error == "__interrupted__")))
-     .update({"status": "done", "error": None,
+     .update({"status": "done", "error": keep,
               "finished_at": dt.datetime.utcnow(),
               "last_activity_at": dt.datetime.utcnow()},
              synchronize_session=False))

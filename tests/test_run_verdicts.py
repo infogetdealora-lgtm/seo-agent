@@ -153,3 +153,17 @@ def test_the_audit_finishing_keeps_a_real_failure_verdict():
     s.expire_all()
     r = s.query(CrawlRun).get(rid)
     assert r.status == "failed" and r.error == "audit exploded"
+
+
+def test_the_audit_finishing_keeps_the_budget_marker():
+    # done, but partial: the screen must still say "incomplete" (item 76)
+    sf = make_sf()
+    rid = add_run(sf, idle_min=0)
+    s, run = _fresh(sf, rid)
+    run.error = "__audit_budget__"
+    s.commit()
+    job._close_run_done(s, run)
+    s.commit()
+    s.expire_all()
+    r = s.query(CrawlRun).get(rid)
+    assert r.status == "done" and r.error == "__audit_budget__"
