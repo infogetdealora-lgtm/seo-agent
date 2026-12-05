@@ -32,6 +32,12 @@ FAILS_BEFORE_COOLDOWN = 3
 QUOTA_SOFT_RATIO = 0.9    # at 90% of the daily allowance, go to the next one
 TOTAL_BUDGET_S = 8.0      # the longest wait for a first token, all providers
 PER_CALL_S = 7.0          # a single provider gets most of that wait
+# A question that asks for a report, a plan or a list needs a 900-token answer,
+# and 8s is not enough for the first token of one: a 206-char question fell
+# back to the local answer after 9s (measured on the live build, 2026-12-05).
+# The detail path gets its own, longer wait (parent, 2026-12-05).
+DETAIL_TOTAL_BUDGET_S = 25.0
+DETAIL_PER_CALL_S = 22.0
 # Daily allowances for the free tiers; unknown providers are not gated.
 DAILY_CAP = {"gemini": 1000, "groq": 1000, "cloudflare": 10000,
              "openrouter": 50, "mistral": 500, "cerebras": 1000,
@@ -120,7 +126,7 @@ def _last_question(messages: list[dict]) -> str:
 
 
 def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
-           budget_s: float = TOTAL_BUDGET_S) -> tuple[str, str]:
+           budget_s: float | None = None, emit=None) -> tuple[str, str]:
     """(reply, provider). Raises LLMError("all_providers_failed") when every
     provider is unavailable or failed — the caller then answers from the crawl.
 
@@ -128,8 +134,11 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
     """
     if not keys:
         raise LLMError("no_key")
-    cap = (P.MAX_ANALYSIS_TOKENS if P.wants_detail(_last_question(messages))
-           else P.MAX_ANSWER_TOKENS)
+    detail = P.wants_detail(_last_question(messages))
+    cap = P.MAX_ANALYSIS_TOKENS if detail else P.MAX_ANSWER_TOKENS
+    per_call = DETAIL_PER_CALL_S if detail else PER_CALL_S
+    if budget_s is None:
+        budget_s = DETAIL_TOTAL_BUDGET_S if detail else TOTAL_BUDGET_S
     deadline = time.monotonic() + budget_s
     last = None
     tried = 0
@@ -146,9 +155,10 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
             continue
         tried += 1
         try:
-            reply = P.chat(name, key, model, system, messages,
-                           client=P.client_for(min(left, PER_CALL_S)),
-                           max_tokens=cap)
+            _kw = {"client": P.client_for(min(left, per_call)), "max_tokens": cap}
+            if emit is not None:
+                _kw["emit"] = emit
+            reply = P.chat(name, key, model, system, messages, **_kw)
             if reply:
                 note_success(name)
                 return reply, name
@@ -183,8 +193,10 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
             model = (row.get("model") if isinstance(row, dict) else "") or P.DEFAULT_MODELS.get(name, "")
             tried += 1
             try:
-                reply = P.chat(name, key, model, system, messages,
-                               client=P.client_for(PER_CALL_S), max_tokens=cap)
+                _kw = {"client": P.client_for(per_call), "max_tokens": cap}
+                if emit is not None:
+                    _kw["emit"] = emit
+                reply = P.chat(name, key, model, system, messages, **_kw)
                 if reply:
                     note_success(name)
                     return reply, name

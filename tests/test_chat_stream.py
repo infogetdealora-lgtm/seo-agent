@@ -1,0 +1,63 @@
+"""Streaming chat + a longer wait for detailed questions (Fathi, 2026-12-05).
+
+A 206-char question on the live build returned the local fallback after 9s and
+never showed a model answer: the interactive wait was 8s total / 7s per call
+while a detailed question asks for a 900-token answer, and the browser only
+saw the finished reply.
+"""
+import inspect
+import pathlib
+
+from app.core.ai import providers as P
+from app.core.ai import router as R
+from app.web import routes_ai
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+def test_each_delta_reaches_the_sink():
+    src = inspect.getsource(P._stream)
+    assert "_emit_local" in src
+    assert "_emit(chunk)" in src
+
+
+def test_chat_takes_an_emit_sink():
+    assert "emit" in inspect.signature(P.chat).parameters
+
+
+def test_the_router_hands_the_sink_down_only_when_streaming():
+    src = inspect.getsource(R.answer)
+    assert '_kw["emit"] = emit' in src
+
+
+def test_detail_questions_wait_longer():
+    assert R.DETAIL_TOTAL_BUDGET_S > R.TOTAL_BUDGET_S
+    assert R.DETAIL_PER_CALL_S > R.PER_CALL_S
+    src = inspect.getsource(R.answer)
+    assert "DETAIL_PER_CALL_S if detail" in src
+    assert "DETAIL_TOTAL_BUDGET_S if detail" in src
+
+
+def test_a_streamed_answer_emits_tokens_and_returns_the_reply(monkeypatch):
+    seen = []
+
+    def fake_chat(provider, key, model, system, messages, **kw):
+        emit = kw.get("emit")
+        for piece in ("أهلا ", "بيك"):
+            if emit:
+                emit(piece)
+        return "أهلا بيك"
+
+    monkeypatch.setattr(R.P, "chat", fake_chat)
+    reply, used = R.answer({"groq": {"key": "k", "model": "m"}}, "sys",
+                           [{"role": "user", "content": "hi"}], "ar",
+                           emit=seen.append)
+    assert reply == "أهلا بيك"
+    assert seen == ["أهلا ", "بيك"]
+
+
+def test_the_endpoint_is_an_event_stream_and_the_page_uses_it():
+    src = inspect.getsource(routes_ai.chat_stream)
+    assert "text/event-stream" in src
+    assert "emit=" in src
+    assert "/chat/stream" in (ROOT / "app/web/templates/chat.html").read_text()

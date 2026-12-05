@@ -6,6 +6,7 @@ Errors map to LLMInvalidKey / LLMBalanceExhausted / LLMRateLimit / LLMError;
 provider bodies are never surfaced to users (they can echo key fragments)."""
 import json
 import logging
+import threading
 import time
 
 import httpx
@@ -117,6 +118,13 @@ def wants_detail(question: str) -> bool:
 # first-token wait is measured on the live build instead of guessed.
 LAST_TIMING = {"provider": "", "first_token_ms": 0, "total_ms": 0,
                "streamed": False, "cap": 0}
+
+# Token sink for the streaming chat (SSE): the route sets this on the worker
+# thread that runs the provider call, _stream hands it every delta, and the
+# browser paints the answer as it is written instead of waiting for the whole
+# reply (Fathi, 2026-12-05: a 206-char question fell back after 9s with nothing
+# on screen).
+_emit_local = threading.local()
 
 
 def client_for(seconds: float) -> httpx.Client:
@@ -301,6 +309,12 @@ def _stream(provider: str, url: str, headers: dict, payload: dict,
                 LAST_TIMING["first_token_ms"] = max(1, int((time.monotonic() - t0) * 1000))
                 LAST_TIMING["streamed"] = True
             parts.append(chunk)
+            _emit = getattr(_emit_local, "fn", None)
+            if _emit is not None:
+                try:
+                    _emit(chunk)
+                except Exception:  # noqa: BLE001 - a dead pipe must not kill the call
+                    pass
             if time.monotonic() - t0 > STREAM_CEILING_S:
                 log.warning("ai stream %s stopped at the %.0fs ceiling",
                             provider, STREAM_CEILING_S)
@@ -426,7 +440,8 @@ def _call(provider: str, api_key: str, model: str, system: str,
 
 def chat(provider: str, api_key: str, model: str, system: str,
          messages: list[dict], client: httpx.Client | None = None,
-         max_tokens: int | None = None, stream: bool = True) -> str:
+         max_tokens: int | None = None, stream: bool = True,
+         emit=None) -> str:
     """The provider's answer as one string.
 
     max_tokens: the reply cap. Omitted means the conversational cap; a report,
@@ -439,6 +454,7 @@ def chat(provider: str, api_key: str, model: str, system: str,
         raise LLMError("unsupported provider")
     model = model or DEFAULT_MODELS[provider]
     cap = MAX_ANSWER_TOKENS if max_tokens is None else int(max_tokens)
+    _emit_local.fn = emit
     own = client is None
     c = client or httpx.Client(timeout=TIMEOUT)
     t0 = time.monotonic()

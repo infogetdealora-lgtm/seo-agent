@@ -1,9 +1,12 @@
 """BYOK AI settings + project chat. Keys are per user, encrypted, write-only."""
 import asyncio
 import datetime as dt
+import json
+import queue
 import re
+import threading
 from fastapi import APIRouter, Request, Depends, Form
-from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, StreamingResponse
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.db.models import UserAiKey
@@ -323,6 +326,94 @@ async def chat_send(request: Request, pid: int, db: Session = Depends(get_db)):
         return JSONResponse({"ok": False, "code": "no_project",
                              "message": _msg("no_project", lang)}, status_code=404)
     return await answer_chat(db, request, project, lang, f"/projects/{pid}/chat/send")
+
+
+@router.post("/projects/{pid}/chat/stream")
+@record_errors_route(where="ai chat stream")
+async def chat_stream(request: Request, pid: int, db: Session = Depends(get_db)):
+    """The same answer as /chat/send, token by token (server-sent events).
+
+    A detailed question asks for up to 900 tokens; waiting for the whole reply
+    showed nothing for the length of the call and then fell back to a canned
+    answer (measured 9s on the live build, 2026-12-05). Here the provider's
+    deltas are pushed to the browser as they arrive, so the person sees the
+    answer being written and a slow provider is visible instead of silent.
+    """
+    lang = lang_of(request)
+    if require_user(request):
+        return JSONResponse({"ok": False, "code": "no_key",
+                             "message": _msg("no_key", lang)}, status_code=401)
+    project = owned_project(db, pid, request)
+    if not project:
+        return JSONResponse({"ok": False, "code": "no_project",
+                             "message": _msg("no_project", lang)}, status_code=404)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    if not isinstance(body, dict):
+        body = {}
+    text = body.get("message")
+    if not isinstance(text, str) or not text.strip():
+        return JSONResponse({"ok": False, "code": "error",
+                             "message": _msg("error", lang)}, status_code=400)
+    if body.get("lang") in ("ar", "en"):
+        lang = body["lang"]
+    msgs = []
+    hist = body.get("history")
+    for m in (hist[-10:] if isinstance(hist, list) else []):
+        if (isinstance(m, dict) and m.get("role") in ("user", "assistant")
+                and isinstance(m.get("content"), str)):
+            msgs.append({"role": m["role"], "content": m["content"][:_MAX_MSG]})
+    msgs.append({"role": "user", "content": text.strip()[:_MAX_MSG]})
+    user, redir = _signed_in(request, db)
+    if redir:
+        return redir
+    keys = account_keys(db, user)
+    if not keys:
+        return JSONResponse({"ok": False, "code": "no_key",
+                             "message": _msg("no_key", lang)})
+    system = build_system(db, project, lang)
+    q: "queue.Queue" = queue.Queue()
+
+    def worker():
+        try:
+            reply, used = ai_router.answer(keys, system, msgs, lang,
+                                           emit=lambda t: q.put(("tok", t)))
+            LAST_PROVIDER["name"] = used
+            q.put(("done", reply))
+        except P.LLMRateLimit:
+            q.put(("err", _msg("rate_limit", lang)))
+        except LLMBalanceExhausted:
+            q.put(("err", _msg("balance", lang)))
+        except Exception as e:  # noqa: BLE001 - the stream must always end
+            if str(e) in ("timeout", "network", "all_providers_failed"):
+                q.put(("fallback", local_answer(db, project, lang)))
+            else:
+                q.put(("err", _msg("error", lang)))
+
+    threading.Thread(target=worker, daemon=True).start()
+
+    async def frames():
+        while True:
+            kind, val = await asyncio.to_thread(q.get)
+            if kind == "tok":
+                yield "data: " + json.dumps({"t": val}, ensure_ascii=False) + "\n\n"
+            elif kind == "done":
+                yield "data: " + json.dumps({"done": True, "reply": val},
+                                            ensure_ascii=False) + "\n\n"
+                return
+            elif kind == "fallback":
+                yield "data: " + json.dumps({"done": True, "reply": val,
+                                             "fallback": True}, ensure_ascii=False) + "\n\n"
+                return
+            else:
+                yield "data: " + json.dumps({"error": val}, ensure_ascii=False) + "\n\n"
+                return
+
+    return StreamingResponse(frames(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-store",
+                                      "X-Accel-Buffering": "no"})
 
 
 @router.get("/admin/ai/diagnose")

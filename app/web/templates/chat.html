@@ -57,15 +57,61 @@
        while /settings/ai/test (not under /projects) still said the key works. */
     var csrfEl=document.querySelector('input[name=csrf_token]'),
         csrf=csrfEl?csrfEl.value:'';
-    fetch('/projects/{{ project.id }}/chat/send',{method:'POST',credentials:'same-origin',
-      headers:{'Content-Type':'application/json','x-csrf-token':csrf},
-      body:JSON.stringify({message:text,history:history.slice(-10),lang:lang})})
-    .then(function(r){return r.json()})
-    .then(function(j){
-      wait.remove();
-      if(j.ok){ add('bot',L.bot,j.reply); history.push({role:'user',content:text},{role:'assistant',content:j.reply}); }
-      else add('bot err',L.bot,j.message||L.err);
-    }).catch(function(){ wait.remove(); add('bot err',L.bot,L.err); })
+    var body=JSON.stringify({message:text,history:history.slice(-10),lang:lang}),
+        head={'Content-Type':'application/json','x-csrf-token':csrf};
+    function plain(){  /* no streams in this browser: the whole-answer call */
+      return fetch('/projects/{{ project.id }}/chat/send',{method:'POST',credentials:'same-origin',headers:head,body:body})
+      .then(function(r){return r.json()})
+      .then(function(j){
+        if(wait.parentNode){ wait.remove(); }
+        if(j.ok){ add('bot',L.bot,j.reply); history.push({role:'user',content:text},{role:'assistant',content:j.reply}); }
+        else add('bot err',L.bot,j.message||L.err);
+      });
+    }
+    /* Tokens arrive as server-sent events, so a long answer is visible while it
+       is being written instead of appearing only after the whole call — or not
+       at all, which is what a 206-char question did on the live build. */
+    fetch('/projects/{{ project.id }}/chat/stream',{method:'POST',credentials:'same-origin',headers:head,body:body})
+    .then(function(r){
+      if(!r.ok||!r.body||!r.body.getReader) return plain();
+      var reader=r.body.getReader(),dec=new TextDecoder(),buf='',node=null,got=false;
+      function paint(t){
+        if(!node){ node=add('bot',L.bot,''); }
+        if(wait.parentNode){ wait.remove(); }
+        node.lastChild.nodeValue=(node.lastChild.nodeValue||'')+t;
+        log.scrollTop=log.scrollHeight;
+      }
+      function frame(chunk){
+        buf+=chunk; var i;
+        while((i=buf.indexOf('\n\n'))>=0){
+          var raw=buf.slice(0,i); buf=buf.slice(i+2);
+          raw.split('\n').forEach(function(line){
+            if(line.indexOf('data: ')===0){
+              var j; try{ j=JSON.parse(line.slice(6)); }catch(e){ return; }
+              if(j.t){ got=true; paint(j.t); }
+              else if(j.done){
+                if(wait.parentNode){ wait.remove(); }
+                if(j.reply&&!got){ paint(j.reply); }
+                if(!node){ node=add('bot',L.bot,j.reply||''); }
+                history.push({role:'user',content:text},{role:'assistant',content:j.reply||''});
+              } else if(j.error){
+                if(wait.parentNode){ wait.remove(); }
+                add('bot err',L.bot,j.error);
+              }
+            }
+          });
+        }
+      }
+      function pump(){
+        return reader.read().then(function(res){
+          if(res.done) return;
+          frame(dec.decode(res.value,{stream:true}));
+          return pump();
+        });
+      }
+      return pump();
+    })
+    .catch(function(){ if(wait.parentNode){ wait.remove(); add('bot err',L.bot,L.err); } })
     .then(function(){ btn.disabled=false; input.focus(); });
   });
 })();
