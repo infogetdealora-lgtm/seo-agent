@@ -7,6 +7,8 @@ stack. Writing is best-effort and never raises into the request path (parent,
 2026-12-05).
 """
 import datetime as dt
+import functools
+import inspect
 import logging
 import traceback
 
@@ -46,3 +48,44 @@ def record_error(exc: BaseException, *, where: str = "", path: str = "",
     except Exception as e:  # noqa: BLE001 - diagnostics must never break a request
         log.error("could not store debug error (%s: %s)", type(e).__name__, e)
         return None
+
+
+def record_errors(where: str = "", path_attr: str = "request"):
+    """Decorator: store any exception escaping a route, then re-raise so the
+    normal handler still answers. Covers the code *before* a route's own
+    try/except (context building, lookups) as well (parent, 2026-12-05)."""
+    def deco(fn):
+        def _meta(args, kwargs):
+            request = kwargs.get(path_attr) or next(
+                (a for a in args if hasattr(a, "url") and hasattr(a, "method")), None)
+            path = getattr(getattr(request, "url", None), "path", "")
+            method = getattr(request, "method", "")
+            user = ""
+            try:
+                from app.web import auth
+                user = (auth.current_user(request) or "") if request else ""
+            except Exception:  # noqa: BLE001
+                user = ""
+            return path, method, user
+
+        if inspect.iscoroutinefunction(fn):
+            @functools.wraps(fn)
+            async def wrapper(*a, **kw):
+                try:
+                    return await fn(*a, **kw)
+                except Exception as e:
+                    path, method, user = _meta(a, kw)
+                    record_error(e, where=where, path=path, method=method, user=user)
+                    raise
+            return wrapper
+
+        @functools.wraps(fn)
+        def wrapper(*a, **kw):
+            try:
+                return fn(*a, **kw)
+            except Exception as e:
+                path, method, user = _meta(a, kw)
+                record_error(e, where=where, path=path, method=method, user=user)
+                raise
+        return wrapper
+    return deco

@@ -8,6 +8,7 @@ from app.db.session import get_db
 from app.db.models import UserAiKey
 from app.core.crypto import encrypt_secret, decrypt_secret
 from app.core.errors import safe_error
+from app.core.debuglog import record_errors as record_errors_route
 from app.core.ai import providers as P
 from app.core.ai.llm import LLMError, LLMBalanceExhausted
 from app.core.ai.chat_context import build_system
@@ -134,6 +135,7 @@ def chat_page(request: Request, pid: int, db: Session = Depends(get_db)):
 
 
 @router.post("/projects/{pid}/chat/send")
+@record_errors_route(where="ai chat send")
 async def chat_send(request: Request, pid: int, db: Session = Depends(get_db)):
     lang = lang_of(request)
 
@@ -145,7 +147,10 @@ async def chat_send(request: Request, pid: int, db: Session = Depends(get_db)):
         return fail("no_key", 401)
     project = owned_project(db, pid, request)  # per-account isolation
     if not project:
-        return fail("error", 404)
+        # A project that is not on this account used to answer with the same
+        # generic text as a provider failure, so a wrong account looked like a
+        # broken assistant (parent, 2026-12-05).
+        return fail("no_project", 404)
     try:
         body = await request.json()
     except Exception:
@@ -178,15 +183,22 @@ async def chat_send(request: Request, pid: int, db: Session = Depends(get_db)):
     except Exception as e:
         safe_error(e, "ai chat")
         from app.core.debuglog import record_error
-        record_error(e, where="ai chat", path=f"/projects/{pid}/chat/send",
-                     method="POST",
-                     user=(user.email if user else ""),
-                     extra=f"provider={getattr(row, 'provider', '')} model={getattr(row, 'model', '')}")
+        err_id = record_error(
+            e, where="ai chat", path=f"/projects/{pid}/chat/send", method="POST",
+            user=(user.email if user else ""),
+            extra=f"provider={getattr(row, 'provider', '')} model={getattr(row, 'model', '')}")
         if str(e) == "bad_model":
             return fail("bad_model")
         if str(e) == "empty_reply":
             return fail("empty_reply")
-        return fail("error")
+        out = {"ok": False, "code": "error", "message": _msg("error", lang)}
+        # An admin asking with ?debug=1 gets a key to read the stored row,
+        # never the stack itself (parent, 2026-12-05).
+        if getattr(user, "is_admin", False) and request.query_params.get("debug") == "1":
+            out["error_id"] = err_id
+            out["exception_type"] = type(e).__name__
+            out["exception_message"] = str(e)[:300]
+        return JSONResponse(out)
     return JSONResponse({"ok": True, "reply": reply})
 
 
@@ -250,6 +262,36 @@ def admin_debug_errors_purge(request: Request, db: Session = Depends(get_db)):
     n = db.query(DebugError).delete()
     db.commit()
     return JSONResponse({"ok": True, "deleted": n})
+
+
+@router.get("/admin/users/lookup")
+def admin_user_lookup(request: Request, db: Session = Depends(get_db), email: str = ""):
+    """Admin-only, read-only: every row matching an address, case-insensitive,
+    with project count and the fields the duplicate investigation needs."""
+    admin = _user(request, db)
+    if not admin or not admin.is_admin:
+        return JSONResponse({"ok": False, "error": "forbidden"}, status_code=403)
+    from app.db.models import Project, User
+    from sqlalchemy import func
+    q = db.query(User)
+    if email:
+        q = q.filter(func.lower(User.email) == email.strip().lower())
+    rows = q.order_by(User.id).all()
+    out = []
+    for u in rows:
+        projects = db.query(Project.id).filter(Project.user_id == u.id).all()
+        out.append({
+            "id": u.id, "email": u.email, "exact_email": u.email == email.strip().lower(),
+            "created_at": u.created_at.isoformat() if u.created_at else None,
+            "last_login_at": u.last_login_at.isoformat() if u.last_login_at else None,
+            "is_admin": bool(u.is_admin), "is_active": bool(u.is_active),
+            "features_locked": bool(u.features_locked), "plan": u.plan,
+            "email_confirmed": bool(u.email_confirmed),
+            "has_password": bool(u.password_hash and not u.password_hash.startswith("!")),
+            "project_count": len(projects),
+            "project_ids": [p[0] for p in projects],
+        })
+    return JSONResponse({"ok": True, "count": len(out), "rows": out})
 
 
 # ---- AI visibility probes (research plan phase 5) ----

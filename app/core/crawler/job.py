@@ -57,6 +57,11 @@ def run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
                           "last_activity_at": dt.datetime.utcnow()},
                          synchronize_session=False))
                 session.commit()
+    except Exception as e:  # noqa: BLE001 - a background thread has no request
+        from app.core.debuglog import record_error
+        record_error(e, where="crawl job", path=f"/projects/{pid}", method="BG",
+                     extra=f"resume_id={resume_id} cap={cap}")
+        raise
     finally:
         session.close()
 
