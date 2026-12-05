@@ -164,3 +164,13 @@ def test_a_streamed_error_body_is_read_before_it_is_described():
         P.chat("groq", "k", "m", "sys", [{"role": "user", "content": "q"}],
                client=_Client())
     assert "400" in str(e.value)
+
+
+def test_last_model_names_the_provider_that_answered():
+    """The admin diagnostic reads LAST_MODEL; it must not keep naming an
+    earlier provider's model (live: a groq answer labelled gemini)."""
+    calls: list = []
+    c = _client(_sse({"choices": [{"delta": {"content": "x"}}]}), calls)
+    P.LAST_MODEL["name"] = "gemini-flash-latest"
+    P.chat("groq", "k", "", "sys", [{"role": "user", "content": "q"}], client=c)
+    assert P.LAST_MODEL["name"] == P.DEFAULT_MODELS["groq"]

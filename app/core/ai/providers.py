@@ -453,6 +453,11 @@ def chat(provider: str, api_key: str, model: str, system: str,
     if provider not in PROVIDERS:
         raise LLMError("unsupported provider")
     model = model or DEFAULT_MODELS[provider]
+    # The model this call actually uses: /admin/ai/diagnose reports it, and it
+    # stayed on the last Gemini name for every other provider, so a Groq answer
+    # was labelled gemini-flash-latest (live 2026-12-05). Gemini still
+    # overwrites this when it rediscovers a name.
+    LAST_MODEL["name"] = model
     cap = MAX_ANSWER_TOKENS if max_tokens is None else int(max_tokens)
     _emit_local.fn = emit
     own = client is None
