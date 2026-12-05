@@ -189,7 +189,8 @@
     <div>
       <h3>{{ t('project.last_crawl') }}</h3>
       <div class="muted">{{ fmt_dt(run.started_at) }} — {{ t('project.status.' + _st) }} — {{ run.pages_count }} {{ t('project.pages_one') if run.pages_count == 1 else t('project.pages') }}</div>
-      {% if run.audit_skipped %}<div class="muted" style="margin-top:4px">{{ t('project.audit_partial', n=run.audit_skipped) }}</div>{% endif %}
+      {% if run.audit_skipped %}<div class="muted" style="margin-top:4px">{{ t('project.audit_partial', n=run.audit_skipped) }}</div>
+      <div class="muted" style="margin-top:2px">{{ t('project.audit_progress', done=(issue_titles|length - run.audit_skipped), total=(issue_titles|length), skipped=run.audit_skipped) }}{% if run.audit_resume_from %} · {{ t('project.audit_resume_from', name=issue_titles.get(run.audit_resume_from, run.audit_resume_from)) }}{% endif %}</div>{% endif %}
       {% if _cut %}<div class="muted" style="margin-top:4px">{{ t('project.incomplete.' + ('audit' if run.error == '__audit_budget__' else ('budget' if run.error == '__time_budget__' else 'interrupted'))) }}</div>{% endif %}
     </div>
   </div>
@@ -219,7 +220,7 @@
     <ul class="cl-list" id="cl-list">
       {% for c in (live.checks if live else []) %}
       <li class="cl-item {{ c.state }}" data-cid="{{ c.id }}">
-        <span class="cl-ic">{% if c.state == 'done' %}✅{% elif c.state == 'failed' %}⚠️{% elif c.state == 'running' %}🔄{% else %}⏳{% endif %}</span>
+        <span class="cl-ic">{% if c.state == 'done' %}✅{% elif c.state == 'failed' %}⚠️{% elif c.state == 'skipped' %}⏭️{% elif c.state == 'running' %}🔄{% else %}⏳{% endif %}</span>
         <span class="cl-t">{{ c.title }}</span>
         {% if c.n %}<span class="cl-n">{{ t('live.issues', n=c.n) }}</span>{% endif %}
       </li>

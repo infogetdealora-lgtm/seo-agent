@@ -50,19 +50,22 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     skipped: list[str] = []
     from concurrent.futures import ThreadPoolExecutor, TimeoutError as _FTimeout
     _pool = ThreadPoolExecutor(max_workers=1)  # one slow check cannot hang the phase
-    # resume the audit where the last one stopped: the checks that already
-    # ran are not repeated, and the ones that were skipped run first
+    # The checks a previous scan had no time for run first, and the rest of
+    # the registry follows them. Rotating the order (instead of skipping ahead
+    # to the pointer) means a scan that runs out of time again loses a
+    # different, smaller slice, so every scan ends up covering everything
+    # (Ahmed, 2026-12-05).
     resume_from = getattr(run, "audit_resume_from", None)
-    _reached = not resume_from
-    for check in REGISTRY.values():
-        if not _reached:
-            if check.check_id == resume_from:
-                _reached = True
-            else:
-                continue
+    order = list(REGISTRY.values())
+    if resume_from:
+        idx = next((i for i, c in enumerate(order) if c.check_id == resume_from), None)
+        if idx:
+            order = order[idx:] + order[:idx]
+    for check in order:
         left = budget - (_time.monotonic() - t_audit)
         if left <= 0:
             skipped.append(check.check_id)
+            _pg.check_skip(run.id, check.check_id, "audit budget")
             continue
         _hp(run.id)
         _pg.check_start(run.id, check.check_id)
@@ -74,7 +77,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             got = fut.result(timeout=max(1.0, min(per_check, left)))
         except _FTimeout:
             skipped.append(check.check_id)
-            _pg.check_fail(run.id, check.check_id, "audit budget")
+            _pg.check_skip(run.id, check.check_id, "audit budget")
             continue
         except Exception as e:  # noqa: BLE001
             # One broken check must not kill the whole scan: mark it ⚠️ on the

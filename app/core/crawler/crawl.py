@@ -188,7 +188,19 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
         run.finished_at = None
         db.commit()
     else:
+        # A new scan must not forget the checks the last one had no time for:
+        # the audit starts at the first skipped check and the rest follow, so
+        # the partial picture does not repeat scan after scan (Ahmed, 2026-12-05).
         run = CrawlRun(project_id=project.id, status="running")
+        try:
+            prev = (db.query(CrawlRun)
+                    .filter(CrawlRun.project_id == project.id,
+                            CrawlRun.audit_resume_from.isnot(None))
+                    .order_by(CrawlRun.id.desc()).first())
+            if prev is not None:
+                run.audit_resume_from = prev.audit_resume_from
+        except Exception:  # noqa: BLE001 - never block a crawl over this
+            pass
         db.add(run)
         db.commit()
     t0 = dt.datetime.utcnow()

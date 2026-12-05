@@ -35,7 +35,7 @@ def clear(run_id: int) -> None:
 # the link probe above — one process, one crawl thread, the status endpoint
 # reads it. Nothing here touches the database: the screen polls every 1.5s and
 # the DB is the thing we are trying not to hammer.
-PENDING, RUNNING, DONE, FAILED = "pending", "running", "done", "failed"
+PENDING, RUNNING, DONE, FAILED, SKIPPED = "pending", "running", "done", "failed", "skipped"
 
 _runs: dict[int, dict] = {}
 _runs_lock = threading.Lock()
@@ -119,6 +119,15 @@ def check_fail(run_id, check_id, err: str = "") -> None:
     _set(run_id, check_id, state=FAILED, err=(err or "")[:200])
 
 
+def check_skip(run_id, check_id, reason: str = "") -> None:
+    """A check that never ran because the phase ran out of time.
+
+    It is not 'done' and it is not 'failed': the scan did not judge it at all,
+    and calling it failed put a ⚠️ next to a check that had no error and made
+    the run look finished (Ahmed, 2026-12-05)."""
+    _set(run_id, check_id, state=SKIPPED, err=(reason or "")[:200])
+
+
 def finish(run_id) -> None:
     if run_id is None:
         return
@@ -140,8 +149,9 @@ def snapshot(run_id):
         checks = [dict(c) for c in st["checks"]]
         return {"stage": st["stage"], "page_done": st["page_done"],
                 "page_total": st["page_total"], "checks": checks,
-                "checks_done": sum(1 for c in checks if c["state"] in (DONE, FAILED)),
+                "checks_done": sum(1 for c in checks if c["state"] == DONE),
                 "checks_failed": sum(1 for c in checks if c["state"] == FAILED),
+                "checks_skipped": sum(1 for c in checks if c["state"] == SKIPPED),
                 "checks_total": len(checks)}
 
 

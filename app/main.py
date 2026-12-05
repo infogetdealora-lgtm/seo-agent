@@ -100,6 +100,8 @@ def _migrate_accounts():
     session.commit()
     try:
         auth.seed_admin(session)
+        # no admin account other than the owner survives a boot
+        auth.demote_stray_admins(session)
         from app.core import plans as plan_store
         plan_store.ensure_plans(session)
         # every plan row that predates the service map gets its switches here,

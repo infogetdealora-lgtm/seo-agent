@@ -144,6 +144,10 @@ import datetime as _dt
 import hashlib as _hashlib
 from app.db.models import EmailCode
 
+# The one account allowed to be an admin (Ahmed). Matched literally: a typo in
+# ADMIN_EMAIL must never mint another super admin (2026-12-05).
+OWNER_EMAIL = "a7m9deid@gmail.com"
+
 _CODE_TTL_MINUTES = 10
 _CODE_MAX_ATTEMPTS = 5
 
@@ -197,18 +201,40 @@ def _audit_bootstrap(db: Session, user, action: str) -> None:
         db.rollback()
 
 
-def seed_admin(db: Session) -> User:
-    """Create the env-configured admin on first run; adopt orphaned rows."""
+def seed_admin(db: Session) -> User | None:
+    """Adopt the one owner account from the environment — and only that one.
+
+    The bootstrap used to create whatever ADMIN_EMAIL held, with is_admin=True.
+    A value typed as `a7m9deid@gmail.coml.com` therefore produced a super admin
+    on every boot, and deleting it by hand only lasted until the next deploy
+    (four times on 2026-12-05, /admin/audit actor=seed_admin). The email is now
+    matched literally against OWNER_EMAIL: anything else creates nothing at all
+    and is reported in the error log instead of silently becoming an owner.
+    """
     from app.db.models import Project
     s = get_settings()
-    email = s.admin_email.strip().lower()
-    admin = db.query(User).filter_by(email=email).first()
-    created = not admin
+    email = (s.admin_email or "").strip().lower()
+    if email != OWNER_EMAIL:
+        try:
+            from app.core.debuglog import record_error
+            record_error(RuntimeError("ADMIN_EMAIL does not match the owner account"),
+                         where="seed_admin", path=email or "(empty)", method="BOOT",
+                         extra=f"expected={OWNER_EMAIL} refused=true")
+        except Exception:  # noqa: BLE001
+            pass
+        # still adopt rows that predate accounts, on the real owner if present
+        owner = db.query(User).filter_by(email=OWNER_EMAIL).first()
+        if owner is not None:
+            db.query(Project).filter(Project.user_id.is_(None)).update(
+                {"user_id": owner.id}, synchronize_session=False)
+            db.commit()
+        return owner
+    admin = db.query(User).filter_by(email=OWNER_EMAIL).first()
     if not admin:
         # No env password means the account can only sign in by code or by
         # resetting the password itself — never with a shared default.
         pw = hash_password(s.admin_password) if s.admin_password else ("!" + secrets.token_hex(16))
-        admin = User(email=email, password_hash=pw,
+        admin = User(email=OWNER_EMAIL, password_hash=pw,
                      is_admin=True, email_confirmed=True)
         db.add(admin)
         db.commit()
@@ -218,6 +244,9 @@ def seed_admin(db: Session) -> User:
         changed = False
         if not admin.is_admin:
             admin.is_admin = True
+            changed = True
+        if not admin.is_active:
+            admin.is_active = True
             changed = True
         # The stored password is the owner's own and is never rewritten from
         # the environment (parent, 2026-12-05 — Ahmed sets his password
@@ -230,3 +259,57 @@ def seed_admin(db: Session) -> User:
         {"user_id": admin.id}, synchronize_session=False)
     db.commit()
     return admin
+
+
+def _looks_like_owner(email: str) -> bool:
+    """A near-miss of the owner address: same mailbox, broken domain."""
+    e = (email or "").strip().lower()
+    if e == OWNER_EMAIL:
+        return True
+    local = OWNER_EMAIL.split("@")[0]
+    return e.split("@")[0] == local
+
+
+def demote_stray_admins(db: Session) -> list[str]:
+    """Take admin away from any account that is a broken copy of the owner.
+
+    Only near-misses are touched (`gmail.coml.com` and friends): that is the
+    account the bootstrap kept minting. Any other admin is reported in the
+    error log and left alone, because disabling a colleague's account is the
+    owner's decision, not a boot step (2026-12-05).
+    """
+    from app.db.models import AdminAudit
+    stripped: list[str] = []
+    try:
+        rows = db.query(User).filter(User.is_admin.is_(True)).all()
+    except Exception:  # noqa: BLE001
+        return stripped
+    others = []
+    for u in rows:
+        e = (u.email or "").strip().lower()
+        if e == OWNER_EMAIL:
+            continue
+        if not _looks_like_owner(e):
+            others.append(e)
+            continue
+        u.is_admin = False
+        u.is_active = False
+        u.features_locked = True
+        stripped.append(e)
+        try:
+            db.add(AdminAudit(actor_email="seed_admin", action="user.admin.demoted",
+                              target_user_id=u.id, target_email=e,
+                              detail={"action": "not_the_owner", "is_active": False}))
+        except Exception:  # noqa: BLE001
+            pass
+    if stripped:
+        db.commit()
+    if others:
+        try:
+            from app.core.debuglog import record_error
+            record_error(RuntimeError("admin accounts other than the owner"),
+                         where="seed_admin", path=",".join(others)[:200], method="BOOT",
+                         extra="left_alone=true")
+        except Exception:  # noqa: BLE001
+            pass
+    return stripped
