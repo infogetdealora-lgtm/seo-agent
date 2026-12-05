@@ -35,7 +35,7 @@
   --p-neutral-600: #46534C;
   --p-neutral-500: #5F6B64;
   --p-neutral-300: #B9C4BD;
-  --p-neutral-200: #D7DED8;
+  --p-neutral-200: #8A968F;  /* 3.07:1 on white (was #D7DED8 = 1.37:1) */
   --p-neutral-100: #E7ECE8;
   --p-neutral-50:  #F3F6F3;
   --p-neutral-25:  #F7F9F7;
