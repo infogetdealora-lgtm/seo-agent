@@ -1,0 +1,35 @@
+{
+  "seedQuestions": 50,
+  "facts": 100,
+  "variantsAttempted": 300,
+  "droppedByQuality": 56,
+  "droppedByFingerprint": 0,
+  "uniqueQuestions": 244,
+  "uniqueCoreQuestions": 100,
+  "droppedByLengthGiveaway": 0,
+  "byLang": {
+    "ar": 128,
+    "en": 116
+  },
+  "byCategory": {
+    "crawl": 36,
+    "keywords": 34,
+    "content": 36,
+    "technical": 44,
+    "links": 24,
+    "aeo": 26,
+    "measure": 26,
+    "local": 18
+  },
+  "byTemplate": {
+    "pick": 72,
+    "best": 72,
+    "not": 100
+  },
+  "longestOptionIsAnswer": 80,
+  "longestOptionIsAnswerPct": 32.8,
+  "reach200k": {
+    "perFactUnique": 2.44,
+    "factsNeededFor200k": 81968
+  }
+}

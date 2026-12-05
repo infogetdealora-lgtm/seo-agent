@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<base href="/quiz/">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../fonts/plex.css">
+<title>اختبار السيو · ظهور</title>
+<style>
+:root{
+ --bg:#F3F6F3; --surface:#F7F9F7; --ink:#14201B; --mut:#46534C; --hint:#5F6B64;
+ --stroke:#7C8A83; --soft:#D7DED8; --brand:#14503C; --brand-d:#0F3B2C; --tint:#EEF5F1;
+ --ok:#17603A; --ok-t:#E6F2EB; --bad:#A32B21; --bad-t:#F8E7E5;
+ --font:"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px 64px}
+header{border-bottom:1px solid var(--soft);background:rgba(243,246,243,.95)}
+.nav{display:flex;align-items:center;gap:12px;height:64px;max-width:760px;margin:0 auto;padding:0 20px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px}
+.brand .dot{width:28px;height:28px;border-radius:4px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.nav .sp{margin-inline-start:auto}
+.lang{border:1px solid var(--soft);background:transparent;border-radius:4px;height:36px;padding:0 12px;font-family:var(--font);font-size:13.5px;color:var(--mut);cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border-radius:4px;font-family:var(--font);font-size:15px;font-weight:600;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer}
+.btn:hover{background:var(--brand-d)}
+.btn:disabled{background:var(--soft);border-color:var(--soft);color:var(--hint);cursor:not-allowed}
+.btn-s{background:transparent;color:var(--ink);border-color:var(--soft)}
+.btn-s:hover{border-color:var(--brand);background:transparent}
+.card{background:var(--surface);border:1px solid var(--soft);border-radius:4px;padding:24px;margin-top:24px}
+h1{font-size:30px;font-weight:600;line-height:1.3;margin-top:28px}
+.lead{font-size:16px;color:var(--mut);margin-top:10px}
+.small{font-size:13px;color:var(--hint)}
+.meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--hint);margin-top:14px}
+.meta span{display:inline-flex;gap:6px;align-items:center}
+.qhead{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--hint)}
+.qhead .cat{color:var(--brand);font-weight:600}
+h2{font-size:21px;font-weight:600;line-height:1.45;margin-top:14px}
+.opts{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start;background:#fff;border:1px solid var(--soft);border-radius:4px;padding:14px 16px;font-family:var(--font);font-size:15px;color:var(--ink);cursor:pointer;line-height:1.5}
+.opt:hover{border-color:var(--brand)}
+.opt .k{flex:none;width:24px;height:24px;border-radius:4px;background:var(--tint);color:var(--brand);font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.opt[aria-checked="true"]{border-color:var(--brand);background:var(--tint)}
+.opt[aria-checked="true"] .k{background:var(--brand);color:#fff}
+.bar{height:6px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:16px}
+.bar i{display:block;height:100%;background:var(--brand);width:0}
+.foot{display:flex;align-items:center;gap:12px;margin-top:22px}
+.foot .sp{margin-inline-start:auto}
+.score{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+.score b{font-size:44px;font-weight:600;line-height:1}
+.rev{list-style:none;margin-top:18px;display:flex;flex-direction:column;gap:14px}
+.rev li{border-top:1px solid var(--soft);padding-top:14px}
+.rev .qt{font-size:15px;font-weight:600;display:flex;gap:8px}
+.rev .qt i{font-style:normal;font-weight:600}
+.rev .qt i.y{color:var(--ok)} .rev .qt i.n{color:var(--bad)}
+.rev .an{font-size:14px;color:var(--mut);margin-top:6px}
+.rev .wh{font-size:13px;color:var(--hint);margin-top:4px}
+.pill{display:inline-flex;font-size:12px;font-weight:600;border-radius:4px;padding:2px 8px}
+.pill.y{color:var(--ok);background:var(--ok-t)} .pill.n{color:var(--bad);background:var(--bad-t)}
+.hide{display:none}
+@media (max-width:640px){
+ h1{font-size:24px} h2{font-size:18px} .card{padding:18px}
+ .foot{flex-direction:column;align-items:stretch} .foot .sp{margin:0}
+ .btn{width:100%}
+}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <span class="brand"><span class="dot">ظ</span> <span data-t="brand">ظهور</span></span>
+  <span class="sp"></span>
+  <button class="lang" id="langBtn">English</button>
+</div></header>
+
+<div class="wrap">
+  <!-- start -->
+  <section id="start">
+    <h1 data-t="h1">اختبار السيو</h1>
+    <p class="lead" data-t="lead">عشرة أسئلة من بنك خمسين سؤالًا، والاختيارات تتغير مكانها في كل مرة</p>
+    <div class="card">
+      <p class="small" data-t="indep">مدخل مستقل: يعمل في أي وقت، بلا فحص ولا مشروع مفتوح</p>
+      <div class="meta">
+        <span data-t="m1">50 سؤالًا في البنك</span>
+        <span data-t="m2">10 أسئلة في الجلسة</span>
+        <span data-t="m3">بلا تكرار داخل الجلسة</span>
+      </div>
+      <div class="foot">
+        <button class="btn" id="startBtn" data-t="startBtn">ابدأ الاختبار</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- question -->
+  <section id="quiz" class="hide">
+    <div class="card">
+      <div class="qhead"><span id="qnum"></span><span class="cat" id="qcat"></span></div>
+      <div class="bar"><i id="prog"></i></div>
+      <h2 id="qtext"></h2>
+      <ul class="opts" id="opts" role="radiogroup"></ul>
+      <div class="foot">
+        <span class="sp"></span>
+        <button class="btn" id="nextBtn" disabled data-t="next">التالي</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- result -->
+  <section id="result" class="hide">
+    <div class="card">
+      <p class="small" id="rlabel"></p>
+      <div class="score"><b id="rscore"></b><span id="rof"></span></div>
+      <p class="small" id="rnote"></p>
+      <ul class="rev" id="rev"></ul>
+      <div class="foot">
+        <button class="btn-s btn" id="againBtn" data-t="again">جلسة جديدة</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="quiz-engine.js"></script>
+<script>
+(function(){
+  var T = {
+    ar: {brand:"ظهور", h1:"اختبار السيو", lead:"عشرة أسئلة من بنك خمسين سؤالًا، والاختيارات تتغير مكانها في كل مرة",
+      indep:"مدخل مستقل: يعمل في أي وقت، بلا فحص ولا مشروع مفتوح", m1:"50 سؤالًا في البنك", m2:"10 أسئلة في الجلسة",
+      m3:"بلا تكرار داخل الجلسة", startBtn:"ابدأ الاختبار", next:"التالي", again:"جلسة جديدة",
+      qn:"سؤال", of:"من", res:"نتيجتك", right:"إجابة صحيحة", ofq:"من", note:"الاختيارات خلطت في هذه الجلسة، والإجابة الصحيحة محسوبة بعد الخلط",
+      correct:"الصحيح", picked:"اخترت", lang:"English"},
+    en: {brand:"Zuhoor", h1:"SEO quiz", lead:"Ten questions drawn from a bank of fifty, with the options reordered every time",
+      indep:"Standalone: runs any time, with no scan and no open project", m1:"50 questions in the bank", m2:"10 questions per session",
+      m3:"No repeats inside a session", startBtn:"Start the quiz", next:"Next", again:"New session",
+      qn:"Question", of:"of", res:"Your score", right:"correct", ofq:"of", note:"Options were shuffled in this session, and the correct answer was scored after the shuffle",
+      correct:"Correct", picked:"You picked", lang:"العربية"}
+  };
+  var lang = 'ar', bank = null, session = null, idx = 0, answers = [], slots = {};
+
+  var seen = [];
+  try { slots = JSON.parse(localStorage.getItem('zuhoor.quiz.slots') || '{}'); } catch(e) { slots = {}; }
+  try { seen = JSON.parse(localStorage.getItem('zuhoor.quiz.seen') || '[]'); } catch(e) { seen = []; }
+
+  function t(k){ return T[lang][k]; }
+  function apply(){
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-t]').forEach(function(el){ el.textContent = t(el.getAttribute('data-t')); });
+    document.getElementById('langBtn').textContent = t('lang');
+    if (session) render();
+  }
+
+  var SIZE = 50;
+  fetch('bank.generated.json').then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(b){ bank = normaliseBank(b); })
+    .catch(function(){ return fetch('bank.json').then(function(r){ return r.json(); }).then(function(b){ bank = normaliseBank(b); }); })
+    .then(fillCounts)
+    .catch(function(){ document.getElementById('startBtn').disabled = true; });
+
+  function normaliseBank(b){
+    if (b.categories && b.questions && b.questions[0] && b.questions[0].ar) return b;   // seed shape
+    // generated shape: flat list, one language per item
+    var cats = b.categories || {};
+    b.questions.forEach(function(q){ if(!cats[q.cat]) cats[q.cat] = {ar:q.cat, en:q.cat}; });
+    var byLang = {ar:[], en:[]};
+    b.questions.forEach(function(q){
+      var item = {id:q.id, cat:q.cat, level:q.level};
+      item[q.lang] = {q:q.prompt, o:q.options, a:q.answerIndex, why:q.why};
+      byLang[q.lang].push(item);
+    });
+    return {categories:cats, questions:b.questions, byLang:byLang, size:b.questions.length};
+  }
+
+  var PARAM = new URLSearchParams(location.search);
+  function fillCounts(){
+    if (!bank) return;
+    var n = (bank.byLang && bank.byLang[lang]) ? bank.byLang[lang].length
+          : (bank.size || (bank.questions ? bank.questions.length : 0));
+    document.querySelector('[data-t="m1"]').textContent = (lang==='ar' ? n + ' سؤالًا في البنك' : n + ' questions in the bank');
+    document.querySelector('[data-t="m2"]').textContent = (lang==='ar' ? SIZE + ' أسئلة في الجلسة' : SIZE + ' questions per session');
+    document.querySelector('[data-t="lead"]').textContent = (lang==='ar'
+      ? SIZE + ' سؤالًا من بنك ' + n + ' سؤال، والاختيارات تتغير مكانها في كل مرة'
+      : SIZE + ' questions drawn from a bank of ' + n + ', with the options reordered every time');
+    if (PARAM.get('lang') === 'en') { lang = 'en'; apply(); fillCounts(); return; }
+    if (PARAM.get('autostart')) {
+      start();
+      if (PARAM.get('autofinish')) {
+        session.forEach(function(q, i){ answers[i] = (i % 3 === 0) ? q.answerIndex : (q.answerIndex + 1) % q.options.length; });
+        finish();
+      }
+    }
+  }
+
+  function start(){
+    var pool = (bank.byLang && bank.byLang[lang]) ? {questions: bank.byLang[lang], categories: bank.categories} : bank;
+    session = QuizEngine.buildSession(pool, lang, SIZE, Math.random, slots, seen);
+    seen = seen.concat(QuizEngine.factsOf(session)).slice(-600);
+    try { localStorage.setItem('zuhoor.quiz.seen', JSON.stringify(seen)); } catch(e){}
+    idx = 0; answers = [];
+    document.getElementById('start').classList.add('hide');
+    document.getElementById('result').classList.add('hide');
+    document.getElementById('quiz').classList.remove('hide');
+    render();
+  }
+
+  function render(){
+    var q = session[idx];
+    document.getElementById('qnum').textContent = t('qn') + ' ' + (idx+1) + ' ' + t('of') + ' ' + session.length;
+    document.getElementById('qcat').textContent = (bank.categories[q.cat] && bank.categories[q.cat][lang]) || q.cat;
+    document.getElementById('prog').style.width = ((idx)/session.length*100) + '%';
+    document.getElementById('qtext').textContent = q.prompt;
+    var ul = document.getElementById('opts'); ul.innerHTML = '';
+    q.options.forEach(function(text, i){
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.className = 'opt'; b.type = 'button'; b.setAttribute('role','radio'); b.setAttribute('aria-checked', String(answers[idx] === i));
+      b.innerHTML = '<span class="k">' + (i+1) + '</span><span>' + text + '</span>';
+      b.addEventListener('click', function(){
+        answers[idx] = i;
+        ul.querySelectorAll('.opt').forEach(function(o){ o.setAttribute('aria-checked','false'); });
+        b.setAttribute('aria-checked','true');
+        document.getElementById('nextBtn').disabled = false;
+      });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    document.getElementById('nextBtn').disabled = answers[idx] === undefined;
+    document.getElementById('nextBtn').textContent = idx === session.length-1 ? (lang==='ar'?'شاهد النتيجة':'See result') : t('next');
+  }
+
+  function finish(){
+    var res = QuizEngine.score(session, answers);
+    document.getElementById('quiz').classList.add('hide');
+    document.getElementById('result').classList.remove('hide');
+    document.getElementById('rlabel').textContent = t('res');
+    document.getElementById('rscore').textContent = res.right;
+    document.getElementById('rof').textContent = t('ofq') + ' ' + res.total;
+    document.getElementById('rnote').textContent = t('note');
+    var rev = document.getElementById('rev'); rev.innerHTML = '';
+    session.forEach(function(q, i){
+      var ok = answers[i] === q.answerIndex;
+      var li = document.createElement('li');
+      li.innerHTML = '<div class="qt"><i class="' + (ok?'y':'n') + '">' + (ok?'✓':'✗') + '</i><span>' + q.prompt + '</span></div>'
+        + '<div class="an">' + t('correct') + ': ' + q.options[q.answerIndex] + '</div>'
+        + (ok ? '' : '<div class="an">' + t('picked') + ': ' + q.options[answers[i]] + '</div>')
+        + '<div class="wh">' + q.why + '</div>';
+      rev.appendChild(li);
+    });
+    // remember the slot each question used, so the next session can move it
+    session.forEach(function(q){ slots[q.id] = q.answerIndex; });
+    try { localStorage.setItem('zuhoor.quiz.slots', JSON.stringify(slots)); } catch(e){}
+  }
+
+  document.getElementById('startBtn').addEventListener('click', start);
+  document.getElementById('nextBtn').addEventListener('click', function(){
+    if (idx < session.length-1) { idx++; render(); } else { finish(); }
+  });
+  document.getElementById('againBtn').addEventListener('click', start);
+  document.getElementById('langBtn').addEventListener('click', function(){
+    lang = lang === 'ar' ? 'en' : 'ar';
+    fillCounts();
+    if (session && idx >= 0 && !document.getElementById('quiz').classList.contains('hide')) {
+      session = session.map(function(q){ return q; });
+    }
+    apply();
+  });
+  apply();
+})();
+</script>
+</body></html>

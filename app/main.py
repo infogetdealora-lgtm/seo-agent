@@ -298,6 +298,19 @@ class _CachedStatic(StaticFiles):
 
 app.mount("/static", _CachedStatic(directory=str(Path(__file__).parent / "web" / "static")),
           name="static")
+@app.get("/quiz", include_in_schema=False)
+def quiz_page():
+    """The standalone SEO quiz: no scan, no project, no login."""
+    from fastapi.responses import FileResponse
+    return FileResponse(Path(__file__).parent / "web" / "static" / "quiz" / "index.html",
+                        media_type="text/html")
+
+# The SEO quiz stands on its own: no scan, no project, no login. It fetches
+# bank.generated.json with a relative path, so it has to be served from the
+# same origin as its own files — a file:// open breaks the fetch. Mounted as a
+# directory with html=True so /quiz/ resolves to index.html.
+app.mount("/quiz", _CachedStatic(directory=str(Path(__file__).parent / "web" / "static" / "quiz"),
+                                 html=True), name="quiz")
 app.include_router(router)
 app.include_router(gsc_router)
 app.include_router(client_router)
