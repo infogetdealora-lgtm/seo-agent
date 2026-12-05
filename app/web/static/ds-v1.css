@@ -4,15 +4,18 @@
    ============================================================ */
 
 /* ---------- content cards: 3-up from 900px, 1-up below ---------- */
-#why .grid,#services .grid,#transparency .grid,#api-mcp .grid,#personas .grid{
+#why .grid,#services .grid,#api-mcp .grid,#personas .grid,#transparency .grid{
   display:grid;grid-template-columns:1fr;gap:var(--p-space-5);
 }
+/* transparency is four cards: 2+2, never 3+1 */
+#transparency .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:639px){ #transparency .grid{grid-template-columns:1fr} }
 @media(min-width:640px){
   #why .grid,#services .grid,#transparency .grid,#api-mcp .grid,#personas .grid{
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
-@media(min-width:900px){
+@media(min-width:1024px){
   #why .grid,#services .grid,#transparency .grid,#api-mcp .grid,#personas .grid{
     grid-template-columns:repeat(3,minmax(0,1fr));
   }
@@ -25,3 +28,22 @@
 
 /* the case-study eyebrow sat at 4.19:1 on its 14% green tint; #14503C is 7.3:1 */
 .cs-tag{color:var(--acc)}
+
+/* ---------- borders readable at 3:1 (was #D7DED8 = 1.37:1 on white) ---------- */
+:root{--line:#8F9A94;--stroke:#8F9A94;--line-strong:#6F7C75}
+
+/* ---------- hero headline: the box was 110px against 118px of text ---------- */
+.hero h1{line-height:1.45;overflow:visible;padding-block:2px}
+@media(max-width:899px){ .hero h1{line-height:1.38} }
+
+/* ---------- icon sizes: only 16 / 20 / 24 ---------- */
+.zi{width:20px;height:20px}
+.card .ic .zi{width:24px;height:24px}
+.stat .zi,.hero .stats .zi{width:16px;height:16px}
+
+/* hero stat cards: one 16px icon above the number, no box */
+.hero .stat .ic{display:flex;align-items:center;justify-content:center;color:var(--p3);margin-bottom:6px}
+.hero .stat .ic .zi{width:16px;height:16px}
+
+/* transparency stays 2+2 at every width above the phone breakpoint */
+@media(min-width:640px){#transparency .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
