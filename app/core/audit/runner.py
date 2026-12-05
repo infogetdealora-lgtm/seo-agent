@@ -138,8 +138,12 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             # 30s allowance, because browser launch/close and a stuck page sit
             # outside its own between-pages clock. A hard wall here: past the
             # ceiling the phase is abandoned and its checks count as skipped.
+            # Read the ORM rows on this thread: the worker must not touch the session.
+            _vpages = list(ctx.pages)
+            for _p in _vpages:
+                getattr(_p, "url", None)
             vfound = _run_with_deadline(
-                lambda: _vrunner.run_visual_audit(ctx.pages, settings=settings,
+                lambda: _vrunner.run_visual_audit(_vpages, settings=settings,
                                                   max_pages=cap, max_seconds=left_total),
                 left_total + 2)
             if vfound is None:
