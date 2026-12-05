@@ -289,7 +289,10 @@
   {% if run.status == 'done' and run.pages_count <= 1 %}
   <p class="muted" style="margin:.3rem 0 .6rem">{{ t('project.one_page_warn') }}</p>
   {% endif %}
-  {% if run.status == 'failed' %}
+  {% if run.status == 'failed' and run.error in ('__time_budget__', '__audit_budget__') %}
+  <p class="err">{{ t('project.crawl_failed') }}
+    {{ t('project.incomplete.audit' if run.error == '__audit_budget__' else 'project.incomplete.budget') }}</p>
+  {% elif run.status == 'failed' %}
   <p class="err">{{ t('project.crawl_failed') }}
     {{ t('project.crawl_interrupted') if run.error == '__interrupted__' else t('project.crawl_error_generic') }}</p>
   {% endif %}

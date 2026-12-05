@@ -283,10 +283,12 @@ def test_the_home_page_is_rendered_first():
     assert [p.id for p in picked] == [2, 1]
 
 
-def test_no_playwright_means_no_issues_and_no_crash(monkeypatch):
+def test_no_playwright_means_the_phase_never_measured_anything(monkeypatch):
+    # None, not []: the audit marks the visual checks skipped instead of
+    # reporting a clean page no browser ever looked at (item 76).
     monkeypatch.setitem(sys.modules, "playwright", None)
     monkeypatch.setitem(sys.modules, "playwright.sync_api", None)
-    assert R.run_visual_audit([_Page(1, "https://x.test/")], settings=None) == []
+    assert R.run_visual_audit([_Page(1, "https://x.test/")], settings=None) is None
 
 
 def test_one_defect_seen_at_two_widths_is_one_finding():
@@ -350,3 +352,51 @@ def test_the_measurement_script_runs_in_a_real_browser():
                 page.close()
         finally:
             browser.close()
+
+
+# --- Item 76: a phase cut short keeps the results it already had -----------
+# On run 41 the text budget ran out, the browser phase was abandoned at the
+# hard wall, and all 17 visual checks were marked skipped although pages had
+# already been measured (6 skipped vs 23 — Fathi, 2026-12-05).
+
+def test_findings_survive_the_deadline_when_a_page_was_measured():
+    from app.core.audit.runner import _visual_findings
+    snap = {"pages": 1, "issues": [{"check_id": "vis_page_hscroll"}]}
+    assert _visual_findings(None, snap) == ([{"check_id": "vis_page_hscroll"}], True)
+
+
+def test_no_measured_page_means_skipped_not_clean():
+    from app.core.audit.runner import _visual_findings
+    assert _visual_findings(None, {"pages": 0, "issues": []}) == ([], False)
+    assert _visual_findings(None, None) == ([], False)
+
+
+def test_a_completed_phase_wins_over_the_snapshot():
+    from app.core.audit.runner import _visual_findings
+    snap = {"pages": 1, "issues": [{"check_id": "old"}]}
+    assert _visual_findings([{"check_id": "new"}], snap) == ([{"check_id": "new"}], True)
+
+
+def test_the_render_loop_hands_over_each_measured_page(monkeypatch):
+    import time as _t
+    snap = {"pages": 0, "issues": []}
+
+    class _Slot:
+        def acquire(self, blocking=False):
+            return True
+
+        def release(self):
+            pass
+
+    def fake_render(pages, targets, sizes, timeout_ms, budget_s, per_check,
+                    started, seen, order, snapshot=None):
+        snapshot["pages"] += 1
+        snapshot["issues"] = [{"check_id": "vis_page_hscroll"}]
+        _t.sleep(0.4)
+        return []
+
+    monkeypatch.setattr(R, "_BROWSER_SLOT", _Slot())
+    monkeypatch.setattr(R, "_render", fake_render)
+    out = R.run_visual_audit([_Page(1, "https://x.test/")], settings=None,
+                             max_seconds=0.1, snapshot=snap)
+    assert out == [] and snap["pages"] == 1

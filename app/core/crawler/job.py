@@ -7,6 +7,8 @@ import datetime as dt
 import logging
 import threading
 
+from sqlalchemy import and_, or_
+
 from app.config import get_settings
 
 log = logging.getLogger(__name__)
@@ -22,6 +24,25 @@ AUDIT_MARK = "__audit_phase__"
 def in_audit_phase(run) -> bool:
     fr = list(run.frontier or []) if run is not None else []
     return bool(fr) and fr[-1] == AUDIT_MARK
+
+
+def _close_run_done(session, run) -> None:
+    """The audit returned, so the run is done.
+
+    A watchdog verdict on a run whose thread really died still sticks (Kareem
+    note 4), but a stale failed/__interrupted__ written by a page render while
+    this audit was running must not: run 41 finished all 68 checks, was left
+    reading failed, and its report was never built (Fathi, 2026-12-05)."""
+    from app.db.models import CrawlRun
+    (session.query(CrawlRun)
+     .filter(CrawlRun.id == run.id,
+             or_(CrawlRun.status == "running",
+                 and_(CrawlRun.status == "failed",
+                      CrawlRun.error == "__interrupted__")))
+     .update({"status": "done", "error": None,
+              "finished_at": dt.datetime.utcnow(),
+              "last_activity_at": dt.datetime.utcnow()},
+             synchronize_session=False))
 
 
 def _crawl_when_free(session, proj, cap, s, rrun, wait_s: int | None = None):
@@ -102,14 +123,8 @@ def run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
             try:
                 with run_heartbeat(run.id):
                     run_audit(session, run, proj.base_url, mode="manual")
-                # flip only after issues are committed — and only over
-                # 'running' (Kareem note 4): a watchdog verdict must stick
-                (session.query(CrawlRun)
-                 .filter(CrawlRun.id == run.id, CrawlRun.status == "running")
-                 .update({"status": "done",
-                          "finished_at": dt.datetime.utcnow(),
-                          "last_activity_at": dt.datetime.utcnow()},
-                         synchronize_session=False))
+                # flip only after issues are committed (see _close_run_done)
+                _close_run_done(session, run)
                 session.commit()
                 session.refresh(run)
                 # audit finished: the mark goes, a later manual resume may crawl on
@@ -121,7 +136,10 @@ def run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
                 # flip still wins) with the real error for the UI.
                 session.rollback()
                 (session.query(CrawlRun)
-                 .filter(CrawlRun.id == run.id, CrawlRun.status == "running")
+                 .filter(CrawlRun.id == run.id,
+                         or_(CrawlRun.status == "running",
+                             and_(CrawlRun.status == "failed",
+                                  CrawlRun.error == "__interrupted__")))
                  .update({"status": "failed", "error": safe_error(e, "manual crawl audit"),
                           "finished_at": dt.datetime.utcnow(),
                           "last_activity_at": dt.datetime.utcnow()},

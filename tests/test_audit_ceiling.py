@@ -6,7 +6,11 @@ from app.core.visual import runner as vr
 def test_visual_phase_gets_remaining_time():
     assert "max_seconds" in inspect.signature(vr.run_visual_audit).parameters
     src = inspect.getsource(runner)
-    assert "audit_visual_extra_s" in src and "max_seconds=left_total" in src
+    assert "audit_visual_extra_s" in src
+    # the browser's own budget has to trip before the hard wall, so the phase
+    # returns what it measured instead of being abandoned with all 17 skipped
+    assert "max_seconds=max(1.0, left_total - 2)" in src
+    assert "snapshot=_snap" in src
 
 
 def test_skip_marker_exists():
@@ -32,7 +36,8 @@ def test_only_one_browser_at_a_time():
     try:
         class P:
             url = "https://x.test/"
-        assert v.run_visual_audit([P()], settings=None) == []
+            id = 1  # a page with no id is not renderable, so the slot is never asked for
+        assert v.run_visual_audit([P()], settings=None) is None
     finally:
         v._BROWSER_SLOT.release()
 

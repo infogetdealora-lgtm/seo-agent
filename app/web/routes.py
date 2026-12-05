@@ -952,6 +952,32 @@ def export_issues_csv(request: Request, pid: int, check_id: str,
                                       f'attachment; filename="{fn}"'})
 
 
+def _fail_stale_run(db: Session, run) -> bool:
+    """Close a run whose worker is really gone — never one whose thread is alive.
+
+    This used to key on started_at alone, so any look at a project whose crawl
+    began more than 13 minutes ago wrote failed/__interrupted__ over a live
+    audit: run 41 finished all 68 checks and still read "failed", its report
+    never built, and the screen said an unexpected error stopped the crawl
+    (Fathi, 2026-12-05). The heartbeat decides, exactly as the watchdog does:
+    a live thread is never failed here, and a dead one is judged by its last
+    beat, not by when it began."""
+    if run is None or run.status != "running":
+        return False
+    from app.core.heartbeat import is_live
+    if is_live(run.id):
+        return False
+    last = run.last_activity_at or run.started_at
+    if not last:
+        return False
+    if dt.datetime.utcnow() - last <= dt.timedelta(minutes=STALE_RUNNING_MINUTES):
+        return False
+    run.status = "failed"
+    run.error = "__interrupted__"
+    db.commit()
+    return True
+
+
 @router.get("/projects/{pid}", response_class=HTMLResponse)
 def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
     redir = require_user(request)
@@ -964,10 +990,7 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
     user = auth.current_user_obj(request, db)
     run = (db.query(CrawlRun).filter_by(project_id=pid)
            .order_by(CrawlRun.id.desc()).first())
-    if run and run.status == "running" and run.started_at and             dt.datetime.utcnow() - run.started_at > dt.timedelta(minutes=STALE_RUNNING_MINUTES):
-        run.status = "failed"
-        run.error = "__interrupted__"
-        db.commit()
+    _fail_stale_run(db, run)
     issues = []
     diff = {"new": [], "fixed": [], "new_neardup": 0, "fixed_neardup": 0}
     issues_total = 0

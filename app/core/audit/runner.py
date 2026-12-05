@@ -158,11 +158,14 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             _vpages = list(ctx.pages)
             for _p in _vpages:
                 getattr(_p, "url", None)
+            _snap: dict = {"pages": 0, "issues": []}
             vfound = _run_with_deadline(
-                lambda: _vrunner.run_visual_audit(_vpages, settings=settings,
-                                                  max_pages=cap, max_seconds=left_total),
-                left_total + 2)
-            if vfound is None:
+                lambda: _vrunner.run_visual_audit(
+                    _vpages, settings=settings, max_pages=cap,
+                    max_seconds=max(1.0, left_total - 2), snapshot=_snap),
+                left_total)
+            vfound, measured = _visual_findings(vfound, _snap)
+            if not measured:
                 for cid in _vid:
                     _pg.check_skip(run.id, cid, "audit budget")
                 raise _VisualSkipped()
@@ -220,6 +223,21 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     except Exception:
         pass
     return count
+
+
+def _visual_findings(vfound, snap) -> tuple[list[dict], bool]:
+    """What the browser phase really measured, and whether it measured at all.
+
+    The phase used to be abandoned at the wall with all 17 visual checks marked
+    skipped, even though it had already rendered pages: one rendered page
+    evaluates every visual check, so the findings it produced are real results.
+    Skipped now means only "the browser never rendered a page" (item 76,
+    Fathi 2026-12-05)."""
+    if vfound is not None:
+        return list(vfound), True
+    if isinstance(snap, dict) and snap.get("pages"):
+        return list(snap.get("issues") or []), True
+    return [], False
 
 
 def _run_with_deadline(fn, seconds: float):

@@ -58,7 +58,8 @@ def _pages_to_render(pages, max_pages: int) -> list:
 
 
 def run_visual_audit(pages, settings=None, max_pages: int = 3,
-                     max_seconds: float | None = None) -> list[dict]:
+                     max_seconds: float | None = None,
+                     snapshot: dict | None = None) -> list[dict] | None:
     """Measure up to max_pages pages at every viewport and return issue dicts.
 
     A finding is reported once per selector, at the narrowest viewport where it
@@ -68,11 +69,9 @@ def run_visual_audit(pages, settings=None, max_pages: int = 3,
     targets = _pages_to_render(pages or [], max_pages)
     if not targets:
         return []
-    try:
-        from playwright.sync_api import sync_playwright
-    except Exception:            # noqa: BLE001 - optional dependency
-        log.info("visual audit skipped: playwright is not installed")
-        return []
+    # None means "the browser never measured a page": the caller marks the
+    # visual checks skipped. An empty list would claim a clean page we never
+    # looked at (item 76, Fathi 2026-12-05).
 
     sizes = viewports(getattr(settings, "visual_viewports", "") or "")
     timeout_ms = int(getattr(settings, "visual_timeout_ms", 20000) or 20000)
@@ -86,16 +85,23 @@ def run_visual_audit(pages, settings=None, max_pages: int = 3,
     order: list[tuple] = []
     if not _BROWSER_SLOT.acquire(blocking=False):
         log.info("visual audit skipped: another browser is already running")
-        return []
+        return None
     try:
-        return _render(pages, targets, sizes, timeout_ms, budget_s, per_check, started,
-                       seen, order, sync_playwright)
+        try:
+            return _render(pages, targets, sizes, timeout_ms, budget_s, per_check,
+                           started, seen, order, snapshot)
+        except ImportError:      # noqa: BLE001 - optional dependency
+            log.info("visual audit skipped: playwright is not installed")
+            return None
     finally:
         _BROWSER_SLOT.release()
 
 
 def _render(pages, targets, sizes, timeout_ms, budget_s, per_check, started,
-            seen, order, sync_playwright):
+            seen, order, snapshot=None):
+    # Imported here so a test can drive the render loop without Playwright and
+    # so a missing browser is a skipped phase, never a broken audit.
+    from playwright.sync_api import sync_playwright
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage",
@@ -130,6 +136,12 @@ def _render(pages, targets, sizes, timeout_ms, budget_s, per_check, started,
                                 continue
                             _collect(measured, target, width, height, per_check,
                                      seen, order)
+                            # One rendered page measures every visual check, so
+                            # a phase cut short still has real results: hand
+                            # them over now instead of losing all 17 (item 76).
+                            if snapshot is not None:
+                                snapshot["pages"] = snapshot.get("pages", 0) + 1
+                                snapshot["issues"] = _as_issues(seen, order)
                     finally:
                         ctx.close()
             finally:

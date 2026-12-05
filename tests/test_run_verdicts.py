@@ -85,3 +85,71 @@ def test_the_crawl_hands_its_verdict_to_the_caller():
 def test_a_failed_verdict_is_logged():
     src = inspect.getsource(crawl._finalize_run)
     assert 'log.warning("run %s -> failed' in src
+
+
+# --- A page render must not write a verdict over a run that is alive --------
+# GET /projects/{pid} failed any 'running' row whose started_at was more than
+# 13 minutes old, without asking whether a thread was working on it. Run 41
+# began at 13:55, was resumed at 14:33, and every look at the project page
+# during its audit wrote failed/__interrupted__ over it: the audit finished all
+# 68 checks, the row still read failed, and /report never rebuilt (Fathi,
+# 2026-12-05).
+
+def _fresh(sf, rid):
+    s = sf()
+    return s, s.query(CrawlRun).get(rid)
+
+
+def test_a_page_render_never_fails_a_live_run():
+    sf = make_sf()
+    rid = add_run(sf, idle_min=15)  # silent 15 min, started an hour ago
+    s, run = _fresh(sf, rid)
+    with run_heartbeat(rid):
+        assert routes._fail_stale_run(s, run) is False
+    s.expire_all()
+    assert s.query(CrawlRun).get(rid).status == "running"
+
+
+def test_a_page_render_judges_a_dead_run_by_its_last_beat_not_its_start():
+    sf = make_sf()
+    rid = add_run(sf, idle_min=1)  # beating a minute ago, no thread in this process
+    s, run = _fresh(sf, rid)
+    assert routes._fail_stale_run(s, run) is False
+    s.expire_all()
+    assert s.query(CrawlRun).get(rid).status == "running"
+
+
+def test_a_page_render_still_fails_a_run_that_stopped_beating():
+    sf = make_sf()
+    rid = add_run(sf, idle_min=20)
+    s, run = _fresh(sf, rid)
+    assert routes._fail_stale_run(s, run) is True
+    s.expire_all()
+    r = s.query(CrawlRun).get(rid)
+    assert r.status == "failed" and r.error == "__interrupted__"
+
+
+def test_the_audit_finishing_overrides_a_stale_interrupted_verdict():
+    sf = make_sf()
+    rid = add_run(sf, idle_min=20)
+    s, run = _fresh(sf, rid)
+    run.status, run.error = "failed", "__interrupted__"
+    s.commit()
+    job._close_run_done(s, run)
+    s.commit()
+    s.expire_all()
+    r = s.query(CrawlRun).get(rid)
+    assert r.status == "done" and r.error is None
+
+
+def test_the_audit_finishing_keeps_a_real_failure_verdict():
+    sf = make_sf()
+    rid = add_run(sf, idle_min=20)
+    s, run = _fresh(sf, rid)
+    run.status, run.error = "failed", "audit exploded"
+    s.commit()
+    job._close_run_done(s, run)
+    s.commit()
+    s.expire_all()
+    r = s.query(CrawlRun).get(rid)
+    assert r.status == "failed" and r.error == "audit exploded"
