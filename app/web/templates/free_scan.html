@@ -128,7 +128,7 @@ table.pgs td:first-child{max-width:170px;overflow:hidden;text-overflow:ellipsis;
   <p class="mut">{{ s.explain }}</p>
   <div class="fix"><b><span class="ar">طريقة الإصلاح</span><span class="en">How to fix</span>:</b> {{ s.fix }}</div>
   {% if s.platform_fix %}
-  <div class="fix pfix"><b>🛠️ <span class="ar">خطوات الإصلاح على {{ platform_label }}</span><span class="en">Fix steps on {{ platform_label }}</span>:</b> {{ s.platform_fix }}</div>
+  <div class="fix pfix"><b><i class="zi zi-sliders"></i> <span class="ar">خطوات الإصلاح على {{ platform_label }}</span><span class="en">Fix steps on {{ platform_label }}</span>:</b> {{ s.platform_fix }}</div>
   {% endif %}
   <ul class="urls">
     {% for r in s.rows[:5] %}<li><bdi>{{ r.details.get('url', '') }}</bdi></li>{% endfor %}

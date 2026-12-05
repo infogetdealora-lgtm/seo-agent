@@ -86,7 +86,7 @@
         <td data-label="{{ t('codes.col.code') }}"><code dir="ltr">{{ code.code }}</code></td>
         <td data-label="{{ t('codes.col.store') }}"><bdi>{{ code.store_name }}</bdi></td>
         <td class="codes-secondary" data-label="{{ t('codes.col.lang') }}">{{ chk.lang }}</td>
-        <td data-label="{{ t('codes.col.text') }}">{% if chk.code_is_text %}✓{% else %}✗{% endif %}</td>
+        <td data-label="{{ t('codes.col.text') }}">{% if chk.code_is_text %}<i class="zi zi-check"></i>{% else %}<i class="zi zi-x"></i>{% endif %}</td>
         <td class="codes-secondary" data-label="{{ t('codes.col.terms') }}">{{ t('codes.terms.' ~ chk.terms_state) }}</td>
         <td data-label="{{ t('codes.col.link') }}">{% if chk.link_ok %}<bdi dir="ltr">{{ chk.link_host }}</bdi>{% elif chk.link_verdict in ['no_redirect','wrong_host','self_host','broken'] %}{{ t('codes.verdict.' ~ chk.link_verdict) }}{% else %}{{ t('codes.no') }}{% endif %}</td>
         <td class="codes-secondary" data-label="{{ t('codes.col.tier') }}">{{ t('codes.tier.' ~ chk.evidence_tier) }}</td>
