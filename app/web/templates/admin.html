@@ -1,37 +1,159 @@
 {% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="/static/admin.css">{% endblock %}
 {% block content %}
 <div class="page-head">
   <h1>{{ t('admin.title') }}</h1>
+  <p class="sub">{{ t('admin.subtitle') }}</p>
 </div>
-{% if saved == '1' %}<p class="notice-ok">✅ {{ t('admin.saved') }}</p>{% endif %}
-{% if saved == 'deleted' %}<p class="notice-ok">✅ {{ t('admin.deleted_ok') }}</p>{% endif %}
-{% if saved == 'added' %}<p class="notice-ok">✅ {{ t('admin.added_ok') }}</p>{% endif %}
-{% if saved == 'plan' %}<p class="notice-ok">✅ {{ t('admin.plan_saved') }}</p>{% endif %}
-{% if saved == 'features' %}<p class="notice-ok">✅ {{ t('admin.features_saved') }}</p>{% endif %}
-{% if saved == 'exists' %}<p class="notice-err">{{ t('admin.add_exists') }}</p>{% endif %}
-{% if saved == 'bad_email' %}<p class="notice-err">{{ t('admin.add_bad_email') }}</p>{% endif %}
-{% if saved == 'self' %}<p class="notice-err">{{ t('admin.self_blocked') }}</p>{% endif %}
+{% include "partials/admin_flash.html" %}
 
-<h2>{{ t('admin.mail_title') }}</h2>
-<div class="card">
-  <div class="health-parts" style="justify-content:flex-start;margin:0 0 .6rem">
-    <span class="stat-chip">{{ t('admin.mail_mode') }}: <b dir="ltr">{{ mail.mode }}</b></span>
-    {% if mail.host %}<span class="stat-chip">{{ t('admin.mail_host') }}: <b dir="ltr">{{ mail.host }}:{{ mail.port }}</b></span>{% endif %}
-    <span class="stat-chip">{{ t('admin.mail_from') }}: <b dir="ltr">{{ mail.from_address }}</b></span>
-    <span class="stat-chip">{{ t('admin.mail_key') }}:
-      <b>{% if mail.resend_key %}Resend{% elif mail.brevo_key %}Brevo{% else %}{{ t('admin.mail_none') }}{% endif %}</b></span>
-  </div>
-  <p class="hint">{{ t('admin.mail_note') }}</p>
+<div class="adm-chips">
+  <span class="stat-chip">{{ t('admin.chip.total') }}: <b>{{ counts.total }}</b></span>
+  <span class="stat-chip">{{ t('admin.chip.active') }}: <b>{{ counts.active }}</b></span>
+  <span class="stat-chip">{{ t('admin.chip.disabled') }}: <b>{{ counts.disabled }}</b></span>
+  <span class="stat-chip">{{ t('admin.chip.locked') }}: <b>{{ counts.locked }}</b></span>
+  <span class="stat-chip">{{ t('admin.chip.admins') }}: <b>{{ counts.admins }}</b></span>
+  <span class="stat-chip">{{ t('admin.chip.subs') }}: <b>{{ counts.subs_active }}</b></span>
+  {% for p in plans %}
+  <span class="stat-chip">{{ p['name_ar'] if lang == 'ar' else p['name_en'] }}: <b>{{ counts.per_plan.get(p['key'], 0) }}</b></span>
+  {% endfor %}
+  <a class="stat-chip" href="/admin/audit"><i class="zi zi-eye" aria-hidden="true"></i> {{ t('admin.audit_link') }}</a>
 </div>
+
+<form class="adm-filters" method="get" action="/admin" role="search">
+  <label class="grow">{{ t('admin.search') }}
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ t('admin.search_ph') }}" dir="ltr" autocomplete="off"></label>
+  <label>{{ t('admin.col.plan') }}
+    <select name="plan">
+      <option value="">{{ t('admin.any') }}</option>
+      {% for p in plans %}
+      <option value="{{ p['key'] }}" {% if plan == p['key'] %}selected{% endif %}>{{ p['name_ar'] if lang == 'ar' else p['name_en'] }}</option>
+      {% endfor %}
+    </select></label>
+  <label>{{ t('admin.filter_status') }}
+    <select name="status">
+      <option value="">{{ t('admin.any') }}</option>
+      <option value="active" {% if status == 'active' %}selected{% endif %}>{{ t('admin.active') }}</option>
+      <option value="disabled" {% if status == 'disabled' %}selected{% endif %}>{{ t('admin.disabled') }}</option>
+      <option value="locked" {% if status == 'locked' %}selected{% endif %}>{{ t('admin.locked') }}</option>
+      <option value="admin" {% if status == 'admin' %}selected{% endif %}>{{ t('admin.super') }}</option>
+    </select></label>
+  <label>{{ t('admin.filter_sub') }}
+    <select name="sub">
+      <option value="">{{ t('admin.any') }}</option>
+      <option value="active" {% if sub == 'active' %}selected{% endif %}>{{ t('sub.state.active') }}</option>
+      <option value="trialing" {% if sub == 'trialing' %}selected{% endif %}>{{ t('sub.state.trialing') }}</option>
+      <option value="canceled" {% if sub == 'canceled' %}selected{% endif %}>{{ t('sub.state.canceled') }}</option>
+      <option value="expired" {% if sub == 'expired' %}selected{% endif %}>{{ t('sub.state.expired') }}</option>
+      <option value="none" {% if sub == 'none' %}selected{% endif %}>{{ t('sub.state.none') }}</option>
+    </select></label>
+  <label>{{ t('admin.sort') }}
+    <select name="sort">
+      <option value="created" {% if sort == 'created' %}selected{% endif %}>{{ t('admin.col.joined') }}</option>
+      <option value="last_login" {% if sort == 'last_login' %}selected{% endif %}>{{ t('admin.col.last_login') }}</option>
+      <option value="email" {% if sort == 'email' %}selected{% endif %}>{{ t('admin.col.email') }}</option>
+      <option value="plan" {% if sort == 'plan' %}selected{% endif %}>{{ t('admin.col.plan') }}</option>
+    </select></label>
+  <label>{{ t('admin.dir') }}
+    <select name="dir">
+      <option value="desc" {% if dir == 'desc' %}selected{% endif %}>{{ t('admin.dir_desc') }}</option>
+      <option value="asc" {% if dir == 'asc' %}selected{% endif %}>{{ t('admin.dir_asc') }}</option>
+    </select></label>
+  <div class="adm-filter-actions">
+    <button type="submit" class="primary">{{ t('admin.apply') }}</button>
+    <a class="btn" href="/admin">{{ t('admin.clear') }}</a>
+  </div>
+</form>
+
+<p class="muted">{{ t('admin.showing', n=rows|length, total=total) }}</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+  <tr>
+    <th>{{ t('admin.col.email') }}</th>
+    <th>{{ t('admin.col.plan') }}</th>
+    <th>{{ t('admin.col.sub') }}</th>
+    <th>{{ t('admin.col.projects') }}</th>
+    <th>{{ t('admin.col.joined') }}</th>
+    <th>{{ t('admin.col.last_login') }}</th>
+    <th>{{ t('admin.col.status') }}</th>
+    <th>{{ t('admin.col.actions') }}</th>
+  </tr>
+  </thead>
+  <tbody>
+  {% for r in rows %}
+  {% set u = r.user %}
+  <tr>
+    <td data-label="{{ t('admin.col.email') }}">
+      <a href="/admin/users/{{ u.id }}"><bdi>{{ u.email }}</bdi></a>
+      {% if u.id == admin_id %} <span class="chip">{{ t('admin.you') }}</span>{% endif %}
+      {% if r.protected %} <span class="chip">{{ t('admin.protected') }}</span>{% endif %}
+    </td>
+    <td data-label="{{ t('admin.col.plan') }}">
+      {% for p in plans if p['key'] == u.plan %}{{ p['name_ar'] if lang == 'ar' else p['name_en'] }}{% endfor %}
+      {% if not plans | selectattr('key', 'equalto', u.plan) | list %}<bdi>{{ u.plan }}</bdi>{% endif %}
+    </td>
+    <td data-label="{{ t('admin.col.sub') }}">
+      {% if r.sub %}
+        <span class="chip {{ 'on' if r.sub.status in ('active', 'trialing') else '' }}">{{ t('sub.state.' + r.sub.status) }}</span>
+        {% if r.sub.ends_at %}<div class="hint">{{ t('sub.until', d=fmt_dt(r.sub.ends_at)) }}</div>{% endif %}
+      {% else %}
+        <span class="chip">{{ t('sub.state.none') }}</span>
+      {% endif %}
+    </td>
+    <td data-label="{{ t('admin.col.projects') }}">{{ r.projects }}</td>
+    <td data-label="{{ t('admin.col.joined') }}">{{ fmt_dt(u.created_at) }}</td>
+    <td data-label="{{ t('admin.col.last_login') }}">{{ fmt_dt(u.last_login_at) if u.last_login_at else t('admin.never') }}</td>
+    <td data-label="{{ t('admin.col.status') }}">
+      {% if u.is_active %}<span class="chip on">{{ t('admin.active') }}</span>
+      {% else %}<span class="chip">{{ t('admin.disabled') }}</span>{% endif %}
+      {% if u.is_admin %}<span class="chip on">{{ t('admin.super') }}</span>{% endif %}
+      {% if u.features_locked %}<span class="chip">{{ t('admin.locked') }}</span>{% endif %}
+    </td>
+    <td data-label="{{ t('admin.col.actions') }}">
+      <a class="btn adm-open" href="/admin/users/{{ u.id }}">{{ t('admin.open') }}</a>
+    </td>
+  </tr>
+  {% endfor %}
+  {% if not rows %}
+  <tr><td colspan="8" data-label="">{{ t('admin.no_results') }}</td></tr>
+  {% endif %}
+  </tbody>
+</table>
+</div>
+
+{% if pages > 1 %}
+<nav class="adm-pager" aria-label="{{ t('admin.pages') }}">
+  {% set base = '/admin?q=' ~ (q|urlencode) ~ '&plan=' ~ plan ~ '&status=' ~ status ~ '&sub=' ~ sub ~ '&sort=' ~ sort ~ '&dir=' ~ dir %}
+  {% if page > 1 %}<a class="btn" href="{{ base }}&page={{ page - 1 }}">{{ t('admin.prev') }}</a>{% endif %}
+  <span class="muted">{{ t('admin.page_of', page=page, pages=pages) }}</span>
+  {% if page < pages %}<a class="btn" href="{{ base }}&page={{ page + 1 }}">{{ t('admin.next') }}</a>{% endif %}
+</nav>
+{% endif %}
+
+<h2>{{ t('admin.add_title') }}</h2>
+<details class="card">
+  <summary><b>{{ t('admin.add_title') }}</b></summary>
+  <p class="muted">{{ t('admin.add_note') }}</p>
+  <form method="post" action="/admin/users/add">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-grid">
+      <label>{{ t('login.email') }} <input type="email" name="email" required dir="ltr"></label>
+      <label>{{ t('admin.col.plan') }}
+        <select name="plan">
+          {% for p in plans %}
+          <option value="{{ p['key'] }}">{{ p['name_ar'] if lang == 'ar' else p['name_en'] }}</option>
+          {% endfor %}
+        </select></label>
+      <label class="check-inline"><input type="checkbox" name="is_admin" value="1"> {{ t('admin.super') }}</label>
+    </div>
+    <button type="submit" class="primary">{{ t('admin.add_submit') }}</button>
+  </form>
+</details>
 
 <h2>{{ t('admin.plans_title') }}</h2>
 <p class="muted">{{ t('admin.plans_note') }}</p>
-<div class="health-parts" style="justify-content:flex-start;margin:0 0 1rem">
-  {% for p in plans %}
-  <span class="stat-chip">{{ p['name_ar'] if lang == 'ar' else p['name_en'] }}: <b>{{ count_labels.get(p['key'], 0) }}</b></span>
-  {% endfor %}
-</div>
-
 {% for p in plans %}
 <details class="card">
   <summary>
@@ -43,6 +165,7 @@
     </span>
   </summary>
   <form method="post" action="/admin/plans/{{ p['key'] }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="form-grid">
       <label>{{ t('plan.name_ar') }} <input name="name_ar" value="{{ p['name_ar'] }}" required></label>
       <label>{{ t('plan.name_en') }} <input name="name_en" value="{{ p['name_en'] }}" required dir="ltr"></label>
@@ -83,111 +206,15 @@
 </details>
 {% endfor %}
 
-<h2>{{ t('admin.users_title') }} ({{ rows|length }})</h2>
-<details class="card">
-  <summary><b>{{ t('admin.add_title') }}</b></summary>
-  <p class="muted">{{ t('admin.add_note') }}</p>
-  <form method="post" action="/admin/users/add">
-    <div class="form-grid">
-      <label>{{ t('login.email') }} <input type="email" name="email" required dir="ltr"></label>
-      <label class="check-inline"><input type="checkbox" name="is_admin" value="1"> {{ t('admin.super') }}</label>
-      <label>{{ t('admin.col.plan') }}
-        <select name="plan">
-          {% for p in plans %}
-          <option value="{{ p['key'] }}">{{ p['name_ar'] if lang == 'ar' else p['name_en'] }}</option>
-          {% endfor %}
-        </select></label>
-    </div>
-    <button type="submit" class="primary">{{ t('admin.add_submit') }}</button>
-  </form>
-</details>
-<div class="table-wrap">
-<table>
-  <tr>
-    <th>{{ t('admin.col.email') }}</th>
-    <th>{{ t('admin.col.plan') }}</th>
-    <th>{{ t('admin.col.projects') }}</th>
-    <th>{{ t('admin.col.joined') }}</th>
-    <th>{{ t('admin.col.last_login') }}</th>
-    <th>{{ t('admin.col.status') }}</th>
-    <th>{{ t('admin.col.actions') }}</th>
-  </tr>
-  {% for r in rows %}
-  {% set u = r.user %}
-  <tr>
-    <td data-label="{{ t('admin.col.email') }}"><bdi>{{ u.email }}</bdi>{% if u.id == admin_id %} {{ t('admin.you') }}{% endif %}</td>
-    <td data-label="{{ t('admin.col.plan') }}">
-      {% if u.id == admin_id %}
-      {% for p in plans if p['key'] == u.plan %}{{ p['name_ar'] if lang == 'ar' else p['name_en'] }}{% endfor %}
-      {% else %}
-      <form method="post" action="/admin/users/{{ u.id }}/plan" style="display:inline"
-            onsubmit='return confirm("{{ t('admin.confirm_plan') }}")'>
-        <select name="plan" class="inline">
-          {% for p in plans %}
-          <option value="{{ p['key'] }}" {% if u.plan == p['key'] %}selected{% endif %}>{{ p['name_ar'] if lang == 'ar' else p['name_en'] }}</option>
-          {% endfor %}
-        </select>
-        <button type="submit">{{ t('admin.save') }}</button>
-      </form>
-      <div class="hint" style="font-size:12px;margin-top:4px">{{ t('admin.plan_after_payment') }}</div>
-      {% endif %}
-    </td>
-    <td data-label="{{ t('admin.col.projects') }}">{{ r.projects }}</td>
-    <td data-label="{{ t('admin.col.joined') }}">{{ fmt_dt(u.created_at) }}</td>
-    <td data-label="{{ t('admin.col.last_login') }}">{{ fmt_dt(u.last_login_at) if u.last_login_at else t('admin.never') }}</td>
-    <td data-label="{{ t('admin.col.status') }}">
-      {% if u.is_active %}<span class="chip on">{{ t('admin.active') }}</span>
-      {% else %}<span class="chip">{{ t('admin.disabled') }}</span>{% endif %}
-      {% if u.is_admin %}<span class="chip on"><i class="zi zi-check"></i> {{ t('admin.super') }}</span>{% endif %}
-      {% if u.features_locked %}<span class="chip">{{ t('admin.locked') }}</span>{% endif %}
-      {% if u.id != admin_id %}
-      <form method="post" action="/admin/users/{{ u.id }}/lock" style="display:inline"
-            onsubmit='return confirm("{{ t('admin.confirm_lock') }}")'>
-        <button type="submit">{{ t('admin.unlock') if u.features_locked else t('admin.lock') }}</button>
-      </form>
-      <form method="post" action="/admin/users/{{ u.id }}/super" style="display:inline"
-            onsubmit='return confirm("{{ t('admin.confirm_super') }}")'>
-        <button type="submit">{{ t('admin.super_off') if u.is_admin else t('admin.super_on') }}</button>
-      </form>
-      {% endif %}
-    </td>
-    <td data-label="{{ t('admin.col.actions') }}">
-      {% if u.id != admin_id %}
-      <details class="settings" style="margin-bottom:8px">
-        <summary class="muted">{{ t('admin.features_user') }}</summary>
-        <form method="post" action="/admin/users/{{ u.id }}/features">
-          {% for fkey, kind in feature_defs %}
-            {% set ov = (u.feature_overrides or {}).get(fkey, None) %}
-            {% if kind == 'bool' %}
-            <label>{{ t('feat.' + fkey) }}
-              <select name="feat_{{ fkey }}">
-                <option value="inherit" {% if ov is none %}selected{% endif %}>{{ t('feat.inherit') }}</option>
-                <option value="1" {% if ov == true %}selected{% endif %}>{{ t('feat.on') }}</option>
-                <option value="0" {% if ov == false %}selected{% endif %}>{{ t('feat.off') }}</option>
-              </select></label>
-            {% else %}
-            <label>{{ t('feat.' + fkey) }}
-              <input name="feat_{{ fkey }}" type="number" min="0" dir="ltr"
-                     value="{{ ov if ov is not none else '' }}"
-                     placeholder="{{ t('feat.inherit') }}"></label>
-            {% endif %}
-          {% endfor %}
-          <button type="submit">{{ t('admin.save') }}</button>
-        </form>
-      </details>
-      <form method="post" action="/admin/users/{{ u.id }}/toggle" style="display:inline"
-            onsubmit='return confirm("{{ t('admin.confirm_disable') if u.is_active else t('admin.confirm_enable') }}")'>
-        <button type="submit" class="{{ 'btn-danger' if u.is_active else '' }}">
-          {{ t('admin.disable') if u.is_active else t('admin.enable') }}</button>
-      </form>
-      <form method="post" action="/admin/users/{{ u.id }}/delete" style="display:inline"
-            onsubmit='return confirm("{{ t('admin.confirm_delete') }}")'>
-        <button type="submit" class="btn-danger">{{ t('admin.delete') }}</button>
-      </form>
-      {% endif %}
-    </td>
-  </tr>
-  {% endfor %}
-</table>
+<h2>{{ t('admin.mail_title') }}</h2>
+<div class="card">
+  <div class="health-parts" style="justify-content:flex-start;margin:0 0 .6rem">
+    <span class="stat-chip">{{ t('admin.mail_mode') }}: <b dir="ltr">{{ mail.mode }}</b></span>
+    {% if mail.host %}<span class="stat-chip">{{ t('admin.mail_host') }}: <b dir="ltr">{{ mail.host }}:{{ mail.port }}</b></span>{% endif %}
+    <span class="stat-chip">{{ t('admin.mail_from') }}: <b dir="ltr">{{ mail.from_address }}</b></span>
+    <span class="stat-chip">{{ t('admin.mail_key') }}:
+      <b>{% if mail.resend_key %}Resend{% elif mail.brevo_key %}Brevo{% else %}{{ t('admin.mail_none') }}{% endif %}</b></span>
+  </div>
+  <p class="hint">{{ t('admin.mail_note') }}</p>
 </div>
 {% endblock %}

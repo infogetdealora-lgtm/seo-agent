@@ -10,7 +10,7 @@ from fastapi.responses import (HTMLResponse, RedirectResponse, FileResponse,
 from sqlalchemy.orm import Session, load_only
 from app.db.session import get_db
 from app.db.models import (Project, CrawlRun, Issue, Page, FreeScan, PageSpeedResult,
-                           Connection)
+                           Connection, User)
 from app.core.countries import COUNTRIES, COUNTRY_CODES, DEFAULT_COUNTRY
 from app.core.crawler.crawl import run_crawl
 from app.core.crawler.detect import detect_platform
@@ -132,10 +132,11 @@ def owned_project(db, pid: int, request: Request):
 
 
 def require_admin(request: Request, db):
-    user = auth.current_user_obj(request, db)
-    if not user or not user.is_admin:
-        return RedirectResponse("/", status_code=303), None
-    return None, user
+    """Signed out -> /login; signed in but not an admin -> 403. Never a
+    redirect that hides the panel's existence. One implementation, shared with
+    every /admin route (app.web.routes_admin)."""
+    from app.web.routes_admin import guard
+    return guard(request, db)
 
 
 # Subscriptions: plans live in the DB and are managed from the admin
@@ -1684,212 +1685,37 @@ def delete_project(request: Request, pid: int, db: Session = Depends(get_db)):
     return RedirectResponse("/?notice=deleted", status_code=303)
 
 
-# ---- Admin: accounts dashboard (Ahmed, 2 Dec) ----
-from app.db.models import User
-
-
-@router.get("/admin", response_class=HTMLResponse)
-def admin_page(request: Request, db: Session = Depends(get_db)):
-    redir, admin = require_admin(request, db)
-    if redir:
-        return redir
+# ---- password reset by emailed code (an admin can send one from the panel) ----
+@router.get("/reset-code", response_class=HTMLResponse)
+def reset_code_page(request: Request):
     from app.main import templates
-    from sqlalchemy import func
-    users = db.query(User).order_by(User.id.desc()).all()
-    counts = dict(db.query(Project.user_id, func.count(Project.id))
-                  .group_by(Project.user_id).all())
-    rows = [{"user": u, "projects": counts.get(u.id, 0)} for u in users]
-    plans = plan_store.all_plans()
-    plan_counts = {p["key"]: 0 for p in plans}
-    for u in users:
-        key = u.plan if u.plan in plan_counts else "free"
-        plan_counts[key] = plan_counts.get(key, 0) + 1
-    lang = lang_of(request)
-
-    def count_label(n: int) -> str:
-        if lang == "ar":
-            if n == 1:
-                return i18n.t("admin.count.one", lang)
-            if n == 2:
-                return i18n.t("admin.count.two", lang)
-            if 3 <= n <= 10:
-                return f"{n} " + i18n.t("admin.count.few", lang)
-            return f"{n} " + i18n.t("admin.count.many", lang)
-        return f"{n} " + i18n.t("admin.count.one" if n == 1
-                                else "admin.count.many", lang)
-    count_labels = {k: count_label(v) for k, v in plan_counts.items()}
     return templates.TemplateResponse(
-        request, "admin.html",
-        ctx(request, db, rows=rows, plans=plans, plan_counts=plan_counts,
-            count_labels=count_labels,
-            feature_defs=plan_store.FEATURE_DEFS,
-            admin_id=admin.id,
-            mail=mailer.mail_status(),
-            page_title=i18n.t("admin.title", lang_of(request)),
-            saved=request.query_params.get("saved")))
+        request, "reset_code.html",
+        ctx(request, page_title=i18n.t("reset.code_title", lang_of(request)),
+            err=request.query_params.get("err")))
 
 
-@router.post("/admin/users/{uid}/plan")
-def admin_set_plan(request: Request, uid: int, plan: str = Form(...),
-                   db: Session = Depends(get_db)):
-    redir, admin = require_admin(request, db)
-    if redir:
-        return redir
-    if uid == admin.id:
-        return RedirectResponse("/admin?saved=self", status_code=303)
-    user = db.get(User, uid)
-    valid = {p["key"] for p in plan_store.all_plans()}
-    if user and plan in valid:
-        user.plan = plan
-        db.commit()
-    return RedirectResponse("/admin?saved=1", status_code=303)
-
-
-@router.post("/admin/users/{uid}/toggle")
-def admin_toggle_user(request: Request, uid: int, db: Session = Depends(get_db)):
-    redir, admin = require_admin(request, db)
-    if redir:
-        return redir
-    user = db.get(User, uid)
-    if user and user.id != admin.id:
-        user.is_active = not user.is_active
-        db.commit()
-    return RedirectResponse("/admin?saved=1", status_code=303)
-
-
-@router.post("/admin/users/add")
-def admin_add_user(request: Request, email: str = Form(...),
-                   plan: str = Form("free"), is_admin: str = Form(""),
-                   db: Session = Depends(get_db)):
-    """Ahmed adds a subscriber by email: a real, confirmed account on the
-    chosen plan; the subscriber signs in with an email code."""
-    redir, admin = require_admin(request, db)
-    if redir:
-        return redir
+@router.post("/reset-code")
+def do_reset_code(request: Request, email: str = Form(...), code: str = Form(...),
+                  password: str = Form(...), password2: str = Form(...),
+                  db: Session = Depends(get_db)):
+    """Same rules as the link flow; the code is the one an admin mailed."""
+    from app.core import authlimit
     email = email.strip().lower()
-    if "@" not in email or "." not in email.split("@")[-1]:
-        return RedirectResponse("/admin?saved=bad_email", status_code=303)
-    if db.query(User).filter_by(email=email).first():
-        return RedirectResponse("/admin?saved=exists", status_code=303)
-    valid = {p["key"] for p in plan_store.all_plans()}
-    user = auth.create_user(db, email, confirmed=True)
-    user.plan = plan if plan in valid else "free"
-    if is_admin == "1":
-        # a super account is confirmed by definition (auth.create_user already
-        # does this for is_admin=True); the flag is what /admin checks
-        user.is_admin = True
-        user.email_confirmed = True
+    ip = (request.client.host if request.client else "") or ""
+    if authlimit.blocked("resetcode", email, ip):
+        return RedirectResponse("/reset-code?err=too_many", status_code=303)
+    user = db.query(User).filter_by(email=email).first()
+    if not (user and auth.verify_code(db, email, "reset", code)):
+        authlimit.record("resetcode", email, ip)
+        return RedirectResponse("/reset-code?err=code", status_code=303)
+    if (len(password) < 8 or not any(c.isalpha() for c in password)
+            or not any(c.isdigit() for c in password)):
+        return RedirectResponse("/reset-code?err=weak", status_code=303)
+    if password != password2:
+        return RedirectResponse("/reset-code?err=mismatch", status_code=303)
+    user.password_hash = auth.hash_password(password)
+    user.reset_token = None
+    user.reset_expires = None
     db.commit()
-    return RedirectResponse("/admin?saved=added", status_code=303)
-
-
-@router.post("/admin/users/{uid}/lock")
-def admin_toggle_lock(uid: int, request: Request, db: Session = Depends(get_db)):
-    """Lock or unlock every new action on one account, without SQL."""
-    redir, admin = require_admin(request, db)
-    if redir:
-        return redir
-    target = db.query(User).filter_by(id=uid).first()
-    if not target:
-        return RedirectResponse("/admin?saved=lock_skipped", status_code=303)
-    target.features_locked = not bool(getattr(target, "features_locked", False))
-    db.commit()
-    return RedirectResponse("/admin?saved=lock", status_code=303)
-
-
-@router.post("/admin/users/{uid}/super")
-def admin_toggle_super(uid: int, request: Request, db: Session = Depends(get_db)):
-    """Flip a user's super flag from the panel, so no one has to touch SQL."""
-    redir, admin = require_admin(request, db)
-    if redir:
-        return redir
-    target = db.query(User).filter_by(id=uid).first()
-    if not target or target.id == admin.id:  # never let an admin demote itself
-        return RedirectResponse("/admin?saved=super_skipped", status_code=303)
-    target.is_admin = not target.is_admin
-    if target.is_admin:
-        target.email_confirmed = True
-    db.commit()
-    return RedirectResponse("/admin?saved=super", status_code=303)
-
-
-@router.post("/admin/plans/{key}")
-async def admin_save_plan(request: Request, key: str,
-                          db: Session = Depends(get_db)):
-    """Save a plan's identity, pricing structure and feature checklist."""
-    redir, admin = require_admin(request, db)
-    if redir:
-        return redir
-    from app.db.models import Plan as PlanModel
-    plan = db.query(PlanModel).filter_by(key=key).first()
-    if not plan:
-        return RedirectResponse("/admin", status_code=303)
-    form = await request.form()
-    plan.name_ar = (form.get("name_ar") or plan.name_ar).strip()[:100]
-    plan.name_en = (form.get("name_en") or plan.name_en).strip()[:100]
-    try:
-        plan.price_cents = max(0, int(float(form.get("price") or 0) * 100))
-    except (TypeError, ValueError):
-        pass
-    plan.currency = (form.get("currency") or plan.currency or "EGP").strip()[:10]
-    if form.get("period") in ("monthly", "yearly", "one_time"):
-        plan.period = form.get("period")
-    plan.is_active = form.get("is_active") == "1"
-    feats = dict(plan.features or {})
-    for fkey, kind in plan_store.FEATURE_DEFS:
-        if kind == "bool":
-            feats[fkey] = form.get(f"feat_{fkey}") == "1"
-        else:
-            raw = (form.get(f"feat_{fkey}") or "").strip()
-            feats[fkey] = plan_store.coerce_value(kind, raw) if raw else None
-    plan.features = feats
-    db.commit()
-    plan_store.invalidate()
-    return RedirectResponse("/admin?saved=plan", status_code=303)
-
-
-@router.post("/admin/users/{uid}/features")
-async def admin_user_features(request: Request, uid: int,
-                              db: Session = Depends(get_db)):
-    """Per-subscriber service switches on top of their plan. Empty/inherit
-    entries fall back to the plan's checklist."""
-    redir, admin = require_admin(request, db)
-    if redir:
-        return redir
-    user = db.get(User, uid)
-    if not user:
-        return RedirectResponse("/admin", status_code=303)
-    form = await request.form()
-    overrides = {}
-    for fkey, kind in plan_store.FEATURE_DEFS:
-        raw = (form.get(f"feat_{fkey}") or "").strip()
-        if raw == "" or raw == "inherit":
-            continue
-        overrides[fkey] = plan_store.coerce_value(kind, raw)
-    user.feature_overrides = overrides
-    db.commit()
-    plan_store.invalidate()
-    return RedirectResponse("/admin?saved=features", status_code=303)
-
-
-@router.post("/admin/users/{uid}/delete")
-def admin_delete_user(request: Request, uid: int, db: Session = Depends(get_db)):
-    redir, admin = require_admin(request, db)
-    if redir:
-        return redir
-    if uid == admin.id:
-        return RedirectResponse("/admin?saved=self", status_code=303)
-    user = db.get(User, uid)
-    if user:
-        try:
-            for proj in db.query(Project).filter_by(user_id=uid).all():
-                _delete_project_data(db, proj.id)
-                db.delete(proj)
-            from app.db.models import UserAiKey
-            db.query(UserAiKey).filter_by(user_id=uid).delete()
-            db.delete(user)
-            db.commit()
-        except Exception:
-            db.rollback()
-            raise
-    return RedirectResponse("/admin?saved=deleted", status_code=303)
+    return RedirectResponse("/login?reset=1", status_code=303)

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="/static/admin.css">{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="muted"><a href="/admin">← {{ t('admin.back') }}</a></p>
+  <h1>{{ t('admin.audit_title') }}</h1>
+  <p class="sub">{{ t('admin.audit_subtitle') }}</p>
+</div>
+
+<form class="adm-filters" method="get" action="/admin/audit">
+  <label class="grow">{{ t('audit.actor') }} <input name="actor" value="{{ actor }}" dir="ltr" placeholder="admin@example.com"></label>
+  <label class="grow">{{ t('audit.target') }} <input name="target" value="{{ target }}" dir="ltr" placeholder="user@example.com"></label>
+  <label>{{ t('audit.action') }}
+    <select name="action">
+      <option value="">{{ t('admin.any') }}</option>
+      {% for a in actions %}
+      <option value="{{ a }}" {% if action == a %}selected{% endif %}>{{ a }}</option>
+      {% endfor %}
+    </select></label>
+  <div class="adm-filter-actions">
+    <button type="submit" class="primary">{{ t('admin.apply') }}</button>
+    <a class="btn" href="/admin/audit">{{ t('admin.clear') }}</a>
+  </div>
+</form>
+
+<p class="muted">{{ t('admin.showing', n=rows|length, total=total) }}</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+  <tr>
+    <th>{{ t('audit.when') }}</th>
+    <th>{{ t('audit.actor') }}</th>
+    <th>{{ t('audit.action') }}</th>
+    <th>{{ t('audit.target') }}</th>
+    <th>{{ t('audit.detail') }}</th>
+    <th>{{ t('audit.ip') }}</th>
+  </tr>
+  </thead>
+  <tbody>
+  {% for e in rows %}
+  <tr>
+    <td data-label="{{ t('audit.when') }}">{{ fmt_dt(e.ts) }}</td>
+    <td data-label="{{ t('audit.actor') }}" dir="ltr">{{ e.actor_email }}</td>
+    <td data-label="{{ t('audit.action') }}"><code dir="ltr">{{ e.action }}</code></td>
+    <td data-label="{{ t('audit.target') }}" dir="ltr">{% if e.target_user_id %}<a href="/admin/users/{{ e.target_user_id }}">{{ e.target_email }}</a>{% else %}{{ e.target_email }}{% endif %}</td>
+    <td data-label="{{ t('audit.detail') }}"><span class="hint" dir="ltr">{{ e.detail|tojson }}</span></td>
+    <td data-label="{{ t('audit.ip') }}" dir="ltr">{{ e.ip }}</td>
+  </tr>
+  {% endfor %}
+  {% if not rows %}
+  <tr><td colspan="6" data-label="">{{ t('audit.empty') }}</td></tr>
+  {% endif %}
+  </tbody>
+</table>
+</div>
+
+{% if pages > 1 %}
+<nav class="adm-pager">
+  {% set base = '/admin/audit?action=' ~ action ~ '&actor=' ~ (actor|urlencode) ~ '&target=' ~ (target|urlencode) %}
+  {% if page > 1 %}<a class="btn" href="{{ base }}&page={{ page - 1 }}">{{ t('admin.prev') }}</a>{% endif %}
+  <span class="muted">{{ t('admin.page_of', page=page, pages=pages) }}</span>
+  {% if page < pages %}<a class="btn" href="{{ base }}&page={{ page + 1 }}">{{ t('admin.next') }}</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

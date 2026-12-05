@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="brand-big"><span class="dot"><i class="zi zi-eye"></i></span>
+    <h1 style="margin:0">{{ t('reset.code_title') }}</h1>
+  </div>
+  <p class="muted">{{ t('reset.code_intro') }}</p>
+  {% if err %}<p class="notice-err">{{ t('signup.error.' + err) }}</p>{% endif %}
+  <form method="post" action="/reset-code" class="card">
+    <label>{{ t('login.email') }} <input type="email" name="email" dir="ltr" autocomplete="email" required></label>
+    <label>{{ t('reset.code') }} <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" autocomplete="one-time-code" required></label>
+    <label>{{ t('login.password') }} <input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+    <label>{{ t('signup.confirm') }} <input type="password" name="password2" autocomplete="new-password" minlength="8" required></label>
+    <p class="hint">{{ t('signup.strength_hint') }}</p>
+    <button type="submit" class="primary" style="width:100%">{{ t('reset.submit') }}</button>
+  </form>
+</div>
+{% endblock %}

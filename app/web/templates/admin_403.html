@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="brand-big">
+    <h1 style="margin:0;font-size:3rem;line-height:1">403</h1>
+    <p class="muted" style="margin:.4rem 0 0">{{ t('admin.denied_title') }}</p>
+  </div>
+  <p class="notice-err">{{ t('admin.denied_body') }}</p>
+  <p class="auth-links muted">
+    {% if user %}<a href="/">{{ t('nav.projects') }}</a>
+    {% else %}<a href="/login">{{ t('admin.denied_signin') }}</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

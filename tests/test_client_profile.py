@@ -56,8 +56,10 @@ def env():
 
 
 def _client(user):
+    from app.web import csrf
     c = TestClient(app, follow_redirects=False)
     c.cookies.set("sa_session", auth._signer().dumps({"u": user.email}))
+    c.cookies.set(csrf.COOKIE, csrf.token_for(user.email))
     return c
 
 
@@ -131,7 +133,9 @@ def test_delete_project_and_account_with_client_profile_under_foreign_keys():
         p2 = Project(name="B", base_url="https://b.test", user_id=u.id)
         s.add(p2); s.commit()
         c.post(f"/projects/{p2.id}/client", data={"industry": "food"})
-        ra = _client(adm).post(f"/admin/users/{u.id}/delete")
+        from app.web import csrf as _csrf
+        ra = _client(adm).post(f"/admin/users/{u.id}/delete",
+                               data={"csrf_token": _csrf.token_for(adm.email)})
         assert ra.status_code == 303
         assert s.query(User).filter_by(id=u.id).count() == 0
         assert s.query(ClientProfile).count() == 0 and s.query(ClientEvent).count() == 0

@@ -95,7 +95,11 @@ def test_admin_switches_a_subscriber_to_a_paid_tier():
     db.close()
 
     assert c.post("/login", data={"email": admin_email, "password": "Passw0rd-ad"}).status_code in (200, 303)
-    r = c.post(f"/admin/users/{sub_id}/plan", data={"plan": "growth"}, follow_redirects=False)
+    from app.web import csrf
+    c.cookies.set(csrf.COOKIE, csrf.token_for(admin_email))
+    r = c.post(f"/admin/users/{sub_id}/plan",
+               data={"plan": "growth", "csrf_token": csrf.token_for(admin_email)},
+               follow_redirects=False)
     assert r.status_code == 303
 
     db = SessionLocal()
