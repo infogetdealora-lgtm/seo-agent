@@ -1130,5 +1130,6 @@
   "reset.code": "Code",
   "signup.error.code": "That code is wrong or has expired.",
   "signup.error.too_many": "Too many attempts. Try again shortly.",
-  "mail.reset_code_body": "Your Zuhoor password reset code: {code}\n\nValid for {minutes} minutes, or use this link: {link}\n\nIf you did not ask for a reset, ignore this message."
+  "mail.reset_code_body": "Your Zuhoor password reset code: {code}\n\nValid for {minutes} minutes, or use this link: {link}\n\nIf you did not ask for a reset, ignore this message.",
+  "client.empty_hint": "Pick your markets or channels and this fills in by itself."
 }

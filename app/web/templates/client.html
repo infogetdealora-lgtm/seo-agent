@@ -18,9 +18,10 @@
 {% if bad %}<p class="notice-err" role="alert">{{ t('client.bad_domains', n=bad) }}</p>{% endif %}
 
 <div class="card">
-  <h3>{{ t('client.profile') }} <span class="chip" id="clPct">{{ pct }}%</span></h3>
-  <div style="height:8px;border-radius:999px;background:rgba(20,80,60,.15);overflow:hidden;margin-bottom:12px">
+  <h3>{{ t('client.profile') }} <span class="chip" id="clPct"{% if not pct %} hidden{% endif %}>{{ pct }}%</span></h3>
+  <div id="clWrap"{% if not pct %} hidden{% endif %} style="height:8px;border-radius:999px;background:rgba(20,80,60,.15);overflow:hidden;margin-bottom:12px">
     <div id="clBar" style="height:100%;width:{{ pct }}%;background:linear-gradient(90deg,#14503C,#21795A)"></div></div>
+  <p class="muted" id="clHint"{% if pct %} hidden{% endif %} style="margin:0 0 12px">{{ t('client.empty_hint') }}</p>
   <form method="post" action="/projects/{{ project.id }}/client" class="client-form" id="clForm">
       {{ csrf_field(request) }}
     <fieldset class="cl-set"><legend>{{ t('client.markets') }}</legend>
@@ -65,6 +66,10 @@
     var parts=[any('markets'), !!f.industry.value, f.competitors.value.trim()!=='', any('channels'), f.goals.value.trim()!==''];
     var p=Math.round(100*parts.filter(Boolean).length/parts.length);
     chip.textContent=p+'%'; bar.style.width=p+'%';
+    // a 0% chip over an empty bar told the user nothing: show the hint instead
+    var wrap=document.getElementById('clWrap'), hint=document.getElementById('clHint');
+    if(wrap){wrap.hidden = p===0;} if(hint){hint.hidden = p>0;}
+    chip.hidden = p===0;
   }
   f.addEventListener('input',upd); f.addEventListener('change',upd);
 })();
