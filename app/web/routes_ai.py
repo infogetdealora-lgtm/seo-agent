@@ -1,4 +1,5 @@
 """BYOK AI settings + project chat. Keys are per user, encrypted, write-only."""
+import asyncio
 import datetime as dt
 import re
 from fastapi import APIRouter, Request, Depends, Form
@@ -222,8 +223,11 @@ async def answer_chat(db, request, project, lang, path: str):
     try:
         # Every key on this account, in the free-tier order, with automatic
         # switching: one provider's 429 no longer ends the conversation
-        # (Ahmed, 2026-12-05).
-        reply, used = ai_router.answer(keys, build_system(db, project, lang), msgs, lang)
+        # (Ahmed, 2026-12-05). The call runs in a worker thread: a streamed
+        # answer can outlast the old 8s ceiling, and a blocked event loop would
+        # freeze every other request on the same worker (parent, 2026-12-05).
+        reply, used = await asyncio.to_thread(
+            ai_router.answer, keys, build_system(db, project, lang), msgs, lang)
         LAST_PROVIDER["name"] = used
     except P.LLMInvalidKey:
         return fail("invalid_key")
@@ -303,10 +307,15 @@ async def chat_send(request: Request, pid: int, db: Session = Depends(get_db)):
 
 
 @router.get("/admin/ai/diagnose")
-def ai_diagnose(request: Request, db: Session = Depends(get_db), uid: int = 0):
+def ai_diagnose(request: Request, db: Session = Depends(get_db), uid: int = 0,
+                q: str = ""):
     """Admin-only: one real call with an account's saved key, so a broken chat
     can be diagnosed without the account holder's browser. Read-only: it
-    stores nothing and sends a single short prompt (parent, 2026-12-05)."""
+    stores nothing and sends a single short prompt (parent, 2026-12-05).
+
+    q measures a real question through the same adapter the chat uses, and the
+    reply carries the wait for the first token next to the total, so the
+    streaming change is measured on the live build (parent, 2026-12-05)."""
     admin = _user(request, db)
     if not admin or not admin.is_admin:
         return JSONResponse({"ok": False, "error": "forbidden"}, status_code=403)
@@ -319,14 +328,24 @@ def ai_diagnose(request: Request, db: Session = Depends(get_db), uid: int = 0):
     if not row:
         return JSONResponse({"ok": False, "error": "no_key"})
     import time as _t
+    prompt = (q or "ping").strip()[:600]
+    cap = (P.MAX_ANALYSIS_TOKENS if P.wants_detail(prompt)
+           else P.MAX_ANSWER_TOKENS)
+    system = "You are Zuhoor, an SEO assistant." if q else "Reply with: ok"
     t0 = _t.time()
     try:
         reply = P.chat(row.provider, decrypt_secret(row.encrypted_key), row.model,
-                       "Reply with: ok", [{"role": "user", "content": "ping"}])
+                       system, [{"role": "user", "content": prompt}],
+                       max_tokens=cap)
         return JSONResponse({"ok": True, "account": target.email,
                              "provider": row.provider,
                              "model_used": P.LAST_MODEL.get("name") or row.model,
                              "secs": round(_t.time() - t0, 2),
+                             "first_token_ms": P.LAST_TIMING.get("first_token_ms"),
+                             "total_ms": P.LAST_TIMING.get("total_ms"),
+                             "streamed": P.LAST_TIMING.get("streamed"),
+                             "cap": cap,
+                             "prompt_chars": len(prompt),
                              "reply": (reply or "")[:100],
                              "reply_chars": len(reply or "")})
     except Exception as e:  # noqa: BLE001 - a diagnostic reports, never raises
