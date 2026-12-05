@@ -1,0 +1,192 @@
+/* ============================================================
+   One header, both shells (Ahmed, item 64 — 2026-12-05)
+   The landing and the app each had their own header: different
+   card width (1100 vs 1060), different corner radius (card vs
+   pill), a letter in one dot and an icon in the other, 42px
+   burger vs 40px, and no motion at all. This file is loaded
+   last on both pages and owns the header: one set of sizes, one
+   set of states, one animation.
+   Values: card 58px tall, max 1060px wide, 18px inner padding,
+   rounded card corners, 34px brand dot, 40px buttons.
+   ============================================================ */
+:root{
+  --zh-h:58px;
+  --zh-h-scrolled:52px;
+  --zh-max:1060px;
+  --zh-pad:18px;
+  --zh-btn:40px;
+  --zh-r:var(--p-radius-card,14px);
+  --zh-grad:linear-gradient(135deg,var(--p2,var(--accent)),var(--p3,var(--accent)));
+}
+
+/* ---------- the sticky bar ---------- */
+header,.topbar{position:sticky;top:10px;z-index:50}
+
+/* ---------- the card ---------- */
+.topbar .in,
+header .hd{
+  width:100%;max-width:var(--zh-max);margin:0 auto;
+  height:var(--zh-h);min-height:var(--zh-h);padding:0 var(--zh-pad);gap:14px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--navbg);border:1px solid var(--stroke);border-radius:var(--zh-r);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:none;
+  transition:height .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,border-color .22s ease;
+}
+
+/* ---------- brand: same mark, same sizes ---------- */
+.topbar .brand,
+header .logo{
+  display:flex;align-items:center;gap:10px;
+  font-weight:600;font-size:1.15rem;line-height:1;color:var(--txt);text-decoration:none;
+}
+.topbar .brand{margin-inline-end:auto}
+.topbar .brand .dot,
+header .logo .dot{
+  width:34px;height:34px;flex:0 0 auto;border-radius:var(--zh-r);
+  background:var(--zh-grad);color:#FFFFFF;
+  display:flex;align-items:center;justify-content:center;font-size:1.05rem;box-shadow:none;
+}
+.topbar .brand .dot i,
+header .logo .dot i{width:18px;height:18px;background:currentColor}
+
+/* ---------- actions: one look for links and buttons ---------- */
+.topbar nav,
+header .acts{display:flex;align-items:center;gap:8px}
+.topbar nav a,
+header .acts .btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  height:var(--zh-btn);min-height:var(--zh-btn);padding:0 16px;
+  border:1px solid transparent;border-radius:var(--zh-r);
+  background:transparent;color:var(--mut);
+  font-family:inherit;font-size:.95rem;line-height:1;font-weight:500;white-space:nowrap;
+  text-decoration:none;cursor:pointer;box-shadow:none;backdrop-filter:none;
+  transition:background .2s ease,color .2s ease,border-color .2s ease;
+}
+.topbar nav a:hover,
+header .acts .btn:hover{
+  color:var(--txt);background:var(--glass);border-color:var(--stroke-soft);transform:none;
+}
+.topbar nav a.lang,
+header .acts .btn.lang{border-color:var(--stroke);background:var(--glass);color:var(--txt)}
+.topbar nav a.lang:hover,
+header .acts .btn.lang:hover{background:var(--glass2)}
+.topbar nav a.primary,
+header .acts .btn.primary{
+  background:var(--zh-grad);border-color:transparent;color:#FFFFFF;font-weight:600;
+}
+.topbar nav a.primary:hover,
+header .acts .btn.primary:hover{background:var(--zh-grad);color:#FFFFFF}
+header .acts .acct-btn{width:var(--zh-btn);padding:0}
+header .acts .acct-btn svg{width:18px;height:18px}
+
+/* ---------- the burger: same box, same lines, same turn ---------- */
+.topbar .nav-burger,
+header .hd-burger{
+  display:none;width:var(--zh-btn);height:var(--zh-btn);padding:0;flex:0 0 auto;
+  border:1px solid var(--stroke);border-radius:var(--zh-r);background:var(--glass);
+  cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+}
+.topbar .nav-burger span,
+header .hd-burger span{
+  display:block;width:18px;height:2px;border-radius:2px;background:var(--txt);transition:.2s;
+}
+.topbar nav.open .nav-burger span:nth-child(1),
+header .hd-burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.topbar nav.open .nav-burger span:nth-child(2),
+header .hd-burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+.topbar nav.open .nav-burger span:nth-child(3),
+header .hd-burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* ---------- the drop panel: one box on both ---------- */
+.topbar nav.open .nav-menu,
+header .hd .acts.open{
+  display:flex;flex-direction:column;align-items:stretch;gap:6px;
+  position:absolute;top:calc(100% + 8px);inset-inline-end:0;inset-inline-start:auto;
+  padding:8px;background:var(--bg2);border:1px solid var(--stroke);
+  border-radius:var(--zh-r);box-shadow:0 14px 34px rgba(10,30,24,.18);z-index:80;
+  inline-size:max(210px,min(260px,calc(100vw - 24px)));
+  max-inline-size:calc(100vw - 24px);
+}
+.topbar nav.open .nav-menu a,
+header .hd .acts.open .btn{
+  width:100%;height:auto;min-height:var(--zh-btn);padding:10px 14px;justify-content:center;
+  text-align:center;font-size:.95rem;
+}
+header .hd .acts.open .acct{width:100%;display:block}
+header .hd .acts.open .acct-btn{width:100%}
+header .hd .acts.open .acct-menu{
+  position:static;display:flex;min-width:0;max-width:none;
+  background:transparent;border:none;box-shadow:none;padding:0;margin-top:8px;
+}
+
+/* ---------- animation: entrance, then a shorter card on scroll ---------- */
+@keyframes zh-head-in{
+  from{opacity:0;transform:translateY(-10px)}
+  to{opacity:1;transform:none}
+}
+@keyframes zh-dot-in{
+  from{opacity:0;transform:scale(.7) rotate(-14deg)}
+  to{opacity:1;transform:none}
+}
+@keyframes zh-act-in{
+  from{opacity:0;transform:translateY(-4px)}
+  to{opacity:1;transform:none}
+}
+.topbar .in,
+header .hd{animation:zh-head-in .42s cubic-bezier(.2,.8,.2,1) both}
+.topbar .brand .dot,
+header .logo .dot{animation:zh-dot-in .5s cubic-bezier(.2,.8,.2,1) .12s both}
+.topbar nav a,
+.topbar .nav-burger,
+header .acts .btn,
+header .hd-burger{animation:zh-act-in .4s cubic-bezier(.2,.8,.2,1) .16s both}
+
+@media (min-width:641px){
+  header.zh-scrolled .in,
+  header.zh-scrolled .hd{height:var(--zh-h-scrolled);min-height:var(--zh-h-scrolled);box-shadow:0 10px 26px rgba(10,30,24,.12)}
+}
+
+/* ---------- phones: same row, same edges ---------- */
+@media (max-width:1024px){
+  .topbar .in,
+  header .hd{height:var(--zh-h);min-height:var(--zh-h);padding:0 16px;gap:8px}
+  /* the language switch lives inside the drop panel on phones, on both
+     shells, so the closed row is brand + burger in both */
+  .topbar nav a.lang.lang-out{display:none}
+  .topbar .nav-burger,
+  header .hd-burger{display:flex}
+  header .hd .acts{display:none}
+  header .hd{position:relative;flex-wrap:nowrap}
+  .topbar nav{position:relative;flex-wrap:nowrap;gap:4px;min-width:0}
+  .topbar .brand,
+  header .logo{font-size:1rem;gap:8px;min-width:0}
+  .topbar .brand > span:not(.dot),
+  header .logo > span:not(.dot){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .topbar .brand .dot,
+  header .logo .dot{width:30px;height:30px}
+  .topbar nav a{height:36px;min-height:36px;padding:0 12px;font-size:.85rem}
+  header .hd .acts.open{inset-inline-end:0}
+}
+@media (max-width:640px){
+  .topbar nav a{padding:0 10px}
+}
+@media (max-width:400px){
+  .topbar nav a.lang{padding:0 8px;font-size:.8rem}
+}
+/* The wordmark used to be dropped under 390px because the old header ran the
+   brand straight into the theme button. The card has room now (30px tile +
+   8px gap + ~35px wordmark + 40px burger inside 390), and the app keeps its
+   wordmark at that width, so the landing keeps it too. */
+@media (max-width:390px){
+  header .logo > span:not(.dot){display:inline}
+}
+
+/* Motion is decoration: the header must not animate for anyone who asks. */
+@media (prefers-reduced-motion:reduce){
+  .topbar .in,header .hd,
+  .topbar .brand .dot,header .logo .dot,
+  .topbar nav a,.topbar .nav-burger,header .acts .btn,header .hd-burger{
+    animation:none!important;transition:none!important;
+  }
+}

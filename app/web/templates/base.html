@@ -22,12 +22,13 @@
 <link rel="stylesheet" href="/static/z-polish.css?v={{ asset_v }}">
 <link rel="stylesheet" href="/static/tour.css?v={{ asset_v }}">
 <link rel="stylesheet" href="/static/explainer.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/z-header.css?v={{ asset_v }}">
 {% block head %}{% endblock %}
 </head>
 <body>
 <header class="topbar">
   <div class="in">
-    <a class="brand" href="/"><span class="dot" aria-hidden="true">ظ</span><span>{{ t('app.name') }}</span></a>
+    <a class="brand" href="/"><span class="dot" aria-hidden="true"><i class="zi zi-eye"></i></span><span>{{ t('app.name') }}</span></a>
     <nav id="topnav">
       {% if user %}
       <button class="nav-burger" type="button" aria-label="{{ t('nav.menu') }}" title="{{ t('nav.menu') }}" aria-expanded="false" aria-controls="navMenu"><span></span><span></span><span></span></button>
@@ -38,9 +39,10 @@
       <a href="/settings/account">{{ t('nav.account') }}</a>
       {% if is_admin %}<a href="/admin">{{ t('nav.admin') }}</a>{% endif %}
       <a href="/logout">{{ t('nav.logout') }}</a>
+      <a class="lang" href="/lang/{{ 'en' if rtl else 'ar' }}">{{ t('lang.switch') }}</a>
       </span>
       {% endif %}
-      <a class="lang" href="/lang/{{ 'en' if rtl else 'ar' }}">{{ t('lang.switch') }}</a>
+      <a class="lang lang-out" href="/lang/{{ 'en' if rtl else 'ar' }}">{{ t('lang.switch') }}</a>
     </nav>
   </div>
 </header>
@@ -49,6 +51,7 @@
   <a href="/version" style="color:inherit" title="version"><i class="zi zi-eye" style="width:12px;height:12px;background:currentColor;opacity:.45"></i></a>
 </footer>
 <script src="/static/app.js" defer></script>
+<script src="/static/z-header.js" defer></script>
 {% include "partials/floating_chat.html" %}
 {% include "partials/tour.html" %}
 {% include "partials/explainer.html" %}

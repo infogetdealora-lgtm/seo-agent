@@ -270,12 +270,13 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 <link rel="stylesheet" href="/static/z-icons.css?v={{ asset_v }}">
 <link rel="stylesheet" href="/static/landing-fx.css?v={{ asset_v }}">
 <link rel="stylesheet" href="/static/landing-v2.css?v=flow5">
+<link rel="stylesheet" href="/static/z-header.css?v={{ asset_v }}">
 </head>
 <body>
 <header>
   <div class="wrap hd">
     <a class="logo" href="/"><span class="dot"><i class="zi zi-eye"></i></span> <span class="ar">ظهور</span><span class="en">Zuhoor</span></a>
-    <button class="btn hd-burger" id="hdBurger" type="button" aria-expanded="false" aria-controls="hdActs" aria-label="القائمة / Menu"><i></i></button>
+    <button class="btn hd-burger" id="hdBurger" type="button" aria-expanded="false" aria-controls="hdActs" aria-label="القائمة / Menu"><span></span><span></span><span></span></button>
     <div class="acts" id="hdActs">
       <button class="btn" id="langBtn" type="button"><span class="ar">English</span><span class="en">العربية</span></button>
       {% if user %}
@@ -552,5 +553,6 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 <script src="/static/landing-fx.js" defer></script>
 <script src="/static/landing-count.js" defer></script>
 <script src="/static/landing-flow.js" defer></script>
+<script src="/static/z-header.js" defer></script>
 </body>
 </html>
