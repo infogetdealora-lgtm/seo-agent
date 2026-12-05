@@ -74,6 +74,19 @@ def available(provider: str, now: float | None = None) -> bool:
     return True
 
 
+# A 401/402/403 or a bad model name does not get better by trying again in the
+# same conversation: that provider is out for the session from its first
+# failure. Nadir measured ~2.5s lost per dead provider before the next one was
+# tried (2026-12-05).
+HARD_FAIL = ("401", "402", "403", "invalid", "bad_model", "unsupported")
+
+
+def note_hard_failure(provider: str) -> None:
+    st = _STATE.setdefault(provider, {"fails": 0, "until": 0})
+    st["until"] = time.time() + COOLDOWN_S
+    st["fails"] = 0
+
+
 def note_failure(provider: str) -> None:
     st = _STATE.setdefault(provider, {"fails": 0, "until": 0})
     st["fails"] = st.get("fails", 0) + 1
@@ -129,6 +142,12 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
         except Exception as e:  # noqa: BLE001 - any failure moves to the next
             last = e
             msg = str(e)
+            low = msg.lower()
+            if (isinstance(e, (LLMBalanceExhausted, P.LLMInvalidKey))
+                    or any(t in low for t in HARD_FAIL)):
+                # out for the session, not for three strikes
+                note_hard_failure(name)
+                continue
             if isinstance(e, LLMBalanceExhausted):
                 msg = "balance"
             if any(t in msg for t in RETRYABLE) or isinstance(e, (LLMBalanceExhausted,)):
