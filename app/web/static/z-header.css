@@ -147,10 +147,11 @@ header .hd-burger{animation:zh-act-in .4s cubic-bezier(.2,.8,.2,1) .16s both}
   .topbar nav .nav-menu a.lang{display:none}
 }
 
-@media (min-width:641px){
-  header.zh-scrolled .in,
-  header.zh-scrolled .hd{height:var(--zh-h-scrolled);min-height:var(--zh-h-scrolled);box-shadow:0 10px 26px rgba(10,30,24,.12)}
-}
+/* Every width, phones included: 58 -> 52 with the same 0.22s easing. A header
+   that shrinks on a desktop and sits still on a phone is not "the same
+   animation in both" (Ahmed, items 64/79 — measured at 390: 58 before this). */
+header.zh-scrolled .in,
+header.zh-scrolled .hd{height:var(--zh-h-scrolled);min-height:var(--zh-h-scrolled);box-shadow:0 10px 26px rgba(10,30,24,.12)}
 
 /* ---------- phones: same row, same edges ---------- */
 @media (max-width:1024px){
