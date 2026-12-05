@@ -1218,5 +1218,7 @@
   "live.open": "Open the project page for the full checklist",
   "live.waiting": "and {n} waiting for the browser phase",
   "live.sum_time": "and {n} out of time",
-  "project.audit_progress_time": "{done} of {total} checks ran · {skipped} skipped for time (the scan ran out of clock before them)"
+  "project.audit_progress_time": "{done} of {total} checks ran · {skipped} skipped for time (the scan ran out of clock before them)",
+  "live.sum_visual": "and {n} browser checks out of time",
+  "live.budget": "{n}s budget"
 }

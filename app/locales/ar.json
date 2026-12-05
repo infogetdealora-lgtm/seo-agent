@@ -1218,5 +1218,7 @@
   "live.open": "افتح صفحة المشروع — الفحوصات كلها هناك",
   "live.waiting": "و{n} في انتظار مرحلة البراوزر",
   "live.sum_time": "و{n} بسبب الوقت",
-  "project.audit_progress_time": "{done} من {total} فحص اشتغل · {skipped} متخطى بسبب الوقت (السكان خلص وقته قبلهم)"
+  "project.audit_progress_time": "{done} من {total} فحص اشتغل · {skipped} متخطى بسبب الوقت (السكان خلص وقته قبلهم)",
+  "live.sum_visual": "و{n} بصري بدون وقت",
+  "live.budget": "الميزانية {n} ثانية"
 }

@@ -46,6 +46,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     if budget is None or float(budget) == 0:
         budget = 120 if mode == "manual" else 240
     budget = float(budget)
+    _pg.budget(run.id, budget)  # the screen says which ceiling it ran under
     t_audit = _time.monotonic()
     skipped: list[str] = []
     from concurrent.futures import ThreadPoolExecutor, TimeoutError as _FTimeout
@@ -154,7 +155,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             left_total = min(left_total, float(getattr(settings, "audit_visual_extra_s", 30) or 30))
             if left_total < 5:
                 for cid in _vid:
-                    _pg.check_skip_time(run.id, cid, "audit budget")
+                    _pg.check_skip_visual(run.id, cid, "visual budget")
                 raise _VisualSkipped()
             # Measured on live (run 38): the visual phase took ~125s against a
             # 30s allowance, because browser launch/close and a stuck page sit
@@ -173,7 +174,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             vfound, measured = _visual_findings(vfound, _snap)
             if not measured:
                 for cid in _vid:
-                    _pg.check_skip_time(run.id, cid, "audit budget")
+                    _pg.check_skip_visual(run.id, cid, "visual budget")
                 raise _VisualSkipped()
             found.extend(vfound)
             for cid in _vid:

@@ -47,7 +47,11 @@
         sumEl.textContent = fmt(L('sum'), {d: d.checks_done || 0,
                                            s: d.checks_skipped || 0, t: d.checks_total})
           + (d.checks_skipped_time && L('sum_time')
-             ? ' \u00b7 ' + fmt(L('sum_time'), {n: d.checks_skipped_time}) : '');
+             ? ' \u00b7 ' + fmt(L('sum_time'), {n: d.checks_skipped_time}) : '')
+          + (d.checks_skipped_visual && L('sum_visual')
+             ? ' \u00b7 ' + fmt(L('sum_visual'), {n: d.checks_skipped_visual}) : '')
+          + (d.budget_s && L('budget')
+             ? ' \u00b7 ' + fmt(L('budget'), {n: d.budget_s}) : '');
       } else if (L('scan')) {
         sumEl.textContent = fmt(L('scan'), {x: d.done || 0, y: d.cap || '\u2014'});
       } else {

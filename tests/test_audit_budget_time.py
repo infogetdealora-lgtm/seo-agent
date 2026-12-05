@@ -110,3 +110,33 @@ def test_a_scan_that_runs_out_of_clock_marks_its_checks_as_time_skips(monkeypatc
     assert all(states[c] in ("done", "skipped_time") for c in text_ids)
     assert all(states[c] == "skipped_time" for c in text_ids if states[c] != "done")
     assert all(states[c] == "skipped" for c in VISUAL_IDS)
+
+
+def test_the_screen_says_which_ceiling_and_keeps_browser_skips_apart():
+    """6 text + 17 browser read as «23 بسبب الوقت» and looked like one give-up.
+
+    The snapshot now carries the ceiling the audit ran under, and a browser
+    check stopped by the visual allowance has its own state (Fathi, item 76,
+    2026-12-05).
+    """
+    from app.core import progress as PG
+    from app.web.routes import _live_payload
+
+    PG.clear_run(9001)
+    PG.init_run(9001, [("a", "أ", "a"), ("b", "ب", "b"), ("c", "ج", "c")])
+    PG.budget(9001, 300)
+    PG.check_skip_time(9001, "a", "audit budget")
+    PG.check_skip_visual(9001, "b", "visual budget")
+    PG.check_done(9001, "c", 2)
+
+    snap = PG.snapshot(9001)
+    assert snap["budget_s"] == 300
+    assert snap["checks_skipped_time"] == 1
+    assert snap["checks_skipped_visual"] == 1
+    assert [c["state"] for c in snap["checks"]] == ["skipped_time", "skipped_visual", "done"]
+
+    payload = _live_payload(snap, "ar")
+    assert payload["budget_s"] == 300
+    assert payload["checks_skipped_visual"] == 1
+    assert payload["checks_skipped_time"] == 1
+    PG.clear_run(9001)

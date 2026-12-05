@@ -40,6 +40,11 @@ PENDING, RUNNING, DONE, FAILED, SKIPPED = "pending", "running", "done", "failed"
 # screen said «23 اتخطى» and nobody could tell whether the scan was too slow
 # or the check did not apply (Ahmed, item 76, 2026-12-05).
 SKIPPED_TIME = "skipped_time"
+# The browser pass has its own allowance after the text checks. A visual check
+# that the clock stopped is not a text check that ran out of the audit budget:
+# the screen said «23 بسبب الوقت» for 6 text + 17 browser and read like the
+# whole audit gave up (Fathi, item 76, 2026-12-05).
+SKIPPED_VISUAL = "skipped_visual"
 # A check that is queued behind a later phase. It is not running yet, so the
 # live counter must not count it as anything: 17 visual checks sat at pending
 # through the whole text audit and the screen read 45/6 while the final answer
@@ -145,6 +150,22 @@ def check_skip_time(run_id, check_id, reason: str = "") -> None:
     _set(run_id, check_id, state=SKIPPED_TIME, err=(reason or "")[:200])
 
 
+def check_skip_visual(run_id, check_id, reason: str = "") -> None:
+    """A browser check the visual allowance stopped: not the audit budget."""
+    _set(run_id, check_id, state=SKIPPED_VISUAL, err=(reason or "")[:200])
+
+
+def budget(run_id, seconds) -> None:
+    """The wall-clock ceiling the audit actually ran under, for the screen."""
+    if run_id is None:
+        return
+    with _runs_lock:
+        st = _runs.get(run_id)
+        if st:
+            st["budget_s"] = int(float(seconds or 0))
+            st["t"] = time.time()
+
+
 def check_waiting(run_id, check_id, note: str = "") -> None:
     """Queued for a later phase (the browser pass runs after the text checks)."""
     _set(run_id, check_id, state=WAITING, err=(note or "")[:200])
@@ -177,6 +198,9 @@ def snapshot(run_id):
                 "checks_skipped_time": sum(1 for c in checks
                                            if c["state"] == SKIPPED_TIME),
                 "checks_waiting": sum(1 for c in checks if c["state"] == WAITING),
+                "checks_skipped_visual": sum(1 for c in checks
+                                             if c["state"] == SKIPPED_VISUAL),
+                "budget_s": st.get("budget_s", 0),
                 "checks_total": len(checks)}
 
 
