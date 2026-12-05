@@ -1000,5 +1000,9 @@
  "zx.rep.scan_date": "تاريخ الفحص",
  "zx.rep.share": "مشاركة",
  "zx.rep.summary": "الملخص التنفيذي",
- "zx.rep.title": "تقرير الموقع"
+ "zx.rep.title": "تقرير الموقع",
+ "project.gsc.on": "مربوط",
+ "project.gsc.off": "غير مربوط",
+ "project.gsc.since": "مربوط منذ",
+ "project.gsc.open_dashboard": "فتح لوحة المتابعة"
 }

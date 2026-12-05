@@ -30,10 +30,18 @@
   {% set first_done = run and run.status == 'done' %}
   <div class="card svc{{ '' if first_done else ' locked' }}" data-step="2"{% if not first_done %} aria-disabled="true"{% endif %}>
     <h3><span class="ic-tile"><i class="zi zi-link"></i></span> {{ t('project.connections') }}
-      {% if not first_done %}<span class="badge-soon">{{ t('project.connections_locked') }}</span>{% endif %}</h3>
+      {% if gsc and gsc.connected %}<span class="chip on"><i class="zi zi-check"></i> {{ t('project.gsc.on') }}</span>
+      {% elif first_done %}<span class="chip">{{ t('project.gsc.off') }}</span>
+      {% else %}<span class="badge-soon">{{ t('project.connections_locked') }}</span>{% endif %}</h3>
     <p class="muted">{{ t('svc.connections.desc') }}</p>
-    {% if first_done %}
-    <a class="btn" href="/projects/{{ project.id }}/connections">{{ t('project.connections') }}</a>
+    {% if gsc and gsc.connected %}
+      {% if gsc.property %}<p class="muted">{{ t('conn.gsc.property') }}: <bdi dir="ltr">{{ gsc.property }}</bdi></p>{% endif %}
+      {% if gsc.email %}<p class="muted">{{ t('conn.gsc.account') }}: <bdi dir="ltr">{{ gsc.email }}</bdi></p>{% endif %}
+      {% if gsc.since %}<p class="muted">{{ t('project.gsc.since') }}: {{ gsc.since.strftime('%Y-%m-%d') }}</p>{% endif %}
+      <a class="btn primary" href="/projects/{{ project.id }}/dashboard">{{ t('project.gsc.open_dashboard') }}</a>
+      <a class="btn" href="/projects/{{ project.id }}/connect/google">{{ t('conn.reconnect') }}</a>
+    {% elif first_done %}
+    <a class="btn" href="/projects/{{ project.id }}/connections">{{ t('conn.connect') }}</a>
     {% else %}
     <span class="btn disabled" role="link" aria-disabled="true">{{ t('project.connections') }}</span>
     <p class="hint">{{ t('project.connections_locked_why') }}</p>

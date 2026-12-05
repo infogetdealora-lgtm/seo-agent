@@ -1000,5 +1000,9 @@
  "zx.rep.scan_date": "Scan date",
  "zx.rep.share": "Share",
  "zx.rep.summary": "Executive summary",
- "zx.rep.title": "Site report"
+ "zx.rep.title": "Site report",
+ "project.gsc.on": "Connected",
+ "project.gsc.off": "Not connected",
+ "project.gsc.since": "Connected since",
+ "project.gsc.open_dashboard": "Open the dashboard"
 }

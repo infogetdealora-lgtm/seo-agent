@@ -9,7 +9,8 @@ from fastapi.responses import (HTMLResponse, RedirectResponse, FileResponse,
                                PlainTextResponse, StreamingResponse)
 from sqlalchemy.orm import Session, load_only
 from app.db.session import get_db
-from app.db.models import Project, CrawlRun, Issue, Page, FreeScan, PageSpeedResult
+from app.db.models import (Project, CrawlRun, Issue, Page, FreeScan, PageSpeedResult,
+                           Connection)
 from app.core.countries import COUNTRIES, COUNTRY_CODES, DEFAULT_COUNTRY
 from app.core.crawler.crawl import run_crawl
 from app.core.crawler.detect import detect_platform
@@ -82,6 +83,9 @@ def ctx(request: Request, db=None, **kw):
             "is_free": is_free_user(user_obj),
             "page_title": None}
     base.update(kw)
+    # every route that renders project.html needs a Search Console state; the
+    # default keeps a new route from breaking the connections card.
+    base.setdefault("gsc", {"connected": False, "property": "", "email": "", "since": None})
     # last finished scan, shown lightly next to Reports in the mobile More menu
     proj = kw.get("project")
     base["nav_scan_date"] = ""
@@ -963,8 +967,21 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
     resumable = (run and run.status in ("failed", "done")
                  and run.error in ("__interrupted__", "__time_budget__")
                  and (run.pages_count or 0) > 0)
+    # real Search Console state for the connections card on this page
+    gsc_state = {"connected": False, "property": "", "email": "", "since": None}
+    _conn = db.query(Connection).filter_by(project_id=pid, type="gsc").first()
+    if _conn and _conn.status == "active":
+        gsc_state["connected"] = True
+        gsc_state["since"] = _conn.sync_attempted_at
+        try:
+            from app.core.gsc import google as _g
+            _creds = _g.read_creds(_conn.encrypted_credentials)
+            gsc_state["property"] = _creds.get("property") or ""
+            gsc_state["email"] = _creds.get("email") or ""
+        except Exception:  # noqa: BLE001 - never break the page over a token
+            pass
     return templates.TemplateResponse(request, "project.html",
-                                      ctx(request, db, project=project, run=run,
+                                      ctx(request, db, project=project, run=run, gsc=gsc_state,
                                           resumable=resumable,
                                           issues=issues, diff=diff,
                                           issue_groups=issue_groups,

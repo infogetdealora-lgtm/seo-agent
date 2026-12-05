@@ -18,3 +18,7 @@
   }
 }
 
+
+/* contrast: the delta badge in the dashboard sim is dark (#0F3B2C), but
+   .zsd-kpi span{color:var(--mut)} painted its .ar/.en spans dark grey (1.55:1) */
+.zsd-kpi .zsd-up,.zsd-kpi .zsd-up span{color:#EEF5F1}
