@@ -4,11 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% if page_title %}{{ page_title }} · {% endif %}{{ t('app.name') }}</title>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("z-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="robots" content="noindex">
 <link rel="preload" href="/static/fonts/plex-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/fonts.css">
-<link rel="stylesheet" href="/static/zx-tokens.css">
+<link rel="stylesheet" href="/static/tokens.css">
 <link rel="stylesheet" href="/static/zx-overview.css">
 {% block head %}{% endblock %}
 </head>
@@ -21,7 +20,6 @@
   </nav>{% endif %}
   <div class="bar-end">
     {% if plan_pill %}<a class="plan" href="/#plans">{{ plan_pill }}</a>{% endif %}
-    <button class="theme-toggle" type="button" aria-label="{{ t('nav.theme') }}" title="{{ t('nav.theme') }}"></button>
     <a class="lang" href="/lang/{{ 'en' if rtl else 'ar' }}">{{ t('lang.switch') }}</a>
   </div>
 </div></div>
