@@ -251,6 +251,7 @@ async def answer_chat(db, request, project, lang, path: str):
         reply, used = await asyncio.to_thread(
             ai_router.answer, keys, build_system(db, project, lang), msgs, lang)
         LAST_PROVIDER["name"] = used
+        _log_answer(used, reply, path, user)
     except P.LLMInvalidKey:
         return fail("invalid_key")
     except LLMBalanceExhausted:
@@ -330,6 +331,30 @@ def _chain_note(e) -> str:
     if fr:
         note += f" | finish_reason={fr}"
     return note[:480]
+
+
+def _log_answer(provider: str, reply: str, path: str, user) -> None:
+    """One row per model answer: which model, why it stopped, how much text.
+
+    Only a *fallback* used to leave a row, so a clean answer and a cut-off one
+    looked identical from outside: «مفيش أي سطر جديد في debug-errors» after a
+    normal question (Fathi, item 77, measured on 8a1e8214 at 00:45). The row
+    carries no credential: provider, model, finish_reason, size, timings.
+    """
+    try:
+        from app.core.debuglog import record_error
+        t = P.LAST_TIMING or {}
+        extra = ("provider=%s model=%s finish_reason=%s chars=%s chunks=%s "
+                 "first_token_ms=%s total_ms=%s"
+                 % (provider or "-", t.get("model") or "-",
+                    t.get("finish_reason") or "-", len(reply or ""),
+                    t.get("chunks") or 0, t.get("first_token_ms") or 0,
+                    t.get("total_ms") or 0))
+        record_error(RuntimeError("ai answer"), where="ai answer", path=path,
+                     method="POST", user=(getattr(user, "email", "") or ""),
+                     extra=extra)
+    except Exception:  # noqa: BLE001 - a diagnostic never breaks the answer
+        pass
 
 
 def _log_fallback(e, path: str, user) -> None:
@@ -425,6 +450,7 @@ def sse_answer(db, project, lang, msgs, keys, system, user=None):
             reply, used = ai_router.answer(keys, system, msgs, lang,
                                            emit=lambda t: q.put(("tok", t)))
             LAST_PROVIDER["name"] = used
+            _log_answer(used, reply, "chat/stream", user)
             q.put(("done", reply))
         except P.LLMRateLimit:
             q.put(("err", _msg("rate_limit", lang)))
