@@ -146,6 +146,8 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
                 _pg.check_fail(run.id, cid, str(e)[:120])
     _hp(run.id)
     _pg.finish(run.id)
+    t_post = _time.monotonic()
+    _phase = {"checks_visual_s": round(t_post - t_audit, 1)}
 
     def _write():
         for issue in found:
@@ -161,6 +163,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
         db.rollback()
         db.query(Issue).filter(Issue.crawl_run_id == run.id).delete(synchronize_session=False)
         _write()
+    _phase["write_s"] = round(_time.monotonic() - t_post, 1)
     count = len(found)
     # Instant alert on NEW weekly link-check items (Sherif/Hossam): any
     # internal 404 / dead Arabic link / slug mismatch that was not in the
@@ -179,6 +182,13 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
         db.commit()
     except Exception:
         db.rollback()
+    _phase["post_total_s"] = round(_time.monotonic() - t_post, 1)
+    try:  # measured, not guessed (bug 71): where the audit's time goes
+        from app.core.debuglog import record_error
+        record_error(RuntimeError("audit timing"), where="audit timing", path=f"run={run.id}",
+                     method="BG", extra=f"{_phase} issues={len(found)} pages={len(ctx.pages)}")
+    except Exception:
+        pass
     return count
 
 
