@@ -83,7 +83,7 @@ def test_free_report_has_no_paid_data_in_html():
 
 
 def test_paid_report_shows_everything():
-    pid = _seed("lock-paid@zuhoor.dev", "pro")
+    pid = _seed("lock-paid@zuhoor.dev", "growth")
     html = _get("lock-paid@zuhoor.dev", pid).text
     assert "rep-lockbar" not in html
     assert "zzsecretkeyword" in html and "zzsecretopportunity" in html
