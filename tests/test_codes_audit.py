@@ -422,8 +422,9 @@ def test_codes_page_is_owner_only(web_env):
     assert TestClient(app, follow_redirects=False).get(
         f"/projects/{p.id}/codes").headers["location"] == "/login"
     assert _signed(b).get(f"/projects/{p.id}/codes").status_code == 303
+    # Hidden from the product (owner decision): the owner is sent to the project.
     page = _signed(a).get(f"/projects/{p.id}/codes")
-    assert page.status_code == 200 and "فحص الأكواد" in page.text
+    assert page.status_code == 303 and page.headers["location"] == f"/projects/{p.id}"
 
 
 def test_codes_page_renders_a_finished_run(web_env):
@@ -445,8 +446,11 @@ def test_codes_page_renders_a_finished_run(web_env):
                     evidence_tier="tested", evidence_age_days=2, link_ok=True,
                     link_host="www.noon.com", verdict="ok"))
     s.commit()
-    page_html = _signed(a).get(f"/projects/{p.id}/codes").text
-    assert "YXXY1" in page_html and "www.noon.com" in page_html
+    # The page is hidden; the data stays and the project page has no codes card.
+    r = _signed(a).get(f"/projects/{p.id}/codes")
+    assert r.status_code == 303
+    proj = _signed(a).get(f"/projects/{p.id}").text
+    assert f"/projects/{p.id}/codes" not in proj and "YXXY1" not in proj
 
 
 def test_manual_run_refuses_during_a_crawl(web_env):
