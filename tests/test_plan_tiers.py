@@ -87,7 +87,9 @@ def test_admin_switches_a_subscriber_to_a_paid_tier():
     admin = db.query(auth.User).filter_by(is_admin=True).first()
     if not admin:
         admin = auth.create_user(db, "tiers-admin@zuhoor.dev", "Passw0rd-ad",
-                                 confirmed=True, is_admin=True)
+                                 confirmed=True)
+        admin.is_admin = True
+        db.commit()
     admin.password_hash = auth.hash_password("Passw0rd-ad")
     sub = db.query(auth.User).filter_by(email="tiers-sub@zuhoor.dev").first()
     if not sub:

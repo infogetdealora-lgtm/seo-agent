@@ -106,7 +106,7 @@ def check_credentials(db: Session, email: str, password: str) -> User | None:
 
 
 def create_user(db: Session, email: str, password: str | None = None,
-                is_admin: bool = False, confirmed: bool = False) -> User:
+                confirmed: bool = False) -> User:
     """Create an account. Passwordless users get an unusable hash and sign in
     with email codes instead."""
     norm = (email or "").strip().lower()
@@ -117,9 +117,13 @@ def create_user(db: Session, email: str, password: str | None = None,
     if existing:
         return existing
     pw_hash = hash_password(password) if password else "!" + secrets.token_hex(16)
-    user = User(email=norm, password_hash=pw_hash,
-                is_admin=is_admin, email_confirmed=is_admin or confirmed,
-                confirm_token=None if (is_admin or confirmed) else secrets.token_urlsafe(24))
+    # An account created from outside is never an admin. The parameter is
+    # gone from this function on purpose: the only way to an admin role is
+    # seed_admin (the bootstrap account) or an admin pressing the toggle in
+    # the panel, and both of those write an AdminAudit row (2026-12-05).
+    user = User(email=norm, password_hash=pw_hash, is_admin=False,
+                email_confirmed=confirmed,
+                confirm_token=None if confirmed else secrets.token_urlsafe(24))
     db.add(user)
     try:
         db.commit()
@@ -180,12 +184,26 @@ def verify_code(db: Session, email: str, purpose: str, code: str) -> bool:
     return False
 
 
+def _audit_bootstrap(db: Session, user, action: str) -> None:
+    """A role that comes from the environment is still a role change: it gets
+    an AdminAudit row like every other one (2026-12-05)."""
+    try:
+        from app.db.models import AdminAudit
+        db.add(AdminAudit(actor_email="seed_admin", action="user.admin.bootstrap",
+                          target_user_id=user.id, target_email=user.email,
+                          detail={"action": action}))
+        db.commit()
+    except Exception:  # noqa: BLE001 - an audit failure must not block boot
+        db.rollback()
+
+
 def seed_admin(db: Session) -> User:
     """Create the env-configured admin on first run; adopt orphaned rows."""
     from app.db.models import Project
     s = get_settings()
     email = s.admin_email.strip().lower()
     admin = db.query(User).filter_by(email=email).first()
+    created = not admin
     if not admin:
         # No env password means the account can only sign in by code or by
         # resetting the password itself — never with a shared default.
@@ -195,6 +213,7 @@ def seed_admin(db: Session) -> User:
         db.add(admin)
         db.commit()
         db.refresh(admin)
+        _audit_bootstrap(db, admin, "created")
     else:
         changed = False
         if not admin.is_admin:
@@ -205,6 +224,7 @@ def seed_admin(db: Session) -> User:
         # himself). The env value only seeds a brand-new account.
         if changed:
             db.commit()
+            _audit_bootstrap(db, admin, "promoted")
     # rows created before accounts existed belong to the admin
     db.query(Project).filter(Project.user_id.is_(None)).update(
         {"user_id": admin.id}, synchronize_session=False)

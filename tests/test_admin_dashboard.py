@@ -43,8 +43,7 @@ def env():
     ]:
         u = db.query(User).filter_by(email=email).first()
         if not u:
-            u = auth.create_user(db, email, "Passw0rd-x", confirmed=True,
-                                 is_admin=extra.get("is_admin", False))
+            u = auth.create_user(db, email, "Passw0rd-x", confirmed=True)
         u.is_admin = extra.get("is_admin", False)
         u.plan = extra.get("plan", "free")
         u.is_active = True

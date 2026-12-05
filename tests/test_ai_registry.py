@@ -201,3 +201,20 @@ def test_one_crawl_at_a_time_and_two_workers(monkeypatch):
         gate.release()
     assert C._crawl_gate().acquire(timeout=1)
     C._crawl_gate().release()
+
+
+def test_public_signup_is_never_an_admin(two_accounts):
+    """The role can never come from a request: a new account is a plain user,
+    and the admin bootstrap is the only other door (2026-12-05)."""
+    from app.web import auth
+    from app.db.models import User
+    s = two_accounts["SL"]()
+    u = auth.create_user(s, "newbie@x.test", "pw-123456", confirmed=True)
+    assert u.is_admin is False
+    s.expunge_all()
+    row = s.query(User).filter_by(email="newbie@x.test").one()
+    assert row.is_admin is False
+    s.close()
+    # and the parameter is gone, so no route can pass it
+    import inspect
+    assert "is_admin" not in inspect.signature(auth.create_user).parameters

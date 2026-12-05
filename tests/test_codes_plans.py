@@ -86,6 +86,8 @@ def test_plan_limits_with_user_override(db):
 def test_admin_gets_top_plan(db):
     plan_store.ensure_plans(db)
     plan_store.invalidate()
-    admin = auth.create_user(db, "boss@gmail.com", is_admin=True)
+    admin = auth.create_user(db, "boss@gmail.com")
+    admin.is_admin = True
+    db.commit()
     assert plan_store.plan_limits(admin)["crawl_cap"] == 1000
     plan_store.invalidate()

@@ -16,6 +16,10 @@ from app.core.plans import plan_limits
 # memory and quota accident waiting to happen.
 HARD_MAX_PAGES = 50_000
 MIN_BUDGET_S, MAX_BUDGET_S = 5, 86_400
+# A manual scan gets a real budget even when the project carries a tiny test
+# value: 5 seconds stored on one project turned every scan into «0 pages»
+# (2026-12-05). The stored value is still honoured above this floor.
+MANUAL_MIN_BUDGET_S = 120
 
 
 def crawl_cap(db, user, project=None, plan_cap=None) -> int:
@@ -41,7 +45,7 @@ def crawl_cap(db, user, project=None, plan_cap=None) -> int:
     return max(1, min(cap, HARD_MAX_PAGES))
 
 
-def time_budget(db, project=None) -> int:
+def time_budget(db, project=None, manual: bool = False) -> int:
     """Wall-clock budget for the page phase, seconds.
 
     Same shape as the page cap: the ENV default (CRAWL_TIME_BUDGET_S) unless
@@ -59,4 +63,5 @@ def time_budget(db, project=None) -> int:
                 budget = int(raw)
             except ValueError:
                 pass
-    return max(MIN_BUDGET_S, min(budget, MAX_BUDGET_S))
+    floor = MANUAL_MIN_BUDGET_S if manual else MIN_BUDGET_S
+    return max(floor, min(budget, MAX_BUDGET_S))

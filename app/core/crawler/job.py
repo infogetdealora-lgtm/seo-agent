@@ -22,7 +22,7 @@ def _crawl_when_free(session, proj, cap, s, rrun, wait_s: int | None = None):
             return run_crawl(session, proj, max_pages=cap,
                              rps=s.crawl_rate_limit_rps,
                              workers=int(getattr(s, "crawl_workers", 2)),
-                             time_budget_s=time_budget(session, proj),
+                             time_budget_s=time_budget(session, proj, manual=True),
                              resume_run=rrun, finalize=False)
         except CrawlBusy:
             if _t.monotonic() >= deadline:
