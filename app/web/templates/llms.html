@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1><span class="ic-tile"><i class="zi zi-spark"></i></span> {{ t('llms.title') }}</h1>
+  <p class="sub"><a href="/projects/{{ project.id }}"><bdi>{{ project.name }}</bdi></a></p>
+</div>
+
+<div class="card">
+  <p class="muted small">{{ t('llms.intro') }}</p>
+  <p class="muted small">
+    {{ t('llms.counts', listed=st.listed, total=st.total, sections=st.sections) }}
+    {% if blocked_bots %}<br>{{ t('llms.bots_note', n=blocked_bots) }}{% endif %}
+  </p>
+  <form method="post" action="/projects/{{ project.id }}/llms/check" style="margin-top:8px">
+    <button type="submit" class="btn"><i class="zi zi-scan"></i> {{ t('llms.check') }}</button>
+    <a class="btn" href="{{ check_url }}" target="_blank" rel="noopener">{{ t('llms.open_file') }}</a>
+  </form>
+  {% if check %}
+    {% if check == 'present' %}<p class="hint">{{ t('llms.status_present', b=check_bytes) }}</p>
+    {% elif check == 'missing' %}<p class="hint">{{ t('llms.status_missing') }}</p>
+    {% else %}<p class="hint">{{ t('llms.status_error') }}</p>{% endif %}
+  {% endif %}
+</div>
+
+{% if st.listed %}
+<div class="card">
+  <h3>{{ t('llms.preview') }}</h3>
+  <pre id="zllms-out" style="unicode-bidi:plaintext;text-align:start;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto">{{ text }}</pre>
+  <button type="button" class="btn" onclick="navigator.clipboard.writeText(document.getElementById('zllms-out').innerText).then(()=>this.textContent='{{ t('schema.copied') }}')">{{ t('schema.copy') }}</button>
+  <button type="button" class="btn" onclick="var b=new Blob([document.getElementById('zllms-out').innerText],{type:'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='llms.txt';document.body.appendChild(a);a.click();a.remove()">{{ t('llms.download') }}</button>
+</div>
+{% else %}
+<div class="card"><p class="muted">{{ t('llms.empty') }}</p></div>
+{% endif %}
+
+<div class="card">
+  <h3>{{ t('llms.how') }}</h3>
+  <ol class="muted small">
+    <li>{{ t('llms.how_1') }}</li>
+    <li>{{ t('llms.how_2') }}</li>
+    <li>{{ t('llms.how_3') }}</li>
+  </ol>
+</div>
+{% endblock %}
