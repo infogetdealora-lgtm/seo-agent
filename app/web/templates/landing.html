@@ -46,30 +46,21 @@
  ]
 }
 </script>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("z-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔍</text></svg>">
+<link rel="stylesheet" href="/static/tokens.css">
 <style>
 :root{
-  --p1:#6d28d9; --p2:#7c3aed; --p3:#a855f7; --p4:#c084fc; --p5:#e9d5ff;
-  --bg:#150826; --bg2:#1e0b36;
-  --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.10);
-  --stroke:rgba(255,255,255,.16); --txt:#f3eefe; --mut:#c9b8e8;
-  --navbg:rgba(21,8,38,.55);
-}
-[data-theme="light"]{
-  --bg:#f4effc; --bg2:#e9e0f8;
-  --glass:rgba(30,10,60,.05); --glass2:rgba(30,10,60,.09);
-  --stroke:rgba(30,10,60,.16); --txt:#22103f; --mut:#584a78;
-  --navbg:rgba(255,255,255,.65);
+  --p1:var(--accent); --p2:var(--accent); --p3:var(--p-green-500); --p4:var(--p-green-300); --p5:var(--accent-tint);
+  --bg:var(--page); --bg2:var(--surface-2);
+  --glass:var(--surface); --glass2:var(--surface-2);
+  --stroke:var(--line); --txt:var(--text); --mut:var(--text-muted);
+  --navbg:var(--surface);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
-  font-family:var(--font-body,'IBM Plex Sans Arabic',system-ui,sans-serif);
-  background:radial-gradient(1100px 600px at 85% -10%,rgba(168,85,247,.35),transparent 60%),
-             radial-gradient(900px 500px at -10% 30%,rgba(124,58,237,.30),transparent 60%),
-             radial-gradient(700px 500px at 50% 110%,rgba(109,40,217,.25),transparent 60%),
-             linear-gradient(180deg,var(--bg),var(--bg2));
+  font-family:var(--font-ui,'IBM Plex Sans Arabic',system-ui,sans-serif);
+  background:var(--page);
   color:var(--txt);min-height:100vh;line-height:1.7;
 }
 .en{display:none}
@@ -80,26 +71,26 @@ html[lang="en"] .ar{display:none}
 /* header */
 header{position:sticky;top:10px;z-index:50}
 .hd{display:flex;align-items:center;justify-content:space-between;height:58px;
-  background:var(--navbg);border:1px solid var(--stroke);border-radius:999px;
+  background:var(--navbg);border:1px solid var(--stroke);border-radius:var(--p-radius-card);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  box-shadow:0 10px 32px rgba(10,2,24,.28);padding:0 18px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;color:var(--txt);text-decoration:none}
-.logo .dot{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--p2),var(--p3));
-  display:flex;align-items:center;justify-content:center;font-size:1.05rem;box-shadow:0 4px 18px rgba(168,85,247,.5)}
+  box-shadow:none;padding:0 18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1.15rem;color:var(--txt);text-decoration:none}
+.logo .dot{width:34px;height:34px;border-radius:var(--p-radius-card);background:linear-gradient(135deg,var(--p2),var(--p3));
+  display:flex;align-items:center;justify-content:center;font-size:1.05rem;box-shadow:none}
 .hd .acts{display:flex;gap:10px;align-items:center}
 .btn{display:inline-block;border:1px solid var(--stroke);background:var(--glass);color:var(--txt);
-  padding:9px 18px;border-radius:12px;text-decoration:none;font-size:.95rem;cursor:pointer;
+  padding:9px 18px;border-radius:var(--p-radius-card);text-decoration:none;font-size:.95rem;cursor:pointer;
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:.2s;font-family:inherit}
 .btn:hover{background:var(--glass2);transform:translateY(-1px)}
-.btn.primary{background:linear-gradient(135deg,var(--p2),var(--p3));border:none;font-weight:700;
-  box-shadow:0 6px 24px rgba(139,92,246,.45)}
-.btn.primary:hover{box-shadow:0 8px 30px rgba(139,92,246,.65)}
-.btn.big{padding:14px 30px;font-size:1.05rem;border-radius:14px}
+.btn.primary{background:linear-gradient(135deg,var(--p2),var(--p3));border:none;font-weight:600;
+  box-shadow:none}
+.btn.primary:hover{box-shadow:none}
+.btn.big{padding:14px 30px;font-size:1.05rem;border-radius:var(--p-radius-card)}
 /* plan card: WhatsApp call to action */
-.plan-cta{display:block;width:100%;margin-top:14px;text-align:center;border:none;font-weight:700;
-  background:linear-gradient(135deg,var(--p2),var(--p3));color:#fff;padding:11px 16px;border-radius:12px;
-  box-shadow:0 6px 24px rgba(139,92,246,.45)}
-.plan-cta:hover{box-shadow:0 8px 30px rgba(139,92,246,.65);transform:translateY(-1px)}
+.plan-cta{display:block;width:100%;margin-top:14px;text-align:center;border:none;font-weight:600;
+  background:linear-gradient(135deg,var(--p2),var(--p3));color:#fff;padding:11px 16px;border-radius:var(--p-radius-card);
+  box-shadow:none}
+.plan-cta:hover{box-shadow:none;transform:translateY(-1px)}
 /* account menu (signed-in header) */
 .acct{position:relative;display:inline-flex}
 .acct-btn{width:42px;height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}
@@ -107,13 +98,13 @@ header{position:sticky;top:10px;z-index:50}
 .acct-menu{
   display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:210px;max-width:calc(100vw - 16px);
   flex-direction:column;gap:2px;padding:8px;
-  background:var(--bg2);border:1px solid var(--stroke);border-radius:16px;
-  box-shadow:0 16px 40px rgba(10,2,24,.45);z-index:70;text-align:start}
+  background:var(--bg2);border:1px solid var(--stroke);border-radius:var(--p-radius-card);
+  box-shadow:none;z-index:70;text-align:start}
 [dir=rtl] .acct-menu{right:auto;left:0}
 .acct.open .acct-menu{display:flex}
 .acct-mail{font-size:.72rem;color:var(--mut);padding:6px 12px 9px;margin-bottom:5px;
   border-bottom:1px solid var(--stroke);direction:ltr;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acct-menu a{display:block;padding:9px 12px;border-radius:10px;color:var(--txt);text-decoration:none;font-size:.9rem}
+.acct-menu a{display:block;padding:9px 12px;border-radius:var(--p-radius-card);color:var(--txt);text-decoration:none;font-size:.9rem}
 .acct-menu a:hover{background:var(--glass2)}
 @media (max-width:480px){header .acts{gap:6px}header .acts .btn{padding:9px 12px;font-size:12px;white-space:nowrap}header .acts .lang{padding:8px 10px;font-size:12px}}
 /* phone: collapse the header actions into a hamburger */
@@ -131,12 +122,10 @@ header{position:sticky;top:10px;z-index:50}
   header .hd .acts{display:none}
   header .hd .acts.open{display:flex;position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:80;
     flex-direction:column;align-items:stretch;gap:8px;min-width:210px;padding:10px;
-    background:var(--bg2);border:1px solid var(--stroke);border-radius:16px;
-    box-shadow:0 16px 40px rgba(10,2,24,.45)}
+    background:var(--bg2);border:1px solid var(--stroke);border-radius:var(--p-radius-card);
+    box-shadow:none}
   header .hd .acts.open .btn{width:100%;justify-content:center;text-align:center;padding:10px 14px;font-size:14px}
   header .hd .acts.open .acct{width:100%;display:block}
-  header .hd .acts.open .theme-toggle::after{content:"Theme";margin-inline-start:8px}
-  [dir=rtl] header .hd .acts.open .theme-toggle::after{content:"المظهر"}
   header .hd .acts.open .acct-btn{width:100%}
   header .hd .acts.open .acct-menu{position:static;display:flex;box-shadow:none;border:none;background:transparent;padding:0;margin-top:8px;min-width:0;max-width:none}
 }
@@ -147,52 +136,51 @@ header{position:sticky;top:10px;z-index:50}
 /* hero */
 .hero{padding:88px 0 60px;text-align:center}
 .hero-scan input{background:var(--glass2);color:var(--txt)}
-[data-theme="light"] .hero-scan input{background:#fff}
 .hero-scan input::placeholder{color:var(--mut);opacity:1}
-.badge{display:inline-block;padding:6px 16px;border-radius:999px;background:var(--glass);
+.badge{display:inline-block;padding:6px 16px;border-radius:var(--p-radius-card);background:var(--glass);
   border:1px solid var(--p3);color:var(--txt);font-size:.85rem;backdrop-filter:blur(8px);margin-bottom:22px}
-h1{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.25;font-weight:800;margin-bottom:18px}
+h1{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.25;font-weight:600;margin-bottom:18px}
 .grad{background:linear-gradient(90deg,var(--p4),var(--p3),var(--p4));-webkit-background-clip:text;
   background-clip:text;color:transparent}
 .hero p{max-width:640px;margin:0 auto 32px;color:var(--mut);font-size:1.1rem}
 .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 .stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:52px}
-.stat{background:var(--glass);border:1px solid var(--stroke);border-radius:16px;padding:16px 26px;
+.stat{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:16px 26px;
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-width:150px}
 .stat b{display:block;font-size:1.4rem;color:var(--p4)}
 .stat span{color:var(--mut);font-size:.88rem}
 /* sections */
 section{padding:64px 0}
-h2{font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:800;text-align:center;margin-bottom:10px}
+h2{font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:600;text-align:center;margin-bottom:10px}
 .sub{text-align:center;color:var(--mut);max-width:620px;margin:0 auto 44px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
-.card{background:var(--glass);border:1px solid var(--stroke);border-radius:20px;padding:26px;
+.card{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:26px;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:.25s;position:relative;overflow:hidden}
-.card:hover{transform:translateY(-4px);background:var(--glass2);border-color:rgba(192,132,252,.4)}
-.card .ic{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,rgba(124,58,237,.5),rgba(168,85,247,.35));
+.card:hover{transform:translateY(-4px);background:var(--glass2);border-color:rgba(62,146,115,.4)}
+.card .ic{width:48px;height:48px;border-radius:var(--p-radius-card);background:linear-gradient(135deg,rgba(20,80,60,.5),rgba(20,80,60,.35));
   display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:16px;
   border:1px solid var(--stroke)}
 .card h3{font-size:1.12rem;margin-bottom:8px}
 .card p{color:var(--mut);font-size:.95rem}
 /* steps */
 .steps{display:flex;flex-direction:column;gap:22px;max-width:760px;margin:0 auto}
-.step{display:flex;gap:20px;background:var(--glass);border:1px solid var(--stroke);border-radius:20px;
+.step{display:flex;gap:20px;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--p-radius-card);
   padding:24px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .step .n{flex:0 0 46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--p2),var(--p3));
-  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.15rem;
-  box-shadow:0 4px 16px rgba(139,92,246,.5)}
+  display:flex;align-items:center;justify-content:center;font-weight:600;font-size:1.15rem;
+  box-shadow:none}
 .step h3{font-size:1.08rem;margin-bottom:6px}
 .step p{color:var(--mut);font-size:.95rem}
 /* mock */
-.mock{max-width:760px;margin:50px auto 0;background:rgba(21,8,38,.6);border:1px solid var(--stroke);
-  border-radius:22px;padding:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.mock{max-width:760px;margin:50px auto 0;background:var(--surface-2);border:1px solid var(--stroke);
+  border-radius:var(--p-radius-card);padding:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .mock .bar{display:flex;gap:6px;margin-bottom:18px}
 .mock .bar i{width:11px;height:11px;border-radius:50%;background:var(--glass2);border:1px solid var(--stroke)}
 .task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--glass);
-  border:1px solid var(--stroke);border-radius:14px;padding:14px 18px;margin-bottom:12px}
-.task .pr{font-size:.72rem;padding:3px 12px;border-radius:999px;white-space:nowrap}
-.pr.high{background:rgba(168,85,247,.25);color:var(--p4);border:1px solid rgba(192,132,252,.5)}
-.pr.mid{background:rgba(255,255,255,.08);color:var(--mut);border:1px solid var(--stroke)}
+  border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:14px 18px;margin-bottom:12px}
+.task .pr{font-size:.72rem;padding:3px 12px;border-radius:var(--p-radius-card);white-space:nowrap}
+.pr.high{background:rgba(20,80,60,.25);color:var(--p4);border:1px solid rgba(62,146,115,.5)}
+.pr.mid{background:rgba(20,32,27,.08);color:var(--mut);border:1px solid var(--stroke)}
 .task small{display:block;color:var(--mut);font-size:.8rem}
 /* footer */
 .foot-cta{text-align:center;padding:70px 20px 60px}
@@ -203,29 +191,28 @@ footer{border-top:1px solid var(--stroke);padding:26px 0;text-align:center;color
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{min-width:0;padding:14px}
   section{padding:46px 0}
 }
-.mock-label{text-align:center;color:#a78bfa;font-size:.85rem;margin:0 0 .8rem;opacity:.85}
+.mock-label{text-align:center;color:var(--text-muted);font-size:.85rem;margin:0 0 .8rem;opacity:.85}
 
 /* comparison table + faq + personas */
-.cmp{width:100%;border-collapse:separate;border-spacing:0;background:var(--glass);border:1px solid var(--stroke);border-radius:18px;overflow:hidden;backdrop-filter:blur(10px)}
+.cmp{width:100%;border-collapse:separate;border-spacing:0;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--p-radius-card);overflow:hidden;backdrop-filter:blur(10px)}
 .cmp th,.cmp td{padding:13px 16px;text-align:start;font-size:.95rem;border-bottom:1px solid var(--stroke)}
 .cmp tr:last-child td{border-bottom:none}
-.cmp thead th{background:rgba(139,92,246,.14);font-weight:700}
-[data-theme="light"] .cmp thead th{background:rgba(139,92,246,.18)}
+.cmp thead th{background:rgba(33,121,90,.14);font-weight:600}
 .cmp td:not(:first-child),.cmp th:not(:first-child){text-align:center}
-.cmp .yes{color:#34d399;font-weight:700}
-.cmp .no{color:#f87171}
-.cmp .part{color:#fbbf24}
-.cmp .us{background:rgba(139,92,246,.10)}
-details.faq{background:var(--glass);border:1px solid var(--stroke);border-radius:16px;padding:0;margin-bottom:12px;backdrop-filter:blur(10px)}
-details.faq summary{cursor:pointer;padding:16px 20px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.cmp .yes{color:#34d399;font-weight:600}
+.cmp .no{color:#A32B21}
+.cmp .part{color:#3E9273}
+.cmp .us{background:rgba(33,121,90,.10)}
+details.faq{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:0;margin-bottom:12px;backdrop-filter:blur(10px)}
+details.faq summary{cursor:pointer;padding:16px 20px;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
 details.faq summary::after{content:"+";color:var(--p4);font-size:1.2rem}
 details.faq[open] summary::after{content:"\2212"}
 details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 .persona b{color:var(--p4)}
 .plan-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1.2rem 0}
-.plan-card{background:rgba(255,255,255,.06);border:1px solid rgba(167,139,250,.35);border-radius:16px;padding:1.2rem 1.4rem;backdrop-filter:blur(10px)}
-.plan-card.hl{border-color:#a78bfa;box-shadow:0 0 24px rgba(139,92,246,.35)}
-.plan-card h3{margin:.2rem 0 .6rem;color:#c4b5fd}
+.plan-card{background:rgba(20,32,27,.06);border:1px solid rgba(169,207,190,.35);border-radius:var(--p-radius-card);padding:1.2rem 1.4rem;backdrop-filter:blur(10px)}
+.plan-card.hl{border-color:#74AF96;box-shadow:none}
+.plan-card h3{margin:.2rem 0 .6rem;color:#74AF96}
 .plan-card ul{margin:0;padding-inline-start:1.1rem;line-height:1.9;font-size:.95rem}
 .hero-scan{scroll-margin-top:90px}
 </style>
@@ -243,7 +230,6 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
     <a class="logo" href="/"><span class="dot"><i class="zi zi-eye"></i></span> <span class="ar">ظهور</span><span class="en">Zuhoor</span></a>
     <button class="btn hd-burger" id="hdBurger" type="button" aria-expanded="false" aria-controls="hdActs" aria-label="القائمة / Menu"><i></i></button>
     <div class="acts" id="hdActs">
-      <button class="btn theme-toggle" type="button" aria-label="Theme" title="Theme"></button>
       <button class="btn" id="langBtn" type="button"><span class="ar">English</span><span class="en">العربية</span></button>
       {% if user %}
       <a class="btn primary" href="/"><span class="ar">مشاريعي</span><span class="en">My projects</span></a>
@@ -272,13 +258,13 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
      <span class="en">Zuhoor reads your real Google data, crawls your pages and tells you what to do this week, in order. No guessing.</span></p>
   <form method="post" action="/scan" class="hero-scan" id="scan" style="display:flex;gap:10px;max-width:600px;margin:0 auto 14px;flex-wrap:wrap;justify-content:center">
     <input type="text" name="url" required dir="ltr" inputmode="url" placeholder="https://example.com" aria-label="{% if lang == 'ar' %}رابط موقعك{% else %}Your site URL{% endif %}"
-      style="flex:1;min-width:240px;padding:15px 18px;border-radius:12px;border:1px solid var(--stroke);font-size:1rem;font-family:inherit">
+      style="flex:1;min-width:240px;padding:15px 18px;border-radius:var(--p-radius-card);border:1px solid var(--stroke);font-size:1rem;font-family:inherit">
     <button class="btn primary big" type="submit"><span class="ar">افحص موقعك مجانًا</span><span class="en">Scan your site free</span></button>
   </form>
     {% if scan_notice == 'limit' %}
-    <p style="margin:0 auto 12px;max-width:600px;text-align:center;color:#fef08a"><span class="ar">وصلت للحد اليومي للفحص المجاني (3 فحوص). أنشئ حسابًا مجانيًا لفحص كامل بلا حدود يومية.</span><span class="en">You hit the daily free-scan limit (3 scans). Create a free account for a full scan without daily limits.</span></p>
+    <p style="margin:0 auto 12px;max-width:600px;text-align:center;color:#D6E7DF"><span class="ar">وصلت للحد اليومي للفحص المجاني (3 فحوص). أنشئ حسابًا مجانيًا لفحص كامل بلا حدود يومية.</span><span class="en">You hit the daily free-scan limit (3 scans). Create a free account for a full scan without daily limits.</span></p>
     {% elif scan_notice == 'invalid' %}
-    <p style="margin:0 auto 12px;max-width:600px;text-align:center;color:#fecaca"><span class="ar">الرابط غير صالح أو لا يمكن الوصول إليه. تأكد من كتابة رابط موقعك العام.</span><span class="en">That URL is invalid or unreachable. Please enter your site's public URL.</span></p>
+    <p style="margin:0 auto 12px;max-width:600px;text-align:center;color:#FAEAE8"><span class="ar">الرابط غير صالح أو لا يمكن الوصول إليه. تأكد من كتابة رابط موقعك العام.</span><span class="en">That URL is invalid or unreachable. Please enter your site's public URL.</span></p>
     {% endif %}
   <p class="sub" style="margin:0 auto 18px;max-width:600px;font-size:.85rem;text-align:center"><span class="ar">دون تسجيل. يفحص حتى 5 صفحات، و3 فحوص في اليوم.</span><span class="en">No sign-up. Up to 5 pages, 3 scans a day.</span></p>
   <div class="cta">
@@ -397,10 +383,8 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
   <p class="mock-label" style="margin-top:44px"><span class="ar">لقطة حقيقية من داخل التطبيق</span><span class="en">A real screenshot from inside the app</span></p>
   <div class="mock" style="padding:10px">
     <div class="bar" style="margin:4px 0 10px"><i></i><i></i><i></i></div>
-    <img class="shot-dark" src="/static/img/app-shot-dark.webp" alt="{% if lang == 'ar' %}لقطة حقيقية من لوحة مشروع في ظهور{% else %}Real screenshot of a Zuhoor project page{% endif %}" loading="lazy"
-      style="width:100%;border-radius:14px;display:block;border:1px solid var(--stroke)">
-    <img class="shot-light" src="/static/img/app-shot-light.webp" alt="{% if lang == 'ar' %}لقطة حقيقية من لوحة مشروع في ظهور{% else %}Real screenshot of a Zuhoor project page{% endif %}" loading="lazy"
-      style="width:100%;border-radius:14px;display:block;border:1px solid var(--stroke)">
+    <img src="/static/img/app-shot-light.webp" alt="{% if lang == 'ar' %}لقطة حقيقية من لوحة مشروع في ظهور{% else %}Real screenshot of a Zuhoor project page{% endif %}" loading="lazy"
+      style="width:100%;border-radius:var(--p-radius-card);display:block;border:1px solid var(--stroke)">
   </div>
 
   <p class="mock-label" style="margin-top:34px"><span class="ar">مثال توضيحي لمهام الأسبوع</span><span class="en">Illustrative example of weekly tasks</span></p>
@@ -438,7 +422,7 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
     {% for p in plans %}
     <div class="plan-card{% if p['order'] == 1 %} hl{% endif %}">
       <h3>{{ p['name_ar'] if lang == 'ar' else p['name_en'] }}</h3>
-      <p style="margin:.1rem 0 .6rem;font-size:1.05rem;font-weight:700">
+      <p style="margin:.1rem 0 .6rem;font-size:1.05rem;font-weight:600">
         {% if p['price_cents'] %}<bdi dir="ltr">{{ '%g' % (p['price_cents'] / 100) }} {{ p['currency'] }}{% set sar = p['features'].get('price_sar_cents') %}{% if sar %} / {{ '%g' % (sar / 100) }} SAR{% endif %}</bdi>
           <span style="font-weight:400;font-size:.85rem;color:var(--mut)">/ {{ t('period.' + p['period']) }}</span>
         {% elif p['key'] == 'free' and p['is_active'] %}{{ t('plan.price_free') }}{% else %}{{ t('plan.price_soon') }}{% endif %}
