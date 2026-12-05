@@ -1,7 +1,9 @@
 import datetime as dt
 import json
+import os
 import re
 import threading
+import time
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 from fastapi import APIRouter, HTTPException, Request, Depends, Form, Response
@@ -63,6 +65,18 @@ def lang_of(request: Request) -> str:
     return lang if lang in i18n.SUPPORTED else i18n.DEFAULT
 
 
+
+# Cache-busting key for the stylesheets. A returning browser kept the old
+# tokens.css and went on drawing 1.37:1 borders after the token itself was
+# fixed to 3.07:1 (parent, 2026-12-05). Render exports RENDER_GIT_COMMIT; a
+# local run falls back to the process start, so any restart still ships fresh.
+_ASSET_V = (os.environ.get("RENDER_GIT_COMMIT") or os.environ.get("GIT_COMMIT")
+            or str(int(time.time())))
+
+
+def asset_v() -> str:
+    return _ASSET_V[:12]
+
 def ctx(request: Request, db=None, **kw):
     lang = lang_of(request)
     user_obj = auth.current_user_obj(request, db) if db is not None else None
@@ -72,6 +86,7 @@ def ctx(request: Request, db=None, **kw):
         tour_seen = (db.query(UserFlag.id)
                      .filter_by(user_id=user_obj.id, key="tour_done").first() is not None)
     base = {"request": request, "lang": lang, "rtl": i18n.is_rtl(lang),
+            "asset_v": asset_v(),
             "tour_seen": tour_seen,
             "t": lambda k, **a: i18n.t(k, lang, **a),
             "fmt_dt": make_fmt_dt(lang), "platform_name": (lambda slug, _l=lang: platform_name(slug, _l)),

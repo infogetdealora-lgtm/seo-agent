@@ -6,9 +6,9 @@
 <title>{% if page_title %}{{ page_title }} · {% endif %}{{ t('app.name') }}</title>
 <meta name="robots" content="noindex">
 <link rel="preload" href="/static/fonts/plex-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/fonts.css">
-<link rel="stylesheet" href="/static/tokens.css">
-<link rel="stylesheet" href="/static/zx-overview.css">
+<link rel="stylesheet" href="/static/fonts.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/tokens.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/zx-overview.css?v={{ asset_v }}">
 {% block head %}{% endblock %}
 </head>
 <body class="zx">

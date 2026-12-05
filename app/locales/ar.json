@@ -1145,5 +1145,6 @@
   "admin.user.transfer_hint": "اكتب إيميل الحساب الهدف مرتين. النقل بيتسجل في سجل النشاط ومش بيتمسح منه حاجة.",
   "admin.user.transfer_to": "إيميل الحساب الهدف",
   "admin.user.transfer_confirm": "أكّد الإيميل",
-  "admin.user.transfer_btn": "انقل المشروع"
+  "admin.user.transfer_btn": "انقل المشروع",
+  "admin.flash.delete_failed": "الحذف ماحصلش. اتلغى بالكامل ومافيش أي داتا اتشالت — جرّب تاني أو راجع السجل."
 }

@@ -1145,5 +1145,6 @@
   "admin.user.transfer_hint": "Type the target address twice. The move is written to the activity log and nothing is deleted.",
   "admin.user.transfer_to": "Target account address",
   "admin.user.transfer_confirm": "Confirm the address",
-  "admin.user.transfer_btn": "Move project"
+  "admin.user.transfer_btn": "Move project",
+  "admin.flash.delete_failed": "The delete did not happen. It was rolled back completely and nothing was removed."
 }

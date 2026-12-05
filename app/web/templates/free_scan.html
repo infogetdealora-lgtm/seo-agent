@@ -6,7 +6,7 @@
 <title>{% if lang == 'ar' %}نتيجة الفحص المجاني — ظهور{% else %}Free scan result — Zuhoor{% endif %}</title>
 <meta name="robots" content="noindex">
 {% if scan.status == 'running' %}<meta http-equiv="refresh" content="4">{% endif %}
-<link rel="stylesheet" href="/static/z-icons.css">
+<link rel="stylesheet" href="/static/z-icons.css?v={{ asset_v }}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔍</text></svg>">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("z-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <style>
@@ -64,7 +64,7 @@ table.pgs td:first-child{max-width:170px;overflow:hidden;text-overflow:ellipsis;
 .theme-toggle{width:38px;height:38px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
 [data-theme="light"]{--bg:#F3F6F3;--bg2:#E7ECE8;--glass:rgba(20,32,27,.05);--glass2:rgba(20,32,27,.09);--stroke:rgba(20,32,27,.16);--txt:#14201B;--mut:#46534C}
 </style>
-<link rel="stylesheet" href="/static/fonts.css">
+<link rel="stylesheet" href="/static/fonts.css?v={{ asset_v }}">
 </head>
 <body>
 <div class="wrap">

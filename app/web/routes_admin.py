@@ -543,17 +543,27 @@ def admin_delete_user(request: Request, uid: int, csrf_token: str = Form(""),
         return _refuse(db, request, admin, user, "protected")
     email = user.email
     try:
+        from app.db.session import Base
         from app.web.routes import _delete_project_data
         for proj in db.query(Project).filter_by(user_id=uid).all():
             _delete_project_data(db, proj.id)
             db.delete(proj)
-        db.query(UserAiKey).filter_by(user_id=uid).delete()
-        db.query(subs.Subscription).filter_by(user_id=uid).delete()
+        # Every table that points at the account, read from the schema rather
+        # than listed by hand: user_flags (the tour marks) was missing here and
+        # its foreign key turned a delete into a 500 (parent, 2026-12-05).
+        for table in reversed(Base.metadata.sorted_tables):
+            if table.name == "users" or "user_id" not in table.c:
+                continue
+            db.execute(table.delete().where(table.c.user_id == uid))
         db.delete(user)
         db.commit()
     except Exception:
+        # One transaction: nothing half-deleted, and the operator is told the
+        # delete did not happen instead of getting a 500 page.
         db.rollback()
-        raise
+        _audit(db, admin, "user.delete_failed", None, request,
+               email=email, user_id=uid)
+        return RedirectResponse("/admin?saved=delete_failed", status_code=303)
     subs.audit(db, admin, "user.delete", None, ip=_ip(request), email=email,
                user_id=uid)
     return RedirectResponse("/admin?saved=deleted", status_code=303)

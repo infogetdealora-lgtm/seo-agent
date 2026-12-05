@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block head %}<link rel="stylesheet" href="/static/admin.css">{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/admin.css?v={{ asset_v }}">{% endblock %}
 {% block content %}
 <div class="page-head">
   <p class="muted"><a href="/admin">← {{ t('admin.back') }}</a></p>
