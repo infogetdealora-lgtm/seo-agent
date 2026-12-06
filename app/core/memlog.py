@@ -104,6 +104,10 @@ def guard_cap(default_mb: float) -> float | None:
     limit = limit_mb()
     if limit is not None and limit > GUARD_MACHINE_MAX_MB:
         return None
+    if limit is None and not in_container():
+        # A bare machine with no limit: a cap measured on a 512MB box says
+        # nothing here (the GitHub runner, and any dev laptop).
+        return None
     return default_mb
 
 

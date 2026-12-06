@@ -56,20 +56,33 @@ def test_the_v1_file_is_read_when_v2_is_absent(monkeypatch, tmp_path):
 
 def test_the_cap_applies_on_the_512mb_box(monkeypatch, tmp_path):
     _only_v2(monkeypatch, tmp_path, str(512 * MB))
+    monkeypatch.setattr(memlog, "in_container", lambda: True)
     assert memlog.guard_cap(300.0) == 300.0
     assert memlog.guard_cap(audit_runner.AUDIT_START_MAX_MB) == 350.0
 
 
 def test_the_cap_is_off_on_a_big_machine(monkeypatch, tmp_path):
     _only_v2(monkeypatch, tmp_path, str(7168 * MB))
+    monkeypatch.setattr(memlog, "in_container", lambda: True)
     assert memlog.guard_cap(300.0) is None
 
 
-def test_no_readable_limit_keeps_the_cap(monkeypatch, tmp_path):
+def test_no_readable_limit_keeps_the_cap_inside_a_container(monkeypatch, tmp_path):
     """Render does not expose memory.max; the guard has to stay armed there."""
     monkeypatch.setattr(memlog, "_CGROUP_V2_MAX", str(tmp_path / "missing"))
     monkeypatch.setattr(memlog, "_CGROUP_V1_MAX", str(tmp_path / "missing"))
+    monkeypatch.setattr(memlog, "in_container", lambda: True)
     assert memlog.guard_cap(300.0) == 300.0
+
+
+def test_a_bare_machine_has_no_cap(monkeypatch, tmp_path):
+    """The GitHub runner: root cgroup, no memory.max, 7GB free - and the 350MB
+    cap refused an audit (run 47590548576, 2026-12-06)."""
+    monkeypatch.setattr(memlog, "_CGROUP_V2_MAX", str(tmp_path / "missing"))
+    monkeypatch.setattr(memlog, "_CGROUP_V1_MAX", str(tmp_path / "missing"))
+    monkeypatch.setattr(memlog, "in_container", lambda: False)
+    assert memlog.guard_cap(300.0) is None
+    assert memlog.guard_cap(audit_runner.AUDIT_START_MAX_MB) is None
 
 
 def test_the_refusal_decision_is_the_cap_and_the_number():
@@ -97,6 +110,7 @@ def test_a_big_machine_does_not_refuse_the_audit(monkeypatch, tmp_path):
     db.commit()
     rid = run.id
     _only_v2(monkeypatch, tmp_path, str(7168 * MB))
+    monkeypatch.setattr(memlog, "in_container", lambda: True)
     monkeypatch.setattr(memlog, "current_mb", lambda: 438.3)
     monkeypatch.setattr("app.core.debuglog.record_error", lambda *a, **k: 1)
     audit_runner.run_audit(db, run, "https://t.test", mode="manual")
@@ -113,6 +127,7 @@ def test_the_browser_guard_is_off_on_a_big_machine(monkeypatch, tmp_path):
 
 def test_the_browser_guard_still_stops_on_the_512mb_box(monkeypatch, tmp_path):
     _only_v2(monkeypatch, tmp_path, str(512 * MB))
+    monkeypatch.setattr(memlog, "in_container", lambda: True)
     monkeypatch.setattr(memlog, "current_mb", lambda: 331.8)
     over, mb = visual_runner._rss_over(visual_runner.MEM_GUARD_MB)
     assert over is True and mb == 331.8

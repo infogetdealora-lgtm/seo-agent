@@ -192,6 +192,7 @@ def test_the_guard_runs_before_the_browser_launches():
 def test_a_phase_over_the_guard_never_launches_the_browser(monkeypatch):
     from app.core.visual import runner as v
     monkeypatch.setattr("app.core.memlog.current_mb", lambda: 461.0)
+    monkeypatch.setattr("app.core.memlog.in_container", lambda: True)  # the 512MB box
     monkeypatch.setattr("app.core.debuglog.record_error", lambda *a, **k: 1)
     launched = []
     monkeypatch.setattr(v, "_render", lambda *a, **k: launched.append(1))
@@ -222,6 +223,7 @@ def test_an_audit_over_the_start_ceiling_refuses_to_start(monkeypatch):
     db.commit()
     rid = run.id
     monkeypatch.setattr("app.core.memlog.current_mb", lambda: 438.3)
+    monkeypatch.setattr("app.core.memlog.in_container", lambda: True)  # the 512MB box
     monkeypatch.setattr("app.core.debuglog.record_error", lambda *a, **k: 1)
     assert audit_runner.run_audit(db, run, "https://t.test", mode="manual") == 0
     row = db.get(CrawlRun, rid)
