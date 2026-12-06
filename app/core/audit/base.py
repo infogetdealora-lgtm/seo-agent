@@ -39,6 +39,9 @@ class Ctx:
     all_pages: list       # all Page rows including errors
     base_url: str
     settings: object
+    # Latest stored PageSpeed result for the project, already flattened by
+    # checks.core_web_vitals.payload_from_row; None when none was ever run.
+    pagespeed: dict | None = None
 
     @property
     def ok_pages(self):

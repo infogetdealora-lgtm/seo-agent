@@ -27,6 +27,8 @@ CATEGORY_OF = {
     "images_without_alt": CONTENT, "lang_dir_mismatch": CONTENT,
     # performance
     "slow_page": PERFORMANCE,
+    "cwv_lcp_slow": PERFORMANCE, "cwv_cls_high": PERFORMANCE,
+    "cwv_inp_slow": PERFORMANCE, "cwv_not_measured": TECHNICAL,
     # links and crawl paths
     "broken_link": LINKS, "internal_broken_link": LINKS,
     "arabic_link_dead": LINKS, "link_unverified": LINKS,

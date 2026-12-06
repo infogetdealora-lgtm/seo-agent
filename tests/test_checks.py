@@ -189,3 +189,10 @@ def test_deep_page_flags_only_pages_beyond_three_clicks():
     out = run("deep_page", ctx_for(pages))
     assert [i["details"]["url"] for i in out] == [u("d")]
     assert out[0]["details"]["depth"] == 4
+
+
+def test_title_length_message_is_guidance_not_a_google_rule():
+    c = REGISTRY["title_too_long"]
+    assert "580" not in c.fix_ar and "580" not in c.explain_ar
+    assert "إرشاد" in c.fix_ar
+    assert "no official character limit" in c.explain_en

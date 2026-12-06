@@ -143,3 +143,66 @@ def test_parser_survives_broken_html():
     assert page["h1"] == ["عنوان"]
     assert page["jsonld_blocks"] == 1
     assert page["types"] == []
+
+
+GOOGLEBOT_BLOCKED = """
+User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Disallow: /
+Sitemap: https://example.com/sitemap.xml
+"""
+
+
+def test_googlebot_blocked_zeroes_access_and_says_why():
+    fetch = _fetcher({"/": (200, HTML), "/robots.txt": (200, GOOGLEBOT_BLOCKED),
+                      "/sitemap.xml": (200, "<urlset></urlset>")})
+    access = crawlers.audit_access("https://example.com", fetch=fetch)
+    by = {b["agent"]: b for b in access["bots"]}
+    assert by["Googlebot"]["kind"] == "search"
+    assert by["Googlebot"]["state"] == "blocked"
+    result = aeo_score.score(access, aeo_score.extract(HTML))
+    cats = {c["key"]: c["score"] for c in result["categories"]}
+    assert cats["access"] == 0
+    assert any(i["check_id"] == "aeo_googlebot_blocked" for i in result["issues"])
+
+
+def test_googlebot_allowed_adds_no_issue():
+    fetch = _fetcher({"/": (200, HTML),
+                      "/robots.txt": (200, "User-agent: *\nAllow: /\n"
+                                            "Sitemap: https://example.com/sitemap.xml\n"),
+                      "/sitemap.xml": (200, "<urlset></urlset>")})
+    access = crawlers.audit_access("https://example.com", fetch=fetch)
+    result = aeo_score.score(access, aeo_score.extract(HTML))
+    assert not any(i["check_id"].startswith("aeo_googlebot") for i in result["issues"])
+
+
+def test_llms_txt_is_a_small_experimental_slice():
+    assert sum(w for _k, w in aeo_score.WEIGHTS) == 100
+    weights = dict(aeo_score.WEIGHTS)
+    assert weights["llms"] <= 5
+    assert "llms" in aeo_score.EXPERIMENTAL
+    fetch = _fetcher({"/": (200, HTML),
+                      "/robots.txt": (200, "Sitemap: https://example.com/sitemap.xml\n"),
+                      "/sitemap.xml": (200, "<urlset></urlset>")})
+    access = crawlers.audit_access("https://example.com", fetch=fetch)
+    result = aeo_score.score(access, aeo_score.extract(HTML))
+    cats = {c["key"]: c for c in result["categories"]}
+    assert cats["llms"]["experimental"] is True
+    assert cats["llms"]["weight"] == 5
+
+
+def test_llms_presence_moves_the_total_by_at_most_its_weight():
+    base = {"/": (200, HTML),
+            "/robots.txt": (200, "Sitemap: https://example.com/sitemap.xml\n"),
+            "/sitemap.xml": (200, "<urlset></urlset>")}
+    without = aeo_score.score(
+        crawlers.audit_access("https://example.com", fetch=_fetcher(base)),
+        aeo_score.extract(HTML))["score"]
+    with_llms = aeo_score.score(
+        crawlers.audit_access("https://example.com", fetch=_fetcher(dict(
+            base, **{"/llms.txt": (200, "# Example\n\n> وصف.\n\n## صفحات\n" + "".join(
+                f"- [ص{i}](https://example.com/p{i})\n" for i in range(6)))}))),
+        aeo_score.extract(HTML))["score"]
+    assert 0 <= with_llms - without <= 5

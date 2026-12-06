@@ -4,9 +4,10 @@ import json
 
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
-from app.db.models import Page, Issue, CrawlRun, Alert
+from app.db.models import Page, Issue, CrawlRun, Alert, PageSpeedResult
 from .base import Ctx, REGISTRY
 from . import checks  # noqa: F401  (registers everything)
+from .checks.core_web_vitals import payload_from_row
 from app.core.visual import checks as _visual_checks  # noqa: F401  (registers titles)
 from app.config import get_settings
 
@@ -50,6 +51,10 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     _mem.note("audit start", f"run={run.id}")
     all_pages = db.query(Page).filter_by(crawl_run_id=run.id).all()
     _mem.note("audit pages loaded", f"run={run.id} pages={len(all_pages)}")
+    # The Core Web Vitals checks read the last PageSpeed measurement the
+    # project already has (knowledge base R27/R28). Read it here, before the
+    # connection is released, so the audit never opens one of its own.
+    pagespeed = _load_pagespeed(db, run.project_id)
     # release the pooled connection before the long link-probe pass: Neon/SSL
     # drops idle connections, and a held one died mid-audit (BUG-CRAWL3).
     # expire_on_commit=False keeps the loaded rows usable.
@@ -60,7 +65,8 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             "link_probe_max": min(settings.link_probe_max, settings.link_probe_max_manual),
             "link_probe_max_seconds": settings.link_probe_max_seconds_manual})
     ctx = Ctx(pages=[p for p in all_pages if p.status_code == 200],
-              all_pages=all_pages, base_url=base_url, settings=settings)
+              all_pages=all_pages, base_url=base_url, settings=settings,
+              pagespeed=pagespeed)
     found = []
     unsaved: list[dict] = []  # measured but not yet written (dead connection)
     from app.core.heartbeat import progress as _hp
@@ -335,6 +341,22 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     except Exception:  # noqa: BLE001 - releasing must never break the audit
         pass
     return count
+
+
+def _load_pagespeed(db: Session, project_id: int):
+    """The newest finished PageSpeed measurement for this project, flattened.
+
+    Missing, running, failed or unreadable rows all mean the same thing to the
+    checks: nothing was measured, say so (`cwv_not_measured`)."""
+    try:
+        row = (db.query(PageSpeedResult)
+               .filter_by(project_id=project_id, status="done")
+               .order_by(PageSpeedResult.id.desc()).first())
+        if not row:
+            return None
+        return payload_from_row(row)
+    except Exception:  # noqa: BLE001 - a missing measurement must not stop a scan
+        return None
 
 
 def _save_checkpoint(db: Session, run: CrawlRun, _pg) -> None:

@@ -1,0 +1,1148 @@
+{
+  "name": "ظهور: قاعدة معرفة مسنودة بمصادر (الدفعة الأولى)",
+  "version": "1.0",
+  "generated_at": "2026-12-06",
+  "method": "كل قاعدة مربوطة بمصدر تم جلبه وقراءته في نفس اليوم؛ الاقتباس منقول حرفيًا من الصفحة المصدر.",
+  "stats": {
+    "rules": 46,
+    "sources_total": 36,
+    "sources_used": 33,
+    "by_status": {
+      "جزئية": 15,
+      "ناقصة": 12,
+      "مغطاة": 16,
+      "توجيه": 3
+    },
+    "by_confidence": {
+      "official": 38,
+      "proposal": 1,
+      "peer_reviewed": 5,
+      "patent": 2
+    }
+  },
+  "sources": [
+    {
+      "key": "qrg",
+      "name": "Google Search Quality Rater Guidelines (General Guidelines)",
+      "url": "https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf",
+      "version": "إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "tech",
+      "name": "Google Search Technical Requirements",
+      "url": "https://developers.google.com/search/docs/essentials/technical",
+      "version": "آخر تحديث 2025-12-18",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "essentials",
+      "name": "Google Search Essentials",
+      "url": "https://developers.google.com/search/docs/essentials",
+      "version": "صفحة مجمّعة (تقنية + سياسات سبام + أفضل الممارسات)",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "helpful",
+      "name": "Creating Helpful, Reliable, People-First Content (E-E-A-T / Who-How-Why)",
+      "url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "aifeat",
+      "name": "AI Features and Your Website",
+      "url": "https://developers.google.com/search/docs/appearance/ai-features",
+      "version": "آخر تحديث 2025-12-10",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "aiblog25",
+      "name": "Top ways to ensure your content performs well in Google's AI experiences on Search (Search Central Blog)",
+      "url": "https://developers.google.com/search/blog/2025/05/succeeding-in-ai-search",
+      "version": "21 مايو 2025",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "aicontent23",
+      "name": "Google Search's guidance about AI-generated content (Search Central Blog)",
+      "url": "https://developers.google.com/search/blog/2023/02/google-search-and-ai-content",
+      "version": "8 فبراير 2023",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "spam",
+      "name": "Spam Policies for Google Web Search",
+      "url": "https://developers.google.com/search/docs/essentials/spam-policies",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "title",
+      "name": "Influencing Title Links in Google Search",
+      "url": "https://developers.google.com/search/docs/appearance/title-link",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "snippet",
+      "name": "How to Write Meta Descriptions / Snippets",
+      "url": "https://developers.google.com/search/docs/appearance/snippet",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "images",
+      "name": "Image SEO Best Practices",
+      "url": "https://developers.google.com/search/docs/appearance/google-images",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "canonical",
+      "name": "How to Specify a Canonical (rel=canonical)",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "hreflang",
+      "name": "Localized Versions of your Pages (hreflang)",
+      "url": "https://developers.google.com/search/docs/specialty/international/localized-versions",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "sdintro",
+      "name": "Structured Data Intro (Search Central)",
+      "url": "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "sdarticle",
+      "name": "Article Structured Data",
+      "url": "https://developers.google.com/search/docs/appearance/structured-data/article",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "sdvideo",
+      "name": "Video Structured Data (VideoObject)",
+      "url": "https://developers.google.com/search/docs/appearance/structured-data/video",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "dates",
+      "name": "Influence your byline dates in Google Search",
+      "url": "https://developers.google.com/search/docs/appearance/publication-dates",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "sitemap",
+      "name": "Build and Submit a Sitemap",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "robots",
+      "name": "How Google Interprets the robots.txt Specification",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "rfc9309",
+      "name": "RFC 9309 - Robots Exclusion Protocol (IETF)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9309",
+      "version": "سبتمبر 2022 (Standards Track)",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "status",
+      "name": "How HTTP Status Codes Affect Google's Crawlers",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/http-network-errors",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "mobile",
+      "name": "Mobile-first Indexing Best Practices",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "pageexp",
+      "name": "Understanding Google Page Experience",
+      "url": "https://developers.google.com/search/docs/appearance/page-experience",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "vitals",
+      "name": "Web Vitals (web.dev)",
+      "url": "https://web.dev/articles/vitals",
+      "version": "LCP / INP / CLS - حدود التشغيل الحالية",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "bing",
+      "name": "Bing Webmaster Guidelines",
+      "url": "https://www.bing.com/webmasters/help/webmasters-guidelines-30fba23a",
+      "version": "الإصدار الحالي (بيغطي Bing + Copilot + grounding)",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "indexnow",
+      "name": "IndexNow Documentation",
+      "url": "https://www.indexnow.org/documentation",
+      "version": "الإصدار الحالي",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "openai",
+      "name": "Overview of OpenAI Crawlers",
+      "url": "https://platform.openai.com/docs/bots",
+      "version": "الإصدار الحالي (OAI-SearchBot / GPTBot)",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "schema",
+      "name": "Schema.org - sameAs",
+      "url": "https://schema.org/sameAs",
+      "version": "الإصدار الحالي",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "llmstxt",
+      "name": "The /llms.txt file - v2.1",
+      "url": "https://llmstxt.org/",
+      "version": "v2.1 (مقترح مجتمعي، مش معيار W3C/IETF ولا معتمد رسميًا من جوجل)",
+      "type": "proposal",
+      "confidence_ar": "مقترح غير معياري"
+    },
+    {
+      "key": "wcag",
+      "name": "Web Content Accessibility Guidelines (WCAG) 2.2",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "version": "W3C Recommendation - 12 ديسمبر 2024",
+      "type": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي"
+    },
+    {
+      "key": "geo",
+      "name": "GEO: Generative Engine Optimization (Aggarwal et al., KDD 2024)",
+      "url": "https://arxiv.org/abs/2311.09735",
+      "version": "KDD '24, DOI 10.1145/3637528.3671900",
+      "type": "peer_reviewed",
+      "confidence_ar": "بحث محكّم"
+    },
+    {
+      "key": "liu",
+      "name": "Evaluating Verifiability in Generative Search Engines (Liu, Zhang, Liang - Stanford)",
+      "url": "https://arxiv.org/abs/2304.09848",
+      "version": "2023 (arXiv 2304.09848)",
+      "type": "peer_reviewed",
+      "confidence_ar": "بحث محكّم"
+    },
+    {
+      "key": "attrib",
+      "name": "The Attribution Crisis in LLM Search Results (Strauss et al.)",
+      "url": "https://arxiv.org/abs/2508.00838",
+      "version": "2025 (arXiv 2508.00838)",
+      "type": "peer_reviewed",
+      "confidence_ar": "بحث محكّم"
+    },
+    {
+      "key": "geo16",
+      "name": "AI Answer Engine Citation Behavior: GEO-16 Framework in B2B SaaS (Kumar & Palkhouski)",
+      "url": "https://arxiv.org/abs/2509.10762",
+      "version": "2025 (arXiv 2509.10762)",
+      "type": "peer_reviewed",
+      "confidence_ar": "بحث محكّم"
+    },
+    {
+      "key": "patent_entity",
+      "name": "US10235423B2 - Ranking search results based on entity metrics (Google)",
+      "url": "https://patents.google.com/patent/US10235423B2/en",
+      "version": "براءة ممنوحة",
+      "type": "patent",
+      "confidence_ar": "براءة مسجّلة"
+    },
+    {
+      "key": "patent_auth",
+      "name": "US9659064B1 - Obtaining authoritative search results (Google)",
+      "url": "https://patents.google.com/patent/US9659064B1/en",
+      "version": "براءة ممنوحة",
+      "type": "patent",
+      "confidence_ar": "براءة مسجّلة"
+    }
+  ],
+  "rules": [
+    {
+      "id": "R01",
+      "layer": "technical",
+      "layer_ar": "تقني/زحف",
+      "rule_ar": "الصفحة لازم ترجع HTTP 200 وتكون قابلة للفهرسة، وإلا مش هتظهر في البحث ولا في إجابات AI.",
+      "source_key": "tech",
+      "source_name": "Google Search Technical Requirements",
+      "source_url": "https://developers.google.com/search/docs/essentials/technical",
+      "source_version": "آخر تحديث 2025-12-18",
+      "quote": "Google only indexes pages that are served with an HTTP `200 (success)` status code. Client and server error pages aren't indexed.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "fetch_error",
+        "broken_link",
+        "noindex_in_sitemap"
+      ],
+      "status": "جزئية",
+      "note_ar": "التطبيق بيمسك فشل الجلب و404. مفيش فحص لصفحة عليها noindex وهي مش في السايتماب، ولا تعارض noindex مع canonical."
+    },
+    {
+      "id": "R02",
+      "layer": "technical",
+      "layer_ar": "تقني/زحف",
+      "rule_ar": "Googlebot لازم يكون مسموح له في robots.txt (وكمان الـ CDN/الاستضافة).",
+      "source_key": "tech",
+      "source_name": "Google Search Technical Requirements",
+      "source_url": "https://developers.google.com/search/docs/essentials/technical",
+      "source_version": "آخر تحديث 2025-12-18",
+      "quote": "As long as your page meets the minimum technical requirements, it's eligible to be indexed by Google Search: 1. Googlebot isn't blocked. 2. The page works, meaning that Google receives an HTTP `200 (success)` status code. 3. The page has indexable content.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "robots_missing"
+      ],
+      "status": "ناقصة",
+      "note_ar": "geo/crawlers.py بيقرأ robots.txt لبوتات الإجابات و Bingbot بس - مفيش Googlebot في القايمة، فالتطبيق ممكن يقول الموقع جاهز وهو حاجب جوجل."
+    },
+    {
+      "id": "R03",
+      "layer": "technical",
+      "layer_ar": "تقني/زحف",
+      "rule_ar": "تحليل robots.txt لازم يمشي على RFC 9309: أطول قاعدة مطابقة هي اللي تفوز، والمجموعات المتطابقة تتدمج.",
+      "source_key": "rfc9309",
+      "source_name": "RFC 9309 - Robots Exclusion Protocol (IETF)",
+      "source_url": "https://www.rfc-editor.org/rfc/rfc9309",
+      "source_version": "سبتمبر 2022 (Standards Track)",
+      "quote": "If there is more than one group matching the user-agent, the matching groups' rules MUST be combined into one group and parsed according to Section 2.2.2.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "geo.crawlers"
+      ],
+      "status": "مغطاة",
+      "note_ar": "الكود بيدّعي تطبيق RFC 9309 في الـ docstring؛ محتاج تست واحد يثبت أطول-تطابق ودمج المجموعات."
+    },
+    {
+      "id": "R04",
+      "layer": "technical",
+      "layer_ar": "تقني/زحف",
+      "rule_ar": "صفحات 4xx/5xx مش بتتفهرس، والصفحة اللي بترجع 200 بمحتوى خطأ (soft 404) بتتحسب خطأ.",
+      "source_key": "status",
+      "source_name": "How HTTP Status Codes Affect Google's Crawlers",
+      "source_url": "https://developers.google.com/search/docs/crawling-indexing/http-network-errors",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "Google doesn't use the content from URLs that return `4xx` status codes.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "broken_link",
+        "fetch_error",
+        "redirect_chain"
+      ],
+      "status": "جزئية",
+      "note_ar": "مفيش كشف soft 404 (صفحة 200 بتقول «الصفحة غير موجودة»)."
+    },
+    {
+      "id": "R05",
+      "layer": "content",
+      "layer_ar": "محتوى",
+      "rule_ar": "عنوان فريد ووصفي لكل صفحة؛ التكرار بيضعف الصفحتين.",
+      "source_key": "title",
+      "source_name": "Influencing Title Links in Google Search",
+      "source_url": "https://developers.google.com/search/docs/appearance/title-link",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "Title links are critical to giving users a quick insight into the content of a result and why it's relevant to their query.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "title_missing",
+        "title_duplicate"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R06",
+      "layer": "content",
+      "layer_ar": "محتوى",
+      "rule_ar": "طول العنوان: جوجل مفيش عندها حد للحروف؛ القطع حسب عرض الجهاز. قاعدة «50-60 حرف / 580 بكسل» استنتاج مش نص جوجل.",
+      "source_key": "title",
+      "source_name": "Influencing Title Links in Google Search",
+      "source_url": "https://developers.google.com/search/docs/appearance/title-link",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "the title link is truncated in Google Search results as needed, typically to fit the device width.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "title_too_long",
+        "title_too_short"
+      ],
+      "status": "جزئية",
+      "note_ar": "نص الإصلاح في titles.py بيقول «~580 بكسل (نحو 50-60 حرفًا)» كأنها قاعدة جوجل. لازم يتكتب إنها إرشادية."
+    },
+    {
+      "id": "R07",
+      "layer": "content",
+      "layer_ar": "محتوى",
+      "rule_ar": "الوصف الميتا مش شرط ترتيب: جوجل بتاخد المقتطف من المحتوى أساسًا، والوصف بيستخدم لو كان أدق. القيمة في النقر مش في الترتيب.",
+      "source_key": "snippet",
+      "source_name": "How to Write Meta Descriptions / Snippets",
+      "source_url": "https://developers.google.com/search/docs/appearance/snippet",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "Snippets are primarily created from the page content itself. However, Google sometimes uses the meta description HTML element if it might give users a more accurate description of the page than content taken directly from the page.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "meta_missing",
+        "meta_duplicate",
+        "meta_too_long",
+        "meta_too_short"
+      ],
+      "status": "مغطاة",
+      "note_ar": "شدّة meta_missing=medium مبنية على النقر المتوقع، مش على عامل ترتيب. يفضل توضيح ده في نص التفسير."
+    },
+    {
+      "id": "R08",
+      "layer": "content",
+      "layer_ar": "محتوى",
+      "rule_ar": "هيكل عناوين واضح: H1 واحد يوصف الصفحة، وكل عنوان بيوصف اللي تحته.",
+      "source_key": "wcag",
+      "source_name": "Web Content Accessibility Guidelines (WCAG) 2.2",
+      "source_url": "https://www.w3.org/TR/WCAG22/",
+      "source_version": "W3C Recommendation - 12 ديسمبر 2024",
+      "quote": "Headings and labels describe topic or purpose.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "h1_missing",
+        "h1_multiple",
+        "empty_heading"
+      ],
+      "status": "مغطاة",
+      "note_ar": "جوجل مش بتشترط H1؛ السند هنا وصولية (WCAG 2.4.6) + بنية محتوى، وده كافي كسند لكن مش «قاعدة ترتيب»."
+    },
+    {
+      "id": "R09",
+      "layer": "content",
+      "layer_ar": "محتوى",
+      "rule_ar": "نص بديل لكل صورة، وصفّي مفيد بلا حشو كلمات.",
+      "source_key": "images",
+      "source_name": "Image SEO Best Practices",
+      "source_url": "https://developers.google.com/search/docs/appearance/google-images",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "The most important attribute when it comes to providing more metadata for an image is the alt text (text that describes an image), which also improves accessibility for people who can't see images on web pages, including users who use screen readers or have low-bandwidth connections.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "images_without_alt",
+        "altfix"
+      ],
+      "status": "مغطاة",
+      "note_ar": "سند إضافي لمنع الحشو: \"Avoid filling alt attributes with keywords ... may cause your site to be seen as spam.\""
+    },
+    {
+      "id": "R10",
+      "layer": "technical",
+      "layer_ar": "تقني/زحف",
+      "rule_ar": "خريطة صور (image sitemap) للصور اللي جوجل مش هيكتشفها من الروابط.",
+      "source_key": "images",
+      "source_name": "Image SEO Best Practices",
+      "source_url": "https://developers.google.com/search/docs/appearance/google-images",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "You can provide the URL of images we might not have otherwise discovered by submitting an image sitemap.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "مفيش أي فحص بيبص على image sitemap."
+    },
+    {
+      "id": "R11",
+      "layer": "links",
+      "layer_ar": "روابط ومسارات",
+      "rule_ar": "canonical إشارة قوية لتوحيد النسخ المكررة؛ التعارض بيلغي الإشارة.",
+      "source_key": "canonical",
+      "source_name": "How to Specify a Canonical (rel=canonical)",
+      "source_url": "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "rel=\"canonical\" link annotations: A strong signal that the specified URL should become canonical.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "canonical_missing",
+        "canonical_conflict"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R12",
+      "layer": "links",
+      "layer_ar": "روابط ومسارات",
+      "rule_ar": "hreflang لازم يكون متبادل؛ لو الصفحة بتشاور على التانية والتانية مش راجعة، الإشارة تتجاهل.",
+      "source_key": "hreflang",
+      "source_name": "Localized Versions of your Pages (hreflang)",
+      "source_url": "https://developers.google.com/search/docs/specialty/international/localized-versions",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "Missing return links: If page X links to page Y, page Y must link back to page X. If this is not the case for all pages that use `hreflang` annotations, those annotations may be ignored or not interpreted correctly.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "hreflang_duplicate",
+        "hreflang_not_reciprocal"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R13",
+      "layer": "links",
+      "layer_ar": "روابط ومسارات",
+      "rule_ar": "السايتماب يتضمن URLs الـ canonical بس، وميضمّش صفحات noindex أو محوّلة.",
+      "source_key": "sitemap",
+      "source_name": "Build and Submit a Sitemap",
+      "source_url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "When creating a sitemap, you're telling search engines about which URLs you prefer to show in search results. These are the canonical URLs.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "noindex_in_sitemap",
+        "sitemap_missing",
+        "sitemap_problem"
+      ],
+      "status": "جزئية",
+      "note_ar": "بيمسك noindex جوه السايتماب. ناقص: URLs محوّلة أو غير canonical جوه السايتماب، وفحص lastmod/التحديث."
+    },
+    {
+      "id": "R14",
+      "layer": "structured",
+      "layer_ar": "بيانات منظمة",
+      "rule_ar": "البيانات المنظمة لازم تطابق المحتوى الظاهر وتتفحص، وتوصف نوع المحتوى نفسه مش نوع عام.",
+      "source_key": "aiblog25",
+      "source_name": "Top ways to ensure your content performs well in Google's AI experiences on Search (Search Central Blog)",
+      "source_url": "https://developers.google.com/search/blog/2025/05/succeeding-in-ai-search",
+      "source_version": "21 مايو 2025",
+      "quote": "If you're using structured data, be sure to follow our guidelines, such as making sure that all the content in your markup is also visible on your web page and that you validate the structured data markup.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "schema_invalid",
+        "schema_missing",
+        "schema_generic_only",
+        "schema_type_missing"
+      ],
+      "status": "جزئية",
+      "note_ar": "التطبيق بيتحقق من الصيغة والنوع، بس مفيش مطابقة بين الحقول والقيم الظاهرة في الصفحة (السعر/التقييم/التاريخ)."
+    },
+    {
+      "id": "R15",
+      "layer": "structured",
+      "layer_ar": "بيانات منظمة",
+      "rule_ar": "صفحات المقالات: Article + author + datePublished/dateModified.",
+      "source_key": "sdarticle",
+      "source_name": "Article Structured Data",
+      "source_url": "https://developers.google.com/search/docs/appearance/structured-data/article",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "Adding `Article` structured data to your news, blog, and sports article pages can help Google understand more about the web page and show better title text, images, and date information for the article in search results",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "schema_type_missing",
+        "cit_no_update_date"
+      ],
+      "status": "جزئية",
+      "note_ar": "مفيش فحص مخصوص لوجود author/datePublished جوه Article."
+    },
+    {
+      "id": "R16",
+      "layer": "structured",
+      "layer_ar": "بيانات منظمة",
+      "rule_ar": "أي فيديو في الصفحة لازم VideoObject بالخصائص المطلوبة (name، thumbnailUrl، uploadDate).",
+      "source_key": "sdvideo",
+      "source_name": "Video Structured Data (VideoObject)",
+      "source_url": "https://developers.google.com/search/docs/appearance/structured-data/video",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "1. Add the required properties. Based on the format you're using, learn where to insert structured data on the page.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "video_schema_missing"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R17",
+      "layer": "trust",
+      "layer_ar": "ثقة وكيان (E-E-A-T)",
+      "rule_ar": "sameAs بيحدد هوية الكيان بشكل قاطع (ويكيبيديا/ويكي داتا/الموقع الرسمي) - أساس التعرف على الكيان.",
+      "source_key": "schema",
+      "source_name": "Schema.org - sameAs",
+      "source_url": "https://schema.org/sameAs",
+      "source_version": "الإصدار الحالي",
+      "quote": "URL of a reference Web page that unambiguously indicates the item's identity. E.g. the URL of the item's Wikipedia page, Wikidata entry, or official website.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "sameas_missing"
+      ],
+      "status": "مغطاة",
+      "note_ar": "الفحص على الصفحة الرئيسية بس. الكيان المفروض يتفحص على كل صفحة مهمة (Organization/Person/Product)."
+    },
+    {
+      "id": "R18",
+      "layer": "trust",
+      "layer_ar": "ثقة وكيان (E-E-A-T)",
+      "rule_ar": "E-E-A-T مش عامل ترتيب واحد، لكن جوجل بترجّح مزيج إشارات تدل عليه، وبترجّحه أكتر في مواضيع YMYL.",
+      "source_key": "helpful",
+      "source_name": "Creating Helpful, Reliable, People-First Content (E-E-A-T / Who-How-Why)",
+      "source_url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "While E-E-A-T itself isn't a specific ranking factor, using a mix of factors that can identify content with good E-E-A-T is useful.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "مفيش أي فحص لـ E-E-A-T في المحرك؛ التطبيق بيقيس تقنية وسكيما بس."
+    },
+    {
+      "id": "R19",
+      "layer": "trust",
+      "layer_ar": "ثقة وكيان (E-E-A-T)",
+      "rule_ar": "اسم الكاتب (byline) واضح على المحتوى اللي القارئ بيتوقع فيه كاتب.",
+      "source_key": "helpful",
+      "source_name": "Creating Helpful, Reliable, People-First Content (E-E-A-T / Who-How-Why)",
+      "source_url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "We strongly encourage adding accurate authorship information, such as bylines to content where readers might expect it.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "مفيش فحص للكاتب ولا لصفحة الكاتب."
+    },
+    {
+      "id": "R20",
+      "layer": "trust",
+      "layer_ar": "ثقة وكيان (E-E-A-T)",
+      "rule_ar": "المحتوى لازم يبيّن خبرة من التجربة المباشرة (Experience) مش مجرد معلومات منقولة.",
+      "source_key": "helpful",
+      "source_name": "Creating Helpful, Reliable, People-First Content (E-E-A-T / Who-How-Why)",
+      "source_url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "Does your content clearly demonstrate first-hand expertise and a depth of knowledge (for example, expertise that comes from having actually used a product or service, or visiting a place)?",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "محتاج تحليل محتوى بالـ LLM (الطبقة اللي فيها ai/chat_context موجودة، ممكن تستخدمها)."
+    },
+    {
+      "id": "R21",
+      "layer": "trust",
+      "layer_ar": "ثقة وكيان (E-E-A-T)",
+      "rule_ar": "مواضيع YMYL (صحة، فلوس، أمان) ليها معيار جودة أعلى وبتتحاسب أشد.",
+      "source_key": "qrg",
+      "source_name": "Google Search Quality Rater Guidelines (General Guidelines)",
+      "source_url": "https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf",
+      "source_version": "إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي",
+      "quote": "Some topics have a high risk of harm because content about these topics could significantly impact the health, financial stability, or safety of people, or the welfare or well-being of society. We call these topics \"Your Money or Your Life\" or YMYL.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "مفيش تصنيف YMYL للمشروع، مع إن أغلب عملاء ظهور متاجر وأكواد خصم (فلوس) → المعيار لازم يترفع."
+    },
+    {
+      "id": "R22",
+      "layer": "trust",
+      "layer_ar": "ثقة وكيان (E-E-A-T)",
+      "rule_ar": "الثقة أهم عضو في E-E-A-T؛ صفحة غير موثوقة تفشل مهما كانت خبيرة.",
+      "source_key": "qrg",
+      "source_name": "Google Search Quality Rater Guidelines (General Guidelines)",
+      "source_url": "https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf",
+      "source_version": "إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي",
+      "quote": "Trust is the most important member of the E-E-A-T family because untrustworthy pages have low E-E-A-T no matter how Experienced, Expert, or Authoritative they may seem.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "aeo_score.trust"
+      ],
+      "status": "جزئية",
+      "note_ar": "بند trust في aeo_score وزنه 15% وبيمسح إشارات عامة؛ محتاج يتحول لفحوص مسمّاة (سياسة خصوصية، بيانات تواصل، شروط)."
+    },
+    {
+      "id": "R23",
+      "layer": "trust",
+      "layer_ar": "ثقة وكيان (E-E-A-T)",
+      "rule_ar": "الموقع لازم يقول مين مسؤوله ومين كتب المحتوى، وصفحات «من نحن» و«اتصل بنا» موجودة.",
+      "source_key": "qrg",
+      "source_name": "Google Search Quality Rater Guidelines (General Guidelines)",
+      "source_url": "https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf",
+      "source_version": "إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي",
+      "quote": "Most websites have \"contact us\" or \"about us\" or \"about\" pages that provide information about who owns the site.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "مفيش فحص لوجود/جودة About و Contact وبيانات التواصل."
+    },
+    {
+      "id": "R24",
+      "layer": "content",
+      "layer_ar": "محتوى",
+      "rule_ar": "المحتوى القليل الجهد/قليل القيمة = أدنى درجة جودة، حتى لو تقنيًا سليم.",
+      "source_key": "qrg",
+      "source_name": "Google Search Quality Rater Guidelines (General Guidelines)",
+      "source_url": "https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf",
+      "source_version": "إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي",
+      "quote": "The MC is created with little to no effort, has little to no originality and the MC adds no value compared to similar pages on the web.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "thin_page"
+      ],
+      "status": "جزئية",
+      "note_ar": "thin_page بيقيس عدد الكلمات بس. مش بيقيس القيمة ولا التكرار مقارنة بالويب."
+    },
+    {
+      "id": "R25",
+      "layer": "content",
+      "layer_ar": "محتوى",
+      "rule_ar": "توليد صفحات كتير بهدف الترتيب (scaled content) سبام، مهما كانت طريقة التوليد.",
+      "source_key": "spam",
+      "source_name": "Spam Policies for Google Web Search",
+      "source_url": "https://developers.google.com/search/docs/essentials/spam-policies",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "Scaled content abuse is when many pages are generated for the primary purpose of manipulating search rankings and not helping users.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "duplicate_content",
+        "near_duplicate"
+      ],
+      "status": "جزئية",
+      "note_ar": "التطبيق بيمسك التكرار جوه الموقع. ناقص: نمط القوالب المتولدة على مستوى الموقع كله."
+    },
+    {
+      "id": "R26",
+      "layer": "content",
+      "layer_ar": "محتوى",
+      "rule_ar": "استخدام الذكاء الاصطناعي في الكتابة مش سبام في ذاته؛ السبام هو الهدف (التلاعب بالترتيب).",
+      "source_key": "aicontent23",
+      "source_name": "Google Search's guidance about AI-generated content (Search Central Blog)",
+      "source_url": "https://developers.google.com/search/blog/2023/02/google-search-and-ai-content",
+      "source_version": "8 فبراير 2023",
+      "quote": "Using automation—including AI—to generate content with the primary purpose of manipulating ranking in search results is a violation of our spam policies.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": "قاعدة للرسائل مش للفحص: بانل الـ AI جوه ظهور لازم ينبّه العميل لكده."
+    },
+    {
+      "id": "R27",
+      "layer": "performance",
+      "layer_ar": "أداء",
+      "rule_ar": "حدود Core Web Vitals: LCP ≤ 2.5 ثانية، INP ≤ 200 مللي ثانية، CLS ≤ 0.1.",
+      "source_key": "vitals",
+      "source_name": "Web Vitals (web.dev)",
+      "source_url": "https://web.dev/articles/vitals",
+      "source_version": "LCP / INP / CLS - حدود التشغيل الحالية",
+      "quote": "To provide a good user experience, LCP should occur within 2.5 seconds of when the page first starts loading.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "slow_page",
+        "pagespeed"
+      ],
+      "status": "جزئية",
+      "note_ar": "slow_page بيقيس زمن سحب الصفحة (> 3 ثواني) مش LCP/INP/CLS. pagespeed.py بيجيب LCP وCLS من PageSpeed API بس مفيش فحص بيقرأهم. الفجوة الأهم في طبقة الأداء."
+    },
+    {
+      "id": "R28",
+      "layer": "performance",
+      "layer_ar": "أداء",
+      "rule_ar": "Core Web Vitals بتدخل في أنظمة الترتيب، مش مجرد تجربة مستخدم.",
+      "source_key": "pageexp",
+      "source_name": "Understanding Google Page Experience",
+      "source_url": "https://developers.google.com/search/docs/appearance/page-experience",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "Core Web Vitals are used by our ranking systems. We recommend site owners achieve good Core Web Vitals for success with Search",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "slow_page"
+      ],
+      "status": "جزئية",
+      "note_ar": "نفس ملاحظة R27: القياس الحالي مش CWV."
+    },
+    {
+      "id": "R29",
+      "layer": "technical",
+      "layer_ar": "تقني/زحف",
+      "rule_ar": "جوجل بتفهرس نسخة الموبايل؛ محتوى الموبايل لازم يطابق الديسكتوب، والـ viewport مضبوط.",
+      "source_key": "mobile",
+      "source_name": "Mobile-first Indexing Best Practices",
+      "source_url": "https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "Google uses the mobile version of a site's content, crawled with the smartphone agent, for indexing and ranking.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "viewport_missing",
+        "vis_page_hscroll",
+        "vis_fixed_width"
+      ],
+      "status": "جزئية",
+      "note_ar": "فيه فحص viewport وفحوص بصرية على 390/320. ناقص: مقارنة محتوى الموبايل بالديسكتوب (parity)."
+    },
+    {
+      "id": "R30",
+      "layer": "accessibility",
+      "layer_ar": "وصولية",
+      "rule_ar": "تباين النص ≥ 4.5:1 (و3:1 للنص الكبير).",
+      "source_key": "wcag",
+      "source_name": "Web Content Accessibility Guidelines (WCAG) 2.2",
+      "source_url": "https://www.w3.org/TR/WCAG22/",
+      "source_version": "W3C Recommendation - 12 ديسمبر 2024",
+      "quote": "The visual presentation of text and images of text has a contrast ratio of at least 4.5:1",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "vis_contrast_text",
+        "vis_contrast_large"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R31",
+      "layer": "accessibility",
+      "layer_ar": "وصولية",
+      "rule_ar": "وسم lang مالوش علاقة بتحديد لغة الصفحة عند جوجل - قيمته في الوصولية والنطق السليم، فالخلل شكلي/وصولي مش ترتيبي.",
+      "source_key": "hreflang",
+      "source_name": "Localized Versions of your Pages (hreflang)",
+      "source_url": "https://developers.google.com/search/docs/specialty/international/localized-versions",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "Google doesn't use `hreflang` or the HTML `lang` attribute to detect the language of a page; instead, we use algorithms to determine the language.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "lang_dir_mismatch"
+      ],
+      "status": "مغطاة",
+      "note_ar": "مهم لتصحيح الشدة: lang/dir الغلط مش بيضر الترتيب زي ما الواجهة ممكن توحي."
+    },
+    {
+      "id": "R32",
+      "layer": "aeo",
+      "layer_ar": "AEO / محركات الإجابة",
+      "rule_ar": "للظهور في AI Overviews / AI Mode مفيش متطلبات إضافية ولا تحسين خاص: نفس أساسيات SEO.",
+      "source_key": "aifeat",
+      "source_name": "AI Features and Your Website",
+      "source_url": "https://developers.google.com/search/docs/appearance/ai-features",
+      "source_version": "آخر تحديث 2025-12-10",
+      "quote": "There are no additional requirements to appear in AI Overviews or AI Mode, nor other special optimizations necessary.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": "قاعدة تسويقية أساسية: أي وعد «تحسين خاص لمحركات AI» لازم يتبني على الأساسيات دي، مش على حيل."
+    },
+    {
+      "id": "R33",
+      "layer": "aeo",
+      "layer_ar": "AEO / محركات الإجابة",
+      "rule_ar": "الشرط الفعلي للظهور كمصدر في إجابات جوجل: الصفحة مفهرسة ومؤهلة تظهر بمقتطف.",
+      "source_key": "aifeat",
+      "source_name": "AI Features and Your Website",
+      "source_url": "https://developers.google.com/search/docs/appearance/ai-features",
+      "source_version": "آخر تحديث 2025-12-10",
+      "quote": "To be eligible to be shown as a supporting link in AI Overviews or AI Mode, a page must be indexed and eligible to be shown in Google Search with a snippet, fulfilling the Search technical requirements.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "noindex_in_sitemap",
+        "robots_missing"
+      ],
+      "status": "جزئية",
+      "note_ar": "مفيش فحص مخصوص لـ«مؤهلة للمقتطف» (nosnippet / max-snippet / data-nosnippet)."
+    },
+    {
+      "id": "R34",
+      "layer": "aeo",
+      "layer_ar": "AEO / محركات الإجابة",
+      "rule_ar": "جوجل بتقول صريح: مفيش ملفات أو ماركب جديدة مطلوبة للظهور في ميزات AI، ولا schema خاصة.",
+      "source_key": "aifeat",
+      "source_name": "AI Features and Your Website",
+      "source_url": "https://developers.google.com/search/docs/appearance/ai-features",
+      "source_version": "آخر تحديث 2025-12-10",
+      "quote": "You don't need to create new machine readable files, AI text files, or markup to appear in these features. There's also no special schema.org structured data that you need to add.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "geo.llms_txt",
+        "aeo_score.llms"
+      ],
+      "status": "مغطاة",
+      "note_ar": "مهم: aeo_score بيدي llms.txt وزن 15%. الوزن ده مش مسنود بأي توثيق رسمي - لازم ينزل ويوصف كتجريبي."
+    },
+    {
+      "id": "R35",
+      "layer": "aeo",
+      "layer_ar": "AEO / محركات الإجابة",
+      "rule_ar": "بوتات الإجابات (OAI-SearchBot وغيره) لو اتحجبت، الموقع مش هيظهر كمصدر في إجابات ChatGPT.",
+      "source_key": "openai",
+      "source_name": "Overview of OpenAI Crawlers",
+      "source_url": "https://platform.openai.com/docs/bots",
+      "source_version": "الإصدار الحالي (OAI-SearchBot / GPTBot)",
+      "quote": "Sites that are opted out of OAI-SearchBot will not be shown in ChatGPT search answers, though can still appear as navigational links.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "geo.crawlers"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R36",
+      "layer": "aeo",
+      "layer_ar": "AEO / محركات الإجابة",
+      "rule_ar": "ملف llms.txt مقترح مجتمعي (v2.1) مش معيار معتمد، ومفيش محرك أعلن إنه بيستخدمه كشرط.",
+      "source_key": "llmstxt",
+      "source_name": "The /llms.txt file - v2.1",
+      "source_url": "https://llmstxt.org/",
+      "source_version": "v2.1 (مقترح مجتمعي، مش معيار W3C/IETF ولا معتمد رسميًا من جوجل)",
+      "quote": "A proposal to standardise on using an `/llms.txt` file to provide information to help agents use a website.",
+      "confidence": "proposal",
+      "confidence_ar": "مقترح غير معياري",
+      "app_checks": [
+        "geo.llms_txt"
+      ],
+      "status": "مغطاة",
+      "note_ar": "التطبيق بيولّد llms.txt - ده ميزة بيعية كويسة، بس لازم تتقدم كـ«جاهزية للمستقبل» مش كعامل ترتيب."
+    },
+    {
+      "id": "R37",
+      "layer": "geo",
+      "layer_ar": "GEO / محركات توليدية",
+      "rule_ar": "الاقتباسات والأرقام والاستشهاد بمصادر ترفع ظهور المحتوى في المحركات التوليدية بأكثر من 40%.",
+      "source_key": "geo",
+      "source_name": "GEO: Generative Engine Optimization (Aggarwal et al., KDD 2024)",
+      "source_url": "https://arxiv.org/abs/2311.09735",
+      "source_version": "KDD '24, DOI 10.1145/3637528.3671900",
+      "quote": "we find that including citations, quotations from relevant sources, and statistics can significantly boost source visibility, with an increase of over 40% across various queries.",
+      "confidence": "peer_reviewed",
+      "confidence_ar": "بحث محكّم",
+      "app_checks": [
+        "cit_no_evidence",
+        "cit_no_direct_answer",
+        "cit_no_question_headings",
+        "cit_long_paragraphs"
+      ],
+      "status": "مغطاة",
+      "note_ar": "أقوى سند أكاديمي لخمس فحوص cit_* الحالية. الرقم (40%) من GEO-bench، مش وعد للعميل."
+    },
+    {
+      "id": "R38",
+      "layer": "geo",
+      "layer_ar": "GEO / محركات توليدية",
+      "rule_ar": "حشو الكلمات المفتاحية التقليدي مش بينفع في المحركات التوليدية.",
+      "source_key": "geo",
+      "source_name": "GEO: Generative Engine Optimization (Aggarwal et al., KDD 2024)",
+      "source_url": "https://arxiv.org/abs/2311.09735",
+      "source_version": "KDD '24, DOI 10.1145/3637528.3671900",
+      "quote": "simple methods like Keyword Stuffing traditionally used in SEO don’t perform well.",
+      "confidence": "peer_reviewed",
+      "confidence_ar": "بحث محكّم",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": "يفيد في منع توصيات غلط من بانل الـ AI ومن محرر التوصيات."
+    },
+    {
+      "id": "R39",
+      "layer": "geo",
+      "layer_ar": "GEO / محركات توليدية",
+      "rule_ar": "إسناد الإجابات مش مضمون: نص كتير من جمل المحركات التوليدية مش مدعوم بمصدر، والاستشهاد غلط كتير.",
+      "source_key": "liu",
+      "source_name": "Evaluating Verifiability in Generative Search Engines (Liu, Zhang, Liang - Stanford)",
+      "source_url": "https://arxiv.org/abs/2304.09848",
+      "source_version": "2023 (arXiv 2304.09848)",
+      "quote": "on average, a mere 51.5% of generated sentences are fully supported by citations and only 74.5% of citations support their associated sentence.",
+      "confidence": "peer_reviewed",
+      "confidence_ar": "بحث محكّم",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "يفتح خدمة: تدقيق ادعاءات محتوى العميل مقابل مصادره (citation audit) - مفيش لها فحص."
+    },
+    {
+      "id": "R40",
+      "layer": "geo",
+      "layer_ar": "GEO / محركات توليدية",
+      "rule_ar": "المحركات بتقرأ صفحات أكتر بكتير مما بتستشهد بيه، فالفوز مش مضمون حتى لو الصفحة اتقرأت.",
+      "source_key": "attrib",
+      "source_name": "The Attribution Crisis in LLM Search Results (Strauss et al.)",
+      "source_url": "https://arxiv.org/abs/2508.00838",
+      "source_version": "2025 (arXiv 2508.00838)",
+      "quote": "Perplexity’s Sonar visits approximately 10 relevant pages per query but cites only three to four.",
+      "confidence": "peer_reviewed",
+      "confidence_ar": "بحث محكّم",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "التطبيق عنده visibility_probe بيقيس ذكر البراند والاستشهاد - ده يغطي القياس، مش التشخيص السببي."
+    },
+    {
+      "id": "R41",
+      "layer": "geo",
+      "layer_ar": "GEO / محركات توليدية",
+      "rule_ar": "الإشارات الأكثر ارتباطًا بالاستشهاد: الميتاداتا والتازة، HTML الدلالي، والبيانات المنظمة.",
+      "source_key": "geo16",
+      "source_name": "AI Answer Engine Citation Behavior: GEO-16 Framework in B2B SaaS (Kumar & Palkhouski)",
+      "source_url": "https://arxiv.org/abs/2509.10762",
+      "source_version": "2025 (arXiv 2509.10762)",
+      "quote": "The pillars most strongly associated with citation are Metadata & Freshness, Semantic HTML, and Structured Data.",
+      "confidence": "peer_reviewed",
+      "confidence_ar": "بحث محكّم",
+      "app_checks": [
+        "cit_no_update_date",
+        "schema_missing",
+        "h1_missing",
+        "broken_markup"
+      ],
+      "status": "جزئية",
+      "note_ar": "التغطية غير مباشرة (فحوص منفصلة)؛ مفيش درجة GEO واحدة مبنية على الـ16 ركيزة."
+    },
+    {
+      "id": "R42",
+      "layer": "geo",
+      "layer_ar": "GEO / محركات توليدية",
+      "rule_ar": "تاريخ تحديث ظاهر على الصفحة يساعد جوجل تحدد تاريخ النشر/التحديث.",
+      "source_key": "dates",
+      "source_name": "Influence your byline dates in Google Search",
+      "source_url": "https://developers.google.com/search/docs/appearance/publication-dates",
+      "source_version": "صفحة موثّقة حاليًا",
+      "quote": "A byline date is the date that Google estimates that the web page was updated or published.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "cit_no_update_date"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R43",
+      "layer": "aeo",
+      "layer_ar": "AEO / محركات الإجابة",
+      "rule_ar": "بينج وCopilot بيقوموا على نفس أساسيات الزحف والفهرسة والترتيب؛ نفس العمل بيخدم الـ grounding.",
+      "source_key": "bing",
+      "source_name": "Bing Webmaster Guidelines",
+      "source_url": "https://www.bing.com/webmasters/help/webmasters-guidelines-30fba23a",
+      "source_version": "الإصدار الحالي (بيغطي Bing + Copilot + grounding)",
+      "quote": "Bing and Copilot search experiences rely on the same core crawling, indexing, and ranking foundation as traditional search.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [
+        "connectors.bing"
+      ],
+      "status": "جزئية",
+      "note_ar": "التطبيق بيستورد بيانات Bing بس مفيش تدقيق لمواصفات بينج (سايتماب canonical، IndexNow، إلخ)."
+    },
+    {
+      "id": "R44",
+      "layer": "aeo",
+      "layer_ar": "AEO / محركات الإجابة",
+      "rule_ar": "IndexNow للإبلاغ الفوري عن URL اتغير/اتضاف/اتحذف؛ النجاح = رد 200.",
+      "source_key": "indexnow",
+      "source_name": "IndexNow Documentation",
+      "source_url": "https://www.indexnow.org/documentation",
+      "source_version": "الإصدار الحالي",
+      "quote": "A successful request will return an HTTP 200 response code; if you receive a different response, verify that you don’t submit too often, that the key and URL are valid and resubmit the request.",
+      "confidence": "official",
+      "confidence_ar": "مؤكد من توثيق رسمي",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "مفيش أي تكامل IndexNow في الكود (بحث في app: صفر نتائج)."
+    },
+    {
+      "id": "R45",
+      "layer": "trust",
+      "layer_ar": "ثقة وكيان (E-E-A-T)",
+      "rule_ar": "براءة جوجل: الترتيب بيوزن مقاييس مرتبطة بنوع الكيان في الاستعلام.",
+      "source_key": "patent_entity",
+      "source_name": "US10235423B2 - Ranking search results based on entity metrics (Google)",
+      "source_url": "https://patents.google.com/patent/US10235423B2/en",
+      "source_version": "براءة ممنوحة",
+      "quote": "The search system may determine weights for the metrics, wherein the weights are based in part on the type of entity included in the search.",
+      "confidence": "patent",
+      "confidence_ar": "براءة مسجّلة",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "يفيد في بناء «ملف كيان» للمشروع (اسم، عنوان، تخصص، نفسAs) بدل ما نعامله كصفحات بس."
+    },
+    {
+      "id": "R46",
+      "layer": "trust",
+      "layer_ar": "ثقة وكيان (E-E-A-T)",
+      "rule_ar": "براءة جوجل: النظام بيرشّح نتيجة من موقع «موثوق/مرجعي» للاستعلام نفسه.",
+      "source_key": "patent_auth",
+      "source_name": "US9659064B1 - Obtaining authoritative search results (Google)",
+      "source_url": "https://patents.google.com/patent/US9659064B1/en",
+      "source_version": "براءة ممنوحة",
+      "quote": "an authoritative search result that identifies a resource on a site that is authoritative for the first search query is obtained",
+      "confidence": "patent",
+      "confidence_ar": "براءة مسجّلة",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "يفيد في توصية «ابني مرجعية حقيقية في الموضوع» مش بس تحسين الصفحة."
+    }
+  ]
+}

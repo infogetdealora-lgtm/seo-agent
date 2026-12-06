@@ -14,17 +14,27 @@ import json
 import re
 from html.parser import HTMLParser
 
+# Weights, grounded in the knowledge base (docs/knowledge-base/rules.json).
+# llms.txt sits at 5, not 15: Google says outright that no new machine-readable
+# file is needed to appear in AI features (appearance/ai-features, R34), and the
+# file itself is a community proposal, not a standard (llmstxt.org, R36). The
+# points moved to the two things the citation research does support: a page
+# shaped as an answer (GEO, KDD 2024, R37) and the trust signals around it
+# (Rater Guidelines, R22/R41).
 WEIGHTS = [
     ("access", 25),
-    ("llms", 15),
-    ("structure", 25),
+    ("llms", 5),
+    ("structure", 30),
     ("schema", 20),
-    ("trust", 15),
+    ("trust", 20),
 ]
+
+# Shown as experimental in the report: scored, but not sold as a ranking input.
+EXPERIMENTAL = {"llms"}
 
 LABELS = {
     "access": "وصول زواحف الإجابات",
-    "llms": "ملف llms.txt",
+    "llms": "ملف llms.txt (تجريبي)",
     "structure": "بنية الصفحة كإجابة",
     "schema": "السكيما والكيان",
     "trust": "إشارات الثقة",
@@ -252,6 +262,26 @@ def score(access: dict, page: dict) -> dict:
               "زواحف تدريب مقفولة: " + "، ".join(b["agent"] for b in blocked_train),
               "قفلها مش بيضر الاقتباس، لكن بيمنع النماذج تعرف البراند. راجعها لو مش مقصودة.",
               "access")
+    if not access.get("robots", {}).get("blanket_block"):
+        # The search crawler first: if Googlebot cannot read the page, every
+        # other number here is decoration (knowledge base R02).
+        search = [b for b in bots if b["kind"] == "search"]
+        blocked_search = [b for b in search if b["state"] == "blocked"]
+        partial_search = [b for b in search if b["state"] == "partial"]
+        if blocked_search:
+            access_score = 0
+            issue("aeo_googlebot_blocked", "high",
+                  "Googlebot مقفول في robots.txt",
+                  "افتح Googlebot فورًا: من غيره الموقع مش بيظهر في بحث جوجل أصلًا، "
+                  "وكل درجة على الشاشة دي بتبقى بلا معنى.",
+                  "access")
+        elif partial_search:
+            access_score = max(0, access_score - 20)
+            names = "، ".join(b["agent"] for b in partial_search)
+            issue("aeo_googlebot_partial", "high",
+                  f"Googlebot مقفول جزئيًا: {names}",
+                  "راجع المسارات المقفولة على Googlebot — صفحة محتوى مقفولة مش هتتفهرس.",
+                  "access")
     if access.get("home_noindex"):
         access_score = 0
         issue("aeo_home_noindex", "high",
@@ -302,8 +332,9 @@ def score(access: dict, page: dict) -> dict:
                   "llms")
     else:
         issue("aeo_llms_missing", "mid",
-              "مفيش llms.txt على الموقع",
-              "ظهور بيولّد الملف من الفحص: نزّله وارفعه في جذر الموقع.",
+              "مفيش llms.txt على الموقع (اختياري وتجريبي)",
+              "ظهور بيولّد الملف من الفحص لو عايز تجربه. جوجل مش بتطلبه للظهور في "
+              "AI Overviews، فهو إضافة استباقية مش شرط ترتيب.",
               "llms")
 
     # 3) is the page shaped like an answer
@@ -421,7 +452,8 @@ def score(access: dict, page: dict) -> dict:
         "score": total,
         "grade": grade,
         "categories": [{"key": k, "label": LABELS[k], "score": subs[k],
-                        "weight": w} for k, w in WEIGHTS],
+                        "weight": w, "experimental": k in EXPERIMENTAL}
+                       for k, w in WEIGHTS],
         "issues": issues,
         "answer_paragraph": answer,
     }

@@ -15,6 +15,13 @@ from urllib.parse import urljoin, urlparse
 
 UA = "ZuhoorAEO/1.0 (+https://seo-agent-yq46.onrender.com)"
 
+# The search crawler itself. Blocking it costs more than a citation: nothing
+# from Google Search reaches the page at all, so every other readiness number
+# on the screen is meaningless until it is open (knowledge base R02).
+SEARCH_BOTS = [
+    ("Googlebot", "Google", "فهرسة Google Search، أساس أي ظهور في البحث أو الإجابات"),
+]
+
 # Bots that decide whether a brand gets *cited* in an answer. Blocking one of
 # these costs visibility; blocking the training bots only costs model memory.
 CITATION_BOTS = [
@@ -45,7 +52,8 @@ TRAINING_BOTS = [
     ("YouBot", "You.com", "فهرسة You.com"),
 ]
 
-ALL_BOTS = [(a, o, w, "citation") for a, o, w in CITATION_BOTS] + \
+ALL_BOTS = [(a, o, w, "search") for a, o, w in SEARCH_BOTS] + \
+           [(a, o, w, "citation") for a, o, w in CITATION_BOTS] + \
            [(a, o, w, "training") for a, o, w in TRAINING_BOTS]
 
 _SPACES = re.compile(r"\s+")

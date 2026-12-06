@@ -36,8 +36,10 @@ register(Check("title_duplicate", "high", "عنوان مكرر", "Duplicate titl
                "أكثر من صفحة بالعنوان نفسه يُضعف ظهورها.", "Several pages share one title, weakening both.",
                "اجعل لكل صفحة عنوانًا مختلفًا يعكس محتواها.", "Give each page a distinct title.", run))
 register(Check("title_too_long", "medium", "عنوان أطول من اللازم", "Title too long",
-               "سيُقطع العنوان في نتائج البحث.", "The title will be truncated in search results.",
-               "قصّر العنوان إلى ~580 بكسل (نحو 50-60 حرفًا).", "Shorten to ~580px (about 50-60 chars).", run))
+               "جوجل بتقطع العنوان في نتائج البحث حسب عرض الجهاز، فمفيش حد رسمي لعدد الحروف.",
+               "Google truncates the title link to fit the device width; there is no official character limit.",
+               "قصّره لحوالي 50-60 حرف كإرشاد عملي (مش حد رسمي من جوجل) عشان يبان كامل على الموبايل.",
+               "Shorten it to about 50-60 characters as a practical guideline, not a Google limit, so it shows whole on mobile.", run))
 register(Check("title_too_short", "low", "عنوان قصير جدًا", "Title too short",
                "عنوان قصير جدًا لا يستغل مساحة النتائج.", "Very short titles waste snippet space.",
                "وسّع العنوان بكلمات وصفية.", "Expand with descriptive words.", run))
