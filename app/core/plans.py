@@ -384,6 +384,11 @@ def plan_whatsapp_links(plans, lang: str = "ar", number: str = "") -> dict:
 SALES_EMAIL_DEFAULT = "info.getdealora@gmail.com"
 
 
+def plan_mailto_links(plans, lang: str = "ar", address: str = "") -> dict:
+    """{plan key: mailto: link} for the landing plan buttons."""
+    return {p["key"]: plan_mailto_link(p, lang, address) for p in plans}
+
+
 def plan_mailto_link(plan: dict, lang: str = "ar", address: str = "") -> str:
     """mailto: link carrying the plan name, or "" when the plan is unknown."""
     if not plan or not plan.get("key"):

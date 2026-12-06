@@ -341,6 +341,10 @@ def landing_page(request: Request):
         ctx(request, plans=plans, feature_defs=plan_store.FEATURE_DEFS,
             wa_links=plan_store.plan_whatsapp_links(
                 plans, lang_of(request), _sales_whatsapp()),
+            # the plan buttons ask by email now; landing.html still links to
+            # /signup until its owner swaps the href (2026-12-06)
+            mail_links=plan_store.plan_mailto_links(
+                plans, lang_of(request), _sales_email()),
             scan_notice=request.query_params.get("scan_notice")))
 
 
