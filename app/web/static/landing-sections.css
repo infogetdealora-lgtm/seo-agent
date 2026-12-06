@@ -46,7 +46,7 @@
 
 /* section titles get a small gold marker */
 h2::after{
-  content:"";display:block;width:54px;height:4px;border-radius:99px;
+  content:"";display:block;width:54px;height:4px;border-radius:999px;
   background:linear-gradient(90deg,var(--acc-lo),var(--acc-hi));margin:14px auto 0;
 }
 
@@ -201,7 +201,7 @@ h2::after{
   box-shadow:none;
 }
 .hero .badge::before{
-  content:"\2713";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:99px;flex:0 0 auto;
+  content:"\2713";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;flex:0 0 auto;
   margin-inline-end:6px;font-size:.7rem;font-weight:600;color:var(--acc-ink,var(--p-neutral-0));
   background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
   box-shadow:none;
@@ -334,7 +334,7 @@ section{padding-block:72px}
 .cs-stack{display:flex;flex-direction:column;gap:24px;margin-top:4px}
 .cs-card{
   display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:start;
-  background:var(--glass);border:1px solid var(--stroke);border-radius:24px;
+  background:var(--glass);border:1px solid var(--stroke);border-radius:4px;
   padding:26px 28px;
 }
 .cs-card--flip .cs-text{order:2}
@@ -362,8 +362,8 @@ section{padding-block:72px}
 .cs-big b{display:block;font-size:1.7rem;line-height:1.2;direction:ltr}
 .cs-big span{font-size:.72rem;color:var(--mut)}
 .cs-row{display:grid;grid-template-columns:minmax(120px,1fr) 1.6fr 34px;align-items:center;gap:10px;margin:7px 0;font-size:.85rem}
-.cs-bar{height:10px;background:var(--glass2);border:1px solid var(--stroke);border-radius:99px;overflow:hidden}
-.cs-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc-lo),var(--acc-hi))}
+.cs-bar{height:10px;background:var(--glass2);border:1px solid var(--stroke);border-radius:999px;overflow:hidden}
+.cs-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc-lo),var(--acc-hi))}
 .cs-bar i.d{background:linear-gradient(90deg,var(--p-success),var(--p-success))}
 .cs-num{font-weight:600;direction:ltr;text-align:start}
 .cs-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
