@@ -218,6 +218,25 @@ class BingQuery(Base):
     position = Column(Float, default=0)
 
 
+class KeywordVolume(Base):
+    """Bing Keyword Research: weekly market impressions per term, per project.
+
+    source is a column, not a constant, so a number can never be rendered
+    without saying where it came from (parent rule, 2026-12-06).
+    """
+    __tablename__ = "keyword_volume"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
+    term = Column(String(500), nullable=False)
+    country = Column(String(8), default="")
+    language = Column(String(20), default="")
+    week = Column(DateTime)
+    impressions = Column(Integer, default=0)
+    broad = Column(Integer, default=0)
+    source = Column(String(40), default="Bing")
+    fetched_at = Column(DateTime)
+
+
 class Opportunity(Base):
     __tablename__ = "opportunities"
     id = Column(Integer, primary_key=True)
