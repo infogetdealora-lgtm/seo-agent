@@ -67,7 +67,7 @@ body{
 html[lang="en"] .en{display:inline}
 html[lang="en"] .ar{display:none}
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
-@media (max-width:720px){ .muted,.hint,small,.sub{font-size:11.5px} }
+@media (max-width:720px){ .muted,.hint,small,.sub{font-size:12px} }
 /* header */
 header{position:sticky;top:10px;z-index:50}
 .hd{display:flex;align-items:center;justify-content:space-between;height:58px;
@@ -116,7 +116,7 @@ header{position:sticky;top:10px;z-index:50}
   box-shadow:none;z-index:70;text-align:start}
 [dir=rtl] .acct-menu{right:auto;left:0}
 .acct.open .acct-menu{display:flex}
-.acct-mail{font-size:.72rem;color:var(--mut);padding:6px 12px 9px;margin-bottom:5px;
+.acct-mail{font-size:.75rem;color:var(--mut);padding:6px 12px 9px;margin-bottom:5px;
   border-bottom:1px solid var(--stroke);direction:ltr;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct-menu a{display:block;padding:9px 12px;border-radius:var(--p-radius-card);color:var(--txt);text-decoration:none;font-size:.9rem}
 .acct-menu a:hover{background:var(--glass2)}
@@ -224,7 +224,7 @@ h2{font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:600;text-align:center;margin
 .mock .bar i{width:11px;height:11px;border-radius:999px;background:var(--glass2);border:1px solid var(--stroke)}
 .task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--glass);
   border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:14px 18px;margin-bottom:12px}
-.task .pr{font-size:.72rem;padding:3px 12px;border-radius:var(--p-radius-card);white-space:nowrap}
+.task .pr{font-size:.75rem;padding:3px 12px;border-radius:var(--p-radius-card);white-space:nowrap}
 .pr.high{background:#14503C;color:#fff;border:1px solid #14503C}
 .pr.mid{background:#FDF1E0;color:#8A4A0B;border:1px solid #E3C79B}
 .task small{display:block;color:var(--mut);font-size:.8rem}
@@ -272,6 +272,7 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 <link rel="stylesheet" href="/static/landing-fx.css?v={{ asset_v }}">
 <link rel="stylesheet" href="/static/landing-v2.css?v=flow5">
 <link rel="stylesheet" href="/static/z-header.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/z-touch.css?v={{ asset_v }}">
 </head>
 <body>
 <header>
