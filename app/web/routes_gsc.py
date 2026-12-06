@@ -253,10 +253,21 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
                        .group_by(GscQuery.query)
                        .order_by(func.sum(GscQuery.impressions).desc())
                        .limit(limits["queries"] or 10).all())
+    # Market volume, read from the cache only: the page never waits on Bing.
+    # A term with no cached row gets «غير متاح», never a zero (2026-12-06).
+    volumes = {}
+    if top_queries:
+        from app.db.models import KeywordVolume
+        terms = [q.query for q in top_queries]
+        for v in (db.query(KeywordVolume)
+                  .filter(KeywordVolume.project_id == pid, KeywordVolume.term.in_(terms))
+                  .order_by(KeywordVolume.week.desc()).all()):
+            volumes.setdefault(v.term, v)
     return templates.TemplateResponse(
         request, "dashboard.html",
         ctx(request, db, project=project, connection=conn, tasks=tasks,
-            top_queries=top_queries, locked_tasks=not limits["tasks"], tech=tech,
+            top_queries=top_queries, volumes=volumes,
+            locked_tasks=not limits["tasks"], tech=tech,
             tech_scan_at=_dash_scan_at(db, pid, lang_of(request)),
             page_title=i18n.t("dash.title", lang_of(request)),
             health=_cached(("health", pid), lambda: health_score(db, pid)),
@@ -786,6 +797,34 @@ def bing_sync(request: Request, pid: int, db: Session = Depends(get_db)):
     db.query(BingQuery).filter_by(project_id=pid).delete()
     db.add_all(BingQuery(project_id=pid, **r) for r in rows)
     db.commit()
+    # Keyword Research for this project's own top queries, same key, cached
+    # weekly. A failure here must never lose the query sync above.
+    try:
+        import datetime as _dt
+        from sqlalchemy import func as _func
+        from app.db.models import GscQuery, KeywordVolume, ClientProfile
+        prof = db.query(ClientProfile).filter_by(project_id=pid).first()
+        markets = (prof.markets or []) if prof else []
+        country = (markets[0] if markets else "eg")[:8]
+        language = "ar"
+        terms = [r[0] for r in (db.query(GscQuery.query)
+                                .filter(GscQuery.project_id == pid)
+                                .group_by(GscQuery.query)
+                                .order_by(_func.sum(GscQuery.impressions).desc())
+                                .limit(10).all())]
+        for term in terms:
+            vol = bing.latest_volume(bing.fetch_keyword_stats(key, term, country, language))
+            if not vol:
+                continue
+            db.query(KeywordVolume).filter_by(project_id=pid, term=term,
+                                             country=country, language=language).delete()
+            db.add(KeywordVolume(project_id=pid, term=term, country=country,
+                                 language=language, week=vol["week"],
+                                 impressions=vol["impressions"], broad=vol["broad"],
+                                 source=vol["source"], fetched_at=_dt.datetime.utcnow()))
+        db.commit()
+    except Exception:
+        db.rollback()
     return RedirectResponse(f"/projects/{pid}/connections?synced=bing", status_code=303)
 
 
