@@ -91,3 +91,30 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--p3,var(--p-green-5
 .card.svc .ic-tile{background:linear-gradient(135deg,var(--p2),var(--p3));box-shadow:none}
 .card.svc .ic-tile .zi{background:#fff}
 .feat-list .zi.zi-feat{background:var(--p2)}
+
+/* ---------- UX review 2026-12-06: severity + muted text contrast ----------
+   Measured on the white card before this block:
+     .tech .part.sev-high   #fdba74 on #fff = 1.69:1
+     .tech .part.sev-medium #fcd34d on #fff = 1.44:1
+     .geo-unmeasured        #cbd5e1 on #fff = 1.48:1
+     .geo-pillar.is-unmeasured .geo-name  #94a3b8 on #fff = 2.56:1
+     .zx .chip.m            #A8650A on #FBF1DF = 4.14:1
+   Each level now carries the severity tokens (tint + ink), so the three
+   levels differ by hue as well as by word, and every pair clears 4.5:1. */
+.tech .part.sev-critical, .tech-top li span.sev-critical {
+  background: #7A271A; color: #fff;            /* 9.85:1 */
+}
+.tech .part.sev-high, .tech-top li span.sev-high {
+  background: var(--sev-high-bg); color: var(--sev-high-ink);   /* 7.81:1 */
+}
+.tech .part.sev-medium, .tech-top li span.sev-medium {
+  background: var(--sev-med-bg); color: var(--sev-med-ink);     /* 5.65:1 */
+}
+.tech .part.sev-low, .tech-top li span.sev-low {
+  background: var(--sev-low-bg); color: var(--sev-low-ink);     /* 6.59:1 */
+}
+.geo-pillar.is-unmeasured .geo-name { color: var(--text-muted); }  /* 7.5:1 */
+.geo-unmeasured { color: #475467; }                               /* 6.72:1 on its chip */
+.zx .chip.m { color: var(--warn-ink); }                           /* 4.14 -> 7.67:1 */
+.zx .chip.l { color: var(--ok-ink); }
+.zx .chip.h { color: var(--danger-ink); }
