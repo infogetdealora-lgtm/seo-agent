@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ lang }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
 <head>
+{{ site_tags_head() }}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if lang == 'ar' %}نتيجة الفحص المجاني — ظهور{% else %}Free scan result — Zuhoor{% endif %}</title>
@@ -67,6 +68,7 @@ table.pgs td:first-child{max-width:170px;overflow:hidden;text-overflow:ellipsis;
 <link rel="stylesheet" href="/static/fonts.css?v={{ asset_v }}">
 </head>
 <body>
+{{ site_tags_body() }}
 <div class="wrap">
 <header class="hd">
   <a class="logo" href="/"><span class="dot"><i class="zi zi-eye"></i></span> <span class="ar">ظهور</span><span class="en">Zuhoor</span></a>

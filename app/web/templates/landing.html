@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ lang }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
 <head>
+{{ site_tags_head() }}
 <meta charset="utf-8">
 <link rel="canonical" href="https://seo-agent-yq46.onrender.com/{% if lang == 'en' %}en{% endif %}">
 <link rel="alternate" hreflang="ar" href="https://seo-agent-yq46.onrender.com/">
@@ -275,6 +276,7 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 <link rel="stylesheet" href="/static/z-touch.css?v={{ asset_v }}">
 </head>
 <body>
+{{ site_tags_body() }}
 <header>
   <div class="wrap hd">
     <a class="logo" href="/"><span class="dot"><i class="zi zi-eye"></i></span> <span class="ar">ظهور</span><span class="en">Zuhoor</span></a>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ lang }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
 <head>
+{{ site_tags_head() }}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% if page_title %}{{ page_title }} · {% endif %}{{ t('app.name') }}</title>
@@ -13,6 +14,7 @@
 {% block head %}{% endblock %}
 </head>
 <body class="zx">
+{{ site_tags_body() }}
 <div class="app">
 <div class="top"><div class="bar-nav">
   <a class="brand" href="/"><span class="mark">ظ</span><span>{{ t('app.name') }}</span></a>

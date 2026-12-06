@@ -6,6 +6,10 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     secret_key: str = "dev-secret"
+    # Zuhoor's own measurement tags (T1/T2). Empty = no tag is rendered.
+    # Set in the environment: SITE_GA4_ID=G-XXXX, SITE_GTM_ID=GTM-XXXX.
+    site_ga4_id: str = ""
+    site_gtm_id: str = ""
     encryption_key: str = ""
     database_url: str = "sqlite:///./seo_agent.db"
     app_base_url: str = ""  # canonical public base (beacon JS must not trust Host header)

@@ -294,6 +294,9 @@ templates = Jinja2Templates(directory=str(Path(__file__).parent / "web" / "templ
 from app.web import csrf as _csrf  # noqa: E402
 from app.web.csrf_middleware import CSRFMiddleware  # noqa: E402
 templates.env.globals["csrf_field"] = _csrf.field_html
+from app.core import site_tags as _site_tags  # noqa: E402
+templates.env.globals["site_tags_head"] = _site_tags.head_snippet
+templates.env.globals["site_tags_body"] = _site_tags.body_snippet
 app.add_middleware(CSRFMiddleware)
 import json as _json
 templates.env.filters.setdefault("tojson", lambda v, indent=None: _json.dumps(v, ensure_ascii=False, indent=indent, default=str))
