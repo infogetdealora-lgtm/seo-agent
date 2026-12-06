@@ -27,9 +27,13 @@
 .zx .ring b{position:relative;z-index:1;font-size:26px;font-variant-numeric:tabular-nums;direction:ltr}
 .zx .chips{display:flex;gap:6px;flex-wrap:wrap}
 .zx .chip{display:inline-block;font-size:var(--fs-12);font-weight:600;padding:3px 10px;border-radius:var(--p-radius-pill)}
-.zx .chip.m{background:var(--warn-tint);color:var(--warn)}
-.zx .chip.l{background:var(--ok-tint);color:var(--ok)}
-.zx .chip.h{background:var(--danger-tint);color:var(--danger)}
+/* UX review 2026-12-06, item 3: the chip text used the mid-tone colour, which
+   measured 4.14:1 on its own tint (#A8650A on #FBF1DF) at 12px. The ink step
+   measures 7.67:1, and the rule is unscoped so every .chip.m on /issues and
+   /report is fixed, not just the ones inside .zx. */
+.chip.m,.zx .chip.m{background:var(--warn-tint);color:var(--warn-ink)}
+.chip.l,.zx .chip.l{background:var(--ok-tint);color:var(--ok-ink)}
+.chip.h,.zx .chip.h{background:var(--danger-tint);color:var(--danger-ink)}
 .zx .next{background:var(--accent-tint);border:1px solid var(--line);border-radius:var(--card-radius);padding:var(--p-space-5)}
 .zx .next .tag{font-size:var(--fs-12);font-weight:700;color:var(--accent-ink);letter-spacing:.3px}
 .zx .next h3{margin:4px 0;font-size:var(--fs-20);line-height:var(--lh-heading)}
