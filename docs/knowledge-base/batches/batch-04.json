@@ -330,9 +330,12 @@
       "source_key": "sc-helpful",
       "quote": "Does your content clearly demonstrate first-hand expertise and a depth of knowledge (for example, expertise that comes from having actually used a product or service, or visiting a place)?",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": ""
+      "app_checks": [
+        "experience_signals_missing",
+        "experience_unknown"
+      ],
+      "status": "جزئية",
+      "note_ar": "اتغطى الجزء اللي بيتقاس: experience_signals_missing (فيديو/أرقام مقاسة/صياغة تجربة) وexperience_unknown («مش قادر أحدد» لما النص أقل من 300 كلمة). أصالة الصور (أصلية ولا stock) مش مقاسة ومش متخمنة."
     },
     {
       "id": "R167",

@@ -8,8 +8,8 @@
     "sources_total": 92,
     "sources_used": 89,
     "by_status": {
-      "جزئية": 109,
-      "ناقصة": 70,
+      "جزئية": 110,
+      "ناقصة": 69,
       "مغطاة": 44,
       "توجيه": 73
     },
@@ -3760,9 +3760,12 @@
       "source_key": "sc-helpful",
       "quote": "Does your content clearly demonstrate first-hand expertise and a depth of knowledge (for example, expertise that comes from having actually used a product or service, or visiting a place)?",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": "",
+      "app_checks": [
+        "experience_signals_missing",
+        "experience_unknown"
+      ],
+      "status": "جزئية",
+      "note_ar": "اتغطى الجزء اللي بيتقاس: experience_signals_missing (فيديو/أرقام مقاسة/صياغة تجربة) وexperience_unknown («مش قادر أحدد» لما النص أقل من 300 كلمة). أصالة الصور (أصلية ولا stock) مش مقاسة ومش متخمنة.",
       "layer_ar": "محتوى",
       "confidence_ar": "مؤكد من توثيق رسمي",
       "source_name": "Creating helpful, reliable, people-first content",

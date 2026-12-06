@@ -88,6 +88,28 @@ _AFFILIATE_UTM_RE = re.compile(r"[?&]utm_(source|medium)=(affiliate|aff|partner)
 _AFFILIATE_PATH_RE = re.compile(r"/(go|out|redirect|refer|click|away)(/|\?|$)", re.I)
 
 
+# First-hand experience markers (R166). Only phrases that say "I did this",
+# not opinion words: "ممتاز" is a claim, "جربت" is experience.
+_FIRST_PERSON_RE = re.compile(
+    r"(\u062c\u0631\u0628\u062a|\u0627\u0633\u062a\u062e\u062f\u0645\u062a|"
+    r"\u0642\u0633\u062a|\u0627\u062e\u062a\u0628\u0631\u062a|"
+    r"\u0634\u062a\u0631\u064a\u062a|\u0631\u0643\u0628\u062a|"
+    r"\u0632\u0631\u062a|\u0639\u0646\u062f\u0646\u0627 \u0641\u064a \u0627\u0644\u0645\u062a\u062c\u0631|"
+    r"\bI tested\b|\bwe tested\b|\bI used\b|\bwe used\b|\bI measured\b|"
+    r"\bwe measured\b|\bin my experience\b|\bafter \d+ (weeks|months|days)\b)", re.I)
+
+
+def _experience_signals(tree, text):
+    """Signals that the page speaks from first-hand use, and whether a video
+    or measured numbers back it up."""
+    video = (tree.css_first("video") is not None
+             or tree.css_first('iframe[src*="youtube"], iframe[src*="vimeo"], '
+                               'iframe[src*="youtu.be"], iframe[src*="dailymotion"]') is not None)
+    return {"video": bool(video),
+            "stats": bool(re.search(r"\d+([.,]\d+)?\s*(%|\u066a)", text or "")),
+            "first_person": bool(_FIRST_PERSON_RE.search(text or ""))}
+
+
 def _affiliate_signals(links):
     """How many links on the page exist to attribute a click, and which."""
     hits = []
@@ -351,6 +373,8 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         "schema_text": schema_text.compare(schema_json, text),
         # R281: does this page exist to send paid clicks?
         "affiliate": _affiliate_signals(links),
+        # R166: does the page show it was written from actual use?
+        "experience": _experience_signals(tree, text),
     }
     mixed = False
     for tag in tree.css("img[src], script[src], link[href], video[src], audio[src], iframe[src]"):
