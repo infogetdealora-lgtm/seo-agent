@@ -65,6 +65,10 @@ class Settings(BaseSettings):
     # instead of the 8s that cut it on every run (Fathi, item 76, 2026-12-05).
     audit_budget_s_manual: int = 450
     audit_check_timeout_s: int = 8   # one slow check is skipped, not the rest
+    # The ceiling the audit itself may reach while it runs. Past it the run
+    # stops in order, keeps what it measured and says why, instead of being
+    # killed at 370MB with 993/1000 pages and 0/110 checks (item 89).
+    audit_max_rss_mb: int = 350
     link_probe_interval: float = 6.0  # seconds between probes; Sherif: 5-10s, honor Retry-After
     # Visual audit: the rendered page in a real browser at the three widths the
     # design is judged at. Off = the audit stays HTML-only. The page cap keeps a
