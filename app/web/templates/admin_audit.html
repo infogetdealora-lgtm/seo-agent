@@ -1,5 +1,14 @@
 {% extends "base.html" %}
-{% block head %}<link rel="stylesheet" href="/static/admin.css?v={{ asset_v }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/admin.css?v={{ asset_v }}">
+<style>
+/* Audit table: fixed layout so long emails, IPs and raw JSON wrap instead of
+   forcing a 1153px table (measured: +186 overflow at 1024, +95 at 1280).
+   Scoped above 721px because below that the table becomes stacked cards. */
+@media (min-width:721px){
+  .table-wrap table{table-layout:fixed;width:100%}
+  .table-wrap th,.table-wrap td{overflow-wrap:anywhere;word-break:break-word}
+}
+</style>{% endblock %}
 {% block content %}
 <div class="page-head">
   <p class="muted"><a href="/admin">← {{ t('admin.back') }}</a></p>
@@ -27,6 +36,10 @@
 
 <div class="table-wrap">
 <table>
+  <colgroup>
+    <col style="width:7.9%"><col style="width:19.7%"><col style="width:17.6%">
+    <col style="width:19.7%"><col style="width:21.6%"><col style="width:13.5%">
+  </colgroup>
   <thead>
   <tr>
     <th>{{ t('audit.when') }}</th>
@@ -44,7 +57,8 @@
     <td data-label="{{ t('audit.actor') }}" dir="ltr">{{ e.actor_email }}</td>
     <td data-label="{{ t('audit.action') }}"><code dir="ltr">{{ e.action }}</code></td>
     <td data-label="{{ t('audit.target') }}" dir="ltr">{% if e.target_user_id %}<a href="/admin/users/{{ e.target_user_id }}">{{ e.target_email }}</a>{% else %}{{ e.target_email }}{% endif %}</td>
-    <td data-label="{{ t('audit.detail') }}"><span class="hint" dir="ltr">{{ e.detail|tojson }}</span></td>
+    {% set dj = e.detail|tojson %}
+    <td data-label="{{ t('audit.detail') }}"><span class="hint" dir="ltr" title="{{ dj|forceescape }}">{{ dj[:34] }}{% if dj|length > 34 %}…{% endif %}</span></td>
     <td data-label="{{ t('audit.ip') }}" dir="ltr">{{ e.ip }}</td>
   </tr>
   {% endfor %}
