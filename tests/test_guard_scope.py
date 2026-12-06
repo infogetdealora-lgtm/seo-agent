@@ -116,3 +116,44 @@ def test_the_browser_guard_still_stops_on_the_512mb_box(monkeypatch, tmp_path):
     monkeypatch.setattr(memlog, "current_mb", lambda: 331.8)
     over, mb = visual_runner._rss_over(visual_runner.MEM_GUARD_MB)
     assert over is True and mb == 331.8
+
+
+# --- whose memory is it anyway ----------------------------------------------
+
+def _cgroup_file(tmp_path, content):
+    f = tmp_path / "cgroup"
+    f.write_text(content)
+    return str(f)
+
+
+def test_the_root_cgroup_is_the_whole_machine(monkeypatch, tmp_path):
+    """A GitHub runner runs the job in "0::/": `anon` there is not our memory."""
+    monkeypatch.setattr(memlog, "_PROC_CGROUP", _cgroup_file(tmp_path, "0::/\n"))
+    assert memlog.in_container() is False
+
+
+def test_our_own_cgroup_is_a_container(monkeypatch, tmp_path):
+    monkeypatch.setattr(memlog, "_PROC_CGROUP",
+                        _cgroup_file(tmp_path, "0::/docker/2f1a9c\n"))
+    assert memlog.in_container() is True
+
+
+def test_a_v1_cgroup_line_is_read_too(monkeypatch, tmp_path):
+    monkeypatch.setattr(memlog, "_PROC_CGROUP", _cgroup_file(
+        tmp_path, "12:memory:/docker/abc\n0::/\n"))
+    assert memlog.in_container() is True
+
+
+def test_the_root_cgroup_falls_back_to_this_process(monkeypatch, tmp_path):
+    monkeypatch.setattr(memlog, "_PROC_CGROUP", _cgroup_file(tmp_path, "0::/\n"))
+    monkeypatch.setattr(memlog, "rss_mb", lambda: 111.5)
+    monkeypatch.setattr(memlog, "container_mb", lambda: 438.3)  # other people's
+    assert memlog.current_mb() == 111.5
+
+
+def test_a_real_container_still_reports_the_container_total(monkeypatch, tmp_path):
+    monkeypatch.setattr(memlog, "_PROC_CGROUP",
+                        _cgroup_file(tmp_path, "0::/docker/2f1a9c\n"))
+    monkeypatch.setattr(memlog, "rss_mb", lambda: 100.0)
+    monkeypatch.setattr(memlog, "container_mb", lambda: 320.0)
+    assert memlog.current_mb() == 320.0

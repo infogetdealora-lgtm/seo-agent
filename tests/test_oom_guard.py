@@ -60,6 +60,7 @@ def test_the_guard_uses_the_container_total_not_just_this_process(monkeypatch):
     container is at 320MB and about to die."""
     monkeypatch.setattr(memlog, "rss_mb", lambda: 100.0)
     monkeypatch.setattr(memlog, "container_mb", lambda: 320.0)
+    monkeypatch.setattr(memlog, "in_container", lambda: True)
     assert memlog.current_mb() == 320.0
     assert visual_runner._rss_over(300) == (True, 320.0)
 
@@ -67,6 +68,7 @@ def test_the_guard_uses_the_container_total_not_just_this_process(monkeypatch):
 def test_current_mb_falls_back_to_this_process(monkeypatch):
     monkeypatch.setattr(memlog, "rss_mb", lambda: 111.5)
     monkeypatch.setattr(memlog, "container_mb", lambda: None)
+    monkeypatch.setattr(memlog, "in_container", lambda: True)
     assert memlog.current_mb() == 111.5
 
 

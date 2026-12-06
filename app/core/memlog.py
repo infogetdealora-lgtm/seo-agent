@@ -62,6 +62,7 @@ def container_mb() -> float | None:
     return _cgroup_value(_CGROUP_V1_STAT, "total_rss")
 
 
+_PROC_CGROUP = "/proc/self/cgroup"
 _CGROUP_V2_MAX = "/sys/fs/cgroup/memory.max"
 _CGROUP_V1_MAX = "/sys/fs/cgroup/memory/memory.limit_in_bytes"
 _HUGE = 1 << 60
@@ -106,10 +107,33 @@ def guard_cap(default_mb: float) -> float | None:
     return default_mb
 
 
+def in_container() -> bool:
+    """Does this process have a cgroup of its own, or the machine's root one?
+
+    On a CI runner the job runs in the root cgroup ("0::/"), so `anon` in
+    memory.stat counts every process on the machine - other people's memory
+    read as ours. The first CI run saw 438MB of "our" memory that way and
+    refused an audit that had gigabytes free (run 47590352655, 2026-12-06). On
+    Render the app has its own cgroup, and there the total is the truth.
+    """
+    try:
+        with open(_PROC_CGROUP) as f:
+            for line in f:
+                parts = line.strip().split(":", 2)
+                if len(parts) == 3 and parts[2] not in ("", "/"):
+                    return True
+    except OSError:
+        return False
+    return False
+
+
 def current_mb() -> float | None:
-    """The number a memory guard should use: the container when it is known."""
-    mb = container_mb()
-    return mb if mb is not None else rss_mb()
+    """The number a memory guard should use: the container when there is one."""
+    if in_container():
+        mb = container_mb()
+        if mb is not None:
+            return mb
+    return rss_mb()
 
 
 def gc_now() -> None:

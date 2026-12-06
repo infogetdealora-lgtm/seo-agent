@@ -397,6 +397,9 @@ def test_the_render_loop_hands_over_each_measured_page(monkeypatch):
 
     monkeypatch.setattr(R, "_BROWSER_SLOT", _Slot())
     monkeypatch.setattr(R, "_render", fake_render)
+    # The guard is not what this test is about, and by the time the full suite
+    # reaches it the test process itself is over 300MB, so pin the number.
+    monkeypatch.setattr("app.core.memlog.current_mb", lambda: 120.0)
     out = R.run_visual_audit([_Page(1, "https://x.test/")], settings=None,
                              max_seconds=0.1, snapshot=snap)
     assert out == [] and snap["pages"] == 1
