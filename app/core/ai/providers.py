@@ -89,8 +89,11 @@ LAST_MODEL = {"name": ""}
 # A conversational reply is a few sentences, not an essay: output tokens are
 # what the 8s chat ceiling is spent on. A report, a plan or a list of steps is
 # a different request and is never cut to fit that ceiling (parent,
-# 2026-12-05: «التحليل/التقرير من غير سقف قصير»).
-MAX_ANSWER_TOKENS = 320
+# 2026-12-05: «التحليل/التقرير من غير سقف قصير»). 1024, not 320: groq spent the
+# 320 on its own reasoning and returned empty_reply(1534ms) with
+# finish_reason=length on the live chat - an answer that never got written
+# (parent, 2026-12-06).
+MAX_ANSWER_TOKENS = 1024
 MAX_ANALYSIS_TOKENS = 900
 # After the first token there is no deadline for the answer itself, only a
 # runaway guard set far above any real reply.
