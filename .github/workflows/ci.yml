@@ -1,0 +1,37 @@
+name: CI
+
+# The suite is the only thing standing between a change and production: there is
+# no deploy gate in Render beyond a manual click, so a red test has to be
+# visible before that click. Runs on every push and every pull request.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      # Playwright is optional (the visual phase skips itself when it is
+      # missing) and its browsers are a 300MB download, so CI does not install
+      # it: the one test that needs a real browser skips itself.
+      - name: Tests
+        run: python -m pytest -q
