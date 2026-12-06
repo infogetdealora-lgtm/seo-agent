@@ -9,8 +9,8 @@
     "sources_used": 89,
     "by_status": {
       "جزئية": 108,
-      "ناقصة": 75,
-      "مغطاة": 40,
+      "ناقصة": 71,
+      "مغطاة": 44,
       "توجيه": 73
     },
     "by_confidence": {
@@ -2816,9 +2816,11 @@
       "source_key": "wcag-linkpurpose",
       "quote": "The purpose of each link can be determined from the link text alone or from the link text together with its programmatically determined link context, except where the purpose of the link would be ambiguous to users in general.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": "",
+      "app_checks": [
+        "vis_link_purpose"
+      ],
+      "status": "مغطاة",
+      "note_ar": "بيغطيها vis_link_purpose على الصفحة المرندرة: نص الرابط العام («اضغط هنا»/«المزيد») أو رابط فاضي من غير اسم متاح، مع استثناء السياق للروابط جوه الجملة.",
       "layer_ar": "وصولية",
       "confidence_ar": "مؤكد من توثيق رسمي",
       "source_name": "WCAG 2.2 - Understanding SC 2.4.4 Link Purpose (In Context)",
@@ -2869,9 +2871,11 @@
       "source_key": "wcag-targetsize",
       "quote": "The size of the target for pointer inputs is at least 24 by 24 CSS pixels, except when:",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": "",
+      "app_checks": [
+        "vis_touch_small"
+      ],
+      "status": "مغطاة",
+      "note_ar": "بيغطيها vis_touch_small على مقاس الموبايل: أصغر من 24×24 مع تطبيق استثناء المسافة (دائرة 24 بكسل) واستثناء الرابط جوه الجملة.",
       "layer_ar": "وصولية",
       "confidence_ar": "مؤكد من توثيق رسمي",
       "source_name": "WCAG 2.2 - Understanding SC 2.5.8 Target Size (Minimum)",
@@ -5405,9 +5409,11 @@
       "source_key": "wcag-focus-obscured",
       "quote": "In recognition of the complex responsive designs common today, this AA criterion allows for the component receiving focus to be partially obscured by other author-created content.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": "",
+      "app_checks": [
+        "vis_focus_missing"
+      ],
+      "status": "مغطاة",
+      "note_ar": "بيغطيها vis_focus_missing: العنصر القابل للتركيز ما بيتغيرش شكله (outline أو تغيير نمط) لما التركيز يوصله، على كل مقاس.",
       "layer_ar": "وصولية",
       "confidence_ar": "مؤكد من توثيق رسمي",
       "source_name": "WCAG 2.2 - Understanding SC 2.4.11 Focus Not Obscured (Minimum)",
@@ -5422,9 +5428,11 @@
       "source_key": "wcag-focus-obscured",
       "quote": "Ensure when an item gets keyboard focus, it is at least partially visible.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": "",
+      "app_checks": [
+        "vis_focus_missing"
+      ],
+      "status": "مغطاة",
+      "note_ar": "نفس الفحص: التركيز لازم يبان، والفحص بيقارن نمط العنصر قبل التركيز وبعده.",
       "layer_ar": "وصولية",
       "confidence_ar": "مؤكد من توثيق رسمي",
       "source_name": "WCAG 2.2 - Understanding SC 2.4.11 Focus Not Obscured (Minimum)",

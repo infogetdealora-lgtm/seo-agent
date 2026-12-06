@@ -380,11 +380,81 @@ def brand_findings(m: dict) -> list[dict]:
     return found
 
 
+# ------------------------------------------------- accessibility (R257)
+# WCAG 2.4.4: link text that names nothing tells the reader nothing. The list
+# is deliberately small: only the phrases that genuinely carry no destination,
+# in the two languages this product reads.
+GENERIC_LINK = {
+    "اضغط هنا", "هنا", "اضغط", "المزيد", "اقرأ المزيد", "اقرا المزيد", "تفاصيل",
+    "اعرف أكثر", "اعرف اكثر", "شاهد", "شاهد المزيد", "قراءة المزيد", "للمزيد",
+    "click here", "here", "read more", "more", "learn more", "details",
+    "this link", "link", "see more", "view more", "continue reading",
+}
+# WCAG 2.5.8: 24 by 24 CSS pixels is the minimum, with the spacing exception
+# and the inline-link exception. A target smaller than that is a finding.
+MIN_TARGET_PX = 24
+
+
+def a11y_findings(m: dict) -> list[dict]:
+    """Keyboard focus, link purpose and touch targets, from measured facts."""
+    a11y = m.get("a11y") or {}
+    out: list[dict] = []
+
+    # 2.4.7 -- only judged where it was actually measured (desktop widths).
+    focus = a11y.get("focus") or []
+    for f in focus:
+        if f.get("indicator"):
+            continue
+        out.append({"check_id": "vis_focus_missing", "selector": f.get("sel"),
+                    "value": f.get("text") or f.get("tag") or "",
+                    "threshold": "visible focus indicator",
+                    "extra": {"element": f.get("tag") or ""}})
+
+    # 2.4.4 -- the words of the link, or its accessible name. A link inside a
+    # sentence is judged with its context (WCAG 2.4.4), so a bare "هنا" there is
+    # the sentence's business, not a defect.
+    for a in a11y.get("links") or []:
+        if a.get("inline"):
+            continue
+        text = (a.get("text") or "").strip()
+        name = (a.get("aria") or a.get("title") or a.get("imgAlt") or "").strip()
+        if name:                       # an accessible name is a purpose
+            continue
+        if not text:
+            out.append({"check_id": "vis_link_purpose", "selector": a.get("sel"),
+                        "value": "(no text)", "threshold": "link text or label",
+                        "extra": {"href": a.get("href") or "", "empty": True}})
+            continue
+        if text.lower().strip(" .:!?…") in GENERIC_LINK:
+            out.append({"check_id": "vis_link_purpose", "selector": a.get("sel"),
+                        "value": text[:60], "threshold": "link text names a destination",
+                        "extra": {"href": a.get("href") or ""}})
+
+    # 2.5.8 -- phones only, and inline links in a sentence are exempt.
+    for t in a11y.get("targets") or []:
+        if t.get("inlineLink"):
+            continue
+        w, h = int(t.get("w") or 0), int(t.get("h") or 0)
+        if w <= 0 or h <= 0:
+            continue
+        # The spacing exception: a target with a clear 24px circle around it
+        # passes however small it is, which is what keeps a tidy icon row from
+        # being reported as a defect.
+        if not t.get("crowded"):
+            continue
+        if w < MIN_TARGET_PX or h < MIN_TARGET_PX:
+            out.append({"check_id": "vis_touch_small", "selector": t.get("sel"),
+                        "value": f"{w}x{h}", "threshold": f"{MIN_TARGET_PX}x{MIN_TARGET_PX}",
+                        "extra": {"text": (t.get("text") or "")[:40]}})
+    return out
+
+
 def findings(m: dict) -> list[dict]:
     """Every finding for one viewport of one page."""
     out = []
     for part in (overflow_findings(m), contrast_findings(m),
-                 grid_findings(m), clip_findings(m), brand_findings(m)):
+                 grid_findings(m), clip_findings(m), brand_findings(m),
+                 a11y_findings(m)):
         out.extend(part)
     return out
 
@@ -491,6 +561,32 @@ CHECKS = [
           "The page uses more than three saturated colours, so nothing reads as the priority.",
           "اختار لونًا أساسيًا واحدًا ولونًا ثانويًا، والباقي درجات رمادية.",
           "Pick one primary and one secondary colour; keep the rest neutral.", _none),
+
+    # 6. accessibility (WCAG 2.2 A/AA -- R257, R258, R259)
+    Check("vis_focus_missing", "medium", "مفيش مؤشر تركيز ظاهر", "No visible focus indicator",
+          "عنصر قابل للتركيز (رابط أو زر أو حقل) ما بيتغيرش شكله لما يوصل له التركيز بالكيبورد، "
+          "فمستخدم الكيبورد ما بيعرفش هو فين. دي WCAG 2.4.7 (مستوى AA) وبتخلي الموقع غير قابل للاستخدام بالكيبورد.",
+          "A focusable element (link, button or field) looks identical once keyboard focus lands on it, so a keyboard user cannot tell where they are. "
+          "This is WCAG 2.4.7 (level AA) and makes the site unusable without a mouse.",
+          "أضف مؤشر تركيز واضح: outline بسماكة 2px على الأقل، أو تغيير لون/حدود ملحوظ عند :focus-visible، ومتـشيلهوش بـoutline: none.",
+          "Add a clear focus style: an outline of at least 2px, or a visible colour/border change on :focus-visible, and never remove it with outline: none.",
+          _none),
+    Check("vis_link_purpose", "medium", "نص الرابط مش بيقول هو بيوّدي فين", "Link text does not say where it goes",
+          "الرابط نصه عام («اضغط هنا»، «المزيد») أو فاضي من غير aria-label أو عنوان صورة، فالقارئ — وقارئ الشاشة — "
+          "ما بيعرفش الرابط بيوّدي فين قبل ما يضغط. دي WCAG 2.4.4 (مستوى A).",
+          "The link text is generic (\"click here\", \"read more\") or empty with no aria-label or image alt, so neither a reader nor a screen reader knows where it goes before opening it. "
+          "This is WCAG 2.4.4 (level A).",
+          "اكتب نص الرابط وصفًا للوجهة («أسعار الشحن»، «تحميل الكتالوج»)، أو أضف aria-label يوضح الوجهة.",
+          "Write link text that names the destination (\"shipping prices\", \"download the catalogue\"), or add an aria-label that says where it goes.",
+          _none),
+    Check("vis_touch_small", "medium", "مساحة لمس أصغر من 24×24", "Touch target smaller than 24x24",
+          "عنصر بيتلمس (رابط أو زر أو حقل) أصغر من 24×24 بكسل على الموبايل، فالضغط عليه بيصيب عنصرًا تاني. "
+          "دي WCAG 2.5.8 (مستوى AA في 2.2)، والاستثناء للروابط اللي جوه جملة.",
+          "A tappable element (link, button or field) is smaller than 24x24 CSS pixels on a phone, so taps land on the wrong thing. "
+          "This is WCAG 2.5.8 (level AA in 2.2); links inside a sentence are the standard exception.",
+          "كبّر مساحة اللمس لـ24×24 على الأقل (padding أو min-height)، أو زوّد المسافة بين العناصر المتجاورة.",
+          "Make the touch area at least 24x24 (padding or min-height), or add spacing between neighbouring targets.",
+          _none),
 ]
 
 for _c in CHECKS:

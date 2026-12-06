@@ -64,6 +64,9 @@ CATEGORY_OF = {
     "robots_unreachable": TECHNICAL, "robots_missing": TECHNICAL,
     "js_content_only": TECHNICAL, "js_render_unknown": TECHNICAL,
     "vis_brand_off_color": VISUAL, "vis_brand_many_accents": VISUAL,
+    # accessibility, measured on the rendered page (WCAG 2.4.7 / 2.4.4 / 2.5.8)
+    "vis_focus_missing": VISUAL, "vis_link_purpose": VISUAL,
+    "vis_touch_small": VISUAL,
 }
 
 

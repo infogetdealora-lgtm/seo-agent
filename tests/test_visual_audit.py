@@ -53,8 +53,8 @@ def ids(found):
 
 
 # ------------------------------------------------------------------ registry
-def test_seventeen_checks_are_registered_and_readable():
-    assert len(V.VISUAL_IDS) == 17
+def test_every_visual_check_is_registered_and_readable():
+    assert len(V.VISUAL_IDS) == 20
     for cid in V.VISUAL_IDS:
         check = REGISTRY[cid]
         assert check.title_ar and check.title_en

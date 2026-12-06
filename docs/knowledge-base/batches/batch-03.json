@@ -353,9 +353,11 @@
       "source_key": "wcag-linkpurpose",
       "quote": "The purpose of each link can be determined from the link text alone or from the link text together with its programmatically determined link context, except where the purpose of the link would be ambiguous to users in general.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": ""
+      "app_checks": [
+        "vis_link_purpose"
+      ],
+      "status": "مغطاة",
+      "note_ar": "بيغطيها vis_link_purpose على الصفحة المرندرة: نص الرابط العام («اضغط هنا»/«المزيد») أو رابط فاضي من غير اسم متاح، مع استثناء السياق للروابط جوه الجملة."
     },
     {
       "id": "R115",
@@ -391,9 +393,11 @@
       "source_key": "wcag-targetsize",
       "quote": "The size of the target for pointer inputs is at least 24 by 24 CSS pixels, except when:",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": ""
+      "app_checks": [
+        "vis_touch_small"
+      ],
+      "status": "مغطاة",
+      "note_ar": "بيغطيها vis_touch_small على مقاس الموبايل: أصغر من 24×24 مع تطبيق استثناء المسافة (دائرة 24 بكسل) واستثناء الرابط جوه الجملة."
     },
     {
       "id": "R118",

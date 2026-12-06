@@ -325,6 +325,116 @@ MEASURE_JS = r"""
     });
     out.rows.push({ sel: selectorOf(el), disp: s.display, kids: boxes });
   }
+  // ---- accessibility facts (R257: WCAG 2.4.7 / 2.4.4 / 2.5.8) ----
+  // Facts only: which element carries an indicator, what the link says, how
+  // big the target is. Every threshold lives in checks.py.
+  const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, [tabindex]';
+  const focusables = [];
+  for (const el of document.querySelectorAll(FOCUSABLE)) {
+    if (shown(el)) focusables.push(el);
+  }
+  out.a11y = { focusables: focusables.length, focus: [], links: [], targets: [] };
+
+  // 2.4.7 Focus Visible: does the element look different once it has focus?
+  // Asked at every viewport: a keyboard or switch device can drive a phone too,
+  // and measuring it only on desktop would leave the finding unmeasured (and
+  // silently "clean") on a crawl configured without a wide viewport.
+  {
+    const styleOf = (el) => {
+      const s = cs(el);
+      return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.boxShadow,
+              s.backgroundColor, s.borderTopColor, s.borderBottomColor,
+              s.textDecorationLine, s.filter].join('|');
+    };
+    for (let k = 0; k < focusables.length && k < 40; k++) {
+      const el = focusables[k];
+      let before = '', after = '', s = null;
+      try {
+        el.blur && el.blur();
+        before = styleOf(el);
+        el.focus({ preventScroll: true });
+        s = cs(el);
+        after = styleOf(el);
+      } catch (e) { continue; }
+      const outline = s && s.outlineStyle !== 'none' && px(s.outlineWidth) >= 1;
+      out.a11y.focus.push({
+        sel: selectorOf(el),
+        tag: el.tagName.toLowerCase(),
+        text: (el.textContent || el.getAttribute('aria-label') || '')
+          .replace(/\s+/g, ' ').trim().slice(0, 60),
+        changed: before !== after,
+        outline: !!outline,
+        indicator: before !== after || !!outline
+      });
+    }
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+    catch (e) { /* nothing to blur */ }
+  }
+
+  // 2.4.4 Link Purpose: the words the link shows, and what else names it.
+  for (const el of document.querySelectorAll('a[href]')) {
+    if (!shown(el) || out.a11y.links.length >= 300) continue;
+    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    const img = el.querySelector('img');
+    const lp = el.parentElement;
+    const lptxt = lp ? (lp.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    const inlineText = !!lp && lptxt.length > txt.length + 3
+      && ['p', 'li', 'td', 'dd', 'blockquote', 'span', 'div'].indexOf(lp.tagName.toLowerCase()) >= 0;
+    out.a11y.links.push({
+      sel: selectorOf(el),
+      inline: inlineText,
+      text: txt.slice(0, 80),
+      aria: (el.getAttribute('aria-label') || '').slice(0, 80),
+      title: (el.getAttribute('title') || '').slice(0, 80),
+      imgAlt: img ? (img.getAttribute('alt') || '').slice(0, 80) : null,
+      chars: txt.length,
+      href: (el.getAttribute('href') || '').slice(0, 120)
+    });
+  }
+
+  // 2.5.8 Target Size (minimum): measured where the finger is, so phones only.
+  if (vw <= 480) {
+    const TAPPABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [onclick]';
+    for (const el of document.querySelectorAll(TAPPABLE)) {
+      if (!shown(el) || out.a11y.targets.length >= 400) continue;
+      const r = el.getBoundingClientRect();
+      const own = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      const p = el.parentElement;
+      const ptxt = p ? (p.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      // a link inside a sentence is the standard exception: its size is the
+      // words around it, not the box it happens to paint
+      const inlineLink = el.tagName === 'A' && ptxt.length > own.length + 3
+        && ['p', 'li', 'td', 'dd', 'blockquote'].indexOf((p ? p.tagName : '').toLowerCase()) >= 0;
+      out.a11y.targets.push({
+        sel: selectorOf(el),
+        tag: el.tagName.toLowerCase(),
+        text: own.slice(0, 50),
+        w: Math.round(r.width),
+        h: Math.round(r.height),
+        inlineLink: inlineLink,
+        _box: [r.left, r.top, r.width, r.height]
+      });
+    }
+    // WCAG 2.5.8 spacing exception: if a 24px-diameter circle centred on this
+    // target touches no other target, its size passes regardless.
+    const R = 12;
+    const boxes = out.a11y.targets.map((t) => t._box.slice());
+    out.a11y.targets.forEach((t, i) => {
+      const x = boxes[i][0], y = boxes[i][1], w = boxes[i][2], h = boxes[i][3];
+      const cx = x + w / 2, cy = y + h / 2;
+      let crowded = false;
+      for (let j = 0; j < boxes.length; j++) {
+        if (j === i) continue;
+        const ox = boxes[j][0], oy = boxes[j][1];
+        const ow = boxes[j][2], oh = boxes[j][3];
+        const nx = Math.max(ox, Math.min(cx, ox + ow));
+        const ny = Math.max(oy, Math.min(cy, oy + oh));
+        if ((cx - nx) * (cx - nx) + (cy - ny) * (cy - ny) < R * R) { crowded = true; break; }
+      }
+      t.crowded = crowded;
+      delete t._box;
+    });
+  }
   return out;
 }
 """

@@ -203,9 +203,11 @@
       "source_key": "wcag-focus-obscured",
       "quote": "In recognition of the complex responsive designs common today, this AA criterion allows for the component receiving focus to be partially obscured by other author-created content.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": ""
+      "app_checks": [
+        "vis_focus_missing"
+      ],
+      "status": "مغطاة",
+      "note_ar": "بيغطيها vis_focus_missing: العنصر القابل للتركيز ما بيتغيرش شكله (outline أو تغيير نمط) لما التركيز يوصله، على كل مقاس."
     },
     {
       "id": "R258",
@@ -215,9 +217,11 @@
       "source_key": "wcag-focus-obscured",
       "quote": "Ensure when an item gets keyboard focus, it is at least partially visible.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": ""
+      "app_checks": [
+        "vis_focus_missing"
+      ],
+      "status": "مغطاة",
+      "note_ar": "نفس الفحص: التركيز لازم يبان، والفحص بيقارن نمط العنصر قبل التركيز وبعده."
     },
     {
       "id": "R259",
