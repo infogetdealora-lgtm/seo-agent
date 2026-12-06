@@ -2,7 +2,7 @@
 
 #ztour-launch{
   position:fixed;bottom:18px;inset-inline-end:18px;z-index:900;
-  width:44px;height:44px;border-radius:50%;border:1px solid var(--stroke);
+  width:44px;height:44px;border-radius:999px;border:1px solid var(--stroke);
   background:linear-gradient(135deg,var(--p4),var(--p2));
   color:#fff;font-size:1.2rem;font-weight:800;
   cursor:pointer;box-shadow:0 6px 22px var(--acc-glow,rgba(242,183,60,.45));font-family:inherit;
