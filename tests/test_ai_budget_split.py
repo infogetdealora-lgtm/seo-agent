@@ -12,8 +12,15 @@ from app.core.ai import router as R
 
 def test_the_first_provider_gets_a_real_wait():
     assert R.PRIMARY_PER_CALL_S >= 10.0
-    assert R.OTHER_PER_CALL_S >= 5.0
+    assert R.OTHER_PER_CALL_S >= 2.0
     assert R.PRIMARY_PER_CALL_S + R.OTHER_PER_CALL_S > R.TOTAL_BUDGET_S
+
+
+def test_a_second_provider_is_dropped_inside_three_seconds():
+    """The live chat waited 17.6s on gemini - two timeouts of 6.1s each - before
+    groq, already first in the order, got a turn (parent, 2026-12-06)."""
+    assert R.OTHER_PER_CALL_S <= 3.0
+    assert R.PRIMARY_PER_CALL_S + 2 * R.OTHER_PER_CALL_S <= 20.0
 
 
 def test_a_slow_first_provider_does_not_eat_the_seconds_of_the_second(monkeypatch):
