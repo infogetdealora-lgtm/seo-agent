@@ -311,8 +311,8 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
   </svg>
   <h1><span class="ar">موقعك موجود<br><span class="grad">اجعل جوجل يراه</span></span>
       <span class="en">Your site is live<br><span class="grad">Make sure Google sees it</span></span></h1>
-  <p><span class="ar">ظهور يقرأ بيانات موقعك الحقيقية من جوجل، ويفحص صفحاتك، ويحدد لك ما تفعله هذا الأسبوع بالترتيب. دون تخمين.</span>
-     <span class="en">Zuhoor reads your real Google data, crawls your pages and tells you what to do this week, in order. No guessing.</span></p>
+  <p><span class="ar">ظهور يقرأ بيانات موقعك من Google، ويفحص صفحاتك، ويرتب مهام هذا الأسبوع بحسب الأولوية.</span>
+     <span class="en">Zuhoor reads your site's data from Google, crawls your pages, and orders this week's tasks by priority.</span></p>
   <form method="post" action="/scan" class="hero-scan" id="scan">
       {{ csrf_field(request) }}
     <input class="hero-url" type="text" name="url" required dir="ltr" inputmode="url" placeholder="https://example.com" aria-label="{% if lang == 'ar' %}رابط موقعك{% else %}Your site URL{% endif %}">
@@ -346,8 +346,8 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
   <div class="grid">
     <div class="card"><div class="ic"><i class="zi zi-link"></i></div>
       <h3><span class="ar">ربط Google Search Console</span><span class="en">Google Search Console connect</span></h3>
-      <p><span class="ar">ربط آمن بحساب جوجل، ويسحب التطبيق الظهور والنقرات والكلمات ومتوسط الترتيب، أرقام حقيقية من جوجل لا تخمين.</span>
-         <span class="en">Secure Google sign-in, then the app pulls impressions, clicks, queries and average position — real numbers from Google, not guesses.</span></p></div>
+      <p><span class="ar">ربط آمن بحساب Google، يسحب التطبيق بعده الظهور والنقرات والكلمات ومتوسط الترتيب: بيانات من Google، لا تقديرات.</span>
+         <span class="en">A secure Google connection pulls impressions, clicks, queries and average position: data from Google, not estimates.</span></p></div>
     <div class="card"><div class="ic"><i class="zi zi-scan"></i></div>
       <h3><span class="ar">فحص شامل للموقع</span><span class="en">Full site crawl</span></h3>
       <p><span class="ar">يفحص مئات الصفحات ويكتشف مشاكل العناوين والوصف والسرعة والروابط، مع متابعة تقدم الفحص لحظة بلحظة.</span>
@@ -358,14 +358,14 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
          <span class="en">Ready tasks ranked by priority and expected impact: keywords near page one, pages to improve, and issues to fix.</span></p></div>
     <div class="card"><div class="ic"><i class="zi zi-gauge"></i></div>
       <h3><span class="ar">لوحة متابعة وصحة الموقع</span><span class="en">Dashboard and site health</span></h3>
-      <p><span class="ar">نتيجة صحة من 100 محسوبة من بياناتك الفعلية، مع رسم بياني لتطور الظهور والضغطات فترة بفترة.</span>
+      <p><span class="ar">نتيجة صحة من 100 محسوبة من بياناتك الفعلية، مع رسم بياني لتطور الظهور والنقرات على مدى الفترات.</span>
          <span class="en">A health score out of 100 computed from your real data, with a chart of impressions and clicks over time.</span></p></div>
     <div class="card"><div class="ic"><i class="zi zi-pdf"></i></div>
       <h3><span class="ar">تقارير PDF</span><span class="en">PDF reports</span></h3>
       <p><span class="ar">تقرير منظم بكل ما فُحص والمشاكل والتوصيات، جاهز للتحميل أو المشاركة مع فريقك.</span>
          <span class="en">A structured report of everything crawled, issues and recommendations, ready to download or share.</span></p></div>
     <div class="card"><div class="ic"><i class="zi zi-globe"></i></div>
-      <h3><span class="ar">عربي وإنجليزي + منصات متعددة</span><span class="en">Arabic and English, multi-platform</span></h3>
+      <h3><span class="ar">عربي وإنجليزي، ومنصات متعددة</span><span class="en">Arabic and English, multiple platforms</span></h3>
       <p><span class="ar">واجهة كاملة بالعربي والإنجليزي، ودعم لـ <bdi>WordPress</bdi> و<bdi>WooCommerce</bdi> و<bdi>Salla</bdi> و<bdi>Zid</bdi> و<bdi>Shopify</bdi> مع اكتشاف تلقائي للمنصة.</span>
          <span class="en">A full Arabic and English interface, with WordPress, WooCommerce, Salla, Zid and Shopify support plus auto-detection.</span></p></div>
   </div>
@@ -410,8 +410,8 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
     <div class="num-card"><b data-count="3">3</b><span><span class="ar">فحوص مجانية في اليوم</span><span class="en">free scans per day</span></span></div>
   </div>
 
-  <p class="mock-label" style="margin-top:44px"><span class="ar">جوه التطبيق</span><span class="en">Inside the app</span></p>
-  <p class="mock-sub"><span class="ar">واجهة توضيحية بشكل داشبورد بعد فحص كامل</span><span class="en">An illustrative interface showing the dashboard after a completed audit</span></p>
+  <p class="mock-label" style="margin-top:44px"><span class="ar">داخل التطبيق</span><span class="en">Inside the app</span></p>
+  <p class="mock-sub"><span class="ar">واجهة توضيحية للوحة المتابعة بعد فحص كامل</span><span class="en">An illustrative interface showing the dashboard after a completed audit</span></p>
   <div class="mock" style="padding:10px">
     <div class="bar" style="margin:4px 0 10px"><i></i><i></i><i></i></div>
     {# Illustrative UI mocks, not a real screenshot: the numbers inside are for layout only.
@@ -419,7 +419,7 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
     <picture>
       <source media="(max-width:720px)" srcset="/static/img/app-mock-mobile{% if lang != 'ar' %}-en{% endif %}.png">
       <img src="/static/img/app-mock{% if lang != 'ar' %}-en{% endif %}.png"
-        alt="{% if lang == 'ar' %}واجهة توضيحية لداشبورد ظهور بعد فحص{% else %}An illustrative Zuhoor dashboard after a crawl{% endif %}"
+        alt="{% if lang == 'ar' %}واجهة توضيحية للوحة المتابعة في ظهور بعد فحص{% else %}An illustrative Zuhoor dashboard after a crawl{% endif %}"
         loading="lazy"
         style="display:block;width:100%;height:auto;max-height:none;border:1px solid var(--stroke);border-radius:var(--p-radius-card)">
     </picture>
@@ -435,7 +435,7 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
       <small><span class="ar">الصفحات بدون وصف تخسر نقرات من نتائج البحث</span><span class="en">Pages without descriptions lose clicks in search results</span></small></div>
       <span class="pr mid"><span class="ar">أولوية متوسطة</span><span class="en">Medium priority</span></span></div>
     <div class="task" style="margin-bottom:0"><div><b><span class="ar">راجع سرعة تحميل الصفحة الرئيسية</span><span class="en">Review homepage load speed</span></b>
-      <small><span class="ar">تحسين السرعة يرفع الترتيب وتجربة الزائر</span><span class="en">Faster pages rank better and convert more</span></small></div>
+      <small><span class="ar">تحسين السرعة يرفع الترتيب وتجربة الزائر</span><span class="en">Faster pages rank better and improve the visitor experience</span></small></div>
       <span class="pr mid"><span class="ar">أولوية متوسطة</span><span class="en">Medium priority</span></span></div>
   </div>
 </section>
@@ -455,7 +455,7 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
 
 <section class="plans wrap" id="plans">
   <h2><span class="ar">الخطط</span><span class="en">Plans</span></h2>
-  <p class="sub"><span class="ar">ابدأ مجانًا بتحليل تجريبي، ورقِّ حسابك عندما تحتاج الصورة الكاملة.</span><span class="en">Start free with a sample analysis, upgrade when you need the full picture.</span></p>
+  <p class="sub"><span class="ar">ابدأ مجانًا بتحليل تجريبي، وارفع خطتك عند الحاجة إلى الفحص الكامل.</span><span class="en">Start free with a sample analysis, and upgrade when you need the full crawl.</span></p>
   <div class="plan-cards">
     {% for p in plans %}
     <div class="plan-card{% if p['key'] == 'start' or p['order'] == 1 %} hl{% endif %}">
@@ -514,7 +514,7 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
     </div>
     {% endfor %}
   </div>
-  <p class="sub"><span class="ar">للاشتراك اضغط زر الباقة وكلّمنا على واتساب. التفعيل يتم بعد وصول التحويل.</span><span class="en">Pick a plan and message us on WhatsApp. The plan is activated once the transfer arrives.</span></p>
+  <p class="sub"><span class="ar">للاشتراك اضغط زر الباقة وراسلنا على واتساب. يُفعَّل الاشتراك بعد وصول التحويل.</span><span class="en">To subscribe, press the plan button and message us on WhatsApp. The plan is activated once the transfer arrives.</span></p>
 </section>
 
 {% include "partials/landing_final_cta.html" %}
