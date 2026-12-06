@@ -43,6 +43,25 @@ def refuses_to_start(start_mb, cap) -> bool:
     return cap is not None and start_mb is not None and start_mb >= float(cap)
 
 
+def over_memory_cap(current_mb, cap) -> bool:
+    """Is the audit past the memory ceiling it may run under?
+
+    A cap of None means this machine has room to spare (memlog.guard_cap only
+    returns a number on the small instance), so nothing is enforced there.
+    """
+    return cap is not None and current_mb is not None and float(current_mb) >= float(cap)
+
+
+def memory_stop_line(run_id, index: int, total: int, mb, cap) -> str:
+    """The one log line that says why an audit stopped short (item 89).
+
+    993 of 1000 pages and 0 of 110 checks were lost on 2026-12-06 with only
+    "audit refused" in the log and no reason a human could act on.
+    """
+    return (f"audit stopped: rss {mb}MB > cap {cap}MB "
+            f"at check {index}/{total} run={run_id}")
+
+
 def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -> int:
     """mode='manual' (user pressed "scan"): short link-probe budget so the
     result lands in minutes; the polite full pass stays in the weekly run."""
@@ -134,6 +153,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     _save_checkpoint(db, run, _pg)
     t_audit = _time.monotonic()
     skipped: list[str] = []
+    mem_stop = None  # (elapsed_s, rss_mb, cap_mb) when the memory ceiling ended it
     from concurrent.futures import ThreadPoolExecutor, TimeoutError as _FTimeout
     _pool = ThreadPoolExecutor(max_workers=1)  # one slow check cannot hang the phase
     # The checks a previous scan had no time for run first, and the rest of
@@ -217,6 +237,39 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             unsaved.extend(got)
         _pg.check_done(run.id, check.check_id, len(got))
         _save_checkpoint(db, run, _pg)
+        # Hand the heap back and look at where we are (item 89). The audit that
+        # died on 2026-12-06 read rss_mb=370.9 at page 993 with 0/110 checks
+        # run and left nothing behind; a run that is over the ceiling now stops
+        # in order, keeps every issue it already wrote, and says the number.
+        _ran = len(_settled) + order.index(check) + 1
+        # Trimming on every check costs more than it saves (malloc_trim walks
+        # the arenas); every fifth check is often enough to stay under the cap.
+        if _ran % 5 == 0 or _ran == len(order):
+            _mem.trim()
+            _mem_mb = _mem.current_mb()
+        else:
+            _mem_mb = _mem.current_mb()
+        _mem_cap = _mem.guard_cap(float(getattr(settings, "audit_max_rss_mb", 350) or 350))
+        if over_memory_cap(_mem_mb, _mem_cap):
+            mem_stop = (_time.monotonic() - t_audit, _mem_mb, _mem_cap)
+            _mem.note("audit stopped",
+                      f"run={run.id} rss={_mem_mb} cap={_mem_cap} "
+                      f"check={check.check_id} done={_ran}/{len(order)}")
+            try:
+                from app.core.debuglog import record_error as _rec
+                _rec(RuntimeError("audit memory"), where="audit memory",
+                     path=f"run={run.id}", method="BG",
+                     extra=memory_stop_line(run.id, _ran, len(order),
+                                            _mem_mb, _mem_cap))
+            except Exception:  # noqa: BLE001 - reporting must never break the audit
+                pass
+            skipped.extend(c.check_id for c in order
+                           if c.check_id not in _vis and c.check_id not in _settled
+                           and c.check_id != check.check_id
+                           and c.check_id not in skipped)
+            for cid in list(skipped):
+                _pg.check_skip(run.id, cid, "audit memory")
+            break
     _pool.shutdown(wait=False, cancel_futures=True)
     _hp(run.id)
     _mem.note("audit text done", f"run={run.id} skipped={len(skipped)}")
@@ -229,7 +282,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     if skipped:
         # the ceiling is the reason the audit is short, and the caller turns it
         # into run.error = "__audit_budget__" so the UI says Incomplete
-        run.error = "__audit_budget__"
+        run.error = "__audit_memory__" if mem_stop else "__audit_budget__"
         try:
             from app.core.debuglog import record_error
             record_error(RuntimeError("audit budget reached"),
