@@ -58,7 +58,14 @@
     <td data-label="{{ t('audit.action') }}"><code dir="ltr">{{ e.action }}</code></td>
     <td data-label="{{ t('audit.target') }}" dir="ltr">{% if e.target_user_id %}<a href="/admin/users/{{ e.target_user_id }}">{{ e.target_email }}</a>{% else %}{{ e.target_email }}{% endif %}</td>
     {% set dj = e.detail|tojson %}
-    <td data-label="{{ t('audit.detail') }}"><span class="hint" dir="ltr" title="{{ dj|forceescape }}">{{ dj[:34] }}{% if dj|length > 34 %}…{% endif %}</span></td>
+    {% set ns = namespace(parts=[]) %}
+    {% if e.detail is mapping %}
+      {% for k, v in e.detail.items() %}{% set ns.parts = ns.parts + [k ~ ': ' ~ (v|string)] %}{% endfor %}
+      {% set lbl = ns.parts|join(' · ') %}
+    {% else %}
+      {% set lbl = dj %}
+    {% endif %}
+    <td data-label="{{ t('audit.detail') }}"><span class="hint" dir="ltr" title="{{ dj|forceescape }}">{{ lbl[:48] if lbl else '—' }}{% if lbl and lbl|length > 48 %}…{% endif %}</span></td>
     <td data-label="{{ t('audit.ip') }}" dir="ltr">{{ e.ip }}</td>
   </tr>
   {% endfor %}

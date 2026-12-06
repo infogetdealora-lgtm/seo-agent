@@ -77,6 +77,8 @@ def test_audit_detail_shows_short_label_with_full_json_in_title(admin):
     """A 147-character JSON blob in the Details column is unreadable; the cell
     shows a short label and the whole JSON lives in the title attribute."""
     html = _client(admin).get("/admin/audit").text
+    assert "field: plan" in html, "the cell must show a readable label, not raw JSON"
+    assert "to: growth" in html
     assert "…" in html, "the visible Details text must be truncated"
     assert "&#34;note&#34;" in html, "the full JSON must be kept in the title attribute"
     assert "x" * 80 in html
