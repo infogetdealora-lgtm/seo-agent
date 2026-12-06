@@ -40,12 +40,12 @@ def test_the_rules_without_a_check_are_counted_not_ignored():
 
 
 def test_the_number_of_checks_a_test_names_never_drops():
-    """95 of 95 today: 81 before the eleven that had none were given tests, plus
-    the three technical checks added in item 3. This is a ratchet: a new check
+    """97 of 97 today: 81 before the eleven that had none were given tests, plus
+    the five technical checks added in item 3. This is a ratchet: a new check
     id with no test behind it fails here, and the number never slides back."""
     m = A.measure()
-    assert m["checks_named_in_tests"] >= 95, m
-    assert m["mapped_checks"] == 95, m
+    assert m["checks_named_in_tests"] >= 97, m
+    assert m["mapped_checks"] == 97, m
 
 
 def test_the_written_review_matches_the_live_numbers():

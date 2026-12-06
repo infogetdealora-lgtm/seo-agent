@@ -358,6 +358,7 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
     time_node = tree.css_first("time[datetime]")
     extras = {
         "meta": dict(list(meta_map.items())[:30]),
+        "images_total": len(tree.css("img[src]")),   # R10: images exist at all
         "first_paragraph": first_paragraph[:300],
         # ب3: markup that leaked into visible text means broken/unclosed tags.
         "leaked_tags": len(_LEAKED_TAG_RE.findall(text)) if text else 0,

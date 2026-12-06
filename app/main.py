@@ -68,6 +68,12 @@ def _migrate_accounts():
     if "visual_viewports" not in crcols:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN visual_viewports VARCHAR(60)"))
+    if "robots_text" not in crcols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN robots_text TEXT"))
+    if "sitemap_images" not in crcols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN sitemap_images INTEGER DEFAULT 0"))
     # A run that a deploy cut off is interrupted, not failed: 'failed' is for a
     # run that broke, and the card says «جزئي — هيستأنف» for the other one
     # (Ahmed, 2026-12-05). One-time migration over the old rows.

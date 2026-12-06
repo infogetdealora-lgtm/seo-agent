@@ -86,7 +86,9 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             "link_probe_max_seconds": settings.link_probe_max_seconds_manual})
     ctx = Ctx(pages=[p for p in all_pages if p.status_code == 200],
               all_pages=all_pages, base_url=base_url, settings=settings,
-              pagespeed=pagespeed)
+              pagespeed=pagespeed,
+              robots_text=(getattr(run, "robots_text", "") or ""),
+              sitemap_images=int(getattr(run, "sitemap_images", 0) or 0))
     found = []
     unsaved: list[dict] = []  # measured but not yet written (dead connection)
     from app.core.heartbeat import progress as _hp

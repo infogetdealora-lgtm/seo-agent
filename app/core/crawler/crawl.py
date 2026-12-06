@@ -12,7 +12,7 @@ from app.core.heartbeat import run_heartbeat, progress as hb_progress
 log = logging.getLogger(__name__)
 from app.db.models import CrawlRun, Page, Issue
 from .robots import parse_robots, robots_policy, sitemaps_from_robots, robots_url
-from .sitemap import parse_sitemap
+from .sitemap import count_image_entries, parse_sitemap
 from .fetch import (fetch, looks_empty, raw_word_count, render_with_playwright,
                     visible_text, USER_AGENT)
 from .extract import extract_page, same_host, normalize_url, is_excluded_path
@@ -366,6 +366,9 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
             rp, robots_kind = robots_policy(r["status"], r["html"], base)
             if robots_kind == "available":
                 robots_text = r["html"]
+                # kept for the audit (R85): only this file says whether the
+                # site blocks its own CSS/JS, and the check cannot fetch.
+                run.robots_text = robots_text[:20000]
             elif robots_kind == "unavailable":
                 db.add(Issue(crawl_run_id=run.id, check_id="robots_missing",
                              severity="low", details={"status": r["status"]}))
@@ -383,6 +386,8 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
             sm_list = sitemaps_from_robots(robots_text, base)
             with ThreadPoolExecutor(max_workers=workers) as sm_pool:
                 sm_results = dict(zip(sm_list[:20], sm_pool.map(lambda u: fetch(client, u, rps), sm_list[:20])))
+            _sm_images = sum(count_image_entries((sm_results.get(u) or {}).get("html") or "")
+                             for u in sm_list[:20])
             _sm_urls, child_list, sitemap_seen_any, _sm_issues = sitemap_read(
                 sm_list[:20], sm_results, base)
             sitemap_urls |= _sm_urls
@@ -391,10 +396,14 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
             if child_list:
                 with ThreadPoolExecutor(max_workers=workers) as ch_pool:
                     ch_results = list(ch_pool.map(lambda u: fetch(client, u, rps), child_list))
+                _ch_map = dict(zip(child_list, ch_results))
+                _sm_images += sum(count_image_entries((_ch_map.get(u) or {}).get("html") or "")
+                                  for u in child_list)
                 _ch_urls, _ch_children, _ch_seen, _ = sitemap_read(
-                    child_list, dict(zip(child_list, ch_results)), base)
+                    child_list, _ch_map, base)
                 sitemap_urls |= _ch_urls
                 sitemap_seen_any = sitemap_seen_any or _ch_seen
+            run.sitemap_images = int(_sm_images)   # R10, read by the audit
             _missing = sitemap_missing_issue(sitemap_seen_any, sm_list)
             if _missing:
                 db.add(Issue(crawl_run_id=run.id, **_missing))

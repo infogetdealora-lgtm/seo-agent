@@ -94,6 +94,68 @@ def run_robots_conflict(ctx):
     return out
 
 
+# R85: paths a crawler needs to see the page as a user does. The CSS and JS of
+# any framework land on one of these, and blocking them is the usual accident
+# (a "block the clutter" robots rule that took the theme with it).
+ASSET_PROBES = (
+    "/wp-content/themes/site/style.css",
+    "/wp-includes/js/jquery/jquery.min.js",
+    "/static/css/main.css",
+    "/static/js/app.js",
+    "/assets/main.css",
+    "/assets/app.js",
+    "/css/style.css",
+    "/js/app.js",
+)
+
+
+def run_css_js_blocked(ctx):
+    """R85: robots.txt disallows the CSS or JS the page is rendered with."""
+    text = (getattr(ctx, "robots_text", "") or "").strip()
+    if not text:
+        return []
+    from app.core.geo import crawlers as _c
+    groups = _c.parse_robots(text)
+    rules, _explicit = _c.rules_for(groups, "Googlebot")
+    blocked = [p for p in ASSET_PROBES if not _c.is_allowed(rules, p)]
+    if not blocked:
+        return []
+    return [{"check_id": "css_js_blocked", "severity": "high", "page_id": None,
+             "details": {"blocked": blocked, "robots": text[:4000]}}]
+
+
+register(Check("css_js_blocked", "high", "robots.txt بيمنع CSS أو JS",
+               "robots.txt blocks CSS or JS",
+               "ملف robots.txt بيمنع زواحف البحث من قراءة ملفات التنسيق أو الجافاسكريبت، فجوجل بتشوف الصفحة من غير شكلها وبتحكم عليها ناقص — وده بيأثر على الفهم والترتيب (R85).",
+               "robots.txt stops search crawlers from reading the stylesheets or scripts, so Google sees the page without them and judges it incomplete, which affects understanding and ranking (R85).",
+               "افتح مسارات CSS وJS في robots.txt (زي /wp-content/ و/static/)، واقفل بس الصفحات اللي مش محتاجة زحف.",
+               "Allow the CSS and JS paths in robots.txt (such as /wp-content/ and /static/) and block only the pages that do not need crawling.", run_css_js_blocked))
+
+
+def run_image_sitemap(ctx):
+    """R10: pages carry images, and the sitemaps declare none of them."""
+    images = int(getattr(ctx, "sitemap_images", 0) or 0)
+    if images:
+        return []
+    with_images = [p for p in ctx.ok_pages
+                   if int(((p.extras or {}).get("images_total") or 0)) > 0]
+    if not with_images:
+        return []
+    return [{"check_id": "image_sitemap_missing", "severity": "low",
+             "page_id": with_images[0].id,
+             "details": {"pages_with_images": len(with_images),
+                         "example": with_images[0].url,
+                         "sitemap_images": images}}]
+
+
+register(Check("image_sitemap_missing", "low", "مفيش مدخلات صور في خريطة الموقع",
+               "No image entries in the sitemap",
+               "الصفحات فيها صور وخريطة الموقع مفيهاش أي مدخل صورة، فالصور اللي جوجل مش هيكتشفها من الروابط مش معلنة (R10).",
+               "The pages carry images and the sitemap declares no image entries, so the images a crawler will not find by following links are undeclared (R10).",
+               "أضف image:image وimage:loc لكل صورة مهمة في السايتماب، أو اربط الصور من صفحات المحتوى.",
+               "Add image:image and image:loc for each image that matters to the sitemap, or link the images from the content pages.", run_image_sitemap))
+
+
 def run_slow(ctx):
     return [{"check_id": "slow_page", "severity": "medium", "page_id": p.id,
              "details": {"url": p.url, "load_ms": p.load_ms}}

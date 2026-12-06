@@ -107,3 +107,77 @@ def test_agreeing_tags_and_a_single_tag_raise_nothing():
     single = page(2, url=BASE + "/b", robots_meta="index",
                   extras={"meta": {"robots": "index"}})
     assert run("robots_meta_conflict", ctx([agree, single])) == []
+
+
+def test_robots_blocking_the_theme_is_a_finding():
+    """R85: a robots.txt that disallows /wp-content/ takes the stylesheet with
+    it, so Google reads the page without the CSS it was built with."""
+    robots = ("User-agent: *\nDisallow: /wp-admin/\nDisallow: /wp-content/\n"
+              "Disallow: /static/\n")
+    c = ctx([page(1)])
+    c.robots_text = robots
+    out = run("css_js_blocked", c)
+    assert len(out) == 1
+    assert out[0]["severity"] == "high"
+    blocked = out[0]["details"]["blocked"]
+    assert "/wp-content/themes/site/style.css" in blocked
+    assert "/static/js/app.js" in blocked
+    assert "/css/style.css" not in blocked      # a path this robots.txt allows
+
+
+def test_robots_allowing_assets_raises_nothing():
+    robots = "User-agent: *\nDisallow: /wp-admin/\nAllow: /\nSitemap: /sitemap.xml\n"
+    c = ctx([page(1)])
+    c.robots_text = robots
+    assert run("css_js_blocked", c) == []
+
+
+def test_no_robots_text_means_no_guess():
+    """No file read is not a clean bill: the check stays silent rather than
+    claiming the assets are blocked or fine."""
+    assert run("css_js_blocked", ctx([page(1)])) == []
+
+
+def test_a_googlebot_only_block_is_seen_too():
+    robots = ("User-agent: *\nAllow: /\n\nUser-agent: Googlebot\n"
+              "Disallow: /assets/\n")
+    c = ctx([page(1)])
+    c.robots_text = robots
+    blocked = run("css_js_blocked", c)[0]["details"]["blocked"]
+    assert blocked == ["/assets/main.css", "/assets/app.js"]
+
+
+def test_image_entries_are_counted_from_the_sitemap_body():
+    """R10: the count is the measurement, so it is tested on real markup."""
+    from app.core.crawler.sitemap import count_image_entries
+    body = ('<urlset><url><loc>https://e.com/a</loc>'
+            '<image:image><image:loc>https://e.com/a.png</image:loc></image:image>'
+            '<image:image><image:loc>https://e.com/b.png</image:loc></image:image>'
+            '</url></urlset>')
+    assert count_image_entries(body) == 2
+    assert count_image_entries("") == 0
+    assert count_image_entries("<urlset><url><loc>x</loc></url></urlset>") == 0
+
+
+def test_images_on_pages_with_no_image_entries_is_a_finding():
+    pages = [page(1, extras={"images_total": 4}),
+             page(2, url=BASE + "/b", extras={"images_total": 2})]
+    c = ctx(pages)
+    c.sitemap_images = 0
+    out = run("image_sitemap_missing", c)
+    assert len(out) == 1
+    assert out[0]["details"]["pages_with_images"] == 2
+    assert out[0]["details"]["example"] == BASE + "/"
+    assert out[0]["severity"] == "low"
+
+
+def test_a_sitemap_that_declares_images_raises_nothing():
+    c = ctx([page(1, extras={"images_total": 4})])
+    c.sitemap_images = 12
+    assert run("image_sitemap_missing", c) == []
+
+
+def test_a_site_without_images_raises_nothing():
+    c = ctx([page(1, extras={"images_total": 0}), page(2, url=BASE + "/b", extras={})])
+    c.sitemap_images = 0
+    assert run("image_sitemap_missing", c) == []

@@ -39,6 +39,7 @@ CATEGORY_OF = {
     # performance
     "slow_page": PERFORMANCE,
     "meta_unsupported": TECHNICAL, "robots_meta_conflict": TECHNICAL,
+    "css_js_blocked": TECHNICAL, "image_sitemap_missing": TECHNICAL,
     "param_urls": LINKS,
     "cwv_lcp_slow": PERFORMANCE, "cwv_cls_high": PERFORMANCE,
     "cwv_inp_slow": PERFORMANCE, "cwv_not_measured": TECHNICAL,

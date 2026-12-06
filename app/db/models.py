@@ -127,6 +127,14 @@ class CrawlRun(Base):
     # container only had room for one. The report says so instead of letting a
     # one-viewport measurement read as full visual coverage (item 88).
     visual_viewports = Column(String(60))
+    # The robots.txt the crawl actually read (R85). Disallowing CSS or JS stops
+    # Google seeing the page as a user does, and only the file says whether the
+    # site does it. Kept on the run so the audit can check it without a fetch.
+    robots_text = Column(Text)
+    # How many <image:loc> entries the sitemaps the crawl read carried (R10).
+    # 0 with images on the pages is the finding: the images are declared
+    # nowhere a crawler looks.
+    sitemap_images = Column(Integer, default=0)
 
 
 class Page(Base):

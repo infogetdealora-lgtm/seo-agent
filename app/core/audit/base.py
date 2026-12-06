@@ -42,6 +42,10 @@ class Ctx:
     # Latest stored PageSpeed result for the project, already flattened by
     # checks.core_web_vitals.payload_from_row; None when none was ever run.
     pagespeed: dict | None = None
+    # The robots.txt this crawl read, empty when there was none (R85).
+    robots_text: str = ""
+    # <image:loc> entries the sitemaps carried (R10).
+    sitemap_images: int = 0
 
     @property
     def ok_pages(self):
