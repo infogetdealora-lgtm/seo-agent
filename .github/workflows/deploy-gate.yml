@@ -1,0 +1,43 @@
+name: Deploy gate
+
+# The live service was 12 commits behind main and nobody noticed: /version said
+# ea33285 while main was at f5fe702, so every fix we reported as done was only
+# on GitHub. This check reads /version and compares it with the head of main, so
+# being behind is a visible red check instead of a silent drift.
+#
+# It is a separate workflow on purpose: "the tests pass" and "the live build is
+# current" are two different facts. The test job can be green while this one is
+# red, and that red is the deploy reminder - it is not a broken build.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */2 * * *"
+
+jobs:
+  live-version:
+    name: live build matches main
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Compare /version with the head of main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          HEAD_SHA=$(git ls-remote "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" refs/heads/main | cut -f1)
+          LIVE=$(curl -fsS --max-time 30 "https://seo-agent-yq46.onrender.com/version?cb=$(date +%s)" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["commit"])')
+          echo "main head: $HEAD_SHA"
+          echo "live     : $LIVE"
+          if [ -z "$LIVE" ]; then
+            echo "::error::/version returned no commit"
+            exit 1
+          fi
+          case "$HEAD_SHA" in
+            "$LIVE"*) echo "live matches main";;
+            *) echo "::error::The live build is behind main: live=$LIVE main=$HEAD_SHA. Nothing new is on the site until a deploy runs."
+               exit 1;;
+          esac
