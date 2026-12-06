@@ -1,6 +1,29 @@
 """System prompt for the project chat: this project only (per-account isolation)."""
+import re
+
 from sqlalchemy import func
 from app.db.models import CrawlRun, Issue, ClientProfile
+
+
+_ARABIC = re.compile(r"[\u0600-\u06FF]")
+_LATIN = re.compile(r"[A-Za-z]")
+
+
+def answer_lang(text: str, ui_lang: str = "ar") -> str:
+    """The question's language decides the answer's language.
+
+    Measured on the live build 2026-12-06: three Arabic questions from the
+    project chat came back in English, because the reply language followed the
+    UI setting instead of the words the person typed (parent, 2026-12-06).
+    An Arabic letter anywhere in the question wins: «إيه مشكلة
+    trust_reputation_missing؟» is an Arabic question that quotes an English id.
+    """
+    text = text or ""
+    if _ARABIC.search(text):
+        return "ar"
+    if _LATIN.search(text):
+        return "en"
+    return "ar" if ui_lang == "ar" else "en"
 
 
 def build_system(db, project, lang: str) -> str:
