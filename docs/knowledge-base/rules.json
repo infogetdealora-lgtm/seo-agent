@@ -8,10 +8,10 @@
     "sources_total": 76,
     "sources_used": 73,
     "by_status": {
-      "جزئية": 64,
-      "ناقصة": 59,
+      "جزئية": 67,
+      "ناقصة": 57,
       "مغطاة": 32,
-      "توجيه": 41
+      "توجيه": 40
     },
     "by_confidence": {
       "official": 188,
@@ -3742,8 +3742,11 @@
       "source_key": "sc-localbusiness",
       "quote": "You can add `LocalBusiness` structured data to any page on your site, though it may make more sense to put it on a page that contains information about your business.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
+      "app_checks": [
+        "trust_entity_missing",
+        "trust_entity_off_home"
+      ],
+      "status": "جزئية",
       "note_ar": "ده أساس فحص الكيان الجاي: Organization/LocalBusiness على صفحة المتجر.",
       "layer_ar": "بيانات منظمة",
       "confidence_ar": "مؤكد من توثيق رسمي",
@@ -3759,8 +3762,10 @@
       "source_key": "sc-localbusiness",
       "quote": "`address` | `PostalAddress` The physical location of the business.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
+      "app_checks": [
+        "trust_entity_incomplete"
+      ],
+      "status": "جزئية",
       "note_ar": "",
       "layer_ar": "بيانات منظمة",
       "confidence_ar": "مؤكد من توثيق رسمي",
@@ -3777,6 +3782,7 @@
       "quote": "`telephone` | `Text` A business phone number meant to be the primary contact method for customers.",
       "confidence": "official",
       "app_checks": [
+        "trust_entity_incomplete",
         "trust_contact_no_method"
       ],
       "status": "جزئية",
@@ -3796,7 +3802,7 @@
       "quote": "`name` | `Text` The name of the business.",
       "confidence": "official",
       "app_checks": [
-        "schema_type_missing"
+        "trust_entity_incomplete"
       ],
       "status": "جزئية",
       "note_ar": "",
@@ -4124,6 +4130,7 @@
       "quote": "A WebSite is a set of related web pages and other items typically served from a single web domain and accessible via URLs.",
       "confidence": "official",
       "app_checks": [
+        "trust_entity_missing",
         "schema_missing"
       ],
       "status": "جزئية",
@@ -4142,8 +4149,10 @@
       "source_key": "schema-website",
       "quote": "Usage: 10M+ Domains Based on monthly aggregations from Google's web index.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "توجيه",
+      "app_checks": [
+        "trust_entity_missing"
+      ],
+      "status": "جزئية",
       "note_ar": "",
       "layer_ar": "بيانات منظمة",
       "confidence_ar": "مؤكد من توثيق رسمي",

@@ -63,6 +63,29 @@ def test_merge_defaults_old_rules_to_batch_one(tmp_path):
     assert data["stats"]["batches"] == [1, 2]
 
 
+def test_update_refreshes_an_existing_rule_in_place(tmp_path):
+    corpus = tmp_path / "rules.json"
+    corpus.write_text(json.dumps({
+        "sources": [{"key": "demo", "name": "Demo Page", "url": "https://example.com/demo",
+                     "version": "v1", "type": "official"}],
+        "rules": [{"id": "R99", "layer": "technical", "source_key": "demo",
+                   "quote": "the exact sentence", "confidence": "official",
+                   "app_checks": [], "status": "ناقصة"}],
+    }, ensure_ascii=False), encoding="utf-8")
+    batch = _batch()
+    batch["rules"][0]["app_checks"] = ["trust_entity_missing"]
+    batch["rules"][0]["status"] = "جزئية"
+    batch_path = tmp_path / "batch.json"
+    batch_path.write_text(json.dumps(batch, ensure_ascii=False), encoding="utf-8")
+
+    result = merge_batch.merge(batch_path, corpus, update=True)
+    data = json.loads(corpus.read_text(encoding="utf-8"))
+    assert result["rules_updated"] == 1 and result["rules_added"] == 0
+    assert len(data["rules"]) == 1
+    assert data["rules"][0]["app_checks"] == ["trust_entity_missing"]
+    assert data["rules"][0]["status"] == "جزئية"
+
+
 def test_verify_quotes_accepts_exact_quote_and_rejects_tampered_one(tmp_path):
     page = tmp_path / "page.md"
     page.write_text("Intro.\n\nThe exact\n sentence is here.\n", encoding="utf-8")

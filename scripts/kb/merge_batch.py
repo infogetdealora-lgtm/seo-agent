@@ -1,6 +1,6 @@
 """Merge one authored batch into the knowledge base.
 
-    python3 scripts/kb/merge_batch.py docs/knowledge-base/batches/batch-02.json
+    python3 scripts/kb/merge_batch.py docs/knowledge-base/batches/batch-02.json [--update]
 
 A batch carries its own sources and rules. Merging is additive and idempotent:
 a source key or rule id that is already in rules.json is left as it is, so the
@@ -50,7 +50,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "docs" / "knowledge-base" / "rules.json"
 
 
-def merge(batch_path: Path, corpus_path: Path = CORPUS) -> dict:
+def merge(batch_path: Path, corpus_path: Path = CORPUS, update: bool = False) -> dict:
     batch = json.loads(batch_path.read_text(encoding="utf-8"))
     data = json.loads(corpus_path.read_text(encoding="utf-8"))
 
@@ -63,14 +63,22 @@ def merge(batch_path: Path, corpus_path: Path = CORPUS) -> dict:
         have_src.add(src["key"])
         added_src += 1
 
-    have_ids = {r["id"] for r in data.get("rules", [])}
-    added = 0
+    by_id = {r["id"]: r for r in data.get("rules", [])}
+    added = updated = 0
     for rule in batch.get("rules", []):
-        if rule["id"] in have_ids:
+        if rule["id"] in by_id:
+            # A later batch may correct an earlier rule (a check that now
+            # exists, a status that changed). Without --update the corpus is
+            # append-only and the old wording stands.
+            if update:
+                merged = dict(by_id[rule["id"]])
+                merged.update(rule)
+                by_id[rule["id"]].update(merged)
+                updated += 1
             continue
         rule.setdefault("batch", batch.get("batch", 1))
         data.setdefault("rules", []).append(rule)
-        have_ids.add(rule["id"])
+        by_id[rule["id"]] = rule
         added += 1
 
     by_key = {s["key"]: s for s in data["sources"]}
@@ -88,7 +96,7 @@ def merge(batch_path: Path, corpus_path: Path = CORPUS) -> dict:
     }
     corpus_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
                            encoding="utf-8")
-    return {"rules_added": added, "sources_added": added_src,
+    return {"rules_added": added, "rules_updated": updated, "sources_added": added_src,
             "rules_total": len(data["rules"]),
             "sources_total": len(data["sources"]), "by_status": dict(status)}
 
@@ -96,4 +104,4 @@ def merge(batch_path: Path, corpus_path: Path = CORPUS) -> dict:
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
-    print(merge(Path(sys.argv[1])))
+    print(merge(Path(sys.argv[1]), update="--update" in sys.argv))
