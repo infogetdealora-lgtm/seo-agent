@@ -587,3 +587,65 @@ class DebugError(Base):
     exc_message = Column(Text, default="")
     stack = Column(Text, default="")
     extra = Column(String(500), default="")
+
+class AeoQuestion(Base):
+    """One buyer question in the AEO set (OpenAEO method, MIT).
+
+    The qid is stable across runs on purpose: a rerun compares like for like,
+    and a question that changes wording becomes a new row instead of rewriting
+    the history of the old one."""
+    __tablename__ = "aeo_questions"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, index=True, nullable=False)
+    qid = Column(String(60), index=True, nullable=False)
+    text = Column(Text, nullable=False)
+    kind = Column(String(20), default="best")
+    branded = Column(Boolean, default=False)
+    locale = Column(String(5), default="ar")
+    created_at = Column(DateTime, default=utcnow)
+
+
+class AeoAnswer(Base):
+    """One answer, stored verbatim with the model that produced it."""
+    __tablename__ = "aeo_answers"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, index=True, nullable=False)
+    run_id = Column(String(40), index=True, default="")
+    question_id = Column(Integer, index=True, nullable=False)
+    sample = Column(Integer, default=0)
+    provider = Column(String(40), default="")
+    model = Column(String(80), default="")
+    text = Column(Text, default="")
+    empty = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=utcnow, index=True)
+
+
+class AeoScore(Base):
+    """The three numbers per answer, with the sentence each came from."""
+    __tablename__ = "aeo_scores"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, index=True, nullable=False)
+    run_id = Column(String(40), index=True, default="")
+    answer_id = Column(Integer, index=True, nullable=False)
+    mentioned = Column(Boolean, default=False)
+    cited = Column(Boolean, default=False)
+    recommended = Column(Boolean, default=False)
+    position = Column(Integer)
+    evidence = Column(Text, default="")
+    competitors = Column(JSON, default=list)
+    nobody = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=utcnow, index=True)
+
+
+class AeoClaim(Base):
+    """What an answer says about us, checked against the live site."""
+    __tablename__ = "aeo_claims"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, index=True, nullable=False)
+    run_id = Column(String(40), index=True, default="")
+    answer_id = Column(Integer, index=True, default=0)
+    claim = Column(Text, default="")
+    matched = Column(Boolean, default=False)
+    source_url = Column(String(600), default="")
+    detail = Column(String(400), default="")
+    created_at = Column(DateTime, default=utcnow)
