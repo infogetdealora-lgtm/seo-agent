@@ -237,7 +237,7 @@
     <div class="cl-top">
       <div class="cl-count">
         <b id="cl-pages">{{ live.page.done if live else (run.pages_count or 0) }}</b>
-        <span id="cl-pages-of">{{ t('live.page_of', t=(live.page.total if live else (crawl_progress.cap if crawl_progress else 0))) }}</span>
+        <span id="cl-pages-of">{{ t('live.page_of', t=(live.page.total if live and live.page.total else (crawl_progress.cap if crawl_progress and crawl_progress.cap else eff_cap))) }}</span>
       </div>
       <div class="cl-phase muted" id="cl-phase">
         {% if live and live.stage == 'audit' %}{{ t('live.phase.audit') }}
@@ -245,7 +245,13 @@
         {% else %}{{ t('live.phase.crawl') }}{% endif %}
       </div>
     </div>
-    <div class="crawl-bar"><div class="crawl-bar-fill" id="cl-fill" style="width:{{ crawl_progress.pct if crawl_progress else 0 }}%"></div></div>
+    {# A real progressbar, not only a coloured div: the audit found zero
+       [role=progressbar] on the scan screen and a counter that read
+       "of — pages" (parent, 2026-12-06). #}
+    <div class="crawl-bar" id="cl-bar" role="progressbar"
+         aria-label="{{ t('zx.ov.scanning.title') }}"
+         aria-valuemin="0" aria-valuemax="100"
+         aria-valuenow="{{ (crawl_progress.pct if crawl_progress else 0)|round|int }}"><div class="crawl-bar-fill" id="cl-fill" style="width:{{ crawl_progress.pct if crawl_progress else 0 }}%"></div></div>
     <div class="cl-sum" id="cl-sum">
       {% if live %}{{ t('live.sum', d=live.checks_done, s=live.checks_skipped, t=live.checks_total) }}{% if live.checks_skipped_time %} · {{ t('live.sum_time', n=live.checks_skipped_time) }}{% endif %}{% if live.checks_skipped_visual %} · {{ t('live.sum_visual', n=live.checks_skipped_visual) }}{% endif %}{% if live.checks_waiting %} · {{ t('live.waiting', n=live.checks_waiting) }}{% endif %}{% if live.budget_s %} · {{ t('live.budget', n=live.budget_s) }}{% endif %}{% else %}{{ t('live.wait') }}{% endif %}
     </div>
