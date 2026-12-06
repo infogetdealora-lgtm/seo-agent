@@ -16,7 +16,7 @@ from app.core.errors import safe_error
 from app.core.debuglog import record_errors as record_errors_route
 from app.core.ai import providers as P
 from app.core.ai.llm import LLMError, LLMBalanceExhausted
-from app.core.ai.chat_context import build_system, local_answer
+from app.core.ai.chat_context import answer_lang, build_system, local_answer
 from app.core.ai import router as ai_router
 from app import i18n
 from app.web import auth
@@ -249,7 +249,9 @@ async def answer_chat(db, request, project, lang, path: str):
         # answer can outlast the old 8s ceiling, and a blocked event loop would
         # freeze every other request on the same worker (parent, 2026-12-05).
         reply, used = await asyncio.to_thread(
-            ai_router.answer, keys, build_system(db, project, lang), msgs, lang)
+            ai_router.answer, keys,
+            build_system(db, project, answer_lang(text, lang)), msgs,
+            answer_lang(text, lang))
         LAST_PROVIDER["name"] = used
         _log_answer(used, reply, path, user)
     except P.LLMInvalidKey:
@@ -436,6 +438,7 @@ async def chat_stream(request: Request, pid: int, db: Session = Depends(get_db))
     if not keys:
         return JSONResponse({"ok": False, "code": "no_key",
                              "message": _msg("no_key", lang)})
+    lang = answer_lang(text, lang)      # the question, not the UI setting
     return sse_answer(db, project, lang, msgs, keys, build_system(db, project, lang),
                       user=user)
 
