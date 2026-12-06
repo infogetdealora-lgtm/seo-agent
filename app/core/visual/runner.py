@@ -41,6 +41,44 @@ _BROWSER_SLOT = threading.Semaphore(1)
 # 2026-12-06).
 MEM_GUARD_MB = 300.0
 
+# What one Chromium page at three viewports needs next to a parent process
+# (item 88). Measured on the 512MB box: the container read 386.2MB when the
+# text checks ended and crossed 512MB about 13 seconds after the browser
+# launched, so the browser's own share is around 130-160MB. Below the floor the
+# phase still runs, on one viewport instead of three: a focus ring measured at
+# 390px beats seventeen checks skipped.
+VISUAL_NEED_MB = 160.0
+VISUAL_MIN_MB = 90.0
+SAFETY_MB = 40.0
+FALLBACK_LIMIT_MB = 512.0
+
+
+def visual_room(parent_mb: float | None) -> dict:
+    """Can a browser child fit next to this parent, and with what ceiling?
+
+    The child measures the *container* while it runs (Chromium is in the same
+    cgroup), so the number it must respect is the container limit minus a
+    safety margin - not the 300MB in-process guard, which a parent already
+    sitting at 346.8MB would trip the moment the child starts (item 88).
+    """
+    from app.core import memlog as _mem
+    if _mem.guard_cap(MEM_GUARD_MB) is None:
+        # a machine with gigabytes free: no arithmetic, no cap
+        return {"spawn": True, "guard_mb": MEM_GUARD_MB, "room_mb": None,
+                "viewports": "full", "limit_mb": None}
+    limit = _mem.limit_mb() or FALLBACK_LIMIT_MB
+    guard_mb = max(VISUAL_MIN_MB, float(limit) - SAFETY_MB)
+    if parent_mb is None:
+        return {"spawn": True, "guard_mb": guard_mb, "room_mb": None,
+                "viewports": "full", "limit_mb": limit}
+    room = float(limit) - float(parent_mb) - SAFETY_MB
+    if room < VISUAL_MIN_MB:
+        return {"spawn": False, "guard_mb": guard_mb, "room_mb": round(room, 1),
+                "viewports": None, "limit_mb": limit}
+    mode = "full" if room >= VISUAL_NEED_MB else "one"
+    return {"spawn": True, "guard_mb": guard_mb, "room_mb": round(room, 1),
+            "viewports": mode, "limit_mb": limit}
+
 
 def _rss_over(limit_mb: float) -> tuple[bool, float | None]:
     """Is the container already past the memory guard? (False when unknown.)
@@ -88,14 +126,33 @@ def run_visual_isolated(pages, settings=None, max_pages: int = 1,
         "per_check": int(getattr(settings, "visual_max_per_check", 5) or 5),
         "max_pages": int(max_pages),
     }
-    # The parent's own memory still counts against the 512MB container, so the
-    # guard runs here too: a child on top of a fat parent is the same OOM.
-    over, mb = _rss_over(MEM_GUARD_MB)
-    if over:
-        _mem.note("visual guard", f"guard={MEM_GUARD_MB} mb={mb} stage=before-child")
-        log.warning("visual child not started: memory %sMB is over the %sMB guard",
-                    mb, MEM_GUARD_MB)
+    # The parent's memory counts against the same container, but the number to
+    # compare is the room left, not the 300MB in-process guard: that guard is
+    # about a browser sharing this heap, and this browser has a heap of its own
+    # (item 88). Give the freed arenas back first - a crawl that just dropped
+    # 999 pages still reads their memory until the libc returns it.
+    before = _mem.current_mb()
+    after = _mem.trim()
+    if after is not None and before is not None and before - after >= 1.0:
+        _mem.note("visual trim", f"before={before} after={after}")
+        log.info("visual: trimmed %sMB back to the OS before the child (%.1f -> %.1f)",
+                 round(before - after, 1), before, after)
+    mb = _mem.current_mb()
+    room = visual_room(mb)
+    if not room["spawn"]:
+        _mem.note("visual guard",
+                  f"limit={room['limit_mb']} mb={mb} room={room['room_mb']} stage=before-child")
+        log.warning("visual child not started: container %sMB of %sMB leaves %sMB, "
+                    "under the %sMB a browser needs", mb, room["limit_mb"],
+                    room["room_mb"], VISUAL_MIN_MB)
         return [], False
+    if room["viewports"] == "one":
+        # room for a browser but not for three viewports: measure one
+        payload["viewports"] = "390x844"
+        _mem.note("visual narrow", f"room={room['room_mb']} viewports=1")
+        log.warning("visual: %sMB of room, so one viewport (390x844) instead of three",
+                    room["room_mb"])
+    payload["guard_mb"] = room["guard_mb"]
     timeout = min(CHILD_MAX_S, float(max_seconds) + 60.0)
     try:
         proc = subprocess.run([_sys.executable, "-m", "app.core.visual.worker"],
@@ -149,7 +206,8 @@ def _pages_to_render(pages, max_pages: int) -> list:
 
 def run_visual_audit(pages, settings=None, max_pages: int = 3,
                      max_seconds: float | None = None,
-                     snapshot: dict | None = None) -> list[dict] | None:
+                     snapshot: dict | None = None,
+                     guard_mb: float | None = None) -> list[dict] | None:
     """Measure up to max_pages pages at every viewport and return issue dicts.
 
     A finding is reported once per selector, at the narrowest viewport where it
@@ -181,17 +239,18 @@ def run_visual_audit(pages, settings=None, max_pages: int = 3,
         # container read 461MB when the phase began, and `browser.launch()`
         # alone killed the instance — the per-page check never got a chance to
         # run (Fathi, item 81, 2026-12-06).
-        over, mb = _rss_over(MEM_GUARD_MB)
+        _ceiling = float(guard_mb or MEM_GUARD_MB)
+        over, mb = _rss_over(_ceiling)
         if over:
             from app.core import memlog as _mem0
             _mem0.note("visual guard",
-                       f"guard={MEM_GUARD_MB} mb={mb} stage=before-launch")
+                       f"guard={_ceiling} mb={mb} stage=before-launch")
             log.warning("visual audit skipped: memory %sMB is already over the "
-                        "%sMB guard, so the browser was never launched", mb, MEM_GUARD_MB)
+                        "%sMB guard, so the browser was never launched", mb, _ceiling)
             return None
         try:
             return _render(pages, targets, sizes, timeout_ms, budget_s, per_check,
-                           started, seen, order, snapshot)
+                           started, seen, order, snapshot, guard_mb=_ceiling)
         except ImportError:      # noqa: BLE001 - optional dependency
             log.info("visual audit skipped: playwright is not installed")
             return None
@@ -200,8 +259,8 @@ def run_visual_audit(pages, settings=None, max_pages: int = 3,
 
 
 def _render(pages, targets, sizes, timeout_ms, budget_s, per_check, started,
-            seen, order, snapshot=None):
-    guard_mb = MEM_GUARD_MB
+            seen, order, snapshot=None, guard_mb: float | None = None):
+    guard_mb = float(guard_mb or MEM_GUARD_MB)
     # Imported here so a test can drive the render loop without Playwright and
     # so a missing browser is a skipped phase, never a broken audit.
     from playwright.sync_api import sync_playwright

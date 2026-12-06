@@ -155,6 +155,25 @@ def gc_now() -> None:
     gc.collect()
 
 
+def trim() -> float | None:
+    """Hand the freed heap back to the OS before the browser starts.
+
+    Python keeps freed arenas, so a 1000-page crawl that just dropped 999 pages
+    still reads 346.8MB and the guard refuses the browser (run 46, item 88).
+    glibc's malloc_trim returns those arenas. Returns the RSS after the trim,
+    or None when this libc has no malloc_trim (nothing to do then).
+    """
+    gc.collect()
+    try:
+        import ctypes
+        libc = ctypes.CDLL("libc.so.6")
+        libc.malloc_trim(0)
+    except Exception:  # noqa: BLE001 - musl, macOS, or no libc handle
+        return None
+    gc.collect()
+    return rss_mb()
+
+
 def note(tag: str, extra: str = "") -> float | None:
     """Record one memory checkpoint. Never raises into the crawl.
 

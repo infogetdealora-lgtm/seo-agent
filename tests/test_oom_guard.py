@@ -186,8 +186,11 @@ def test_the_guard_runs_before_the_browser_launches():
     ran. The check has to be before the browser, not before the first page."""
     from app.core.visual import runner as v
     src = inspect.getsource(v.run_visual_audit)
-    assert "_rss_over(MEM_GUARD_MB)" in src
-    assert src.index("_rss_over(MEM_GUARD_MB)") < src.index("return _render(")
+    assert "_rss_over(" in src
+    assert src.index("_rss_over(") < src.index("return _render(")
+    # the ceiling is the one the parent computed for the child (item 88), and
+    # the in-process 300MB guard is only the default
+    assert "guard_mb or MEM_GUARD_MB" in src
 
 
 def test_a_phase_over_the_guard_never_launches_the_browser(monkeypatch):

@@ -52,6 +52,7 @@ def main() -> int:
             settings=_settings(payload),
             max_pages=int(payload.get("max_pages") or 1),
             max_seconds=float(payload.get("max_seconds") or 60),
+            guard_mb=payload.get("guard_mb"),
         )
     except Exception as exc:  # noqa: BLE001 - the parent reads this as "nothing measured"
         print(json.dumps({"ok": False, "error": f"{type(exc).__name__}: {exc}"[:300]}))

@@ -74,7 +74,8 @@ def test_a_child_that_prints_nothing_is_not_measured(monkeypatch):
 def test_the_worker_renders_the_pages_it_was_given(monkeypatch):
     seen = {}
 
-    def fake(pages, settings=None, max_pages=1, max_seconds=None, snapshot=None):
+    def fake(pages, settings=None, max_pages=1, max_seconds=None, snapshot=None,
+             guard_mb=None):
         seen["pages"] = [(p.id, p.url) for p in pages]
         seen["max_pages"] = max_pages
         seen["viewports"] = settings.visual_viewports

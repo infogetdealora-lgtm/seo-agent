@@ -389,7 +389,7 @@ def test_the_render_loop_hands_over_each_measured_page(monkeypatch):
             pass
 
     def fake_render(pages, targets, sizes, timeout_ms, budget_s, per_check,
-                    started, seen, order, snapshot=None):
+                    started, seen, order, snapshot=None, guard_mb=None):
         snapshot["pages"] += 1
         snapshot["issues"] = [{"check_id": "vis_page_hscroll"}]
         _t.sleep(0.4)
