@@ -14,7 +14,7 @@ Three guards:
 The 8s ceiling is the wait for a *first token*, not for the whole answer: a
 provider that starts answering inside it is allowed to finish, because an
 analysis, a report or a list of steps is never cut to fit the chat's clock
-(parent, 2026-12-05). A short question keeps the 320-token cap; a question
+(parent, 2026-12-05). A short question keeps the 1024-token cap; a question
 that asks for the whole thing gets MAX_ANALYSIS_TOKENS.
 """
 import re
@@ -55,10 +55,19 @@ PER_CALL_S = 2.5
 # 10s, the ones after it 6s each, and the whole wait is their sum - so a slow
 # provider spends its own time, not the next one's (parent, 2026-12-06).
 PRIMARY_PER_CALL_S = 10.0
-OTHER_PER_CALL_S = 6.0
+# 2.5s, not 6s: on the live chat gemini timed out twice at 6.1s each and the
+# person waited 17.6s before groq - already first in the order - ever got a
+# turn (parent, 2026-12-06). A second provider that is not answering inside
+# 2.5s is not going to answer.
+OTHER_PER_CALL_S = 2.5
 # One more attempt on the same provider before moving on: a timeout is often a
 # cold connection, and one retry is cheaper than a worse answer.
 RETRY_ONCE = ("timeout", "network")
+# A timeout is retried on the same provider only when no other key is waiting:
+# a stalled provider is slow, not cold, and the next key's seconds are worth
+# more than a second chance for it. A dropped connection still retries, because
+# the same provider usually answers once the connection is back (parent,
+# 2026-12-06).
 # A question that asks for a report, a plan or a list needs a 900-token answer,
 # and 8s is not enough for the first token of one: a 206-char question fell
 # back to the local answer after 9s (measured on the live build, 2026-12-05).
@@ -194,6 +203,16 @@ def _last_question(messages: list[dict]) -> str:
     return ""
 
 
+def _another_key_left(names: list[str], idx: int, keys: dict) -> bool:
+    """True when a provider after this one still has a key and is usable."""
+    for name in names[idx + 1:]:
+        row = keys.get(name) or {}
+        key = row.get("key") if isinstance(row, dict) else row
+        if key and available(name):
+            return True
+    return False
+
+
 def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
            budget_s: float | None = None, emit=None) -> tuple[str, str]:
     """(reply, provider). Raises LLMError("all_providers_failed") when every
@@ -266,6 +285,10 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
                     note_hard_failure(name)
                     break
                 if _attempt == 0 and any(t in low for t in RETRY_ONCE):
+                    if "timeout" in low and _another_key_left(order(keys), _idx, keys):
+                        # a sibling is waiting: hand it the time instead
+                        note_failure(name)
+                        break
                     continue          # one more try on this provider
                 # an invalid key or a bad model name is this provider's
                 # problem, not the account's: skip it and keep the others
