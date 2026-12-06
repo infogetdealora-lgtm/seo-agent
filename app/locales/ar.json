@@ -1264,5 +1264,12 @@
   "visual.one_viewport": "الفحوص البصرية اتقاست على عرض واحد ({vp}) — العروض التانية مش مغطّية، فالنتيجة دي مش تغطية كاملة للفيجوال.",
   "project.incomplete.memory": "التحليل وقف عند سقف الذاكرة: الصفحات والفحوصات اللي خلصت محفوظة، والباقي ما اشتغلش. ده مش عيب في موقعك — كمّل الفحص بعد ما السيرفر يفضى.",
   "project.audit_progress_memory": "{done} من {total} فحص اشتغل · {skipped} متخطى لأن الذاكرة وصلت سقفها",
-  "scan.why.memory": "مقطوع (سقف الذاكرة)"
+  "scan.why.memory": "مقطوع (سقف الذاكرة)",
+  "tracking.meta.label": "Meta Pixel ID",
+  "tracking.snap.label": "Snapchat Pixel ID",
+  "tracking.x.label": "X Pixel ID",
+  "tracking.notice.bad_meta": "الـMeta Pixel ID شكله غلط — بيبقى 15 أو 16 رقم.",
+  "tracking.notice.bad_snap": "الـSnapchat Pixel ID شكله غلط — بيبقى كود بصيغة UUID.",
+  "tracking.notice.bad_x": "الـX Pixel ID شكله غلط — حروف صغيرة وأرقام من 4 لـ10 خانات.",
+  "tracking.result.script_only_generic": "سكربت المنصة موجود لكن الـPixel ID مش ظاهر. غالبًا بيتحمّل من Tag Manager، فتأكد من لوحة المنصة."
 }

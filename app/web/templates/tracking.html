@@ -31,6 +31,12 @@
       <input name="ga4_id" value="{{ ga4 }}" placeholder="G-XXXXXXXXXX" autocomplete="off"></label>
     <label>{{ t('tracking.tiktok.label') }}
       <input name="tiktok_id" value="{{ tiktok }}" placeholder="CXXXXXXXXXXXXXXXXX" autocomplete="off"></label>
+    <label>{{ t('tracking.meta.label') }}
+      <input name="meta_id" value="{{ extra.meta }}" placeholder="123456789012345" autocomplete="off"></label>
+    <label>{{ t('tracking.snap.label') }}
+      <input name="snap_id" value="{{ extra.snap }}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off"></label>
+    <label>{{ t('tracking.x.label') }}
+      <input name="x_id" value="{{ extra.x }}" placeholder="o1abc" autocomplete="off"></label>
     <button class="btn primary" type="submit">{{ t('tracking.check') }}</button>
   </form>
   <p class="muted small">{{ t('tracking.hint') }}</p>
@@ -49,6 +55,12 @@
     {% if last.get('tiktok_id_found') is not none %}
     <li>TikTok: {% if last.get('tiktok_id_found') %}<span class="ok">✅ {{ t('tracking.result.found') }}</span>{% elif last.get('tiktok_script_found') %}<span class="warn">⚠️ {{ t('tracking.result.script_only') }}</span>{% else %}<span class="warn">❌ {{ t('tracking.result.missing') }}</span>{% endif %}</li>
     {% endif %}
+    {% for name, label in (('meta','Meta'),('snap','Snapchat'),('x','X')) %}
+    {% set r = (last.get('extra') or {}).get(name) %}
+    {% if r %}
+    <li>{{ label }}: {% if r.id_found %}<span class="ok">✅ {{ t('tracking.result.found') }}</span>{% elif r.script_found %}<span class="warn">⚠️ {{ t('tracking.result.script_only_generic') }}</span>{% else %}<span class="warn">❌ {{ t('tracking.result.missing') }}</span>{% endif %}</li>
+    {% endif %}
+    {% endfor %}
   </ul>
   {% endif %}
   <p class="muted small">{{ t('tracking.result.note') }}</p>

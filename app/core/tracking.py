@@ -17,6 +17,17 @@ TT_EVENT_RE = re.compile(r"ttq\.track\(\s*['\"]([A-Za-z0-9_]{2,40})['\"]")
 GA_EVENT_RE = re.compile(r"gtag\(\s*['\"]event['\"]\s*,\s*['\"]([A-Za-z0-9_]{2,40})['\"]")
 TIKTOK_RE = re.compile(r"^[A-Z0-9]{15,25}$")
 
+META_RE = re.compile(r"^[0-9]{15,16}$")
+SNAP_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+X_RE = re.compile(r"^[a-z0-9]{4,10}$")
+
+# platform -> (settings key, script signatures that prove the platform's base code)
+EXTRA = {
+    "meta": ("meta_pixel_id", ("connect.facebook.net", "fbevents.js")),
+    "snap": ("snap_pixel_id", ("sc-static.net/scevent", "snaptr(")),
+    "x": ("x_pixel_id", ("static.ads-twitter.com/uwt.js", "twq(")),
+}
+
 GA4_KEY = "ga4_measurement_id"
 TIKTOK_KEY = "tiktok_pixel_id"
 LAST_CHECK_KEY = "tracking_last_check"
@@ -34,8 +45,41 @@ def normalize_tiktok(value: str) -> str:
     return text if TIKTOK_RE.match(text) else ""
 
 
+def normalize_meta(value: str) -> str:
+    """Meta (Facebook) pixel id: 15-16 digits."""
+    text = (value or "").strip().replace(" ", "")
+    return text if META_RE.match(text) else ""
+
+
+def normalize_snap(value: str) -> str:
+    """Snapchat pixel id: a UUID."""
+    text = (value or "").strip().lower().replace(" ", "")
+    return text if SNAP_RE.match(text) else ""
+
+
+def normalize_x(value: str) -> str:
+    """X (Twitter) pixel id: 4-10 lower-case letters and digits, e.g. o1abc."""
+    text = (value or "").strip().lower().replace(" ", "")
+    return text if X_RE.match(text) else ""
+
+
+NORMALIZERS = {"meta": normalize_meta, "snap": normalize_snap, "x": normalize_x}
+
+
+def check_extra(html: str, ids: dict) -> dict:
+    """Per platform: id_found (the id itself is in the HTML), script_found."""
+    out = {}
+    for name, value in ids.items():
+        if not value or name not in EXTRA:
+            continue
+        sigs = EXTRA[name][1]
+        out[name] = {"id_found": value in html,
+                     "script_found": any(x in html for x in sigs)}
+    return out
+
+
 def check_site(base_url: str, ga4_id: str = "", tiktok_id: str = "",
-               client=None) -> dict:
+               client=None, extra_ids: dict | None = None) -> dict:
     """Fetch the site's home page and say which tags are really there.
 
     Found means the identifier itself is in the HTML (a tag manager snippet
@@ -59,6 +103,7 @@ def check_site(base_url: str, ga4_id: str = "", tiktok_id: str = "",
         result["ttq_present"] = "ttq" in html
         result["events_tiktok"] = sorted(set(TT_EVENT_RE.findall(html)))[:20]
     result["events_ga4"] = sorted(set(GA_EVENT_RE.findall(html)))[:20]
+    result["extra"] = check_extra(html, extra_ids or {})
     return result
 
 
@@ -73,11 +118,16 @@ def load(db, project_id: int) -> dict:
             last = {}
     return {"ga4": get_value(db, project_id, GA4_KEY, ""),
             "tiktok": get_value(db, project_id, TIKTOK_KEY, ""),
+            "extra": {n: get_value(db, project_id, k, "") for n, (k, _) in EXTRA.items()},
             "last": last}
 
 
-def save(db, project_id: int, ga4_id: str, tiktok_id: str, result: dict) -> None:
+def save(db, project_id: int, ga4_id: str, tiktok_id: str, result: dict,
+         extra_ids: dict | None = None) -> None:
     from app.core.projsettings import set_value
     set_value(db, project_id, GA4_KEY, ga4_id)
     set_value(db, project_id, TIKTOK_KEY, tiktok_id)
+    for name, (key, _) in EXTRA.items():
+        if extra_ids is not None:
+            set_value(db, project_id, key, extra_ids.get(name, ""))
     set_value(db, project_id, LAST_CHECK_KEY, json.dumps(result, ensure_ascii=False))

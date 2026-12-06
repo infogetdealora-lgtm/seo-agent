@@ -36,14 +36,16 @@ def tracking_page(request: Request, pid: int, db: Session = Depends(get_db)):
     state = tracking.load(db, pid)
     return templates.TemplateResponse(request, "tracking.html", ctx(
         request, db, project=project, gsc=_gsc(db, pid),
-        ga4=state["ga4"], tiktok=state["tiktok"], last=state["last"],
+        ga4=state["ga4"], tiktok=state["tiktok"], extra=state["extra"],
+        last=state["last"],
         notice=request.query_params.get("notice", ""),
         page_title=i18n.t("tracking.title", lang_of(request))))
 
 
 @router.post("/projects/{pid}/tracking")
 def tracking_save(request: Request, pid: int, ga4_id: str = Form(""),
-                  tiktok_id: str = Form(""), db: Session = Depends(get_db)):
+                  tiktok_id: str = Form(""), meta_id: str = Form(""),
+                  snap_id: str = Form(""), x_id: str = Form(""), db: Session = Depends(get_db)):
     redir = require_user(request)
     if redir:
         return redir
@@ -58,10 +60,17 @@ def tracking_save(request: Request, pid: int, ga4_id: str = Form(""),
     if tiktok_id.strip() and not tiktok:
         return RedirectResponse(f"/projects/{pid}/tracking?notice=bad_tiktok",
                                 status_code=303)
+    raw = {"meta": meta_id, "snap": snap_id, "x": x_id}
+    extra = {n: tracking.NORMALIZERS[n](v) for n, v in raw.items()}
+    for n, v in raw.items():
+        if v.strip() and not extra[n]:
+            return RedirectResponse(f"/projects/{pid}/tracking?notice=bad_{n}",
+                                    status_code=303)
     try:
-        result = tracking.check_site(project.base_url, ga4, tiktok)
+        kw = {"extra_ids": extra} if any(extra.values()) else {}
+        result = tracking.check_site(project.base_url, ga4, tiktok, **kw)
     except Exception as exc:                      # a check never blocks the save
         result = {"checked": False, "error": type(exc).__name__}
-    tracking.save(db, pid, ga4, tiktok, result)
+    tracking.save(db, pid, ga4, tiktok, result, extra)
     return RedirectResponse(f"/projects/{pid}/tracking?notice=checked",
                             status_code=303)
