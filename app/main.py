@@ -332,10 +332,12 @@ def _legacy_project_page(request, suffix):
     """An old project-less link lands on the same page of the only project.
 
     /dashboard, /issues and friends used to be top-level pages; the screens
-    now live under /projects/<id>/. A bare link carries no project, so the
-    owner of exactly one project goes straight to that project's page, anyone
-    else to the projects list, and a signed-out visitor through the login flow
-    with ?next= kept (UX review 2026-12-06, item 5).
+    now live under /projects/<id>/. A bare link carries no project, so it goes
+    to the person's newest project - the one they were working on last - and
+    only an account with no project at all lands on the projects list. A
+    signed-out visitor goes through the login flow with ?next= kept (UX review
+    2026-12-06, item 5; parent 2026-12-06: the two-project account was landing
+    on the list instead of the dashboard).
     """
     from fastapi.responses import RedirectResponse
     from app.web.routes import require_user
@@ -344,7 +346,7 @@ def _legacy_project_page(request, suffix):
     if redir:
         return redir
     pids = _signed_in_project_ids(request)
-    if len(pids) == 1:
+    if pids:
         return RedirectResponse(f"/projects/{pids[0]}/{suffix}", status_code=303)
     return RedirectResponse("/", status_code=303)
 
