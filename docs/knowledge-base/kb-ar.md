@@ -1,12 +1,12 @@
 # ظهور: قاعدة معرفة مسنودة بمصادر
 
-**التاريخ:** 6 ديسمبر 2026 · **القواعد:** 246 · **المصادر المتحقَّق منها:** 84 (مستخدم منها 81) · **مطابقة الاقتباسات:** 96/96 (100%)
+**التاريخ:** 6 ديسمبر 2026 · **القواعد:** 296 · **المصادر المتحقَّق منها:** 92 (مستخدم منها 89) · **مطابقة الاقتباسات:** 96/96 (100%)
 
-**الحالة:** مغطاة 33 · جزئية 89 · ناقصة 69 · توجيه 55
+**الحالة:** مغطاة 38 · جزئية 107 · ناقصة 78 · توجيه 73
 
-**الدفعات:** دفعة 1: 46 قاعدة · دفعة 2: 50 قاعدة · دفعة 3: 50 قاعدة · دفعة 4: 50 قاعدة · دفعة 5: 50 قاعدة
+**الدفعات:** دفعة 1: 46 قاعدة · دفعة 2: 50 قاعدة · دفعة 3: 50 قاعدة · دفعة 4: 50 قاعدة · دفعة 5: 50 قاعدة · دفعة 6: 50 قاعدة
 
-**الثقة:** official: 238 · proposal: 1 · peer_reviewed: 5 · patent: 2
+**الثقة:** official: 288 · proposal: 1 · peer_reviewed: 5 · patent: 2
 
 > **التحذير الأهم قبل أي شغل:** جوجل بتقول صريح إنه مفيش ملفات أو ماركب أو schema خاصة مطلوبة للظهور في AI Overviews وAI Mode (R32، R34). أي حاجة في التطبيق بتوحي بغير كده لازم تتظبط.
 
@@ -105,6 +105,14 @@
 | 82 | [Video SEO best practices](https://developers.google.com/search/docs/appearance/video) | صفحة موثّقة حاليًا | official |
 | 83 | [WCAG 2.2 - Understanding SC 2.4.1 Bypass Blocks](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
 | 84 | [WCAG 2.2 - Understanding SC 1.3.1 Info and Relationships](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 85 | [HTTPS as a ranking signal (Google Search Central Blog)](https://developers.google.com/search/blog/2014/08/https-as-ranking-signal) | 6 أغسطس 2014 | official |
+| 86 | [web.dev - Why HTTPS matters](https://web.dev/articles/why-https-matters) | مقالة محدَّثة (web.dev) | official |
+| 87 | [web.dev - What is mixed content?](https://web.dev/articles/what-is-mixed-content) | مقالة محدَّثة (web.dev) | official |
+| 88 | [WCAG 2.2 - Understanding SC 2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 89 | [WCAG 2.2 - Understanding SC 2.5.7 Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 90 | [WCAG 2.2 - Understanding SC 3.2.6 Consistent Help](https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 91 | [WCAG 2.2 - Understanding SC 3.3.7 Redundant Entry](https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 92 | [WCAG 2.2 - Understanding SC 3.3.8 Accessible Authentication (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
 
 ## القواعد
 
@@ -2597,6 +2605,493 @@
 - **الفحص في ظهور:** (مفيش فحص)
 - **الحالة:** توجيه
 
+
+---
+
+# الدفعة 6
+
+
+## تقني/زحف
+
+### R247 - جوجل بتستثمر في إن خدماتها كلها تشتغل بتشفير HTTPS قوي افتراضيًا.
+
+- **المصدر:** [HTTPS as a ranking signal (Google Search Central Blog)](https://developers.google.com/search/blog/2014/08/https-as-ranking-signal) - 6 أغسطس 2014
+- **الاقتباس الحرفي:**
+  > We invest a lot in making sure that our services use industry-leading security, like strong HTTPS encryption by default.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R248 - جوجل جرّبت تعتبر الاتصال المشفّر إشارة في الترتيب.
+
+- **المصدر:** [HTTPS as a ranking signal (Google Search Central Blog)](https://developers.google.com/search/blog/2014/08/https-as-ranking-signal) - 6 أغسطس 2014
+- **الاقتباس الحرفي:**
+  > For these reasons, over the past few months we've been running tests taking into account whether sites use secure, encrypted connections as a signal in our search ranking algorithms.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `mixed_content`
+- **الحالة:** جزئية
+- **ملاحظة:** الفحص الحالي بيمسك المحتوى المختلط، مش غياب HTTPS نفسه.
+
+### R249 - HTTPS بقى إشارة ترتيب فعلية عند جوجل.
+
+- **المصدر:** [HTTPS as a ranking signal (Google Search Central Blog)](https://developers.google.com/search/blog/2014/08/https-as-ranking-signal) - 6 أغسطس 2014
+- **الاقتباس الحرفي:**
+  > We've seen positive results, so we're starting to use HTTPS as a ranking signal.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `mixed_content`
+- **الحالة:** جزئية
+
+### R250 - جوجل نادت بتبني HTTPS على كل الويب، والاتجاه واضح من 2014.
+
+- **المصدر:** [HTTPS as a ranking signal (Google Search Central Blog)](https://developers.google.com/search/blog/2014/08/https-as-ranking-signal) - 6 أغسطس 2014
+- **الاقتباس الحرفي:**
+  > At Google I/O a few months ago, we called for "HTTPS everywhere" on the web.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R251 - HTTPS مش أمان بس: مطلوب لميزات متصفح كتير، خصوصًا تطبيقات الويب التقدمية.
+
+- **المصدر:** [web.dev - Why HTTPS matters](https://web.dev/articles/why-https-matters) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > In addition to providing critical security and data integrity for both your websites and your users' personal information, HTTPS is required for many new browser features, especially those required for progressive web apps.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R252 - HTTPS بيمنع المتطفلين من التلاعب في الاتصال بين موقعك ومتصفح المستخدم.
+
+- **المصدر:** [web.dev - Why HTTPS matters](https://web.dev/articles/why-https-matters) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > HTTPS helps prevent intruders from tampering with communication between your sites and your users' browsers.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `mixed_content`
+- **الحالة:** جزئية
+
+### R253 - المحتوى المختلط هو خلط HTTP وHTTPS في نفس الصفحة.
+
+- **المصدر:** [web.dev - What is mixed content?](https://web.dev/articles/what-is-mixed-content) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > The name refers to the mix of HTTP and HTTPS content on a single page.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `mixed_content`
+- **الحالة:** مغطاة
+
+### R254 - لو فيه محتوى مختلط سلبي، المتصفح بيقول للمستخدم إن الصفحة مش آمنة حتى لو الصفحة نفسها على HTTPS.
+
+- **المصدر:** [web.dev - What is mixed content?](https://web.dev/articles/what-is-mixed-content) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > If passive mixed content is present, most browsers indicate in the address bar that the page isn't secure, even when the page itself is loaded over HTTPS.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `mixed_content`
+- **الحالة:** مغطاة
+
+### R255 - تحذير المتصفح بييجي متأخر: الطلبات غير الآمنة بتكون اتنفذت والأمان اتكسر.
+
+- **المصدر:** [web.dev - What is mixed content?](https://web.dev/articles/what-is-mixed-content) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > Although many browsers report mixed content warnings to the user, the report is often too late: the insecure requests have already been performed and the security of the page is compromised.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `mixed_content`
+- **الحالة:** مغطاة
+
+### R256 - المحتوى المختلط النشط بيدي المهاجم تحكم كامل في الصفحة، مش في المورد بس.
+
+- **المصدر:** [web.dev - What is mixed content?](https://web.dev/articles/what-is-mixed-content) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > Using these resources, attackers can track users and replace content on a website, and in the case of active mixed content, they can take complete control over the page, not just of the insecure resources.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `mixed_content`
+- **الحالة:** مغطاة
+
+
+## وصولية
+
+### R257 - العنصر اللي عليه تركيز الكيبورد لازم يبان جزئيًا على الأقل، ومينفعش يتغطى بالكامل.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > In recognition of the complex responsive designs common today, this AA criterion allows for the component receiving focus to be partially obscured by other author-created content.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R258 - لما عنصر ياخد تركيز كيبورد، لازم يبقى ظاهر ولو جزئيًا.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Ensure when an item gets keyboard focus, it is at least partially visible.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R259 - أي وظيفة بتعتمد على السحب لازم تكون متاحة بمؤشر واحد من غير سحب.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 2.5.7 Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > All functionality that uses a dragging movement for operation can be achieved by a single pointer without dragging, unless dragging is essential or the functionality is determined by the user agent and not modified by the author.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R260 - التطبيق: وفّر بديل بسيط بالنقر لأي إجراء فيه سحب (زي سلايدر أو ترتيب عناصر).
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 2.5.7 Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > For any action that involves dragging, provide a simple pointer alternative.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R261 - آلية المساعدة ممكن تكون في الصفحة نفسها أو رابط لصفحة فيها المعلومات.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 3.2.6 Consistent Help](https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Help mechanisms may be provided directly on the page, or may be provided via a direct link to a different page containing the information.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `trust_contact_missing`
+- **الحالة:** جزئية
+
+### R262 - لما مكان آلية المساعدة يبقى ثابت بين الصفحات، المستخدم بيلاقيها أسهل.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 3.2.6 Consistent Help](https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > When the placement of the help mechanism is kept consistent across a set of pages, users looking for help will find it easier to identify.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R263 - المعلومات اللي المستخدم دخّلها قبل كده مينفعش يطلبها تاني في نفس العملية إلا لو ليها سبب.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 3.3.7 Redundant Entry](https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Information previously entered by or provided to the user that is required to be entered again in the same process is either: - auto-populated, or - available for the user to select.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R264 - حفظ كلمة السر عبء كبير على ناس عندها إعاقات إدراكية، والخطوات الإضافية بتزود العبء.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 3.3.8 Accessible Authentication (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > However, memorizing a username and password places a very high or impossible burden upon people with certain cognitive disabilities, as do additional steps often added to authentication processes.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R265 - فيه ناس مش قادرة تحل ألغاز أو تحفظ كلمة سر أو تعيد كتابة كود لمرة واحدة، فالتسجيل لازم ياخد ده في الحسبان.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 3.3.8 Accessible Authentication (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Some people with cognitive disabilities cannot solve puzzles, memorize a username and password, or retype one-time passcodes.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+
+## روابط ومسارات
+
+### R266 - hreflang بيقول لجوجل إن الصفحات دي نسخ مترجمة لنفس المحتوى.
+
+- **المصدر:** [Localized Versions of your Pages (hreflang)](https://developers.google.com/search/docs/specialty/international/localized-versions) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Use `hreflang` to tell Google about the variations of your content, so that we can understand that these pages are localized variations of the same content.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `hreflang_duplicate`, `hreflang_not_reciprocal`
+- **الحالة:** مغطاة
+
+### R267 - جوجل مش بتستخدم hreflang ولا وسم lang لتحديد لغة الصفحة، بتستخدم خوارزميات.
+
+- **المصدر:** [Localized Versions of your Pages (hreflang)](https://developers.google.com/search/docs/specialty/international/localized-versions) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Google doesn't use `hreflang` or the HTML `lang` attribute to detect the language of a page; instead, we use algorithms to determine the language.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `lang_missing`
+- **الحالة:** جزئية
+
+### R268 - النسخ المترجمة بتتحسب مكررة بس لو المحتوى الأساسي لسه مش مترجم.
+
+- **المصدر:** [Localized Versions of your Pages (hreflang)](https://developers.google.com/search/docs/specialty/international/localized-versions) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Localized versions of a page are only considered duplicates if the main content of the page remains untranslated.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `near_duplicate`, `duplicate_content`
+- **الحالة:** جزئية
+
+### R269 - الإشارة الصريحة للنسخ اللغوية بتوجه المستخدم للنسخة الأنسب حسب اللغة أو المنطقة.
+
+- **المصدر:** [Localized Versions of your Pages (hreflang)](https://developers.google.com/search/docs/specialty/international/localized-versions) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Doing so will help Google Search point users to the most appropriate version of your page by language or region.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R270 - من غير إشارة صريحة جوجل ممكن تلاقي النسخ التانية، لكن الأفضل تحددها إنت.
+
+- **المصدر:** [Localized Versions of your Pages (hreflang)](https://developers.google.com/search/docs/specialty/international/localized-versions) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Note that even without taking action, Google might still find alternate language versions of your page, but it is usually best for you to explicitly indicate your language- or region-specific pages.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `hreflang_not_reciprocal`
+- **الحالة:** جزئية
+
+### R271 - قيمة x-default بتغطي أي لغة مش مذكورة صريح في وسوم hreflang.
+
+- **المصدر:** [Localized Versions of your Pages (hreflang)](https://developers.google.com/search/docs/specialty/international/localized-versions) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > A supported language/region code targeted by this version of the page, or `x-default` to match any language not explicitly listed by an `hreflang` tag on the page.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R272 - السايتماب يقدر يحمل نسخ hreflang: لكل نسخة مدخل، وكل مدخل فيه التلاتة كأبناء متطابقين.
+
+- **المصدر:** [Localized Versions of your Pages (hreflang)](https://developers.google.com/search/docs/specialty/international/localized-versions) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Therefore if you have 3 versions of a page, your sitemap will have entries for the URLs of each version, and each entry will have 3 identical child entries.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `sitemap_problem`
+- **الحالة:** جزئية
+
+### R273 - الموقع متعدد اللغات هو اللي بيقدم محتواه بأكتر من لغة.
+
+- **المصدر:** [Managing multi-regional and multilingual sites](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > A multilingual website is any website that offers content in more than one language.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+
+## AEO / محركات الإجابة
+
+### R274 - جوجل بتحاول تلاقي صفحات بلغة الباحث نفسه.
+
+- **المصدر:** [Managing multi-regional and multilingual sites](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Google Search tries to find pages that match the language of the searcher.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `lang_dir_mismatch`
+- **الحالة:** جزئية
+
+
+## تقني/زحف
+
+### R275 - أخطاء 5xx و429 بتخلي الزواحف تبطّئ الزحف مؤقتًا.
+
+- **المصدر:** [How HTTP Status Codes Affect Google's Crawlers](https://developers.google.com/search/docs/crawling-indexing/http-network-errors) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > `5xx` and `429` server errors prompt Google's crawlers to temporarily slow down with crawling.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `fetch_error`
+- **الحالة:** جزئية
+
+### R276 - أكواد 4xx (ما عدا 429) مالهاش تأثير على معدل الزحف.
+
+- **المصدر:** [How HTTP Status Codes Affect Google's Crawlers](https://developers.google.com/search/docs/crawling-indexing/http-network-errors) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > The `4xx` status codes, except `429`, have no effect on crawl rate.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `broken_link`
+- **الحالة:** جزئية
+
+### R277 - كل أخطاء 4xx ما عدا 429 بتتعامل بنفس الطريقة: المحتوى مش موجود.
+
+- **المصدر:** [How HTTP Status Codes Affect Google's Crawlers](https://developers.google.com/search/docs/crawling-indexing/http-network-errors) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > All `4xx` errors, except `429`, are treated the same: Google crawlers inform the next processing system that the content doesn't exist.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `broken_link`, `fetch_error`
+- **الحالة:** جزئية
+
+### R278 - جوجل بتمشي في الغالب 10 تحويلات، فالسلاسل الأطول من كده بتضيع الصفحة.
+
+- **المصدر:** [How HTTP Status Codes Affect Google's Crawlers](https://developers.google.com/search/docs/crawling-indexing/http-network-errors) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > For example, Googlebot generally follows 10 redirect hops when crawling for general web content, but Google Inspection Tools doesn't follow redirects.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `redirect_chain`
+- **الحالة:** جزئية
+
+### R279 - البرمجيات الخبيثة أي برنامج مصمم يضر جهاز أو نظام أو مستخدمينه.
+
+- **المصدر:** [Spam Policies for Google Web Search](https://developers.google.com/search/docs/essentials/spam-policies) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Malware is any software or mobile application specifically designed to harm a computer, a mobile device, the software it's running, or its users.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R280 - البرمجيات الخبيثة بتركّب برامج من غير موافقة المستخدم أو بتحط فيروسات.
+
+- **المصدر:** [Spam Policies for Google Web Search](https://developers.google.com/search/docs/essentials/spam-policies) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Malware exhibits malicious behavior that can include installing software without user consent and installing harmful software such as viruses.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R281 - صفحات الأفلييت الرقيقة المتكررة بتخلي تجربة البحث سيئة.
+
+- **المصدر:** [Spam Policies for Google Web Search](https://developers.google.com/search/docs/essentials/spam-policies) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > If a Search results page returned several of these sites, all with the same content, thin affiliate pages would create a frustrating user experience.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `thin_page`, `near_duplicate`
+- **الحالة:** جزئية
+
+
+## ثقة وكيان (E-E-A-T)
+
+### R282 - مش كل موقع فيه برنامج أفلييت يبقى «أفلييت رقيق»؛ الحكم على المحتوى نفسه.
+
+- **المصدر:** [Spam Policies for Google Web Search](https://developers.google.com/search/docs/essentials/spam-policies) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Not every site that participates in an affiliate program is a thin affiliate.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R283 - أي موضوع ممكن يتعمل فيه محتوى ضار، فالحكم على الصفحة نفسها مش على الموضوع.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > It's possible to imagine a hypothetical harmful page for any non-harmful topic, such as the science behind rainbows or shopping for pencils: for either of these topics, someone could build a page that has a malicious computer virus download.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R284 - محركات البحث الكويسة بتدّي نتائج مفيدة بلغة المستخدم وبيئته.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Good search engines give results that are helpful for people in their own specific language and locale.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R285 - لو الشرط مش متحقق، ممكن تقييم «الأدنى» يبقى واجب.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > If that is not the case, a rating of Lowest may be warranted.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R286 - الصفحات المتوسطة الجودة منتشرة، والمعيار الواقعي مش «كله عالي الجودة».
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > As might be expected, Medium quality pages are commonly found online.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R287 - ممكن يكون فيه أكتر من صفحة رئيسية معقولة للموقع، وده بيأثر على تقييم الهوية.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Occasionally, your rating task will include a URL for which there are two or more justifiable “homepage” candidates.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R288 - سمعة إيجابية + خبرة عالية في الموضوع = ثقة أعلى في المعلومات.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Users can trust the information on this page due to the website's positive reputation and high level of expertise in debunking stories of this type.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R289 - المنتدى المتخصص في نوع السؤال بيعتبر عنده خبرة عالية فيه.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > This forum is dedicated to this kind of question and therefore has a high level of expertise.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R290 - الأمثلة والتصنيفات بتتغير مع الوقت، فإعادة التحقق من المصدر مطلوبة دوريًا.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > The information in the examples was accurate at the time it was added, but content and websites may change over time.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+- **ملاحظة:** ده سبب إننا بنعيد التحقق من المصادر كل 3 شهور.
+
+
+## تقني/زحف
+
+### R291 - بعد ما جوجل توصل لصفحة شغالة، بتفحصها للمحتوى القابل للفهرسة.
+
+- **المصدر:** [Google Search Technical Requirements](https://developers.google.com/search/docs/essentials/technical) - آخر تحديث 2025-12-18
+- **الاقتباس الحرفي:**
+  > Once Googlebot can find and access a working page, Google checks the page for indexable content.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `fetch_error`, `thin_page`
+- **الحالة:** جزئية
+
+### R292 - المحتوى القابل للفهرسة معناه إن النص في نوع ملف تدعمه جوجل.
+
+- **المصدر:** [Google Search Technical Requirements](https://developers.google.com/search/docs/essentials/technical) - آخر تحديث 2025-12-18
+- **الاقتباس الحرفي:**
+  > The textual content is in a file type that Google Search supports.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+
+## وصولية
+
+### R293 - WCAG 2.2 بيصلح كبديل للامتثال لـ2.0 و2.1 في السياسات اللي بتشترطهم.
+
+- **المصدر:** [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/) - W3C Recommendation - 12 ديسمبر 2024
+- **الاقتباس الحرفي:**
+  > The WG intends that for policies requiring conformance to WCAG 2.0 or WCAG 2.1, WCAG 2.2 can provide an alternate means of conformance.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R294 - المحتوى مينفعش يفرض اتجاه عرض واحد (طولي أو أفقي) إلا لو ده ضروري.
+
+- **المصدر:** [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/) - W3C Recommendation - 12 ديسمبر 2024
+- **الاقتباس الحرفي:**
+  > Orientation (Level AA) Content does not restrict its view and operation to a single display orientation, such as portrait or landscape, unless a specific display orientation is essential.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `viewport_missing`
+- **الحالة:** جزئية
+
+
+## AEO / محركات الإجابة
+
+### R295 - الأسئلة اللي بتدور في ذهن الباحث هي اللي بتحدد شكل الإجابة المطلوبة، فالمحتوى يجاوبها مباشرة.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > User Intent: What the user is trying to accomplish when they search.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cit_no_direct_answer`
+- **الحالة:** جزئية
+
+
+## أداء
+
+### R296 - أخطاء السيرفر المتكررة بتأثر على الزحف، فالأداء مش ترف.
+
+- **المصدر:** [How HTTP Status Codes Affect Google's Crawlers](https://developers.google.com/search/docs/crawling-indexing/http-network-errors) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > `5xx` and `429` server errors prompt Google's crawlers to temporarily slow down with crawling.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `slow_page`, `fetch_error`
+- **الحالة:** جزئية
+
 ---
 
 ## خريطة سريعة: قاعدة ← فحص ← حالة
@@ -2849,6 +3344,56 @@
 | R244 | خلّي حد تاني موثوق ومش تابع للموقع يقيّم المحتوى بصراحة. | - | توجيه |
 | R245 | هل المحتوى مكتوب أو مراجَع من خبير أو متحمس بيثبت إنه فاهم الموضوع؟ | trust_author_missing | جزئية |
 | R246 | دخلت مجال متخصص من غير خبرة حقيقية عشان تجيب ترافيك؟ ده سؤال تشخيصي مهم. | - | توجيه |
+| R247 | جوجل بتستثمر في إن خدماتها كلها تشتغل بتشفير HTTPS قوي افتراضيًا. | - | توجيه |
+| R248 | جوجل جرّبت تعتبر الاتصال المشفّر إشارة في الترتيب. | mixed_content | جزئية |
+| R249 | HTTPS بقى إشارة ترتيب فعلية عند جوجل. | mixed_content | جزئية |
+| R250 | جوجل نادت بتبني HTTPS على كل الويب، والاتجاه واضح من 2014. | - | توجيه |
+| R251 | HTTPS مش أمان بس: مطلوب لميزات متصفح كتير، خصوصًا تطبيقات الويب التقدمية. | - | توجيه |
+| R252 | HTTPS بيمنع المتطفلين من التلاعب في الاتصال بين موقعك ومتصفح المستخدم. | mixed_content | جزئية |
+| R253 | المحتوى المختلط هو خلط HTTP وHTTPS في نفس الصفحة. | mixed_content | مغطاة |
+| R254 | لو فيه محتوى مختلط سلبي، المتصفح بيقول للمستخدم إن الصفحة مش آمنة حتى لو الصفحة نفسها على… | mixed_content | مغطاة |
+| R255 | تحذير المتصفح بييجي متأخر: الطلبات غير الآمنة بتكون اتنفذت والأمان اتكسر. | mixed_content | مغطاة |
+| R256 | المحتوى المختلط النشط بيدي المهاجم تحكم كامل في الصفحة، مش في المورد بس. | mixed_content | مغطاة |
+| R257 | العنصر اللي عليه تركيز الكيبورد لازم يبان جزئيًا على الأقل، ومينفعش يتغطى بالكامل. | - | ناقصة |
+| R258 | لما عنصر ياخد تركيز كيبورد، لازم يبقى ظاهر ولو جزئيًا. | - | ناقصة |
+| R259 | أي وظيفة بتعتمد على السحب لازم تكون متاحة بمؤشر واحد من غير سحب. | - | ناقصة |
+| R260 | التطبيق: وفّر بديل بسيط بالنقر لأي إجراء فيه سحب (زي سلايدر أو ترتيب عناصر). | - | ناقصة |
+| R261 | آلية المساعدة ممكن تكون في الصفحة نفسها أو رابط لصفحة فيها المعلومات. | trust_contact_missing | جزئية |
+| R262 | لما مكان آلية المساعدة يبقى ثابت بين الصفحات، المستخدم بيلاقيها أسهل. | - | ناقصة |
+| R263 | المعلومات اللي المستخدم دخّلها قبل كده مينفعش يطلبها تاني في نفس العملية إلا لو ليها سبب. | - | ناقصة |
+| R264 | حفظ كلمة السر عبء كبير على ناس عندها إعاقات إدراكية، والخطوات الإضافية بتزود العبء. | - | ناقصة |
+| R265 | فيه ناس مش قادرة تحل ألغاز أو تحفظ كلمة سر أو تعيد كتابة كود لمرة واحدة، فالتسجيل لازم يا… | - | ناقصة |
+| R266 | hreflang بيقول لجوجل إن الصفحات دي نسخ مترجمة لنفس المحتوى. | hreflang_duplicate, hreflang_not_reciprocal | مغطاة |
+| R267 | جوجل مش بتستخدم hreflang ولا وسم lang لتحديد لغة الصفحة، بتستخدم خوارزميات. | lang_missing | جزئية |
+| R268 | النسخ المترجمة بتتحسب مكررة بس لو المحتوى الأساسي لسه مش مترجم. | near_duplicate, duplicate_content | جزئية |
+| R269 | الإشارة الصريحة للنسخ اللغوية بتوجه المستخدم للنسخة الأنسب حسب اللغة أو المنطقة. | - | توجيه |
+| R270 | من غير إشارة صريحة جوجل ممكن تلاقي النسخ التانية، لكن الأفضل تحددها إنت. | hreflang_not_reciprocal | جزئية |
+| R271 | قيمة x-default بتغطي أي لغة مش مذكورة صريح في وسوم hreflang. | - | ناقصة |
+| R272 | السايتماب يقدر يحمل نسخ hreflang: لكل نسخة مدخل، وكل مدخل فيه التلاتة كأبناء متطابقين. | sitemap_problem | جزئية |
+| R273 | الموقع متعدد اللغات هو اللي بيقدم محتواه بأكتر من لغة. | - | توجيه |
+| R274 | جوجل بتحاول تلاقي صفحات بلغة الباحث نفسه. | lang_dir_mismatch | جزئية |
+| R275 | أخطاء 5xx و429 بتخلي الزواحف تبطّئ الزحف مؤقتًا. | fetch_error | جزئية |
+| R276 | أكواد 4xx (ما عدا 429) مالهاش تأثير على معدل الزحف. | broken_link | جزئية |
+| R277 | كل أخطاء 4xx ما عدا 429 بتتعامل بنفس الطريقة: المحتوى مش موجود. | broken_link, fetch_error | جزئية |
+| R278 | جوجل بتمشي في الغالب 10 تحويلات، فالسلاسل الأطول من كده بتضيع الصفحة. | redirect_chain | جزئية |
+| R279 | البرمجيات الخبيثة أي برنامج مصمم يضر جهاز أو نظام أو مستخدمينه. | - | توجيه |
+| R280 | البرمجيات الخبيثة بتركّب برامج من غير موافقة المستخدم أو بتحط فيروسات. | - | توجيه |
+| R281 | صفحات الأفلييت الرقيقة المتكررة بتخلي تجربة البحث سيئة. | thin_page, near_duplicate | جزئية |
+| R282 | مش كل موقع فيه برنامج أفلييت يبقى «أفلييت رقيق»؛ الحكم على المحتوى نفسه. | - | توجيه |
+| R283 | أي موضوع ممكن يتعمل فيه محتوى ضار، فالحكم على الصفحة نفسها مش على الموضوع. | - | توجيه |
+| R284 | محركات البحث الكويسة بتدّي نتائج مفيدة بلغة المستخدم وبيئته. | - | توجيه |
+| R285 | لو الشرط مش متحقق، ممكن تقييم «الأدنى» يبقى واجب. | - | توجيه |
+| R286 | الصفحات المتوسطة الجودة منتشرة، والمعيار الواقعي مش «كله عالي الجودة». | - | توجيه |
+| R287 | ممكن يكون فيه أكتر من صفحة رئيسية معقولة للموقع، وده بيأثر على تقييم الهوية. | - | توجيه |
+| R288 | سمعة إيجابية + خبرة عالية في الموضوع = ثقة أعلى في المعلومات. | - | توجيه |
+| R289 | المنتدى المتخصص في نوع السؤال بيعتبر عنده خبرة عالية فيه. | - | توجيه |
+| R290 | الأمثلة والتصنيفات بتتغير مع الوقت، فإعادة التحقق من المصدر مطلوبة دوريًا. | - | توجيه |
+| R291 | بعد ما جوجل توصل لصفحة شغالة، بتفحصها للمحتوى القابل للفهرسة. | fetch_error, thin_page | جزئية |
+| R292 | المحتوى القابل للفهرسة معناه إن النص في نوع ملف تدعمه جوجل. | - | توجيه |
+| R293 | WCAG 2.2 بيصلح كبديل للامتثال لـ2.0 و2.1 في السياسات اللي بتشترطهم. | - | توجيه |
+| R294 | المحتوى مينفعش يفرض اتجاه عرض واحد (طولي أو أفقي) إلا لو ده ضروري. | viewport_missing | جزئية |
+| R295 | الأسئلة اللي بتدور في ذهن الباحث هي اللي بتحدد شكل الإجابة المطلوبة، فالمحتوى يجاوبها مبا… | cit_no_direct_answer | جزئية |
+| R296 | أخطاء السيرفر المتكررة بتأثر على الزحف، فالأداء مش ترف. | slow_page, fetch_error | جزئية |
 
 ## الفجوات مرتبة بالأولوية
 
@@ -2937,6 +3482,15 @@
 - **R231** - توصيات من جهات خبيرة زي الجمعيات المهنية دليل قوي على سمعة إيجابية.
 - **R232** - الجوايز المرموقة أو تاريخ تقارير أصلية عالية الجودة دليل سمعة قوية لمواقع الأخبار.
 - **R235** - الصفحات المعلوماتية ومواضيع YMYL محتاجة دقة وتوافق مع الإجماع العلمي المستقر.
+- **R257** - العنصر اللي عليه تركيز الكيبورد لازم يبان جزئيًا على الأقل، ومينفعش يتغطى بالكامل.
+- **R258** - لما عنصر ياخد تركيز كيبورد، لازم يبقى ظاهر ولو جزئيًا.
+- **R259** - أي وظيفة بتعتمد على السحب لازم تكون متاحة بمؤشر واحد من غير سحب.
+- **R260** - التطبيق: وفّر بديل بسيط بالنقر لأي إجراء فيه سحب (زي سلايدر أو ترتيب عناصر).
+- **R262** - لما مكان آلية المساعدة يبقى ثابت بين الصفحات، المستخدم بيلاقيها أسهل.
+- **R263** - المعلومات اللي المستخدم دخّلها قبل كده مينفعش يطلبها تاني في نفس العملية إلا لو ليها سبب.
+- **R264** - حفظ كلمة السر عبء كبير على ناس عندها إعاقات إدراكية، والخطوات الإضافية بتزود العبء.
+- **R265** - فيه ناس مش قادرة تحل ألغاز أو تحفظ كلمة سر أو تعيد كتابة كود لمرة واحدة، فالتسجيل لازم ياخد ده في الحسبان.
+- **R271** - قيمة x-default بتغطي أي لغة مش مذكورة صريح في وسوم hreflang.
 
 ### جزئية
 
@@ -3029,6 +3583,24 @@
 - **R242** - لما جوجل تحدد تاريخ النشر، بتعرضه في النتائج لو كان مفيدًا للمستخدم.
 - **R243** - إنت اللي بتقدّم المعلومات اللي تساعد جوجل تحدد تاريخ النشر.
 - **R245** - هل المحتوى مكتوب أو مراجَع من خبير أو متحمس بيثبت إنه فاهم الموضوع؟
+- **R248** - جوجل جرّبت تعتبر الاتصال المشفّر إشارة في الترتيب.
+- **R249** - HTTPS بقى إشارة ترتيب فعلية عند جوجل.
+- **R252** - HTTPS بيمنع المتطفلين من التلاعب في الاتصال بين موقعك ومتصفح المستخدم.
+- **R261** - آلية المساعدة ممكن تكون في الصفحة نفسها أو رابط لصفحة فيها المعلومات.
+- **R267** - جوجل مش بتستخدم hreflang ولا وسم lang لتحديد لغة الصفحة، بتستخدم خوارزميات.
+- **R268** - النسخ المترجمة بتتحسب مكررة بس لو المحتوى الأساسي لسه مش مترجم.
+- **R270** - من غير إشارة صريحة جوجل ممكن تلاقي النسخ التانية، لكن الأفضل تحددها إنت.
+- **R272** - السايتماب يقدر يحمل نسخ hreflang: لكل نسخة مدخل، وكل مدخل فيه التلاتة كأبناء متطابقين.
+- **R274** - جوجل بتحاول تلاقي صفحات بلغة الباحث نفسه.
+- **R275** - أخطاء 5xx و429 بتخلي الزواحف تبطّئ الزحف مؤقتًا.
+- **R276** - أكواد 4xx (ما عدا 429) مالهاش تأثير على معدل الزحف.
+- **R277** - كل أخطاء 4xx ما عدا 429 بتتعامل بنفس الطريقة: المحتوى مش موجود.
+- **R278** - جوجل بتمشي في الغالب 10 تحويلات، فالسلاسل الأطول من كده بتضيع الصفحة.
+- **R281** - صفحات الأفلييت الرقيقة المتكررة بتخلي تجربة البحث سيئة.
+- **R291** - بعد ما جوجل توصل لصفحة شغالة، بتفحصها للمحتوى القابل للفهرسة.
+- **R294** - المحتوى مينفعش يفرض اتجاه عرض واحد (طولي أو أفقي) إلا لو ده ضروري.
+- **R295** - الأسئلة اللي بتدور في ذهن الباحث هي اللي بتحدد شكل الإجابة المطلوبة، فالمحتوى يجاوبها مباشرة.
+- **R296** - أخطاء السيرفر المتكررة بتأثر على الزحف، فالأداء مش ترف.
 
 ## ملاحظات منهجية
 

@@ -1,0 +1,717 @@
+{
+  "batch": 6,
+  "generated_at": "2026-12-06",
+  "note": "دفعة 6: HTTPS وإشارة الترتيب والمحتوى المختلط، ومعايير WCAG 2.2 الجديدة (التركيز غير المحجوب، السحب، المساعدة المتسقة، الإدخال المتكرر، المصادقة)، والتدويل وhreflang والسايتماب متعدد اللغات، وأكواد الحالة والتحويلات، والبرمجيات الخبيثة والأفلييت الرقيق، وقواعد ثقة إضافية من QRG.",
+  "sources": [
+    {
+      "key": "sc-https",
+      "name": "HTTPS as a ranking signal (Google Search Central Blog)",
+      "url": "https://developers.google.com/search/blog/2014/08/https-as-ranking-signal",
+      "version": "6 أغسطس 2014",
+      "type": "official"
+    },
+    {
+      "key": "webdev-https",
+      "name": "web.dev - Why HTTPS matters",
+      "url": "https://web.dev/articles/why-https-matters",
+      "version": "مقالة محدَّثة (web.dev)",
+      "type": "official"
+    },
+    {
+      "key": "webdev-mixed",
+      "name": "web.dev - What is mixed content?",
+      "url": "https://web.dev/articles/what-is-mixed-content",
+      "version": "مقالة محدَّثة (web.dev)",
+      "type": "official"
+    },
+    {
+      "key": "wcag-focus-obscured",
+      "name": "WCAG 2.2 - Understanding SC 2.4.11 Focus Not Obscured (Minimum)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
+      "version": "W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار",
+      "type": "official"
+    },
+    {
+      "key": "wcag-dragging",
+      "name": "WCAG 2.2 - Understanding SC 2.5.7 Dragging Movements",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
+      "version": "W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار",
+      "type": "official"
+    },
+    {
+      "key": "wcag-help",
+      "name": "WCAG 2.2 - Understanding SC 3.2.6 Consistent Help",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html",
+      "version": "W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار",
+      "type": "official"
+    },
+    {
+      "key": "wcag-redundant",
+      "name": "WCAG 2.2 - Understanding SC 3.3.7 Redundant Entry",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html",
+      "version": "W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار",
+      "type": "official"
+    },
+    {
+      "key": "wcag-auth",
+      "name": "WCAG 2.2 - Understanding SC 3.3.8 Accessible Authentication (Minimum)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html",
+      "version": "W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار",
+      "type": "official"
+    }
+  ],
+  "rules": [
+    {
+      "id": "R247",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "جوجل بتستثمر في إن خدماتها كلها تشتغل بتشفير HTTPS قوي افتراضيًا.",
+      "source_key": "sc-https",
+      "quote": "We invest a lot in making sure that our services use industry-leading security, like strong HTTPS encryption by default.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R248",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "جوجل جرّبت تعتبر الاتصال المشفّر إشارة في الترتيب.",
+      "source_key": "sc-https",
+      "quote": "For these reasons, over the past few months we've been running tests taking into account whether sites use secure, encrypted connections as a signal in our search ranking algorithms.",
+      "confidence": "official",
+      "app_checks": [
+        "mixed_content"
+      ],
+      "status": "جزئية",
+      "note_ar": "الفحص الحالي بيمسك المحتوى المختلط، مش غياب HTTPS نفسه."
+    },
+    {
+      "id": "R249",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "HTTPS بقى إشارة ترتيب فعلية عند جوجل.",
+      "source_key": "sc-https",
+      "quote": "We've seen positive results, so we're starting to use HTTPS as a ranking signal.",
+      "confidence": "official",
+      "app_checks": [
+        "mixed_content"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R250",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "جوجل نادت بتبني HTTPS على كل الويب، والاتجاه واضح من 2014.",
+      "source_key": "sc-https",
+      "quote": "At Google I/O a few months ago, we called for \"HTTPS everywhere\" on the web.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R251",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "HTTPS مش أمان بس: مطلوب لميزات متصفح كتير، خصوصًا تطبيقات الويب التقدمية.",
+      "source_key": "webdev-https",
+      "quote": "In addition to providing critical security and data integrity for both your websites and your users' personal information, HTTPS is required for many new browser features, especially those required for progressive web apps.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R252",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "HTTPS بيمنع المتطفلين من التلاعب في الاتصال بين موقعك ومتصفح المستخدم.",
+      "source_key": "webdev-https",
+      "quote": "HTTPS helps prevent intruders from tampering with communication between your sites and your users' browsers.",
+      "confidence": "official",
+      "app_checks": [
+        "mixed_content"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R253",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "المحتوى المختلط هو خلط HTTP وHTTPS في نفس الصفحة.",
+      "source_key": "webdev-mixed",
+      "quote": "The name refers to the mix of HTTP and HTTPS content on a single page.",
+      "confidence": "official",
+      "app_checks": [
+        "mixed_content"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R254",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "لو فيه محتوى مختلط سلبي، المتصفح بيقول للمستخدم إن الصفحة مش آمنة حتى لو الصفحة نفسها على HTTPS.",
+      "source_key": "webdev-mixed",
+      "quote": "If passive mixed content is present, most browsers indicate in the address bar that the page isn't secure, even when the page itself is loaded over HTTPS.",
+      "confidence": "official",
+      "app_checks": [
+        "mixed_content"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R255",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "تحذير المتصفح بييجي متأخر: الطلبات غير الآمنة بتكون اتنفذت والأمان اتكسر.",
+      "source_key": "webdev-mixed",
+      "quote": "Although many browsers report mixed content warnings to the user, the report is often too late: the insecure requests have already been performed and the security of the page is compromised.",
+      "confidence": "official",
+      "app_checks": [
+        "mixed_content"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R256",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "المحتوى المختلط النشط بيدي المهاجم تحكم كامل في الصفحة، مش في المورد بس.",
+      "source_key": "webdev-mixed",
+      "quote": "Using these resources, attackers can track users and replace content on a website, and in the case of active mixed content, they can take complete control over the page, not just of the insecure resources.",
+      "confidence": "official",
+      "app_checks": [
+        "mixed_content"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R257",
+      "batch": 6,
+      "layer": "accessibility",
+      "rule_ar": "العنصر اللي عليه تركيز الكيبورد لازم يبان جزئيًا على الأقل، ومينفعش يتغطى بالكامل.",
+      "source_key": "wcag-focus-obscured",
+      "quote": "In recognition of the complex responsive designs common today, this AA criterion allows for the component receiving focus to be partially obscured by other author-created content.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R258",
+      "batch": 6,
+      "layer": "accessibility",
+      "rule_ar": "لما عنصر ياخد تركيز كيبورد، لازم يبقى ظاهر ولو جزئيًا.",
+      "source_key": "wcag-focus-obscured",
+      "quote": "Ensure when an item gets keyboard focus, it is at least partially visible.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R259",
+      "batch": 6,
+      "layer": "accessibility",
+      "rule_ar": "أي وظيفة بتعتمد على السحب لازم تكون متاحة بمؤشر واحد من غير سحب.",
+      "source_key": "wcag-dragging",
+      "quote": "All functionality that uses a dragging movement for operation can be achieved by a single pointer without dragging, unless dragging is essential or the functionality is determined by the user agent and not modified by the author.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R260",
+      "batch": 6,
+      "layer": "accessibility",
+      "rule_ar": "التطبيق: وفّر بديل بسيط بالنقر لأي إجراء فيه سحب (زي سلايدر أو ترتيب عناصر).",
+      "source_key": "wcag-dragging",
+      "quote": "For any action that involves dragging, provide a simple pointer alternative.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R261",
+      "batch": 6,
+      "layer": "accessibility",
+      "rule_ar": "آلية المساعدة ممكن تكون في الصفحة نفسها أو رابط لصفحة فيها المعلومات.",
+      "source_key": "wcag-help",
+      "quote": "Help mechanisms may be provided directly on the page, or may be provided via a direct link to a different page containing the information.",
+      "confidence": "official",
+      "app_checks": [
+        "trust_contact_missing"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R262",
+      "batch": 6,
+      "layer": "accessibility",
+      "rule_ar": "لما مكان آلية المساعدة يبقى ثابت بين الصفحات، المستخدم بيلاقيها أسهل.",
+      "source_key": "wcag-help",
+      "quote": "When the placement of the help mechanism is kept consistent across a set of pages, users looking for help will find it easier to identify.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R263",
+      "batch": 6,
+      "layer": "accessibility",
+      "rule_ar": "المعلومات اللي المستخدم دخّلها قبل كده مينفعش يطلبها تاني في نفس العملية إلا لو ليها سبب.",
+      "source_key": "wcag-redundant",
+      "quote": "Information previously entered by or provided to the user that is required to be entered again in the same process is either: - auto-populated, or - available for the user to select.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R264",
+      "batch": 6,
+      "layer": "accessibility",
+      "rule_ar": "حفظ كلمة السر عبء كبير على ناس عندها إعاقات إدراكية، والخطوات الإضافية بتزود العبء.",
+      "source_key": "wcag-auth",
+      "quote": "However, memorizing a username and password places a very high or impossible burden upon people with certain cognitive disabilities, as do additional steps often added to authentication processes.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R265",
+      "batch": 6,
+      "layer": "accessibility",
+      "rule_ar": "فيه ناس مش قادرة تحل ألغاز أو تحفظ كلمة سر أو تعيد كتابة كود لمرة واحدة، فالتسجيل لازم ياخد ده في الحسبان.",
+      "source_key": "wcag-auth",
+      "quote": "Some people with cognitive disabilities cannot solve puzzles, memorize a username and password, or retype one-time passcodes.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R266",
+      "batch": 6,
+      "layer": "links",
+      "rule_ar": "hreflang بيقول لجوجل إن الصفحات دي نسخ مترجمة لنفس المحتوى.",
+      "source_key": "hreflang",
+      "quote": "Use `hreflang` to tell Google about the variations of your content, so that we can understand that these pages are localized variations of the same content.",
+      "confidence": "official",
+      "app_checks": [
+        "hreflang_duplicate",
+        "hreflang_not_reciprocal"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R267",
+      "batch": 6,
+      "layer": "links",
+      "rule_ar": "جوجل مش بتستخدم hreflang ولا وسم lang لتحديد لغة الصفحة، بتستخدم خوارزميات.",
+      "source_key": "hreflang",
+      "quote": "Google doesn't use `hreflang` or the HTML `lang` attribute to detect the language of a page; instead, we use algorithms to determine the language.",
+      "confidence": "official",
+      "app_checks": [
+        "lang_missing"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R268",
+      "batch": 6,
+      "layer": "links",
+      "rule_ar": "النسخ المترجمة بتتحسب مكررة بس لو المحتوى الأساسي لسه مش مترجم.",
+      "source_key": "hreflang",
+      "quote": "Localized versions of a page are only considered duplicates if the main content of the page remains untranslated.",
+      "confidence": "official",
+      "app_checks": [
+        "near_duplicate",
+        "duplicate_content"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R269",
+      "batch": 6,
+      "layer": "links",
+      "rule_ar": "الإشارة الصريحة للنسخ اللغوية بتوجه المستخدم للنسخة الأنسب حسب اللغة أو المنطقة.",
+      "source_key": "hreflang",
+      "quote": "Doing so will help Google Search point users to the most appropriate version of your page by language or region.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R270",
+      "batch": 6,
+      "layer": "links",
+      "rule_ar": "من غير إشارة صريحة جوجل ممكن تلاقي النسخ التانية، لكن الأفضل تحددها إنت.",
+      "source_key": "hreflang",
+      "quote": "Note that even without taking action, Google might still find alternate language versions of your page, but it is usually best for you to explicitly indicate your language- or region-specific pages.",
+      "confidence": "official",
+      "app_checks": [
+        "hreflang_not_reciprocal"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R271",
+      "batch": 6,
+      "layer": "links",
+      "rule_ar": "قيمة x-default بتغطي أي لغة مش مذكورة صريح في وسوم hreflang.",
+      "source_key": "hreflang",
+      "quote": "A supported language/region code targeted by this version of the page, or `x-default` to match any language not explicitly listed by an `hreflang` tag on the page.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R272",
+      "batch": 6,
+      "layer": "links",
+      "rule_ar": "السايتماب يقدر يحمل نسخ hreflang: لكل نسخة مدخل، وكل مدخل فيه التلاتة كأبناء متطابقين.",
+      "source_key": "hreflang",
+      "quote": "Therefore if you have 3 versions of a page, your sitemap will have entries for the URLs of each version, and each entry will have 3 identical child entries.",
+      "confidence": "official",
+      "app_checks": [
+        "sitemap_problem"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R273",
+      "batch": 6,
+      "layer": "links",
+      "rule_ar": "الموقع متعدد اللغات هو اللي بيقدم محتواه بأكتر من لغة.",
+      "source_key": "multireg",
+      "quote": "A multilingual website is any website that offers content in more than one language.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R274",
+      "batch": 6,
+      "layer": "aeo",
+      "rule_ar": "جوجل بتحاول تلاقي صفحات بلغة الباحث نفسه.",
+      "source_key": "multireg",
+      "quote": "Google Search tries to find pages that match the language of the searcher.",
+      "confidence": "official",
+      "app_checks": [
+        "lang_dir_mismatch"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R275",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "أخطاء 5xx و429 بتخلي الزواحف تبطّئ الزحف مؤقتًا.",
+      "source_key": "status",
+      "quote": "`5xx` and `429` server errors prompt Google's crawlers to temporarily slow down with crawling.",
+      "confidence": "official",
+      "app_checks": [
+        "fetch_error"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R276",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "أكواد 4xx (ما عدا 429) مالهاش تأثير على معدل الزحف.",
+      "source_key": "status",
+      "quote": "The `4xx` status codes, except `429`, have no effect on crawl rate.",
+      "confidence": "official",
+      "app_checks": [
+        "broken_link"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R277",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "كل أخطاء 4xx ما عدا 429 بتتعامل بنفس الطريقة: المحتوى مش موجود.",
+      "source_key": "status",
+      "quote": "All `4xx` errors, except `429`, are treated the same: Google crawlers inform the next processing system that the content doesn't exist.",
+      "confidence": "official",
+      "app_checks": [
+        "broken_link",
+        "fetch_error"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R278",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "جوجل بتمشي في الغالب 10 تحويلات، فالسلاسل الأطول من كده بتضيع الصفحة.",
+      "source_key": "status",
+      "quote": "For example, Googlebot generally follows 10 redirect hops when crawling for general web content, but Google Inspection Tools doesn't follow redirects.",
+      "confidence": "official",
+      "app_checks": [
+        "redirect_chain"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R279",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "البرمجيات الخبيثة أي برنامج مصمم يضر جهاز أو نظام أو مستخدمينه.",
+      "source_key": "spam",
+      "quote": "Malware is any software or mobile application specifically designed to harm a computer, a mobile device, the software it's running, or its users.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R280",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "البرمجيات الخبيثة بتركّب برامج من غير موافقة المستخدم أو بتحط فيروسات.",
+      "source_key": "spam",
+      "quote": "Malware exhibits malicious behavior that can include installing software without user consent and installing harmful software such as viruses.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R281",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "صفحات الأفلييت الرقيقة المتكررة بتخلي تجربة البحث سيئة.",
+      "source_key": "spam",
+      "quote": "If a Search results page returned several of these sites, all with the same content, thin affiliate pages would create a frustrating user experience.",
+      "confidence": "official",
+      "app_checks": [
+        "thin_page",
+        "near_duplicate"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R282",
+      "batch": 6,
+      "layer": "trust",
+      "rule_ar": "مش كل موقع فيه برنامج أفلييت يبقى «أفلييت رقيق»؛ الحكم على المحتوى نفسه.",
+      "source_key": "spam",
+      "quote": "Not every site that participates in an affiliate program is a thin affiliate.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R283",
+      "batch": 6,
+      "layer": "trust",
+      "rule_ar": "أي موضوع ممكن يتعمل فيه محتوى ضار، فالحكم على الصفحة نفسها مش على الموضوع.",
+      "source_key": "qrg",
+      "quote": "It's possible to imagine a hypothetical harmful page for any non-harmful topic, such as the science behind rainbows or shopping for pencils: for either of these topics, someone could build a page that has a malicious computer virus download.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R284",
+      "batch": 6,
+      "layer": "trust",
+      "rule_ar": "محركات البحث الكويسة بتدّي نتائج مفيدة بلغة المستخدم وبيئته.",
+      "source_key": "qrg",
+      "quote": "Good search engines give results that are helpful for people in their own specific language and locale.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R285",
+      "batch": 6,
+      "layer": "trust",
+      "rule_ar": "لو الشرط مش متحقق، ممكن تقييم «الأدنى» يبقى واجب.",
+      "source_key": "qrg",
+      "quote": "If that is not the case, a rating of Lowest may be warranted.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R286",
+      "batch": 6,
+      "layer": "trust",
+      "rule_ar": "الصفحات المتوسطة الجودة منتشرة، والمعيار الواقعي مش «كله عالي الجودة».",
+      "source_key": "qrg",
+      "quote": "As might be expected, Medium quality pages are commonly found online.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R287",
+      "batch": 6,
+      "layer": "trust",
+      "rule_ar": "ممكن يكون فيه أكتر من صفحة رئيسية معقولة للموقع، وده بيأثر على تقييم الهوية.",
+      "source_key": "qrg",
+      "quote": "Occasionally, your rating task will include a URL for which there are two or more justifiable “homepage” candidates.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R288",
+      "batch": 6,
+      "layer": "trust",
+      "rule_ar": "سمعة إيجابية + خبرة عالية في الموضوع = ثقة أعلى في المعلومات.",
+      "source_key": "qrg",
+      "quote": "Users can trust the information on this page due to the website's positive reputation and high level of expertise in debunking stories of this type.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R289",
+      "batch": 6,
+      "layer": "trust",
+      "rule_ar": "المنتدى المتخصص في نوع السؤال بيعتبر عنده خبرة عالية فيه.",
+      "source_key": "qrg",
+      "quote": "This forum is dedicated to this kind of question and therefore has a high level of expertise.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R290",
+      "batch": 6,
+      "layer": "trust",
+      "rule_ar": "الأمثلة والتصنيفات بتتغير مع الوقت، فإعادة التحقق من المصدر مطلوبة دوريًا.",
+      "source_key": "qrg",
+      "quote": "The information in the examples was accurate at the time it was added, but content and websites may change over time.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": "ده سبب إننا بنعيد التحقق من المصادر كل 3 شهور."
+    },
+    {
+      "id": "R291",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "بعد ما جوجل توصل لصفحة شغالة، بتفحصها للمحتوى القابل للفهرسة.",
+      "source_key": "tech",
+      "quote": "Once Googlebot can find and access a working page, Google checks the page for indexable content.",
+      "confidence": "official",
+      "app_checks": [
+        "fetch_error",
+        "thin_page"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R292",
+      "batch": 6,
+      "layer": "technical",
+      "rule_ar": "المحتوى القابل للفهرسة معناه إن النص في نوع ملف تدعمه جوجل.",
+      "source_key": "tech",
+      "quote": "The textual content is in a file type that Google Search supports.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R293",
+      "batch": 6,
+      "layer": "accessibility",
+      "rule_ar": "WCAG 2.2 بيصلح كبديل للامتثال لـ2.0 و2.1 في السياسات اللي بتشترطهم.",
+      "source_key": "wcag",
+      "quote": "The WG intends that for policies requiring conformance to WCAG 2.0 or WCAG 2.1, WCAG 2.2 can provide an alternate means of conformance.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R294",
+      "batch": 6,
+      "layer": "accessibility",
+      "rule_ar": "المحتوى مينفعش يفرض اتجاه عرض واحد (طولي أو أفقي) إلا لو ده ضروري.",
+      "source_key": "wcag",
+      "quote": "Orientation (Level AA) Content does not restrict its view and operation to a single display orientation, such as portrait or landscape, unless a specific display orientation is essential.",
+      "confidence": "official",
+      "app_checks": [
+        "viewport_missing"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R295",
+      "batch": 6,
+      "layer": "aeo",
+      "rule_ar": "الأسئلة اللي بتدور في ذهن الباحث هي اللي بتحدد شكل الإجابة المطلوبة، فالمحتوى يجاوبها مباشرة.",
+      "source_key": "qrg",
+      "quote": "User Intent: What the user is trying to accomplish when they search.",
+      "confidence": "official",
+      "app_checks": [
+        "cit_no_direct_answer"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R296",
+      "batch": 6,
+      "layer": "performance",
+      "rule_ar": "أخطاء السيرفر المتكررة بتأثر على الزحف، فالأداء مش ترف.",
+      "source_key": "status",
+      "quote": "`5xx` and `429` server errors prompt Google's crawlers to temporarily slow down with crawling.",
+      "confidence": "official",
+      "app_checks": [
+        "slow_page",
+        "fetch_error"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    }
+  ]
+}

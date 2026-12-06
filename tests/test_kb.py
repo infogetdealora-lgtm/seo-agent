@@ -99,7 +99,7 @@ def test_endpoint_answers_a_signed_in_question(monkeypatch):
 
     assert client.post("/kb/ask", json={"query": ""}).status_code == 400
     assert client.post("/kb/ask", json={"query": "robots", "k": 999}).json()["count"] <= 50
-    assert client.get("/kb/stats").json()["rules"] >= 246
+    assert client.get("/kb/stats").json()["rules"] >= 296
 
 
 def test_a_plain_arabic_complaint_reaches_the_metric_rule():
