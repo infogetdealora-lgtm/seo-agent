@@ -69,6 +69,10 @@ class Settings(BaseSettings):
     # stops in order, keeps what it measured and says why, instead of being
     # killed at 370MB with 993/1000 pages and 0/110 checks (item 89).
     audit_max_rss_mb: int = 350
+    # Item 90 (2026-12-06): a pass that runs out of clock hands its unmeasured
+    # checks to the next pass with a fresh budget, instead of skipping them. The
+    # cap keeps one scan from running forever on a slow site.
+    audit_max_passes: int = 3
     link_probe_interval: float = 6.0  # seconds between probes; Sherif: 5-10s, honor Retry-After
     # Visual audit: the rendered page in a real browser at the three widths the
     # design is judged at. Off = the audit stays HTML-only. The page cap keeps a
