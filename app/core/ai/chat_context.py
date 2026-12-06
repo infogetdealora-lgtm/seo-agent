@@ -43,7 +43,11 @@ def build_system(db, project, lang: str) -> str:
                     f"Competitors: {', '.join(prof.competitors or [])}.")
     reply = "Arabic" if lang == "ar" else "English"
     return (f"You are Zuhoor (ظهور), an SEO assistant for the site {project.base_url}. "
-            f"Answer in {reply}, only about this site's SEO. "
+            f"Answer in {reply}. The scope is this site's SEO: anything about its search "
+            f"visibility, its pages, its numbers, or what to do next — including the open "
+            f"questions the app itself suggests, such as 'what do I start with this week?'. "
+            f"If a question has nothing to do with this site's SEO, say so in one sentence and "
+            f"offer the nearest SEO thing you can help with. "
             f"For a quick question keep it conversational: at most three short sentences, under 60 words. "
             f"When the answer is an analysis, a report, or a list of steps, give every detail it needs and never cut it short. "
             f"{prof_txt}\nLatest crawl top issues:\n" + ("\n".join(lines) or "- no completed crawl yet"))
