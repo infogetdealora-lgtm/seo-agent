@@ -76,6 +76,10 @@ class Settings(BaseSettings):
     visual_timeout_ms: int = 20000
     visual_max_seconds: int = 240
     visual_max_per_check: int = 5
+    # The browser phase runs in a child process: on 512MB the audit is already
+    # past the guard when the text checks end, so it cannot share a process with
+    # Chromium (measured run 46, 2026-12-06).
+    visual_subprocess: bool = True
     monthly_token_budget_default: int = 1_000_000
     app_default_lang: str = "ar"
     # Sales WhatsApp for the plan buttons on the landing page (digits with the

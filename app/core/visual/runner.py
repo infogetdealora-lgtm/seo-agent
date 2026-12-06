@@ -56,6 +56,68 @@ def _rss_over(limit_mb: float) -> tuple[bool, float | None]:
     return mb >= float(limit_mb), mb
 
 
+# The child gets its own clock, and the parent never waits longer than this for
+# it: a stuck browser must cost the visual phase, never the audit.
+CHILD_MAX_S = 180.0
+
+
+def run_visual_isolated(pages, settings=None, max_pages: int = 1,
+                        max_seconds: float = 60.0) -> tuple[list[dict], bool]:
+    """Run the browser phase in a child process. Returns (issues, measured).
+
+    A fresh interpreter is the only way to give the browser room on a 512MB
+    instance: the audit is already at 332.8MB when the text checks end (run 46,
+    2026-12-06), so the same process can never hold both. `measured=False` means
+    the phase produced nothing and the caller marks the visual checks skipped.
+    """
+    import json as _json
+    import subprocess
+    import sys as _sys
+
+    from app.core import memlog as _mem
+
+    payload = {
+        "pages": [{"id": getattr(p, "id", None), "url": getattr(p, "url", "")}
+                  for p in (pages or [])],
+        "viewports": getattr(settings, "visual_viewports", "") or "",
+        "timeout_ms": int(getattr(settings, "visual_timeout_ms", 20000) or 20000),
+        "max_seconds": float(max_seconds),
+        "per_check": int(getattr(settings, "visual_max_per_check", 5) or 5),
+        "max_pages": int(max_pages),
+    }
+    # The parent's own memory still counts against the 512MB container, so the
+    # guard runs here too: a child on top of a fat parent is the same OOM.
+    over, mb = _rss_over(MEM_GUARD_MB)
+    if over:
+        _mem.note("visual guard", f"guard={MEM_GUARD_MB} mb={mb} stage=before-child")
+        log.warning("visual child not started: memory %sMB is over the %sMB guard",
+                    mb, MEM_GUARD_MB)
+        return [], False
+    timeout = min(CHILD_MAX_S, float(max_seconds) + 60.0)
+    try:
+        proc = subprocess.run([_sys.executable, "-m", "app.core.visual.worker"],
+                              input=_json.dumps(payload), capture_output=True,
+                              text=True, timeout=timeout)
+    except Exception as exc:  # noqa: BLE001 - a broken child is a skipped phase
+        log.warning("visual child could not run: %s", exc)
+        return [], False
+    lines = [ln for ln in (proc.stdout or "").strip().splitlines() if ln.strip()]
+    data = {}
+    if lines:
+        try:
+            data = _json.loads(lines[-1])
+        except ValueError:
+            data = {}
+    if not data.get("ok"):
+        log.warning("visual child failed (rc=%s): %s", proc.returncode,
+                    (data.get("error") or (proc.stderr or "")[-200:]))
+        return [], False
+    issues = [i for i in (data.get("issues") or []) if isinstance(i, dict)]
+    measured = bool(data.get("measured")) and bool(issues or data.get("measured"))
+    _mem.note("visual child done", f"issues={len(issues)} measured={measured}")
+    return issues, measured
+
+
 def viewports(raw: str = "") -> list[tuple[int, int]]:
     """Parse "1440x900,390x844" into pairs; fall back to the default three."""
     out = []

@@ -246,12 +246,20 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             _mem.note("pages released", f"run={run.id} kept={len(_vpages)} of {_n_pages}")
             _snap: dict = {"pages": 0, "issues": []}
             _mem.note("visual start", f"run={run.id} cap={cap}")
-            vfound = _run_with_deadline(
-                lambda: _vrunner.run_visual_audit(
+            if getattr(settings, "visual_subprocess", True):
+                # A child process of its own: the audit is already at 332.8MB
+                # when the text checks end, and the same process can never hold
+                # both (run 46, 2026-12-06).
+                vfound, measured = _vrunner.run_visual_isolated(
                     _vpages, settings=settings, max_pages=cap,
-                    max_seconds=max(1.0, left_total - 2), snapshot=_snap),
-                left_total)
-            vfound, measured = _visual_findings(vfound, _snap)
+                    max_seconds=max(1.0, left_total - 2))
+            else:
+                vfound = _run_with_deadline(
+                    lambda: _vrunner.run_visual_audit(
+                        _vpages, settings=settings, max_pages=cap,
+                        max_seconds=max(1.0, left_total - 2), snapshot=_snap),
+                    left_total)
+                vfound, measured = _visual_findings(vfound, _snap)
             if not measured:
                 for cid in _vid:
                     _pg.check_skip_visual(run.id, cid, "visual budget")
