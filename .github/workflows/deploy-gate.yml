@@ -8,6 +8,12 @@ name: Deploy gate
 # It is a separate workflow on purpose: "the tests pass" and "the live build is
 # current" are two different facts. The test job can be green while this one is
 # red, and that red is the deploy reminder - it is not a broken build.
+#
+# Two steps, because a red check used to be unreadable (parent, 2026-12-06):
+#   step 1 fails when the site or this workflow is broken, with its own message;
+#   step 2 fails only when the live build is genuinely behind main, and says how
+#   many commits behind. A 6-second red is then "waiting for a deploy", not
+#   "the yml is wrong".
 on:
   push:
     branches: [main]
@@ -17,27 +23,66 @@ on:
 
 jobs:
   live-version:
-    name: live build matches main
+    name: live build matches main (a red here means deploy pending)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Compare /version with the head of main
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Site reachable and /version parses
+        id: live
         run: |
           set -euo pipefail
-          HEAD_SHA=$(git ls-remote "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" refs/heads/main | cut -f1)
-          LIVE=$(curl -fsS --max-time 30 "https://seo-agent-yq46.onrender.com/version?cb=$(date +%s)" \
-            | python3 -c 'import json,sys; print(json.load(sys.stdin)["commit"])')
-          echo "main head: $HEAD_SHA"
-          echo "live     : $LIVE"
-          if [ -z "$LIVE" ]; then
-            echo "::error::/version returned no commit"
+          URL="https://seo-agent-yq46.onrender.com/version?cb=$(date +%s)"
+          CODE=$(curl -s -o /tmp/version.json -w '%{http_code}' --max-time 30 "$URL" || echo 000)
+          echo "http=$CODE"
+          cat /tmp/version.json 2>/dev/null || true
+          echo
+          if [ "$CODE" != "200" ]; then
+            echo "::error::The site did not answer /version (http=$CODE). This is the site or this workflow, NOT a pending deploy."
             exit 1
           fi
-          case "$HEAD_SHA" in
-            "$LIVE"*) echo "live matches main";;
-            *) echo "::error::The live build is behind main: live=$LIVE main=$HEAD_SHA. Nothing new is on the site until a deploy runs."
-               exit 1;;
-          esac
+          LIVE=$(python3 -c 'import json;print(json.load(open("/tmp/version.json"))["commit"])' 2>/dev/null || true)
+          if [ -z "$LIVE" ]; then
+            echo "::error::/version returned no commit field. This is the app or this workflow, NOT a pending deploy."
+            exit 1
+          fi
+          echo "live=$LIVE" >> "$GITHUB_OUTPUT"
+
+      - name: Compare with the head of main
+        env:
+          LIVE: ${{ steps.live.outputs.live }}
+        run: |
+          set -euo pipefail
+          HEAD_SHA=$(git rev-parse HEAD)
+          echo "main head: $HEAD_SHA"
+          echo "live     : $LIVE"
+          if [ "$HEAD_SHA" = "$LIVE" ]; then
+            echo "live matches main"
+            {
+              echo "### ✅ اللايف مطابق لـmain / live matches main"
+              echo ""
+              echo "- live: \`$LIVE\`"
+              echo "- main: \`$HEAD_SHA\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if git cat-file -e "${LIVE}^{commit}" 2>/dev/null; then
+            BEHIND=$(git rev-list --count "$LIVE..HEAD")
+            echo "behind   : $BEHIND commit(s)"
+            {
+              echo "### 🔴 اللايف ورا main بـ$BEHIND كوميت — البوابة حمرا لحد ما ينشر"
+              echo "### live is $BEHIND commit(s) behind main: red until a deploy runs"
+              echo ""
+              echo "- live: \`$LIVE\`"
+              echo "- main: \`$HEAD_SHA\`"
+              echo ""
+              echo "ده «مستني نشر» مش workflow مكسور. This is a pending deploy, not a broken workflow."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::The live build is $BEHIND commit(s) behind main: live=$LIVE main=$HEAD_SHA. Nothing new is on the site until a deploy runs."
+          else
+            echo "::error::The live commit $LIVE is not in main's history at all (live=$LIVE main=$HEAD_SHA). Check what was deployed."
+          fi
+          exit 1
