@@ -34,3 +34,28 @@ register(Check("skip_link_missing", "medium",
                "أضف رابط «تخطي إلى المحتوى» أول الصفحة يشير لـ#main، وغلّف المحتوى في <main>.",
                "Add a \"skip to content\" link as the first thing on the page pointing at #main, and wrap the content in <main>.",
                run_bypass_blocks))
+
+
+def run_heading_structure(ctx):
+    """R222/R223: the heading levels jump, so the structure is only visual."""
+    out = []
+    for p in ctx.ok_pages:
+        levels = ((p.extras or {}).get("a11y") or {}).get("heading_levels") or []
+        if len(levels) < 2:
+            continue
+        for i in range(1, len(levels)):
+            if levels[i] - levels[i - 1] >= 2:
+                out.append({"check_id": "heading_level_skipped", "severity": "low",
+                            "page_id": p.id,
+                            "details": {"url": p.url, "from": levels[i - 1],
+                                        "to": levels[i], "levels": levels[:20]}})
+                break   # one finding per page: the first jump is the message
+    return out
+
+
+register(Check("heading_level_skipped", "low",
+               "ترتيب العناوين بيقفز مستوى", "Heading levels skip a step",
+               "ترتيب العناوين بينط من مستوى لمستوى أعلى منه باتنين (مثلاً h1 بعده h3)، فالبنية اللي شكلها واضح للعين مش موجودة برمجيًا لقارئ الشاشة. دي WCAG 1.3.1 (مستوى A) — R222/R223.",
+               "The heading order jumps two levels at once (an h1 followed by an h3, say), so the structure the eye sees is not there programmatically for a screen reader. This is WCAG 1.3.1 (level A) — R222/R223.",
+               "رتّب العناوين بالتدريج: h1 ثم h2 ثم h3، واستخدم CSS لو عايز حجم خط أصغر مش عنوان أعمق.",
+               "Keep the heading order sequential: h1, then h2, then h3. Use CSS for a smaller size, not a deeper heading.", run_heading_structure))

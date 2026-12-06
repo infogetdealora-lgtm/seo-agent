@@ -4807,9 +4807,11 @@
       "source_key": "wcag-inforel",
       "quote": "Information, structure, and relationships conveyed through presentation can be programmatically determined or are available in text.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": "",
+      "app_checks": [
+        "heading_level_skipped"
+      ],
+      "status": "مغطاة",
+      "note_ar": "بيتقاس منه ترتيب العناوين (القفز مستوى) من الـHTML؛ باقي علاقات 1.3.1 (جداول، قوائم، مجموعات حقول) مش مقاسة بعد.",
       "layer_ar": "وصولية",
       "confidence_ar": "مؤكد من توثيق رسمي",
       "source_name": "WCAG 2.2 - Understanding SC 1.3.1 Info and Relationships",
@@ -4824,9 +4826,11 @@
       "source_key": "wcag-inforel",
       "quote": "Having these structures and these relationships programmatically determined or available in text ensures that information important for comprehension will be perceivable to all.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": "",
+      "app_checks": [
+        "heading_level_skipped"
+      ],
+      "status": "مغطاة",
+      "note_ar": "بيتقاس منه ترتيب العناوين (القفز مستوى) من الـHTML؛ باقي علاقات 1.3.1 (جداول، قوائم، مجموعات حقول) مش مقاسة بعد.",
       "layer_ar": "وصولية",
       "confidence_ar": "مؤكد من توثيق رسمي",
       "source_name": "WCAG 2.2 - Understanding SC 1.3.1 Info and Relationships",

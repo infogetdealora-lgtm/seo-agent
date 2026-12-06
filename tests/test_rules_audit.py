@@ -45,8 +45,8 @@ def test_the_number_of_checks_a_test_names_never_drops():
     check. This is a ratchet: a new check
     id with no test behind it fails here, and the number never slides back."""
     m = A.measure()
-    assert m["checks_named_in_tests"] >= 98, m
-    assert m["mapped_checks"] == 98, m
+    assert m["checks_named_in_tests"] >= 99, m
+    assert m["mapped_checks"] == 99, m
 
 
 def test_the_written_review_matches_the_live_numbers():

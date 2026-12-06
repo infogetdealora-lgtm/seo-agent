@@ -74,3 +74,28 @@ def test_a_page_with_no_repeated_block_is_not_flagged():
 
 def test_a_page_without_the_measurement_is_not_guessed():
     assert run(ctx([page(1, extras={})])) == []
+
+
+def test_heading_levels_are_recorded_in_order():
+    html = ("<html><body><h1>عنوان</h1><h2>فرعي</h2><h3>أصغر</h3>"
+            "<h2>فرعي 2</h2></body></html>")
+    got = extract_page(html, BASE + "/", BASE)["extras"]["a11y"]
+    assert got["heading_levels"] == [1, 2, 3, 2]
+
+
+def test_a_heading_jump_is_a_finding():
+    """R222/R223: h1 then h3 is a structure only the eye sees."""
+    html = "<html><body><h1>عنوان</h1><h3>قافز</h3></body></html>"
+    got = extract_page(html, BASE + "/", BASE)
+    out = REGISTRY["heading_level_skipped"].issues(
+        ctx([page(1, extras={"a11y": got["extras"]["a11y"]})]))
+    assert len(out) == 1
+    assert out[0]["details"]["from"] == 1 and out[0]["details"]["to"] == 3
+    assert out[0]["severity"] == "low"
+
+
+def test_sequential_headings_raise_nothing():
+    html = "<html><body><h1>عنوان</h1><h2>فرعي</h2><h3>أصغر</h3></body></html>"
+    got = extract_page(html, BASE + "/", BASE)
+    assert REGISTRY["heading_level_skipped"].issues(
+        ctx([page(1, extras={"a11y": got["extras"]["a11y"]})])) == []

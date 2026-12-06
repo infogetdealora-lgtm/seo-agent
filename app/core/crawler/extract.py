@@ -232,6 +232,11 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         "main": bool(tree.css_first("main, [role='main']")),
         "nav": bool(tree.css_first("nav, [role='navigation']")),
         "links": len(tree.css("a[href]")),
+        # R222/R223: the heading hierarchy is the page's programmatic
+        # structure. A jump from h1 to h3 (level +2) is a shape only the eye
+        # sees correctly.
+        "heading_levels": [int(n.tag[1]) for n in tree.css("h1, h2, h3, h4, h5, h6")[:40]
+                           if n.tag and len(n.tag) == 2 and n.tag[1].isdigit()],
     }
     title_node = tree.css_first("title")
     meta_desc = tree.css_first('meta[name="description"]')
