@@ -278,12 +278,22 @@ section{padding-block:72px}
 .cmp-frame{position:relative}
 .cmp-scroll{overflow-x:auto}
 @media(max-width:640px){
-  #compare .cmp{min-width:600px}
-  #compare .cmp th:first-child,#compare .cmp td:first-child{min-width:150px}
-  .cmp-frame::after{content:"";position:absolute;inset-block:0;inset-inline-end:0;
-    width:56px;pointer-events:none;z-index:2}
-  html[dir="rtl"] .cmp-frame::after{background:linear-gradient(to left,var(--bg2) 12%,transparent);border-radius:18px 0 0 18px}
-  html[dir="ltr"] .cmp-frame::after{background:linear-gradient(to right,var(--bg2) 12%,transparent);border-radius:0 18px 18px 0}
+  /* Cards, not a 600px table inside a scroller: measured on live 113812b at 390,
+     the table stayed display:table at 600px because these card rules lived in
+     app-v2.css, which /landing never loads (parent, 2026-12-06). */
+  #compare .cmp-scroll{overflow:visible}
+  #compare .cmp{display:block;width:100%;min-width:0;background:none;border:0}
+  #compare .cmp thead{display:none}
+  #compare .cmp tbody{display:block}
+  #compare .cmp tr{display:block;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--r,14px);padding:12px 14px;margin-bottom:10px}
+  #compare .cmp td{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    border:0;padding:4px 0;font-size:.9rem;text-align:start}
+  #compare .cmp td:first-child{font-weight:600;border-bottom:1px solid var(--line);
+    padding-bottom:8px;margin-bottom:6px;display:block}
+  #compare .cmp td:not(:first-child)::before{content:attr(data-label);color:var(--text-muted);font-size:.8rem}
+  #compare .cmp td.no{display:none}
+  .cmp-frame::after{display:none}
 }
 
 /* ============ live QA round 4 (2026-12-02) ============ */
