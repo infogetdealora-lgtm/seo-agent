@@ -318,6 +318,13 @@ def health():
             "ts": int(time.time())}
 
 
+def _sales_email() -> str:
+    """Where a plan request goes. SALES_EMAIL overrides it; the site's own
+    mailbox is the default (Ahmed, 2026-12-06: «بالايميل»)."""
+    import os
+    return os.environ.get("SALES_EMAIL", "") or "info.getdealora@gmail.com"
+
+
 def _sales_whatsapp() -> str:
     """The one place the sales number lives: the SALES_WHATSAPP environment
     variable (Render dashboard). Empty = the plan buttons are not rendered."""
@@ -457,12 +464,14 @@ def signup_page(request: Request, db: Session = Depends(get_db)):
     plans = plan_store.all_plans(active_only=True)
     key = (request.query_params.get("plan") or "").strip()
     chosen = next((p for p in plans if p["key"] == key), None)
-    chosen_wa = ""
+    # The plan request is an email now, not a WhatsApp message (Ahmed,
+    # 2026-12-06: «بالايميل»). The free plan needs no request.
+    chosen_mail = ""
     if chosen and chosen["key"] != "free":
-        chosen_wa = plan_store.plan_whatsapp_link(chosen, lang, _sales_whatsapp())
+        chosen_mail = plan_store.plan_mailto_link(chosen, lang, _sales_email())
     return templates.TemplateResponse(
         request, "signup.html",
-        ctx(request, chosen_plan=chosen, chosen_wa=chosen_wa,
+        ctx(request, chosen_plan=chosen, chosen_mail=chosen_mail,
             page_title=i18n.t("signup.title", lang), page_desc=i18n.t("signup.desc", lang)))
 
 

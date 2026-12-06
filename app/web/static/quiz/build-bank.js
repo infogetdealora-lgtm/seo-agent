@@ -28,6 +28,7 @@ function buildFacts() {
         statement: correct,
         wrongs,
         why: q[lang].why,
+        question: q[lang].q,
         topic: seed.categories[q.cat][lang]
       });
     });
@@ -36,16 +37,19 @@ function buildFacts() {
 }
 
 /* ---------- 2. templates ---------- */
+/* The prompt is the seed question itself, not the topic. A topic-only prompt
+   ("which statement about crawl and indexing is correct?") made 128 questions
+   share 24 texts, so one 50-question session showed the same text up to six
+   times (live, 2026-12-06). Each template anchors on the seed's own question,
+   so every question in the bank carries its own text. */
 const TPL = {
   ar: [
-    { id: 'pick', text: t => `أي عبارة صحيحة عن ${t}؟`, negative: false },
-    { id: 'best', text: t => `في ${t}، أي العبارات التالية هي الصحيحة؟`, negative: false },
-    { id: 'not',  text: t => `أي العبارات التالية غير صحيحة عن ${t}؟`, negative: true }
+    { id: 'pick', text: q => q, negative: false },
+    { id: 'not',  text: q => `${q} — أي إجابة من دول غير صحيحة؟`, negative: true }
   ],
   en: [
-    { id: 'pick', text: t => `Which statement about ${t} is correct?`, negative: false },
-    { id: 'best', text: t => `In ${t}, which of these statements is the correct one?`, negative: false },
-    { id: 'not',  text: t => `Which of these statements about ${t} is not correct?`, negative: true }
+    { id: 'pick', text: q => q, negative: false },
+    { id: 'not',  text: q => `${q} — which of these answers is not correct?`, negative: true }
   ]
 };
 
@@ -97,7 +101,7 @@ const perTemplate = {};
 facts.forEach(f => {
   TPL[f.lang].forEach(tpl => {
     generated++;
-    const prompt = tpl.text(f.topic);
+    const prompt = tpl.text(f.question);
     let options, answerIndex;
     if (tpl.negative) {
       // "which is not correct": the answer is a false statement, the true one is a distractor

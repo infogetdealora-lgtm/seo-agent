@@ -1,35 +1,34 @@
 {
   "seedQuestions": 50,
   "facts": 100,
-  "variantsAttempted": 300,
-  "droppedByQuality": 56,
+  "variantsAttempted": 200,
+  "droppedByQuality": 28,
   "droppedByFingerprint": 0,
-  "uniqueQuestions": 244,
+  "uniqueQuestions": 172,
   "uniqueCoreQuestions": 100,
   "droppedByLengthGiveaway": 0,
   "byLang": {
-    "ar": 128,
-    "en": 116
+    "ar": 89,
+    "en": 83
   },
   "byCategory": {
-    "crawl": 36,
-    "keywords": 34,
-    "content": 36,
-    "technical": 44,
-    "links": 24,
-    "aeo": 26,
-    "measure": 26,
-    "local": 18
+    "crawl": 25,
+    "keywords": 23,
+    "content": 26,
+    "technical": 30,
+    "links": 17,
+    "aeo": 19,
+    "measure": 19,
+    "local": 13
   },
   "byTemplate": {
     "pick": 72,
-    "best": 72,
     "not": 100
   },
-  "longestOptionIsAnswer": 80,
-  "longestOptionIsAnswerPct": 32.8,
+  "longestOptionIsAnswer": 47,
+  "longestOptionIsAnswerPct": 27.3,
   "reach200k": {
-    "perFactUnique": 2.44,
-    "factsNeededFor200k": 81968
+    "perFactUnique": 1.72,
+    "factsNeededFor200k": 116280
   }
 }

@@ -29,14 +29,25 @@ const seenIds = new Set();
 bank.questions.forEach(q => {
   if (seenIds.has(q.id)) bad.push(q.id + ': duplicate id');
   seenIds.add(q.id);
-  ['ar', 'en'].forEach(l => {
-    const v = q[l];
-    if (!v || !v.q || !Array.isArray(v.o) || typeof v.a !== 'number' || !v.why) bad.push(q.id + '/' + l + ': missing field');
-    if (v && (v.o.length < 3 || v.o.length > 4)) bad.push(q.id + '/' + l + ': ' + v.o.length + ' options');
-    if (v && (v.a < 0 || v.a >= v.o.length)) bad.push(q.id + '/' + l + ': answer index out of range');
-    if (v && new Set(v.o).size !== v.o.length) bad.push(q.id + '/' + l + ': duplicate option text');
-  });
+  // the generated bank is one language per row: {prompt, options, answerIndex}
+  const v = q.prompt !== undefined
+    ? {q: q.prompt, o: q.options, a: q.answerIndex, why: q.why}
+    : (q[q.lang] || null);
+  const tag = q.id + (q.lang ? '/' + q.lang : '');
+  if (!v || !v.q || !Array.isArray(v.o) || typeof v.a !== 'number' || !v.why) bad.push(tag + ': missing field');
+  else {
+    if (v.o.length < 3 || v.o.length > 4) bad.push(tag + ': ' + v.o.length + ' options');
+    if (v.a < 0 || v.a >= v.o.length) bad.push(tag + ': answer index out of range');
+    if (new Set(v.o).size !== v.o.length) bad.push(tag + ': duplicate option text');
+  }
 });
+const seenTexts = new Set();
+bank.questions.forEach(q => {
+  const key = String(q.prompt || '').trim().toLowerCase();
+  if (seenTexts.has(key)) bad.push(q.id + ': duplicate question text');
+  seenTexts.add(key);
+});
+if (bad.length) problems.push('bank validation: ' + bad.length + ' problems');
 stats.bankProblems = bad;
 
 
@@ -78,7 +89,17 @@ const factsA = E.factsOf(C), factsB = E.factsOf(D);
 stats.distinctFactsInsideSessionA = new Set(factsA).size;
 stats.distinctFactsInsideSessionB = new Set(factsB).size;
 if (new Set(factsA).size !== SIZE) problems.push('same fact appeared twice inside one session');
-if (ov2.count !== 0) problems.push('recency-aware session still reused ' + ov2.count + ' questions');
+// With 50 facts and a 50-question session every fact has to be used, so the
+// recency list cannot keep a fact out. What must still hold is the rule the
+// user sees: one text per question inside a session.
+const textsC = C.map(q => q.prompt), textsD = D.map(q => q.prompt);
+stats.distinctTextsA = new Set(A.map(q => q.prompt)).size;
+stats.distinctTextsB = new Set(B.map(q => q.prompt)).size;
+stats.distinctTextsC = new Set(textsC).size;
+stats.distinctTextsD = new Set(textsD).size;
+if (new Set(textsC).size !== C.length) problems.push('a question text repeated inside session C');
+if (new Set(textsD).size !== D.length) problems.push('a question text repeated inside session D');
+if (stats.distinctTextsA !== A.length) problems.push('a question text repeated inside session A');
 
 // over 20 sessions, how often does a given question keep the same option order?
 let identical = 0, compared = 0;

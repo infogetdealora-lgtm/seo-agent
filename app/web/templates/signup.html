@@ -1,4 +1,7 @@
 {% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="/static/signup.css?v={{ asset_v }}">
+{% endblock %}
 {% block content %}
 <div class="auth-wrap">
   <div class="brand-big"><span class="dot"><i class="zi zi-eye"></i></span>
@@ -6,27 +9,31 @@
   </div>
   {% set err = request.query_params.get('err') %}
   {% if err %}<p class="notice-err">{{ t('signup.error.' + err) }}</p>{% endif %}
-  {% if oauth_ready %}
-  <a class="btn" href="/auth/google" style="width:100%;text-align:center;margin-bottom:14px">
-    <b>G</b> {{ t('login.google') }}</a>
-  {% endif %}
   {% if chosen_plan %}
-  <p class="plan-chosen"><b>{{ t('signup.plan_chosen', plan=(chosen_plan['name_ar'] if lang == 'ar' else chosen_plan['name_en'])) }}</b>
-    <span class="muted">{{ t('signup.plan_note') }}</span></p>
-  {% if chosen_wa %}<p><a class="btn" href="{{ chosen_wa }}" target="_blank" rel="noopener" style="width:100%;text-align:center">{{ t('signup.plan_wa') }}</a></p>{% endif %}
+  <div class="plan-chosen">
+    <b>{{ t('signup.plan_chosen', plan=(chosen_plan['name_ar'] if lang == 'ar' else chosen_plan['name_en'])) }}</b>
+    <span class="muted">{{ t('signup.plan_note') }}</span>
+    {% if chosen_mail %}<a class="btn plan-mail" href="{{ chosen_mail }}">{{ t('signup.plan_mail') }}</a>{% endif %}
+  </div>
   {% endif %}
   <p class="auth-value">{{ t('signup.value') }}</p>
-  <form method="post" action="/signup" class="card" novalidate>
-      {{ csrf_field(request) }}
-    <label>{{ t('login.email') }}
-      <input type="email" name="email" id="signup-email" autocomplete="email" placeholder="{{ t('signup.email_placeholder') }}" required aria-describedby="signup-email-err">
-    </label>
-    <p class="field-err" id="signup-email-err" role="alert" hidden>{{ t('form.err.email') }}</p>
-    <p class="hint">{{ t('signup.code_hint') }}</p>
-    <button type="submit" class="primary" style="width:100%">{{ t('signup.submit') }}</button>
-    <p class="terms-line">{{ t('signup.terms_prefix') }}
-      <a href="/privacy" target="_blank" rel="noopener">{{ t('signup.privacy') }}</a></p>
-  </form>
+  <div class="card auth-card">
+    {% if oauth_ready %}
+    <a class="btn auth-google" href="/auth/google"><b>G</b> {{ t('login.google') }}</a>
+    <p class="auth-or"><span>{{ t('signup.or') }}</span></p>
+    {% endif %}
+    <form method="post" action="/signup" novalidate>
+        {{ csrf_field(request) }}
+      <label>{{ t('login.email') }}
+        <input type="email" name="email" id="signup-email" autocomplete="email" placeholder="{{ t('signup.email_placeholder') }}" required aria-describedby="signup-email-err">
+      </label>
+      <p class="field-err" id="signup-email-err" role="alert" hidden>{{ t('form.err.email') }}</p>
+      <p class="hint">{{ t('signup.code_hint') }}</p>
+      <button type="submit" class="primary">{{ t('signup.submit') }}</button>
+      <p class="terms-line">{{ t('signup.terms_prefix') }}
+        <a href="/privacy" target="_blank" rel="noopener">{{ t('signup.privacy') }}</a></p>
+    </form>
+  </div>
   <script>
   (function () {
     var f = document.querySelector('form[action="/signup"]');

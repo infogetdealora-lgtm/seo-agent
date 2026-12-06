@@ -21,13 +21,14 @@ header{border-bottom:1px solid var(--soft);background:rgba(243,246,243,.95)}
 .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px}
 .brand .dot{width:28px;height:28px;border-radius:4px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
 .nav .sp{margin-inline-start:auto}
-.lang{border:1px solid var(--soft);background:transparent;border-radius:4px;height:36px;padding:0 12px;font-family:var(--font);font-size:13.5px;color:var(--mut);cursor:pointer}
+.lang{border:1px solid var(--stroke);background:transparent;border-radius:4px;min-height:44px;height:44px;min-width:44px;padding:0 14px;font-family:var(--font);font-size:13.5px;color:var(--mut);cursor:pointer}
+.lang:hover{border-color:var(--brand);color:var(--ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border-radius:4px;font-family:var(--font);font-size:15px;font-weight:600;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer}
 .btn:hover{background:var(--brand-d)}
-.btn:disabled{background:var(--soft);border-color:var(--soft);color:var(--hint);cursor:not-allowed}
-.btn-s{background:transparent;color:var(--ink);border-color:var(--soft)}
+.btn:disabled{background:var(--soft);border-color:var(--stroke);color:#3B4741;cursor:not-allowed}
+.btn-s{background:transparent;color:var(--ink);border-color:var(--stroke)}
 .btn-s:hover{border-color:var(--brand);background:transparent}
-.card{background:var(--surface);border:1px solid var(--soft);border-radius:4px;padding:24px;margin-top:24px}
+.card{background:var(--surface);border:1px solid var(--stroke);border-radius:4px;padding:24px;margin-top:24px}
 h1{font-size:30px;font-weight:600;line-height:1.3;margin-top:28px}
 .lead{font-size:16px;color:var(--mut);margin-top:10px}
 .small{font-size:13px;color:var(--hint)}
@@ -37,7 +38,7 @@ h1{font-size:30px;font-weight:600;line-height:1.3;margin-top:28px}
 .qhead .cat{color:var(--brand);font-weight:600}
 h2{font-size:21px;font-weight:600;line-height:1.45;margin-top:14px}
 .opts{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:18px}
-.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start;background:#fff;border:1px solid var(--soft);border-radius:4px;padding:14px 16px;font-family:var(--font);font-size:15px;color:var(--ink);cursor:pointer;line-height:1.5}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start;background:#fff;border:1px solid var(--stroke);border-radius:4px;padding:14px 16px;font-family:var(--font);font-size:15px;color:var(--ink);cursor:pointer;line-height:1.5}
 .opt:hover{border-color:var(--brand)}
 .opt .k{flex:none;width:24px;height:24px;border-radius:4px;background:var(--tint);color:var(--brand);font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center}
 .opt[aria-checked="true"]{border-color:var(--brand);background:var(--tint)}
@@ -49,7 +50,7 @@ h2{font-size:21px;font-weight:600;line-height:1.45;margin-top:14px}
 .score{display:flex;align-items:baseline;gap:10px;margin-top:6px}
 .score b{font-size:44px;font-weight:600;line-height:1}
 .rev{list-style:none;margin-top:18px;display:flex;flex-direction:column;gap:14px}
-.rev li{border-top:1px solid var(--soft);padding-top:14px}
+.rev li{border-top:1px solid var(--stroke);padding-top:14px}
 .rev .qt{font-size:15px;font-weight:600;display:flex;gap:8px}
 .rev .qt i{font-style:normal;font-weight:600}
 .rev .qt i.y{color:var(--ok)} .rev .qt i.n{color:var(--bad)}
@@ -84,6 +85,7 @@ h2{font-size:21px;font-weight:600;line-height:1.45;margin-top:14px}
         <span data-t="m2">10 أسئلة في الجلسة</span>
         <span data-t="m3">بلا تكرار داخل الجلسة</span>
       </div>
+      <p class="small" id="shortNote" hidden></p>
       <div class="foot">
         <button class="btn" id="startBtn" data-t="startBtn">ابدأ الاختبار</button>
       </div>
@@ -196,6 +198,15 @@ h2{font-size:21px;font-weight:600;line-height:1.45;margin-top:14px}
     seen = seen.concat(QuizEngine.factsOf(session)).slice(-600);
     try { localStorage.setItem('zuhoor.quiz.seen', JSON.stringify(seen)); } catch(e){}
     idx = 0; answers = [];
+    // the draw never repeats a question text; if the bank cannot fill SIZE the
+    // session runs at what it has and says the number out loud
+    var note = document.getElementById('shortNote');
+    if (session.length < SIZE) {
+      note.textContent = (lang === 'ar'
+        ? 'الجلسة ' + session.length + ' سؤالًا — ده المتاح من غير تكرار نص السؤال.'
+        : 'This session runs ' + session.length + ' questions — the most the bank has without repeating a question.');
+      note.hidden = false;
+    } else { note.hidden = true; }
     document.getElementById('start').classList.add('hide');
     document.getElementById('result').classList.add('hide');
     document.getElementById('quiz').classList.remove('hide');

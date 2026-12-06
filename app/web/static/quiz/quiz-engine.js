@@ -25,8 +25,15 @@
     return a;
   }
 
+  // one text per question inside a session: two questions with the same text
+  // read as one repeated question, whatever their ids say (live, 2026-12-06)
+  function promptKey(q, lang) {
+    var src = (lang && q[lang] && q[lang].q) ? q[lang].q : (q.prompt || '');
+    return String(src).replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
   // one question per fact inside a session: the same fact twice reads like a repeat
-  function pickSession(bank, size, rnd, avoid) {
+  function pickSession(bank, size, rnd, avoid, lang) {
     var n = Math.min(size, bank.length);
     var skip = {};
     (avoid || []).forEach(function (k) { skip[k] = true; });
@@ -40,11 +47,15 @@
     var fresh = order.filter(function (k) { return !skip[k]; });
     var stale = order.filter(function (k) { return skip[k]; });
     order = shuffle(fresh, rnd).concat(shuffle(stale, rnd));
-    var out = [];
+    var out = [], usedText = {};
     // first pass: one per fact
     for (var i = 0; i < order.length && out.length < n; i++) {
       var g = groups[order[i]];
-      out.push(g[Math.floor(rnd() * g.length)]);
+      var pick = g[Math.floor(rnd() * g.length)];
+      var key = promptKey(pick, lang);
+      if (usedText[key]) continue;          // never show the same text twice
+      usedText[key] = true;
+      out.push(pick);
     }
     // only if the bank has fewer facts than the session size, allow a second variant
     var round = 2;
@@ -54,7 +65,12 @@
       var pool = bank.filter(function (q) { return !used[q.id]; });
       if (!pool.length) break;
       pool = shuffle(pool, rnd);
-      for (var j = 0; j < pool.length && out.length < n; j++) out.push(pool[j]);
+      for (var j = 0; j < pool.length && out.length < n; j++) {
+        var k2 = promptKey(pool[j], lang);
+        if (usedText[k2]) continue;
+        usedText[k2] = true;
+        out.push(pool[j]);
+      }
       round++;
     }
     return shuffle(out, rnd);
@@ -91,7 +107,7 @@
     rnd = rnd || Math.random;
     previous = previous || {};
     bank = prepare(bank, lang);
-    return pickSession(bank.questions, size, rnd, avoidFacts).map(function (q) {
+    return pickSession(bank.questions, size, rnd, avoidFacts, lang).map(function (q) {
       return buildQuestion(q, lang, rnd, previous[q.id]);
     });
   }
@@ -140,6 +156,7 @@
     mulberry32: mulberry32,
     shuffle: shuffle,
     pickSession: pickSession,
+    promptKey: promptKey,
     buildQuestion: buildQuestion,
     buildSession: buildSession,
     score: score,

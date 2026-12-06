@@ -376,3 +376,25 @@ def plan_whatsapp_link(plan: dict, lang: str = "ar", number: str = "") -> str:
 
 def plan_whatsapp_links(plans, lang: str = "ar", number: str = "") -> dict:
     return {p["key"]: plan_whatsapp_link(p, lang, number) for p in plans}
+
+
+# The plan request goes by email (Ahmed, 2026-12-06: «بالايميل»). Only the plan
+# name is pre-filled: no price, no payment method and no terms are written by
+# the app, so nothing here can promise something the owner did not set.
+SALES_EMAIL_DEFAULT = "info.getdealora@gmail.com"
+
+
+def plan_mailto_link(plan: dict, lang: str = "ar", address: str = "") -> str:
+    """mailto: link carrying the plan name, or "" when the plan is unknown."""
+    if not plan or not plan.get("key"):
+        return ""
+    to = (address or "").strip() or SALES_EMAIL_DEFAULT
+    from urllib.parse import quote
+    name = plan.get("name_ar") if lang == "ar" else plan.get("name_en")
+    if lang == "ar":
+        subject = f"اشتراك في باقة {name} — ظهور"
+        body = f"مرحبًا، عايز أشترك في باقة {name} من ظهور."
+    else:
+        subject = f"Subscription to the {name} plan — Zuhoor"
+        body = f"Hello, I'd like to subscribe to the {name} plan on Zuhoor."
+    return f"mailto:{to}?subject={quote(subject)}&body={quote(body)}"
