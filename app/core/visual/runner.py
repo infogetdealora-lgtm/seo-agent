@@ -53,7 +53,10 @@ def _rss_over(limit_mb: float) -> tuple[bool, float | None]:
     mb = memlog.current_mb()
     if mb is None:
         return False, None
-    return mb >= float(limit_mb), mb
+    cap = memlog.guard_cap(limit_mb)
+    if cap is None:  # a machine with gigabytes free: the 300MB cap is meaningless
+        return False, mb
+    return mb >= float(cap), mb
 
 
 # The child gets its own clock, and the parent never waits longer than this for

@@ -17,6 +17,11 @@ from app.config import get_settings
 AUDIT_START_MAX_MB = 350.0
 
 
+def refuses_to_start(start_mb, cap) -> bool:
+    """Should the audit refuse to start? A cap of None means "no guard here"."""
+    return cap is not None and start_mb is not None and start_mb >= float(cap)
+
+
 def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -> int:
     """mode='manual' (user pressed "scan"): short link-probe budget so the
     result lands in minutes; the polite full pass stays in the weekly run."""
@@ -27,9 +32,14 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     # walking into the kill: the service needs a restart first (Fathi, item 81,
     # 2026-12-06).
     _start_mb = _mem.current_mb()
-    if _start_mb is not None and _start_mb >= AUDIT_START_MAX_MB:
+    # The cap is a number measured on the 512MB instance; on a machine with a
+    # big limit it would refuse an audit that has room to spare, so it only
+    # applies where the limit is small or unknown (memlog.guard_cap).
+    _start_cap = _mem.guard_cap(AUDIT_START_MAX_MB)
+    if refuses_to_start(_start_mb, _start_cap):
         _mem.note("audit refused",
-                  f"run={run.id} mb={_start_mb} cap={AUDIT_START_MAX_MB}")
+                  f"run={run.id} mb={_start_mb} cap={_start_cap} "
+                  f"limit={_mem.limit_mb()}")
         (db.query(CrawlRun)
          .filter(CrawlRun.id == run.id)
          .update({"status": "failed", "error": "__needs_restart__",

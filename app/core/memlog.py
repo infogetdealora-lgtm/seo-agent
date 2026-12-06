@@ -62,6 +62,50 @@ def container_mb() -> float | None:
     return _cgroup_value(_CGROUP_V1_STAT, "total_rss")
 
 
+_CGROUP_V2_MAX = "/sys/fs/cgroup/memory.max"
+_CGROUP_V1_MAX = "/sys/fs/cgroup/memory/memory.limit_in_bytes"
+_HUGE = 1 << 60
+
+# Above this the machine is not a small container, and a cap measured for a
+# 512MB box would stop work that has room to spare.
+GUARD_MACHINE_MAX_MB = 1024.0
+
+
+def limit_mb() -> float | None:
+    """The container's memory limit in MB, or None when there is no limit."""
+    for path in (_CGROUP_V2_MAX, _CGROUP_V1_MAX):
+        try:
+            with open(path) as f:
+                raw = f.read().strip()
+        except OSError:
+            continue
+        if raw in ("", "max"):
+            return None
+        try:
+            value = int(raw)
+        except ValueError:
+            return None
+        if value >= _HUGE:
+            return None
+        return round(value / (1024.0 * 1024.0), 1)
+    return None
+
+
+def guard_cap(default_mb: float) -> float | None:
+    """The cap a phase should stop at, or None when the guard does not apply.
+
+    The caps (300MB for the browser, 350MB to start an audit) were measured on
+    the 512MB Render instance. On a machine with a big limit the same number
+    stops work that has gigabytes free - the GitHub runner failed six tests for
+    exactly that reason (2026-12-06). An unknown limit keeps the cap: that is
+    the Render case, where memory.max is not readable.
+    """
+    limit = limit_mb()
+    if limit is not None and limit > GUARD_MACHINE_MAX_MB:
+        return None
+    return default_mb
+
+
 def current_mb() -> float | None:
     """The number a memory guard should use: the container when it is known."""
     mb = container_mb()
