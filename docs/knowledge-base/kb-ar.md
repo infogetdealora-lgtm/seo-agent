@@ -1,12 +1,12 @@
 # ظهور: قاعدة معرفة مسنودة بمصادر
 
-**التاريخ:** 6 ديسمبر 2026 · **القواعد:** 146 · **المصادر المتحقَّق منها:** 65 (مستخدم منها 62) · **مطابقة الاقتباسات:** 96/96 (100%)
+**التاريخ:** 6 ديسمبر 2026 · **القواعد:** 196 · **المصادر المتحقَّق منها:** 76 (مستخدم منها 73) · **مطابقة الاقتباسات:** 96/96 (100%)
 
-**الحالة:** مغطاة 30 · جزئية 46 · ناقصة 49 · توجيه 21
+**الحالة:** مغطاة 32 · جزئية 64 · ناقصة 59 · توجيه 41
 
-**الدفعات:** دفعة 1: 46 قاعدة · دفعة 2: 50 قاعدة · دفعة 3: 50 قاعدة
+**الدفعات:** دفعة 1: 46 قاعدة · دفعة 2: 50 قاعدة · دفعة 3: 50 قاعدة · دفعة 4: 50 قاعدة
 
-**الثقة:** official: 138 · proposal: 1 · peer_reviewed: 5 · patent: 2
+**الثقة:** official: 188 · proposal: 1 · peer_reviewed: 5 · patent: 2
 
 > **التحذير الأهم قبل أي شغل:** جوجل بتقول صريح إنه مفيش ملفات أو ماركب أو schema خاصة مطلوبة للظهور في AI Overviews وAI Mode (R32، R34). أي حاجة في التطبيق بتوحي بغير كده لازم تتظبط.
 
@@ -86,6 +86,17 @@
 | 63 | [web.dev - Cumulative Layout Shift (CLS)](https://web.dev/articles/cls) | مقالة محدَّثة (web.dev) | official |
 | 64 | [Google Search's Reviews System](https://developers.google.com/search/docs/appearance/reviews-system) | صفحة موثّقة حاليًا | official |
 | 65 | [Meta tags and attributes that Google supports](https://developers.google.com/search/docs/crawling-indexing/special-tags) | صفحة موثّقة حاليًا | official |
+| 66 | [Creating helpful, reliable, people-first content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) | صفحة موثّقة حاليًا | official |
+| 67 | [Article structured data](https://developers.google.com/search/docs/appearance/structured-data/article) | صفحة موثّقة حاليًا | official |
+| 68 | [Fix search-related JavaScript problems](https://developers.google.com/search/docs/crawling-indexing/javascript/fix-search-javascript) | صفحة موثّقة حاليًا | official |
+| 69 | [Local business structured data](https://developers.google.com/search/docs/appearance/structured-data/local-business) | صفحة موثّقة حاليًا | official |
+| 70 | [Product structured data](https://developers.google.com/search/docs/appearance/structured-data/product) | صفحة موثّقة حاليًا | official |
+| 71 | [web.dev - Largest Contentful Paint (LCP)](https://web.dev/articles/lcp) | مقالة محدَّثة (web.dev) | official |
+| 72 | [web.dev - Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp) | مقالة محدَّثة (web.dev) | official |
+| 73 | [WCAG 2.2 - Understanding SC 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 74 | [WCAG 2.2 - Understanding SC 1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 75 | [WCAG 2.2 - Understanding SC 2.4.6 Headings and Labels](https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 76 | [Schema.org - WebSite](https://schema.org/WebSite) | الإصدار الحالي | official |
 
 ## القواعد
 
@@ -1605,6 +1616,499 @@
 - **الفحص في ظهور:** (مفيش فحص)
 - **الحالة:** ناقصة
 
+
+---
+
+# الدفعة 4
+
+
+## ثقة وكيان (E-E-A-T)
+
+### R147 - الهدف من نتائج البحث إنها تكون مفيدة وعالية الجودة ومرتبة بالأفضل للمستخدم.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > To do that, search engines must provide a diverse set of helpful, high quality search results, presented in the most helpful order.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R148 - نتائج البحث الطبية لازم تكون عالية الجودة وموثوقة.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Medical search results should be high quality, authoritative, and trustworthy.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+- **ملاحظة:** أساس تقييم المواقع الصحية في YMYL.
+
+### R149 - بيانات التواصل وخدمة العملاء حرجة لأي موقع بيتعامل في فلوس (متاجر، بنوك، بطاقات).
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Contact information and customer service information are extremely important for websites that handle money, such as stores, banks, credit card companies, etc.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `trust_contact_missing`, `trust_contact_no_method`
+- **الحالة:** جزئية
+- **ملاحظة:** فحص التواصل الجديد بيغطي الوجود والوسيلة، مش جودة الخدمة نفسها.
+
+### R150 - مالك الموقع هو الشخص أو الشركة أو الجهة المسؤولة عنه، ولازم يبان مين هو.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > A website owner is the person, company, or organization who is responsible for a website.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `trust_about_missing`
+- **الحالة:** جزئية
+
+### R151 - البداية في تقييم أي موقع: تعرف مين مسؤول عنه ومين كتب المحتوى.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > To understand a website, start by finding out who is responsible for the website and who created the content on the page (more information provided in Section 2.5.2).
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `trust_about_missing`, `trust_author_missing`
+- **الحالة:** جزئية
+
+### R152 - الأمان المالي موضوع YMYL: محتواه ممكن يضر قدرة الشخص على الإنفاق على أسرته.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > YMYL Financial Security: Topics that could damage a person's ability to support themselves and their families.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R153 - جودة المحتوى الأساسي بتتقاس بالمجھود والأصالة والمهارة اللي اتحطت في إنشائه.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > For most pages, the quality of the MC can be determined by the amount of effort, originality, and talent or skill that went into the creation of the content.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+- **ملاحظة:** مفيش فحص بيقيس الأصالة (هل المحتوى منسوخ من مصدر تاني).
+
+### R154 - الصفحات اللي بتتعمل لمجرد تحصيل فلوس بمجهود صفر للناس بتاخد تقييم منخفض.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Some pages are created merely to make money, with little or no effort to help people.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `thin_page`
+- **الحالة:** جزئية
+
+### R155 - وجود الإعلانات أو غيابها مش سبب لوحده لتقييم جودة عالي أو منخفض.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > The presence or absence of Ads is not by itself a reason for a High or Low quality rating.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+- **ملاحظة:** مهم إن التقرير ميقولش «فيه إعلانات يبقى وحش».
+
+### R156 - روابط مضللة شكلها محتوى وهي إعلانات أو صفحات مشابهة = إشارة جودة سلبية.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > In reality, the links are Ads or links to other similar pages on the site.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R157 - مواضيع YMYL ليها معايير جودة أعلى بكتير، لأن المحتوى الضعيف فيها بيضر صحة أو مال الناس.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > For pages about clear YMYL topics, we have very high Page Quality rating standards
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R158 - المطلوب محتوى موثوق، مش محتوى مضلل يودّي الناس في طريق غلط.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Search results should provide authoritative and trustworthy information, not lead people astray with misleading content.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R159 - الموضوع نفسه ممكن يبقى خطر لو المحتوى مش دقيق وموثوق.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > The topic could cause harm if the content is not accurate and trustworthy.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R160 - محتوى غير مفهوم محاط بإعلانات وروابط = صفحة بلا قيمة للمستخدم.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > However, the page has gibberish MC and spammy looking features, such as ads or links surrounding the meaningless text.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `thin_page`
+- **الحالة:** جزئية
+
+### R161 - المحتوى الضار أو العنيف أو الجنسي مش مناسب إلا لو المستخدم طلبه صريح.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Harmful, hateful, violent, or sexually explicit search results are only appropriate if the person phrased their search in a way that makes it clear that they are looking for this type of content
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R162 - الصفحة متوسطة الجودة هي اللي ليها غرض مفيد وبتوصله فعلًا.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Medium pages have a beneficial purpose and achieve their purpose.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R163 - الحكم على الجودة بيتوقف على الغرض مش على نوع الصفحة؛ فيه صفحات عالية ومنخفضة الجودة من كل نوع.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Important: There are highest quality and lowest quality webpages of all different types and purposes
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+
+## محتوى
+
+### R164 - محتوى الناس أولًا: بيتكتب للناس، مش للتلاعب بترتيب محرك البحث.
+
+- **المصدر:** [Creating helpful, reliable, people-first content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > People-first content means content that's created primarily for people, and not to manipulate search engine rankings.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R165 - قيّم المحتوى بسؤال مين ومين (Who, How, Why) عشان تفضل في اتجاه اللي الأنظمة بتكافئه.
+
+- **المصدر:** [Creating helpful, reliable, people-first content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Consider evaluating your content in terms of "Who, How, and Why" as a way to stay on course with what our systems seek to reward.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+- **ملاحظة:** مفيد كإطار أسئلة في التقرير.
+
+### R166 - لازم المحتوى يبيّن خبرة من الدرجة الأولى وعمق معرفة، زي إن الكاتب استخدم المنتج أو زار المكان.
+
+- **المصدر:** [Creating helpful, reliable, people-first content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Does your content clearly demonstrate first-hand expertise and a depth of knowledge (for example, expertise that comes from having actually used a product or service, or visiting a place)?
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R167 - تقييم المحتوى مقابل الأسئلة دي بيقولك إن كان مفيدًا وموثوقًا ولا لأ.
+
+- **المصدر:** [Creating helpful, reliable, people-first content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Evaluating your own content against these questions can help you gauge if the content you're making is helpful and reliable.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+
+## ثقة وكيان (E-E-A-T)
+
+### R168 - تقييم المحتوى من منظور E-E-A-T بيساعد في مواءمته مع الإشارات اللي الأنظمة بتستخدمها.
+
+- **المصدر:** [Creating helpful, reliable, people-first content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Reading the guidelines may help you self-assess how your content is doing from an E-E-A-T perspective, improvements to consider, and help align it conceptually with the different signals that our automated systems use to rank content.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+
+## بيانات منظمة
+
+### R169 - ماركب Article بيقول لجوجل نوع المحتوى ومين الكاتب وعنوان المقال.
+
+- **المصدر:** [Article structured data](https://developers.google.com/search/docs/appearance/structured-data/article) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > While there's no markup requirement to be eligible for Google News features like Top stories, you can add `Article` to more explicitly tell Google what your content is about (for example, that it's a news article, who the author is, or what the title of the article is).
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `schema_type_missing`, `video_schema_missing`
+- **الحالة:** جزئية
+
+### R170 - الكاتب في Article بيتوصف بـ Person أو Organization.
+
+- **المصدر:** [Article structured data](https://developers.google.com/search/docs/appearance/structured-data/article) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > author | `Person` or `Organization` The author of the article.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `trust_author_missing`
+- **الحالة:** جزئية
+
+### R171 - datePublished بصيغة ISO 8601 بيقول لجوجل تاريخ النشر بدقة.
+
+- **المصدر:** [Article structured data](https://developers.google.com/search/docs/appearance/structured-data/article) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Add the `datePublished` property if you want to provide more accurate date information to Google.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `trust_date_missing`, `cit_no_update_date`
+- **الحالة:** جزئية
+
+### R172 - LocalBusiness على صفحة بتتكلم عن النشاط، وده اللي بيبني هوية الكيان.
+
+- **المصدر:** [Local business structured data](https://developers.google.com/search/docs/appearance/structured-data/local-business) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > You can add `LocalBusiness` structured data to any page on your site, though it may make more sense to put it on a page that contains information about your business.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+- **ملاحظة:** ده أساس فحص الكيان الجاي: Organization/LocalBusiness على صفحة المتجر.
+
+### R173 - العنوان الفعلي (address من نوع PostalAddress) خاصية مطلوبة في LocalBusiness.
+
+- **المصدر:** [Local business structured data](https://developers.google.com/search/docs/appearance/structured-data/local-business) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > `address` | `PostalAddress` The physical location of the business.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R174 - التليفون في LocalBusiness هو وسيلة التواصل الأساسية للعملاء.
+
+- **المصدر:** [Local business structured data](https://developers.google.com/search/docs/appearance/structured-data/local-business) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > `telephone` | `Text` A business phone number meant to be the primary contact method for customers.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `trust_contact_no_method`
+- **الحالة:** جزئية
+
+### R175 - اسم النشاط خاصية أساسية في LocalBusiness.
+
+- **المصدر:** [Local business structured data](https://developers.google.com/search/docs/appearance/structured-data/local-business) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > `name` | `Text` The name of the business.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `schema_type_missing`
+- **الحالة:** جزئية
+
+### R176 - ماركب المنتج بيخلي السعر والتوفر والتقييمات تظهر في النتائج.
+
+- **المصدر:** [Product structured data](https://developers.google.com/search/docs/appearance/structured-data/product) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > For example, users can see price, availability, review ratings, shipping information, and more right in search results.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `schema_missing`, `schema_type_missing`
+- **الحالة:** جزئية
+
+### R177 - فيه نوعين لبيانات المنتج: صفحات بيع وصفحات مراجعة، ولكل واحد متطلباته.
+
+- **المصدر:** [Product structured data](https://developers.google.com/search/docs/appearance/structured-data/product) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > There are two main classes of product structured data.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R178 - صفحات المراجعة التحريرية بتقدر تضيف مزايا وعيوب للمنتج.
+
+- **المصدر:** [Product structured data](https://developers.google.com/search/docs/appearance/structured-data/product) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > This markup has more options for specifying review information, like pros and cons on an editorial product review page.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R179 - تغيرات السعر بتتحسب من ملاحظة جوجل لتغيرات السعر مع الوقت، مش من حقل تكتبه إنت.
+
+- **المصدر:** [Product structured data](https://developers.google.com/search/docs/appearance/structured-data/product) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Price drops are computed by Google by observing price changes for the product over time.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+
+## تقني/زحف
+
+### R180 - جوجل بتشغّل الجافاسكريبت لكن فيه فروق وقيود لازم تحسبها في تصميم الصفحات.
+
+- **المصدر:** [Fix search-related JavaScript problems](https://developers.google.com/search/docs/crawling-indexing/javascript/fix-search-javascript) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > While Google Search does run JavaScript, there are some differences and limitations that you need to account for when designing your pages and applications to accommodate how crawlers access and render your content.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `broken_markup`
+- **الحالة:** جزئية
+
+### R181 - الحل للمحتوى اللي مش بيظهر للزاحف: تبسيط التأثير أو رندر على السيرفر.
+
+- **المصدر:** [Fix search-related JavaScript problems](https://developers.google.com/search/docs/crawling-indexing/javascript/fix-search-javascript) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > To fix this, you could skip the photo effect or decide to use server-side rendering to prerender the photo effects, which makes your content accessible to everyone, including Googlebot.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+
+## أداء
+
+### R182 - LCP المطلوب 2.5 ثانية أو أقل.
+
+- **المصدر:** [web.dev - Largest Contentful Paint (LCP)](https://web.dev/articles/lcp) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > To provide a good user experience, sites should strive to have Largest Contentful Paint of 2.5 seconds or less.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_lcp_slow`
+- **الحالة:** مغطاة
+
+### R183 - LCP بيقيس وقت رسم أكبر عنصر مرئي في الشاشة من لحظة بدء التنقل.
+
+- **المصدر:** [web.dev - Largest Contentful Paint (LCP)](https://web.dev/articles/lcp) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > LCP reports the render time of the largest image, text block, or video visible in the viewport, relative to when the user first navigated to the page.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_lcp_slow`
+- **الحالة:** مغطاة
+
+### R184 - لازم مورد الـ LCP يكون قابل للاكتشاف في HTML الأولي عشان يبدأ التحميل بدري.
+
+- **المصدر:** [web.dev - Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > To ensure your LCP resource starts loading as early as possible, it's critical that the resource is discoverable in the initial HTML document response by the browser's preload scanner.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_lcp_slow`
+- **الحالة:** جزئية
+- **ملاحظة:** التوصية دي مبنية على قياس LCP فاشل، مش قاعدة عامة.
+
+### R185 - صورة خلفية CSS للعنصر الأكبر لازم تتـpreload من الماركب أو الهيدر.
+
+- **المصدر:** [web.dev - Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > The LCP element requires a CSS background image, but that image is preloaded using `` in the HTML markup (or using a `Link` header).
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_lcp_slow`
+- **الحالة:** جزئية
+
+
+## وصولية
+
+### R186 - العناصر غير النصية المهمة (أيقونات، حدود حقول، رسوم) محتاجة تباين 3:1.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > What to do : Ensure meaningful visual cues achieve 3:1 against the background.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `vis_contrast_text`
+- **الحالة:** جزئية
+
+### R187 - حدود الحقل اللي مش باين إلا بلون الحد محتاجة تباين كافي.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Having a visual boundary indicating the hit area is only required when there is no other visual way to identify the presence of the control – and in those cases, the boundary must have sufficient non-text contrast in order to pass this success criterion.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R188 - الأيقونات المستقلة (زي أيقونة طباعة بلا نص) بتتحسب رسوم ومحتاجة تباين.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > The term "graphical object" applies to stand-alone icons such as a print icon (with no text), and the important parts of a more complex diagram such as each line in a graph.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R189 - النص لازم يتكبّر لحد 200% من غير فقد محتوى أو وظيفة.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Except for captions and images of text, text can be resized without assistive technology up to 200 percent without loss of content or functionality.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R190 - 200% معناها ضعف العرض والارتفاع، والتكبير لازم يشتغل بوسيلة واحدة على الأقل يدعمها المتصفح.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Content satisfies the success criterion if it can be scaled up to 200% using at least one text scaling mechanism supported by user agents.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R191 - العناوين والليبلز لازم توصف الموضوع أو الغرض.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 2.4.6 Headings and Labels](https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Headings and labels describe topic or purpose.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `h1_missing`, `empty_heading`
+- **الحالة:** جزئية
+
+### R192 - العناوين الواضحة بتخلي المستخدم يلاقي اللي بيدور عليه ويفهم علاقة الأجزاء ببعضها.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 2.4.6 Headings and Labels](https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > When headings are clear and descriptive, users can find the information they seek more easily, and they can understand the relationships between different parts of the content more easily.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `h1_multiple`
+- **الحالة:** جزئية
+
+
+## بيانات منظمة
+
+### R193 - الويب سايت في السكيما هو مجموعة صفحات مترابطة على دومين واحد.
+
+- **المصدر:** [Schema.org - WebSite](https://schema.org/WebSite) - الإصدار الحالي
+- **الاقتباس الحرفي:**
+  > A WebSite is a set of related web pages and other items typically served from a single web domain and accessible via URLs.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `schema_missing`
+- **الحالة:** جزئية
+
+### R194 - نوع WebSite هو اللي بيحمل اسم الموقع ولغته، ومستخدم على ملايين الدومينات.
+
+- **المصدر:** [Schema.org - WebSite](https://schema.org/WebSite) - الإصدار الحالي
+- **الاقتباس الحرفي:**
+  > Usage: 10M+ Domains Based on monthly aggregations from Google's web index.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+
+## وصولية
+
+### R195 - نسب التباين في المعيار بتتعامل كحدود فاصلة، مش كأرقام تتقرّب.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Note The 3:1 contrast ratios referenced in this success criterion is intended to be treated as threshold values.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+- **ملاحظة:** نفس المنطق مطبق في فحوص vis_contrast_* (4.5 و3.0 كحدين).
+
+
+## بيانات منظمة
+
+### R196 - Product snippets للصفحات اللي الناس مش بتشتري منها مباشرة، وMerchant listings لصفحات البيع.
+
+- **المصدر:** [Product structured data](https://developers.google.com/search/docs/appearance/structured-data/product) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Product snippets: For product pages where people can't directly purchase the product.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
 ---
 
 ## خريطة سريعة: قاعدة ← فحص ← حالة
@@ -1757,6 +2261,56 @@
 | R144 | العنوان في النتائج بيتحدد من مصادر مختلفة، وإنت بتأثر عليه بأفضل الممارسات. | title_missing, title_too_long | مغطاة |
 | R145 | طول المقتطف الأقصى بيتحدد بوسم max-snippet. | - | ناقصة |
 | R146 | جزء من الصفحة ممكن يتحجب من المقتطف بوسم data-nosnippet. | - | ناقصة |
+| R147 | الهدف من نتائج البحث إنها تكون مفيدة وعالية الجودة ومرتبة بالأفضل للمستخدم. | - | توجيه |
+| R148 | نتائج البحث الطبية لازم تكون عالية الجودة وموثوقة. | - | توجيه |
+| R149 | بيانات التواصل وخدمة العملاء حرجة لأي موقع بيتعامل في فلوس (متاجر، بنوك، بطاقات). | trust_contact_missing, trust_contact_no_method | جزئية |
+| R150 | مالك الموقع هو الشخص أو الشركة أو الجهة المسؤولة عنه، ولازم يبان مين هو. | trust_about_missing | جزئية |
+| R151 | البداية في تقييم أي موقع: تعرف مين مسؤول عنه ومين كتب المحتوى. | trust_about_missing, trust_author_missing | جزئية |
+| R152 | الأمان المالي موضوع YMYL: محتواه ممكن يضر قدرة الشخص على الإنفاق على أسرته. | - | توجيه |
+| R153 | جودة المحتوى الأساسي بتتقاس بالمجھود والأصالة والمهارة اللي اتحطت في إنشائه. | - | ناقصة |
+| R154 | الصفحات اللي بتتعمل لمجرد تحصيل فلوس بمجهود صفر للناس بتاخد تقييم منخفض. | thin_page | جزئية |
+| R155 | وجود الإعلانات أو غيابها مش سبب لوحده لتقييم جودة عالي أو منخفض. | - | توجيه |
+| R156 | روابط مضللة شكلها محتوى وهي إعلانات أو صفحات مشابهة = إشارة جودة سلبية. | - | ناقصة |
+| R157 | مواضيع YMYL ليها معايير جودة أعلى بكتير، لأن المحتوى الضعيف فيها بيضر صحة أو مال الناس. | - | توجيه |
+| R158 | المطلوب محتوى موثوق، مش محتوى مضلل يودّي الناس في طريق غلط. | - | توجيه |
+| R159 | الموضوع نفسه ممكن يبقى خطر لو المحتوى مش دقيق وموثوق. | - | توجيه |
+| R160 | محتوى غير مفهوم محاط بإعلانات وروابط = صفحة بلا قيمة للمستخدم. | thin_page | جزئية |
+| R161 | المحتوى الضار أو العنيف أو الجنسي مش مناسب إلا لو المستخدم طلبه صريح. | - | توجيه |
+| R162 | الصفحة متوسطة الجودة هي اللي ليها غرض مفيد وبتوصله فعلًا. | - | توجيه |
+| R163 | الحكم على الجودة بيتوقف على الغرض مش على نوع الصفحة؛ فيه صفحات عالية ومنخفضة الجودة من كل… | - | توجيه |
+| R164 | محتوى الناس أولًا: بيتكتب للناس، مش للتلاعب بترتيب محرك البحث. | - | توجيه |
+| R165 | قيّم المحتوى بسؤال مين ومين (Who, How, Why) عشان تفضل في اتجاه اللي الأنظمة بتكافئه. | - | توجيه |
+| R166 | لازم المحتوى يبيّن خبرة من الدرجة الأولى وعمق معرفة، زي إن الكاتب استخدم المنتج أو زار ال… | - | ناقصة |
+| R167 | تقييم المحتوى مقابل الأسئلة دي بيقولك إن كان مفيدًا وموثوقًا ولا لأ. | - | توجيه |
+| R168 | تقييم المحتوى من منظور E-E-A-T بيساعد في مواءمته مع الإشارات اللي الأنظمة بتستخدمها. | - | توجيه |
+| R169 | ماركب Article بيقول لجوجل نوع المحتوى ومين الكاتب وعنوان المقال. | schema_type_missing, video_schema_missing | جزئية |
+| R170 | الكاتب في Article بيتوصف بـ Person أو Organization. | trust_author_missing | جزئية |
+| R171 | datePublished بصيغة ISO 8601 بيقول لجوجل تاريخ النشر بدقة. | trust_date_missing, cit_no_update_date | جزئية |
+| R172 | LocalBusiness على صفحة بتتكلم عن النشاط، وده اللي بيبني هوية الكيان. | - | ناقصة |
+| R173 | العنوان الفعلي (address من نوع PostalAddress) خاصية مطلوبة في LocalBusiness. | - | ناقصة |
+| R174 | التليفون في LocalBusiness هو وسيلة التواصل الأساسية للعملاء. | trust_contact_no_method | جزئية |
+| R175 | اسم النشاط خاصية أساسية في LocalBusiness. | schema_type_missing | جزئية |
+| R176 | ماركب المنتج بيخلي السعر والتوفر والتقييمات تظهر في النتائج. | schema_missing, schema_type_missing | جزئية |
+| R177 | فيه نوعين لبيانات المنتج: صفحات بيع وصفحات مراجعة، ولكل واحد متطلباته. | - | توجيه |
+| R178 | صفحات المراجعة التحريرية بتقدر تضيف مزايا وعيوب للمنتج. | - | ناقصة |
+| R179 | تغيرات السعر بتتحسب من ملاحظة جوجل لتغيرات السعر مع الوقت، مش من حقل تكتبه إنت. | - | توجيه |
+| R180 | جوجل بتشغّل الجافاسكريبت لكن فيه فروق وقيود لازم تحسبها في تصميم الصفحات. | broken_markup | جزئية |
+| R181 | الحل للمحتوى اللي مش بيظهر للزاحف: تبسيط التأثير أو رندر على السيرفر. | - | توجيه |
+| R182 | LCP المطلوب 2.5 ثانية أو أقل. | cwv_lcp_slow | مغطاة |
+| R183 | LCP بيقيس وقت رسم أكبر عنصر مرئي في الشاشة من لحظة بدء التنقل. | cwv_lcp_slow | مغطاة |
+| R184 | لازم مورد الـ LCP يكون قابل للاكتشاف في HTML الأولي عشان يبدأ التحميل بدري. | cwv_lcp_slow | جزئية |
+| R185 | صورة خلفية CSS للعنصر الأكبر لازم تتـpreload من الماركب أو الهيدر. | cwv_lcp_slow | جزئية |
+| R186 | العناصر غير النصية المهمة (أيقونات، حدود حقول، رسوم) محتاجة تباين 3:1. | vis_contrast_text | جزئية |
+| R187 | حدود الحقل اللي مش باين إلا بلون الحد محتاجة تباين كافي. | - | ناقصة |
+| R188 | الأيقونات المستقلة (زي أيقونة طباعة بلا نص) بتتحسب رسوم ومحتاجة تباين. | - | ناقصة |
+| R189 | النص لازم يتكبّر لحد 200% من غير فقد محتوى أو وظيفة. | - | ناقصة |
+| R190 | 200% معناها ضعف العرض والارتفاع، والتكبير لازم يشتغل بوسيلة واحدة على الأقل يدعمها المتصف… | - | ناقصة |
+| R191 | العناوين والليبلز لازم توصف الموضوع أو الغرض. | h1_missing, empty_heading | جزئية |
+| R192 | العناوين الواضحة بتخلي المستخدم يلاقي اللي بيدور عليه ويفهم علاقة الأجزاء ببعضها. | h1_multiple | جزئية |
+| R193 | الويب سايت في السكيما هو مجموعة صفحات مترابطة على دومين واحد. | schema_missing | جزئية |
+| R194 | نوع WebSite هو اللي بيحمل اسم الموقع ولغته، ومستخدم على ملايين الدومينات. | - | توجيه |
+| R195 | نسب التباين في المعيار بتتعامل كحدود فاصلة، مش كأرقام تتقرّب. | - | توجيه |
+| R196 | Product snippets للصفحات اللي الناس مش بتشتري منها مباشرة، وMerchant listings لصفحات البي… | - | توجيه |
 
 ## الفجوات مرتبة بالأولوية
 
@@ -1825,6 +2379,16 @@
 - **R139** - GEO-16 إطار من 16 ركيزة بيحوّل خصائص الصفحة القابلة للقياس لدرجة موحدة.
 - **R145** - طول المقتطف الأقصى بيتحدد بوسم max-snippet.
 - **R146** - جزء من الصفحة ممكن يتحجب من المقتطف بوسم data-nosnippet.
+- **R153** - جودة المحتوى الأساسي بتتقاس بالمجھود والأصالة والمهارة اللي اتحطت في إنشائه.
+- **R156** - روابط مضللة شكلها محتوى وهي إعلانات أو صفحات مشابهة = إشارة جودة سلبية.
+- **R166** - لازم المحتوى يبيّن خبرة من الدرجة الأولى وعمق معرفة، زي إن الكاتب استخدم المنتج أو زار المكان.
+- **R172** - LocalBusiness على صفحة بتتكلم عن النشاط، وده اللي بيبني هوية الكيان.
+- **R173** - العنوان الفعلي (address من نوع PostalAddress) خاصية مطلوبة في LocalBusiness.
+- **R178** - صفحات المراجعة التحريرية بتقدر تضيف مزايا وعيوب للمنتج.
+- **R187** - حدود الحقل اللي مش باين إلا بلون الحد محتاجة تباين كافي.
+- **R188** - الأيقونات المستقلة (زي أيقونة طباعة بلا نص) بتتحسب رسوم ومحتاجة تباين.
+- **R189** - النص لازم يتكبّر لحد 200% من غير فقد محتوى أو وظيفة.
+- **R190** - 200% معناها ضعف العرض والارتفاع، والتكبير لازم يشتغل بوسيلة واحدة على الأقل يدعمها المتصفح.
 
 ### جزئية
 
@@ -1874,6 +2438,24 @@
 - **R134** - صفحات البوابة (doorway) بتتعمل ترتب لاستعلامات متشابهة، وهي مخالفة صريحة.
 - **R137** - إشارات اكتشاف واضحة لبينج بتحسّن كفاءة الزحف ودقة الفهرسة وأهلية الـ grounding.
 - **R143** - نسخة الموبايل مش شرط للفهرسة، لكنها موصى بها بشدة.
+- **R149** - بيانات التواصل وخدمة العملاء حرجة لأي موقع بيتعامل في فلوس (متاجر، بنوك، بطاقات).
+- **R150** - مالك الموقع هو الشخص أو الشركة أو الجهة المسؤولة عنه، ولازم يبان مين هو.
+- **R151** - البداية في تقييم أي موقع: تعرف مين مسؤول عنه ومين كتب المحتوى.
+- **R154** - الصفحات اللي بتتعمل لمجرد تحصيل فلوس بمجهود صفر للناس بتاخد تقييم منخفض.
+- **R160** - محتوى غير مفهوم محاط بإعلانات وروابط = صفحة بلا قيمة للمستخدم.
+- **R169** - ماركب Article بيقول لجوجل نوع المحتوى ومين الكاتب وعنوان المقال.
+- **R170** - الكاتب في Article بيتوصف بـ Person أو Organization.
+- **R171** - datePublished بصيغة ISO 8601 بيقول لجوجل تاريخ النشر بدقة.
+- **R174** - التليفون في LocalBusiness هو وسيلة التواصل الأساسية للعملاء.
+- **R175** - اسم النشاط خاصية أساسية في LocalBusiness.
+- **R176** - ماركب المنتج بيخلي السعر والتوفر والتقييمات تظهر في النتائج.
+- **R180** - جوجل بتشغّل الجافاسكريبت لكن فيه فروق وقيود لازم تحسبها في تصميم الصفحات.
+- **R184** - لازم مورد الـ LCP يكون قابل للاكتشاف في HTML الأولي عشان يبدأ التحميل بدري.
+- **R185** - صورة خلفية CSS للعنصر الأكبر لازم تتـpreload من الماركب أو الهيدر.
+- **R186** - العناصر غير النصية المهمة (أيقونات، حدود حقول، رسوم) محتاجة تباين 3:1.
+- **R191** - العناوين والليبلز لازم توصف الموضوع أو الغرض.
+- **R192** - العناوين الواضحة بتخلي المستخدم يلاقي اللي بيدور عليه ويفهم علاقة الأجزاء ببعضها.
+- **R193** - الويب سايت في السكيما هو مجموعة صفحات مترابطة على دومين واحد.
 
 ## ملاحظات منهجية
 
