@@ -167,7 +167,19 @@ def render_with_playwright(url: str, timeout_ms: int = 15000) -> str | None:
             page = browser.new_page(user_agent=USER_AGENT)
             page.goto(url, timeout=timeout_ms, wait_until="networkidle")
             html = page.content()
+            # Item 90: close the page, not only the browser, and hand the heap
+            # back after a render - a JS page is the heaviest thing this worker
+            # touches, and 1000 of them in a row is what the 370MB was made of.
+            try:
+                page.close()
+            except Exception:  # noqa: BLE001
+                pass
             browser.close()
+            try:
+                from app.core import memlog as _mem_r
+                _mem_r.note("render done", f"url={url[:80]} mb={_mem_r.current_mb()}")
+            except Exception:  # noqa: BLE001
+                pass
             return html
     except Exception:
         return None
