@@ -497,9 +497,19 @@ details.faq p{padding:0 20px 16px;color:var(--mut);margin:0;font-size:.95rem}
       {% if p['key'] == 'agency' and wa_links.get(p['key']) %}
       <a class="btn plan-cta" href="{{ wa_links[p['key']] }}" target="_blank" rel="noopener">{{ t('plan.cta.contact') }}</a>
       {% elif p['is_active'] and p['price_cents'] %}
+      {% set mail = mail_links.get(p['key']) if mail_links else '' %}
+      {% if mail %}
+      <a class="btn{% if p['key'] == 'start' or p['order'] == 1 %} primary{% endif %} plan-cta" href="{{ mail }}">{{ t('plan.cta.email') }}</a>
+      {% else %}
       <a class="btn{% if p['key'] == 'start' or p['order'] == 1 %} primary{% endif %} plan-cta" href="/signup?plan={{ p['key'] }}">{{ t('plan.cta.subscribe') }}</a>
+      {% endif %}
+      {% else %}
+      {% set mail = mail_links.get(p['key']) if mail_links else '' %}
+      {% if mail %}
+      <a class="btn plan-cta" href="{{ mail }}">{{ t('plan.cta.email') }}</a>
       {% else %}
       <a class="btn plan-cta" href="/signup?plan={{ p['key'] }}">{{ t('plan.cta.subscribe') }}</a>
+      {% endif %}
       {% endif %}
     </div>
     {% endfor %}
