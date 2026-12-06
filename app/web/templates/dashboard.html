@@ -152,15 +152,23 @@
 <div class="table-wrap">
 <table>
   <tr><th>{{ t('dash.col.query') }}</th><th>{{ t('dash.col.impressions') }}</th>
-      <th>{{ t('dash.col.clicks') }}</th><th>{{ t('dash.col.position') }}</th></tr>
+      <th>{{ t('dash.col.clicks') }}</th><th>{{ t('dash.col.position') }}</th>
+      <th>{{ t('dash.col.volume') }}</th></tr>
   {% for q in top_queries %}
   <tr><td data-label="{{ t('dash.col.query') }}"><bdi>{{ q.query }}</bdi></td>
       <td data-label="{{ t('dash.col.impressions') }}">{{ q.impressions }}</td>
       <td data-label="{{ t('dash.col.clicks') }}">{{ q.clicks }}</td>
-      <td data-label="{{ t('dash.col.position') }}">{{ q.pos | round(1) }}</td></tr>
+      <td data-label="{{ t('dash.col.position') }}">{{ q.pos | round(1) }}</td>
+      <td data-label="{{ t('dash.col.volume') }}">
+        {% set v = volumes.get(q.query) if volumes else None %}
+        {% if v %}{{ v.impressions }}
+          <br><small class="src">{{ t('src.bing') }} · {{ v.week.strftime('%d/%m/%Y') }}</small>
+        {% else %}<span class="muted">{{ t('src.na') }}</span>{% endif %}
+      </td></tr>
   {% endfor %}
 </table>
 </div>
+<p class="src-line">{{ t('dash.src.gsc') }}</p>
 {% if is_free %}<p class="hint">{{ t('upgrade.queries') }}</p>{% endif %}
 {% else %}
 <div class="card"><p>{{ t('dash.no_tasks') }} — {{ t('dash.sync_hint') }}</p></div>
