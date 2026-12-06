@@ -1,7 +1,7 @@
 from pathlib import Path
 import mimetypes as _mimetypes
 _mimetypes.add_type("image/webp", ".webp")  # minimal Linux images lack it: served octet-stream otherwise
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from app.db.session import Base, engine
@@ -311,6 +311,36 @@ class _CachedStatic(StaticFiles):
 
 app.mount("/static", _CachedStatic(directory=str(Path(__file__).parent / "web" / "static")),
           name="static")
+@app.get("/dashboard", include_in_schema=False)
+def legacy_dashboard(request: Request):
+    """Old /dashboard links must not 404 (UX review 2026-12-06, item 5).
+
+    The summary screen now lives at /projects/<id>/dashboard, so a bare
+    /dashboard carries no project: the owner of exactly one project goes
+    straight to that dashboard, anyone else to the projects list, and a
+    signed-out visitor through the login flow with ?next= kept.
+    """
+    from fastapi.responses import RedirectResponse
+    from app.web import auth
+    from app.web.routes import require_user
+    from app.db.models import Project
+    from app.db.session import SessionLocal
+
+    redir = require_user(request)
+    if redir:
+        return redir
+    db = SessionLocal()
+    try:
+        user = auth.current_user_obj(request, db)
+        pids = ([p.id for p in db.query(Project).filter_by(user_id=user.id)
+                 .order_by(Project.id.desc()).all()] if user else [])
+    finally:
+        db.close()
+    if len(pids) == 1:
+        return RedirectResponse(f"/projects/{pids[0]}/dashboard", status_code=303)
+    return RedirectResponse("/", status_code=303)
+
+
 @app.get("/quiz", include_in_schema=False)
 def quiz_page():
     """The standalone SEO quiz: no scan, no project, no login."""
