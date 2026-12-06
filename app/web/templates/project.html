@@ -184,6 +184,7 @@
   {{ t('scan.state', n=run.pages_count or 0, m=eff_cap,
         when=fmt_dt(run.last_activity_at or run.finished_at or run.started_at),
         why=(t('scan.why.restart') if run.error == '__interrupted__'
+             else t('scan.why.memory') if run.error == '__audit_memory__'
              else t('scan.why.budget') if run.error in ('__time_budget__', '__audit_budget__')
              else t('scan.why.failed') if run.status == 'failed'
              else t('scan.why.running') if run.status == 'running'
@@ -213,7 +214,7 @@
 {# A run stopped by the time budget is 'done' in the database but it is not a
    finished scan. Printing «Done — 16 pages» next to a notice that says the
    crawl stopped contradicted itself on screen (Fathi, 2026-12-05). #}
-{% set _cut = run.error in ('__time_budget__', '__interrupted__', '__audit_budget__') %}
+{% set _cut = run.error in ('__time_budget__', '__interrupted__', '__audit_budget__', '__audit_memory__') %}
 {% set _st = 'incomplete' if _cut else run.status %}
 <div class="card">
   <div class="title-row">
@@ -222,8 +223,8 @@
       <h3>{{ t('project.last_crawl') }}</h3>
       <div class="muted">{{ fmt_dt(run.started_at) }} — {{ t('project.status.' + _st) }} — {{ run.pages_count }} {{ t('project.pages_one') if run.pages_count == 1 else t('project.pages') }}</div>
       {% if run.audit_skipped %}<div class="muted" style="margin-top:4px">{{ t('project.audit_partial', n=run.audit_skipped) }}</div>
-      <div class="muted" style="margin-top:2px">{{ t('project.audit_progress_time' if run.error == '__audit_budget__' else 'project.audit_progress', done=(issue_titles|length - run.audit_skipped), total=(issue_titles|length), skipped=run.audit_skipped) }}{% if run.audit_resume_from %} · {{ t('project.audit_resume_from', name=issue_titles.get(run.audit_resume_from, run.audit_resume_from)) }}{% endif %}</div>{% endif %}
-      {% if _cut %}<div class="muted" style="margin-top:4px">{{ t('project.incomplete.' + ('audit' if run.error == '__audit_budget__' else ('budget' if run.error == '__time_budget__' else 'interrupted'))) }}</div>{% endif %}
+      <div class="muted" style="margin-top:2px">{{ t('project.audit_progress_memory' if run.error == '__audit_memory__' else ('project.audit_progress_time' if run.error == '__audit_budget__' else 'project.audit_progress'), done=(issue_titles|length - run.audit_skipped), total=(issue_titles|length), skipped=run.audit_skipped) }}{% if run.audit_resume_from %} · {{ t('project.audit_resume_from', name=issue_titles.get(run.audit_resume_from, run.audit_resume_from)) }}{% endif %}</div>{% endif %}
+      {% if _cut %}<div class="muted" style="margin-top:4px">{{ t('project.incomplete.' + ('memory' if run.error == '__audit_memory__' else ('audit' if run.error == '__audit_budget__' else ('budget' if run.error == '__time_budget__' else 'interrupted')))) }}</div>{% endif %}
     </div>
   </div>
   {% if run.status == 'running' %}
@@ -300,9 +301,9 @@
   {% if run.status == 'done' and run.pages_count <= 1 %}
   <p class="muted" style="margin:.3rem 0 .6rem">{{ t('project.one_page_warn') }}</p>
   {% endif %}
-  {% if run.status == 'failed' and run.error in ('__time_budget__', '__audit_budget__') %}
+  {% if run.status == 'failed' and run.error in ('__time_budget__', '__audit_budget__', '__audit_memory__') %}
   <p class="err">{{ t('project.crawl_failed') }}
-    {{ t('project.incomplete.audit' if run.error == '__audit_budget__' else 'project.incomplete.budget') }}</p>
+    {{ t('project.incomplete.memory' if run.error == '__audit_memory__' else ('project.incomplete.audit' if run.error == '__audit_budget__' else 'project.incomplete.budget')) }}</p>
   {% elif run.status == 'failed' %}
   <p class="err">{{ t('project.crawl_failed') }}
     {{ t('project.crawl_interrupted') if run.error == '__interrupted__' else t('project.crawl_error_generic') }}</p>
