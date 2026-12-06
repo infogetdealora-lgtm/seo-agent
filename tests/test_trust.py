@@ -40,7 +40,9 @@ def ids(issues):
 
 def test_a_complete_site_raises_nothing():
     home = page("/", links=[BASE + "/about", BASE + "/contact"],
-                schema_json=[{"@type": "Organization", "name": "Example", "url": BASE}])
+                schema_json=[{"@type": "Organization", "name": "Example", "url": BASE,
+                              "logo": BASE + "/logo.png",
+                              "sameAs": ["https://x.com/example"]}])
     about = page("/about", trust_signals={"about_href": BASE + "/about"})
     contact = page("/contact", trust_signals={"contact_methods": ["mailto"]})
     article = page("/blog/post", words=900, schema_types=["Article"],
@@ -158,7 +160,8 @@ def test_trust_signals_stay_empty_when_nothing_is_there():
                        "contact_methods": [], "author": None}
 
 
-ORG_OK = [{"@type": "Organization", "name": "Example", "url": BASE}]
+ORG_OK = [{"@type": "Organization", "name": "Example", "url": BASE,
+           "logo": BASE + "/logo.png", "sameAs": ["https://x.com/example"]}]
 
 
 def test_complete_entity_markup_on_the_home_page_raises_nothing():
@@ -213,3 +216,22 @@ def test_nested_entity_node_is_found():
     issues = ids(trust.run(ctx([home, about, contact])))
     assert "trust_entity_missing" not in issues
     assert "trust_entity_incomplete" not in issues
+
+
+def test_entity_without_logo_or_same_as_is_thin():
+    node = {"@type": "Organization", "name": "Example", "url": BASE}
+    home = page("/", links=[BASE + "/about", BASE + "/contact"], schema_json=[node])
+    about = page("/about")
+    contact = page("/contact", trust_signals={"contact_methods": ["mailto"]})
+    issues = ids(trust.run(ctx([home, about, contact])))
+    assert "trust_entity_thin" in issues
+    assert "trust_entity_incomplete" not in issues
+
+
+def test_entity_with_logo_and_same_as_is_not_thin():
+    node = {"@type": "Organization", "name": "Example", "url": BASE,
+            "logo": BASE + "/logo.png", "sameAs": ["https://x.com/example"]}
+    home = page("/", links=[BASE + "/about", BASE + "/contact"], schema_json=[node])
+    about = page("/about")
+    contact = page("/contact", trust_signals={"contact_methods": ["mailto"]})
+    assert "trust_entity_thin" not in ids(trust.run(ctx([home, about, contact])))

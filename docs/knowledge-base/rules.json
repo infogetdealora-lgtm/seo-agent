@@ -9,8 +9,8 @@
     "sources_used": 89,
     "by_status": {
       "جزئية": 107,
-      "ناقصة": 78,
-      "مغطاة": 38,
+      "ناقصة": 77,
+      "مغطاة": 39,
       "توجيه": 73
     },
     "by_confidence": {
@@ -1709,7 +1709,8 @@
       "quote": "Different crawlers interpret syntax differently.",
       "confidence": "official",
       "app_checks": [
-        "geo.crawlers"
+        "geo.crawlers",
+        "robots_unreachable"
       ],
       "status": "مغطاة",
       "note_ar": "",
@@ -4440,7 +4441,8 @@
       "quote": "We recommend focusing on properties that are useful to your users, such as `name` or `alternateName` for your business name as well as an indication of real-world presence (for example, `address` or `telephone`) and online presence (for example, `url` or `logo`).",
       "confidence": "official",
       "app_checks": [
-        "trust_entity_incomplete"
+        "trust_entity_incomplete",
+        "trust_entity_thin"
       ],
       "status": "جزئية",
       "note_ar": "",
@@ -5629,7 +5631,8 @@
       "quote": "Note that even without taking action, Google might still find alternate language versions of your page, but it is usually best for you to explicitly indicate your language- or region-specific pages.",
       "confidence": "official",
       "app_checks": [
-        "hreflang_not_reciprocal"
+        "hreflang_not_reciprocal",
+        "hreflang_unknown"
       ],
       "status": "جزئية",
       "note_ar": "",
@@ -5647,9 +5650,11 @@
       "source_key": "hreflang",
       "quote": "A supported language/region code targeted by this version of the page, or `x-default` to match any language not explicitly listed by an `hreflang` tag on the page.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": "",
+      "app_checks": [
+        "hreflang_no_xdefault"
+      ],
+      "status": "مغطاة",
+      "note_ar": "اتغطت بفحص hreflang_no_xdefault (Gap batch 1).",
       "layer_ar": "روابط ومسارات",
       "confidence_ar": "مؤكد من توثيق رسمي",
       "source_name": "Localized Versions of your Pages (hreflang)",

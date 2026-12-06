@@ -44,6 +44,7 @@ CATEGORY_OF = {
     "redirect": LINKS, "redirect_chain": LINKS, "orphan_page": LINKS,
     "deep_page": LINKS, "arabic_slug_mismatch": LINKS,
     "canonical_conflict": LINKS, "canonical_missing": LINKS,
+    "hreflang_no_xdefault": LINKS, "hreflang_unknown": LINKS,
     # structured data and social cards
     "schema_missing": STRUCTURED, "schema_invalid": STRUCTURED,
     "schema_generic_only": STRUCTURED, "schema_type_missing": STRUCTURED,
@@ -58,6 +59,8 @@ CATEGORY_OF = {
     "vis_grid_uneven": VISUAL, "vis_grid_gap": VISUAL, "vis_grid_orphan": VISUAL,
     "vis_clip_ellipsis": VISUAL, "vis_clip_vertical": VISUAL,
     "vis_clip_line_clamp": VISUAL,
+    # serving/crawl: robots.txt could not be read at all (RFC 9309 2.3.1.4)
+    "robots_unreachable": TECHNICAL, "robots_missing": TECHNICAL,
     "vis_brand_off_color": VISUAL, "vis_brand_many_accents": VISUAL,
 }
 

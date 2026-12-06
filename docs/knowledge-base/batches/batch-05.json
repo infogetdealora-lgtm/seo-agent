@@ -158,7 +158,8 @@
       "quote": "We recommend focusing on properties that are useful to your users, such as `name` or `alternateName` for your business name as well as an indication of real-world presence (for example, `address` or `telephone`) and online presence (for example, `url` or `logo`).",
       "confidence": "official",
       "app_checks": [
-        "trust_entity_incomplete"
+        "trust_entity_incomplete",
+        "trust_entity_thin"
       ],
       "status": "جزئية",
       "note_ar": ""

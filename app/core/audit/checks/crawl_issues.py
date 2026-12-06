@@ -34,6 +34,11 @@ register(Check("robots_missing", "low", "ملف robots.txt مفقود", "Missing
                "No valid robots.txt found, so no crawl guidance is declared for search engines.",
                "أضف ملف robots.txt في الجذر يعلن خريطة الموقع وقواعد الزحف.",
                "Add a robots.txt at the root declaring the sitemap and crawl rules.", run))
+register(Check("robots_unreachable", "medium", "تعذر قراءة robots.txt (مش متأكد من قواعد الزحف)", "robots.txt unreachable (crawl rules unknown)",
+               "الملف رد بخطأ سيرفر (5xx) أو 429 أو فشل الاتصال، فمش قادرين نحدد قواعد الزحف. حسب RFC 9309 بند 2.3.1.4 الزاحف لازم يفترض منع كامل، فالموقع مش بيتزحف بدل ما يتزحف بالقواعد الغلط.",
+               "The file returned a server error (5xx), 429, or a connection failure, so the crawl rules cannot be determined. Per RFC 9309 §2.3.1.4 the crawler must assume complete disallow, so the site is not crawled rather than crawled under the wrong rules.",
+               "شغّل الفحص تاني لما السيرفر يستقر، وتأكد إن /robots.txt بيرد 200 من غير حماية تمنع الوصول.",
+               "Re-run the check once the server is stable, and make sure /robots.txt returns 200 without access protection.", run))
 register(Check("sitemap_missing", "medium", "خريطة موقع مفقودة", "Missing sitemap",
                "لم يُعثر على أي خريطة موقع (sitemap) صالحة، فيصعب على جوجل اكتشاف كل الصفحات.",
                "No valid XML sitemap was found, making it harder for Google to discover all pages.",

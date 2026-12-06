@@ -11,7 +11,7 @@ from app.core.heartbeat import run_heartbeat, progress as hb_progress
 
 log = logging.getLogger(__name__)
 from app.db.models import CrawlRun, Page, Issue
-from .robots import parse_robots, sitemaps_from_robots, robots_url
+from .robots import parse_robots, robots_policy, sitemaps_from_robots, robots_url
 from .sitemap import parse_sitemap
 from .fetch import fetch, looks_empty, render_with_playwright, USER_AGENT
 from .extract import extract_page, same_host, normalize_url, is_excluded_path
@@ -315,14 +315,21 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
         with httpx.Client(timeout=12) as client:
             # robots.txt
             r = fetch(client, robots_url(base), rps)
-            robots_ok = r["status"] == 200
-            if robots_ok:
+            rp, robots_kind = robots_policy(r["status"], r["html"], base)
+            if robots_kind == "available":
                 robots_text = r["html"]
-                rp = parse_robots(robots_text, base)
-            else:
-                rp = parse_robots("", base)
+            elif robots_kind == "unavailable":
                 db.add(Issue(crawl_run_id=run.id, check_id="robots_missing",
                              severity="low", details={"status": r["status"]}))
+            else:
+                # RFC 9309: we could not read the file, so we must not guess.
+                # Recorded as "cannot tell", not as "missing", and the crawl
+                # stops at the site root instead of ignoring the unknown rules.
+                db.add(Issue(crawl_run_id=run.id, check_id="robots_unreachable",
+                             severity="medium",
+                             details={"status": r["status"],
+                                      "error": r.get("error"),
+                                      "rfc": "9309-2.3.1.4"}))
             # sitemaps (parallel: index files first, then child sitemaps)
             from concurrent.futures import ThreadPoolExecutor
             sm_list = sitemaps_from_robots(robots_text, base)
@@ -404,7 +411,7 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                     if u in seen or not same_host(u, base) or is_excluded_path(u):
                         continue
                     seen.add(u)
-                    if robots_ok and not rp.can_fetch(USER_AGENT, u):
+                    if not rp.can_fetch(USER_AGENT, u):
                         continue
                     batch.append(u)
                 if not batch:

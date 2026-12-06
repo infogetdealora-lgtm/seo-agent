@@ -178,7 +178,8 @@
       "quote": "Different crawlers interpret syntax differently.",
       "confidence": "official",
       "app_checks": [
-        "geo.crawlers"
+        "geo.crawlers",
+        "robots_unreachable"
       ],
       "status": "مغطاة",
       "note_ar": ""

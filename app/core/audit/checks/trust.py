@@ -142,7 +142,14 @@ def _entity_issues(ctx, home) -> list[dict]:
                     "details": {"home": home.url,
                                 "entity_pages": sorted({p.url for p, _ in found})[:5]}})
     reported = set()
+    thin = set()
     for page, node in found:
+        if page.id not in thin and not node.get("logo") and not node.get("sameAs"):
+            thin.add(page.id)
+            out.append({"check_id": "trust_entity_thin", "severity": "low",
+                        "page_id": page.id,
+                        "details": {"url": page.url, "types": sorted(_types(node)),
+                                    "missing": ["logo", "sameAs"]}})
         missing = _missing_properties(node)
         if missing and page.id not in reported:
             reported.add(page.id)
@@ -320,6 +327,13 @@ register(Check("trust_entity_off_home", "medium", "بيانات الكيان م�
                "انقل الماركب أو كرّره على الصفحة الرئيسية.",
                "Move or repeat the markup on the home page.", run))
 
+register(Check("trust_entity_thin", "low", "بيانات الكيان مفيش فيها لوجو ولا حسابات رسمية",
+               "Entity markup has no logo or sameAs",
+               "الكيان متعرّف بالاسم والرابط بس، من غير لوجو ولا روابط لحساباته الرسمية، "
+               "وده اللي بيربط الموقع بالكيان في نتائج البحث واللوحة المعرفية.",
+               "The entity has a name and a url but no logo and no sameAs links, which is what ties the site to the entity in Search.",
+               "أضف logo وsameAs (حسابات الموقع الرسمية) في ماركب Organization.",
+               "Add logo and sameAs (the site's official profiles) to the Organization markup.", run))
 register(Check("trust_entity_unknown", "info", "مش قادرين نحدد بيانات الكيان",
                "Cannot determine the entity markup",
                "الزحف صغير جدًا فمش بنقدر نحكم إن الموقع فيه ماركب كيان ولا لأ.",

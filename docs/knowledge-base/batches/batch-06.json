@@ -370,7 +370,8 @@
       "quote": "Note that even without taking action, Google might still find alternate language versions of your page, but it is usually best for you to explicitly indicate your language- or region-specific pages.",
       "confidence": "official",
       "app_checks": [
-        "hreflang_not_reciprocal"
+        "hreflang_not_reciprocal",
+        "hreflang_unknown"
       ],
       "status": "جزئية",
       "note_ar": ""
@@ -383,9 +384,11 @@
       "source_key": "hreflang",
       "quote": "A supported language/region code targeted by this version of the page, or `x-default` to match any language not explicitly listed by an `hreflang` tag on the page.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": ""
+      "app_checks": [
+        "hreflang_no_xdefault"
+      ],
+      "status": "مغطاة",
+      "note_ar": "اتغطت بفحص hreflang_no_xdefault (Gap batch 1)."
     },
     {
       "id": "R272",
