@@ -89,6 +89,20 @@
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
+  /* Every authored question lists the right answer first (c: 0). The options
+     are shuffled here, per question and per session, and the correct slot is
+     read back after the shuffle (Ahmed, 2026-12-06: «الإجابة الصح دايمًا أول
+     اختيار»). Nothing about the order is baked into the data. */
+  function order(n) {
+    var a = [];
+    for (var i = 0; i < n; i++) a.push(i);
+    for (var j = a.length - 1; j > 0; j--) {
+      var k = Math.floor(Math.random() * (j + 1));
+      var t = a[j]; a[j] = a[k]; a[k] = t;
+    }
+    return a;
+  }
+
   function el(tag, cls, txt) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -137,6 +151,8 @@
     renderMeta();
     body.innerHTML = '';
     var item = Q[st.i];
+    var ord = order(item.a.length);       // option i on screen is item.a[ord[i]]
+    var correctAt = ord.indexOf(item.c);
     var top = el('div', 'zq-top');
     top.appendChild(el('span', 'zq-level', t('level') + ' ' + item.l + ' / 3'));
     top.appendChild(el('span', 'zq-count', (st.i + 1) + ' ' + t('of') + ' ' + Q.length));
@@ -156,7 +172,7 @@
       if (answered) return;
       answered = true;
       clearInterval(tick);
-      var ok = pick === item.c;
+      var ok = pick === correctAt;
       if (ok) {
         var left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
         st.streak += 1;
@@ -168,7 +184,7 @@
       save();
       Array.prototype.forEach.call(opts.children, function (b, idx) {
         b.disabled = true;
-        if (idx === item.c) b.classList.add('ok');
+        if (idx === correctAt) b.classList.add('ok');
         if (idx === pick && !ok) b.classList.add('no');
       });
       var fb = el('div', 'zq-fb ' + (ok ? 'good' : 'bad'));
@@ -187,8 +203,8 @@
       renderMeta();
     }
 
-    item.a.forEach(function (opt, idx) {
-      var b = el('button', 'zq-opt', qq(opt));
+    ord.forEach(function (src, idx) {
+      var b = el('button', 'zq-opt', qq(item.a[src]));
       b.type = 'button';
       b.onclick = function () { finish(idx); };
       opts.appendChild(b);
