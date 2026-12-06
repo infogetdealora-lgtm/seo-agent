@@ -71,7 +71,24 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     # at 438MB RSS). Past this much, refuse to start and say so instead of
     # walking into the kill: the service needs a restart first (Fathi, item 81,
     # 2026-12-06).
+    # Item 90 (2026-12-06): the gate used to measure a high-water mark. Run 49
+    # was refused at rss 370.9MB with cap 350 while the process was idle: the
+    # memory was still reachable but the heap had never been handed back. Trim
+    # and collect first, then measure - the ceiling should judge what the audit
+    # will actually run with, not what the last one left behind.
+    _before_mb = _mem.current_mb()
+    _cap_probe = _mem.guard_cap(AUDIT_START_MAX_MB)
+    # Only pay for the collection when it can change the verdict: a full gc plus
+    # malloc_trim on every audit start cost the suite 4x its run time (measured
+    # 2026-12-06), and a process already under the ceiling has nothing to hand
+    # back.
+    if over_memory_cap(_before_mb, _cap_probe):
+        _mem.gc_now()
+        _mem.trim()
     _start_mb = _mem.current_mb()
+    _mem.note("audit start mem",
+              f"run={run.id} before={_before_mb} after={_start_mb} "
+              f"limit={_mem.limit_mb()}")
     # The cap is a number measured on the 512MB instance; on a machine with a
     # big limit it would refuse an audit that has room to spare, so it only
     # applies where the limit is small or unknown (memlog.guard_cap).
@@ -188,88 +205,125 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     _settled = {c["id"] for c in (_ckpt.get("checks") or [])
                 if c.get("state") in (_pg.DONE, _pg.FAILED)}
     _save_checkpoint(db, run, _pg)
-    for check in order:
-        if check.check_id in _vis:
-            continue
-        if check.check_id in _settled:
-            continue
-        left = budget - (_time.monotonic() - t_audit)
-        if left <= 0:
-            skipped.append(check.check_id)
-            _pg.check_skip_time(run.id, check.check_id, "audit budget")
-            _save_checkpoint(db, run, _pg)
-            continue
-        _hp(run.id)
-        _pg.check_start(run.id, check.check_id)
-        try:
-            # The check itself gets the time that is left: a network call with
-            # no timeout inside a check used to overrun the whole budget while
-            # the loop was waiting on it (Fathi, 2026-12-05).
-            fut = _pool.submit(check.issues, ctx)
-            ceiling = link_check_s if check.check_id in _LINK_IDS else per_check
-            got = fut.result(timeout=max(1.0, min(ceiling, left)))
-        except _FTimeout:
-            # The worker is still stuck inside this check. With one worker the
-            # next checks queued behind it and each timed out too (cascade of
-            # skips, bug 71): abandon that thread and give the rest a fresh one.
-            _pool.shutdown(wait=False, cancel_futures=True)
-            _pool = ThreadPoolExecutor(max_workers=1)
-            skipped.append(check.check_id)
-            _pg.check_skip_time(run.id, check.check_id, "audit budget")
-            _save_checkpoint(db, run, _pg)
-            continue
-        except Exception as e:  # noqa: BLE001
-            # One broken check must not kill the whole scan: mark it ⚠️ on the
-            # live checklist, log it, and let the remaining checks run.
-            _pg.check_fail(run.id, check.check_id, str(e)[:200])
-            _save_checkpoint(db, run, _pg)
+    # What this run itself has measured. Read back from the run's own
+    # checkpoint, never from the live store: the store is shared memory and a
+    # check another run touched is not this run's result (item 78).
+    _measured = set(_settled)
+    max_passes = max(1, int(getattr(settings, "audit_max_passes", 3) or 3))
+    passes_used = 0
+    for _pass_no in range(1, max_passes + 1):
+        passes_used = _pass_no
+        t_audit = _time.monotonic()
+        ran_out = False
+        _done_this_pass = 0
+        for check in order:
+            if check.check_id in _vis:
+                continue
+            if check.check_id in _settled:
+                continue
+            left = budget - (_time.monotonic() - t_audit)
+            if left <= 0:
+                # Item 90 (2026-12-06): running out of clock no longer
+                # throws checks away. The pass stops here, the
+                # checkpoint keeps what it measured, and the next pass
+                # starts with a fresh budget on what is left.
+                ran_out = True
+                break
+            _hp(run.id)
+            _pg.check_start(run.id, check.check_id)
             try:
-                from app.core.debuglog import record_error
-                record_error(e, where="audit check", path=check.check_id, method="BG")
-            except Exception:
-                pass
-            continue
-        found.extend(got)
-        # The issues land before the counter moves. Writing them only after all
-        # 68 checks meant a restart in the middle lost every result and the
-        # resumed audit began from zero (Fathi, item 78, 2026-12-06).
-        if not _write_issues(db, run.id, got):
-            unsaved.extend(got)
-        _pg.check_done(run.id, check.check_id, len(got))
-        _save_checkpoint(db, run, _pg)
-        # Hand the heap back and look at where we are (item 89). The audit that
-        # died on 2026-12-06 read rss_mb=370.9 at page 993 with 0/110 checks
-        # run and left nothing behind; a run that is over the ceiling now stops
-        # in order, keeps every issue it already wrote, and says the number.
-        _ran = len(_settled) + order.index(check) + 1
-        # Trimming on every check costs more than it saves (malloc_trim walks
-        # the arenas); every fifth check is often enough to stay under the cap.
-        if _ran % 5 == 0 or _ran == len(order):
-            _mem.trim()
-            _mem_mb = _mem.current_mb()
-        else:
-            _mem_mb = _mem.current_mb()
-        _mem_cap = _mem.guard_cap(float(getattr(settings, "audit_max_rss_mb", 350) or 350))
-        if over_memory_cap(_mem_mb, _mem_cap):
-            mem_stop = (_time.monotonic() - t_audit, _mem_mb, _mem_cap)
-            _mem.note("audit stopped",
-                      f"run={run.id} rss={_mem_mb} cap={_mem_cap} "
-                      f"check={check.check_id} done={_ran}/{len(order)}")
-            try:
-                from app.core.debuglog import record_error as _rec
-                _rec(RuntimeError("audit memory"), where="audit memory",
-                     path=f"run={run.id}", method="BG",
-                     extra=memory_stop_line(run.id, _ran, len(order),
-                                            _mem_mb, _mem_cap))
-            except Exception:  # noqa: BLE001 - reporting must never break the audit
-                pass
-            skipped.extend(c.check_id for c in order
-                           if c.check_id not in _vis and c.check_id not in _settled
-                           and c.check_id != check.check_id
-                           and c.check_id not in skipped)
-            for cid in list(skipped):
-                _pg.check_skip(run.id, cid, "audit memory")
+                # The check itself gets the time that is left: a network call with
+                # no timeout inside a check used to overrun the whole budget while
+                # the loop was waiting on it (Fathi, 2026-12-05).
+                fut = _pool.submit(check.issues, ctx)
+                ceiling = link_check_s if check.check_id in _LINK_IDS else per_check
+                got = fut.result(timeout=max(1.0, min(ceiling, left)))
+            except _FTimeout:
+                # The worker is still stuck inside this check. With one worker the
+                # next checks queued behind it and each timed out too (cascade of
+                # skips, bug 71): abandon that thread and give the rest a fresh one.
+                _pool.shutdown(wait=False, cancel_futures=True)
+                _pool = ThreadPoolExecutor(max_workers=1)
+                skipped.append(check.check_id)
+                _pg.check_skip_time(run.id, check.check_id, "audit budget")
+                _save_checkpoint(db, run, _pg)
+                continue
+            except Exception as e:  # noqa: BLE001
+                # One broken check must not kill the whole scan: mark it ⚠️ on the
+                # live checklist, log it, and let the remaining checks run.
+                _pg.check_fail(run.id, check.check_id, str(e)[:200])
+                _save_checkpoint(db, run, _pg)
+                try:
+                    from app.core.debuglog import record_error
+                    record_error(e, where="audit check", path=check.check_id, method="BG")
+                except Exception:
+                    pass
+                continue
+            found.extend(got)
+            # The issues land before the counter moves. Writing them only after all
+            # 68 checks meant a restart in the middle lost every result and the
+            # resumed audit began from zero (Fathi, item 78, 2026-12-06).
+            if not _write_issues(db, run.id, got):
+                unsaved.extend(got)
+            _pg.check_done(run.id, check.check_id, len(got))
+            _measured.add(check.check_id)
+            _save_checkpoint(db, run, _pg)
+            # Hand the heap back and look at where we are (item 89). The audit that
+            # died on 2026-12-06 read rss_mb=370.9 at page 993 with 0/110 checks
+            # run and left nothing behind; a run that is over the ceiling now stops
+            # in order, keeps every issue it already wrote, and says the number.
+            _ran = len(_settled) + order.index(check) + 1
+            # Trimming on every check costs more than it saves (malloc_trim walks
+            # the arenas); every fifth check is often enough to stay under the cap.
+            if _ran % 5 == 0 or _ran == len(order):
+                _mem.trim()
+                _mem_mb = _mem.current_mb()
+            else:
+                _mem_mb = _mem.current_mb()
+            if _ran % 100 == 0:
+                _mem.note("audit progress",
+                          f"run={run.id} checks={_ran}/{len(order)} mb={_mem_mb}")
+            _mem_cap = _mem.guard_cap(float(getattr(settings, "audit_max_rss_mb", 350) or 350))
+            if over_memory_cap(_mem_mb, _mem_cap):
+                mem_stop = (_time.monotonic() - t_audit, _mem_mb, _mem_cap)
+                _mem.note("audit stopped",
+                          f"run={run.id} rss={_mem_mb} cap={_mem_cap} "
+                          f"check={check.check_id} done={_ran}/{len(order)}")
+                try:
+                    from app.core.debuglog import record_error as _rec
+                    _rec(RuntimeError("audit memory"), where="audit memory",
+                         path=f"run={run.id}", method="BG",
+                         extra=memory_stop_line(run.id, _ran, len(order),
+                                                _mem_mb, _mem_cap))
+                except Exception:  # noqa: BLE001 - reporting must never break the audit
+                    pass
+                skipped.extend(c.check_id for c in order
+                               if c.check_id not in _vis and c.check_id not in _settled
+                               and c.check_id != check.check_id
+                               and c.check_id not in skipped)
+                for cid in list(skipped):
+                    _pg.check_skip(run.id, cid, "audit memory")
+                break
+        if mem_stop or not ran_out:
             break
+        # What is still unmeasured: a check that finished keeps its result and
+        # is not redone in the next pass.
+        order = [c for c in order if c.check_id not in _vis and c.check_id not in _measured]
+        if not order:
+            break
+        _mem.note("audit pass", f"run={run.id} pass={_pass_no} left={len(order)}")
+        _save_checkpoint(db, run, _pg)
+    if ran_out:
+        # Every pass was used and the clock still ran out. A partial audit must
+        # never read as finished (item 90): mark what never ran, so the run comes
+        # back Incomplete with its own list instead of a silent green tick.
+        for c in order:
+            if c.check_id in _vis or c.check_id in _settled or c.check_id in skipped:
+                continue
+            skipped.append(c.check_id)
+            _pg.check_skip_time(run.id, c.check_id, "audit budget")
+        _mem.note("audit passes spent", f"run={run.id} passes={passes_used} left={len(skipped)}")
+        _save_checkpoint(db, run, _pg)
     _pool.shutdown(wait=False, cancel_futures=True)
     _hp(run.id)
     _mem.note("audit text done", f"run={run.id} skipped={len(skipped)}")
