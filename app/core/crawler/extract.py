@@ -220,6 +220,19 @@ def is_excluded_path(url: str) -> bool:
 
 def extract_page(html: str, url: str, base_url: str) -> dict:
     tree = HTMLParser(html)
+    # Bypass blocks (R220/R221): a skip link, a main landmark, or a heading is
+    # how a keyboard user gets past the repeated navigation. Read here, before
+    # the chrome is stripped from the content scope below.
+    _skip_re = re.compile(r"(skip|تخطي|تخطَّ|تجاوز|انتقل\s*إلى\s*المحتوى)", re.I)
+    _a11y = {
+        "skip_link": any(
+            (a.attributes.get("href") or "").strip().startswith("#")
+            and _skip_re.search((a.text(strip=True) or a.attributes.get("aria-label") or ""))
+            for a in tree.css("a[href]")[:8]),
+        "main": bool(tree.css_first("main, [role='main']")),
+        "nav": bool(tree.css_first("nav, [role='navigation']")),
+        "links": len(tree.css("a[href]")),
+    }
     title_node = tree.css_first("title")
     meta_desc = tree.css_first('meta[name="description"]')
     robots_meta = tree.css_first('meta[name="robots"]')
@@ -359,6 +372,7 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
     extras = {
         "meta": dict(list(meta_map.items())[:30]),
         "images_total": len(tree.css("img[src]")),   # R10: images exist at all
+        "a11y": _a11y,                               # R220/R221: bypass blocks
         "first_paragraph": first_paragraph[:300],
         # ب3: markup that leaked into visible text means broken/unclosed tags.
         "leaked_tags": len(_LEAKED_TAG_RE.findall(text)) if text else 0,
