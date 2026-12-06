@@ -121,3 +121,52 @@ def test_definite_article_does_not_hide_the_word():
     # different word, and a user who types it must still reach the rule.
     assert "تباين" in tokenize("التباين")
     assert "R110" in ids(store.ask("التباين في الألوان", k=5))
+
+
+def test_a_recommendation_needs_a_check_that_actually_failed():
+    # title_missing failed: the title rules come back, and nothing else does.
+    gated = store.ask("عنوان الصفحة", k=10, failed_checks={"title_missing"})
+    assert gated, "the gate must not empty a query that has a failed check"
+    for hit in gated:
+        assert "title_missing" in (hit.get("app_checks") or []), hit["id"]
+
+    # A check that no rule measures, or none at all: nothing comes back.
+    assert store.ask("عنوان الصفحة", k=10, failed_checks={"no_such_check"}) == []
+
+    # A rule with no check attached never passes the gate.
+    untested = [r["id"] for r in store.rules_for_failures({"title_missing"})]
+    assert all(store.rule(rid)["app_checks"] for rid in untested)
+
+
+def test_rules_for_failures_reports_which_check_matched():
+    rules = store.rules_for_failures(["title_missing", "cwv_lcp_slow"])
+    assert rules
+    matched = {c for r in rules for c in r["matched_checks"]}
+    assert matched <= {"title_missing", "cwv_lcp_slow"}
+    assert "cwv_lcp_slow" in matched
+    assert store.rules_for_failures([]) == []
+
+
+def test_recommendations_endpoint_requires_failed_checks(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.web import routes_kb
+    monkeypatch.setattr(routes_kb.auth, "current_user", lambda request: {"id": 1})
+    client = TestClient(app)
+
+    assert client.post("/kb/recommendations", json={}).status_code == 400
+    assert client.post("/kb/recommendations",
+                       json={"failed_checks": []}).status_code == 400
+
+    r = client.post("/kb/recommendations",
+                    json={"failed_checks": ["title_missing"]})
+    assert r.status_code == 200
+    data = r.json()
+    assert data["count"] >= 1
+    assert all("title_missing" in rule["app_checks"] for rule in data["rules"])
+    assert data["rules"][0]["quote"] and data["rules"][0]["source_url"]
+
+    gated = client.post("/kb/ask", json={"query": "عنوان", "k": 5,
+                                         "failed_checks": ["title_missing"]}).json()
+    assert gated["gated"] is True
+    assert all("title_missing" in hit["app_checks"] for hit in gated["results"])

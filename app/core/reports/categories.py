@@ -25,6 +25,13 @@ CATEGORY_OF = {
     "title_too_long": CONTENT, "title_too_short": CONTENT,
     "h1_missing": CONTENT, "h1_multiple": CONTENT, "empty_heading": CONTENT,
     "images_without_alt": CONTENT, "lang_dir_mismatch": CONTENT,
+    # trust layer (knowledge base R97-R109): who is behind the site, who wrote
+    # the page, and when. Every finding here is a content statement.
+    "trust_about_missing": CONTENT, "trust_about_unlinked": CONTENT,
+    "trust_about_unknown": CONTENT, "trust_contact_missing": CONTENT,
+    "trust_contact_no_method": CONTENT, "trust_contact_unknown": CONTENT,
+    "trust_author_missing": CONTENT, "trust_author_unknown": CONTENT,
+    "trust_date_missing": CONTENT, "trust_date_unknown": CONTENT,
     # performance
     "slow_page": PERFORMANCE,
     "cwv_lcp_slow": PERFORMANCE, "cwv_cls_high": PERFORMANCE,

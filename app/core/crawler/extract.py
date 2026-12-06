@@ -2,12 +2,97 @@
 import hashlib
 import json
 import re
-from urllib.parse import urljoin, urlparse, urldefrag
+from urllib.parse import urljoin, urlparse, urldefrag, unquote
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 # A tag that ended up in the rendered text (broken/unclosed markup).
 _LEAKED_TAG_RE = re.compile(r"</?[a-zA-Z][a-zA-Z0-9]{0,12}(\s[^<>]{0,60})?/?>")
 _WORD_RE = re.compile(r"\S+")
+
+
+# --- trust signals (knowledge base R97-R109) -------------------------------
+# The trust layer asks four questions of a site: is there an About page, is it
+# linked, does the Contact page carry a real way to get in touch, and does an
+# article say who wrote it and when. The signals are read once here, at crawl
+# time, because raw HTML is never stored.
+ABOUT_PATH_RE = re.compile(
+    r"(about|about-us|aboutus|company|who-we-are|our-team|team|profile|"
+    r"\u0645\u0646-\u0646\u062d\u0646|\u0639\u0646-\u0627\u0644\u0634\u0631\u0643\u0629|"
+    r"\u0639\u0646-\u0627\u0644\u0645\u062f\u0648\u0646\u0629|\u0639\u0646-\u0627\u0644\u0645\u0648\u0642\u0639|"
+    r"\u0627\u0644\u0634\u0631\u0643\u0629)", re.I)
+CONTACT_PATH_RE = re.compile(
+    r"(contact|contact-us|contactus|reach-us|support|"
+    r"\u0627\u062a\u0635\u0644|\u062a\u0648\u0627\u0635\u0644|\u0627\u0644\u062f\u0639\u0645)", re.I)
+
+
+def _author_from(node, depth: int = 0):
+    """The first author/creator name anywhere in a JSON-LD node."""
+    if depth > 4:
+        return None
+    if isinstance(node, list):
+        for item in node:
+            found = _author_from(item, depth + 1)
+            if found:
+                return found
+        return None
+    if not isinstance(node, dict):
+        return None
+    for key in ("author", "creator"):
+        value = node.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()[:120]
+        if isinstance(value, dict):
+            name = value.get("name")
+            if isinstance(name, str) and name.strip():
+                return name.strip()[:120]
+        if isinstance(value, list):
+            for item in value:
+                if isinstance(item, dict) and isinstance(item.get("name"), str) \
+                        and item["name"].strip():
+                    return item["name"].strip()[:120]
+                if isinstance(item, str) and item.strip():
+                    return item.strip()[:120]
+    for value in node.values():
+        if isinstance(value, (dict, list)):
+            found = _author_from(value, depth + 1)
+            if found:
+                return found
+    return None
+
+
+def _trust_signals(tree, links, schema_json):
+    """About/Contact links, contact methods, and the author name, if present."""
+    about_href = contact_href = None
+    for link in links or []:
+        path = unquote(urlparse(link).path or "")
+        if about_href is None and ABOUT_PATH_RE.search(path):
+            about_href = link
+        if contact_href is None and CONTACT_PATH_RE.search(path):
+            contact_href = link
+    methods = []
+    if tree.css_first('a[href^="mailto:"]') is not None:
+        methods.append("mailto")
+    if tree.css_first('a[href^="tel:"]') is not None:
+        methods.append("tel")
+    for form in tree.css("form"):
+        action = (form.attributes.get("action") or "").lower()
+        if (form.css_first('input[type="email"]') is not None
+                or form.css_first("textarea") is not None
+                or "contact" in action):
+            methods.append("form")
+            break
+    author = None
+    meta = tree.css_first('meta[name="author"]')
+    if meta is not None:
+        author = (meta.attributes.get("content") or "").strip()[:120] or None
+    if not author:
+        author = _author_from([x for x in (schema_json or []) if "__invalid__" not in x])
+    if not author:
+        node = tree.css_first('[rel="author"], [itemprop="author"], .author, .byline')
+        if node is not None:
+            author = (node.text(strip=True) or "").strip()[:120] or None
+    return {"about_href": about_href, "contact_href": contact_href,
+            "contact_methods": sorted(set(methods)), "author": author}
 
 
 def normalize_url(url: str) -> str:
@@ -195,6 +280,7 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         "date_published": (pub_node.attributes.get("content", "")[:40] if pub_node else "") or None,
         "faq_pairs": faq_pairs,
         "vis": vis,
+        "trust": _trust_signals(tree, links, schema_json),
     }
     mixed = False
     for tag in tree.css("img[src], script[src], link[href], video[src], audio[src], iframe[src]"):

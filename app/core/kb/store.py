@@ -90,11 +90,19 @@ def stats() -> dict:
 
 
 def ask(query: str, k: int = 8, layer: str | None = None,
-        min_score: float = 0.0) -> list[dict]:
+        min_score: float = 0.0, failed_checks: set[str] | None = None) -> list[dict]:
     """The rules most relevant to `query`, best first.
 
     Returns [] for an empty or all-stopword query: "no match" is an answer,
     and a random rule served as a match is worse than none.
+
+    `failed_checks` is the gate that keeps the knowledge base honest (rule from
+    the trust layer, 2026-12-06): pass the check ids that actually failed in
+    this audit and only rules measured by one of them come back. A rule with no
+    check attached never passes the gate, because a recommendation nobody
+    measured is an opinion, not a finding. Omit the argument for a plain
+    question ("what does the source say about X?"), which is not a
+    recommendation and is not gated.
     """
     tokens = expand(tokenize(query))
     if not tokens:
@@ -109,11 +117,32 @@ def ask(query: str, k: int = 8, layer: str | None = None,
         meta = idx["meta"][i]
         if layer and meta.get("layer") != layer:
             continue
+        if failed_checks is not None and not (set(meta.get("app_checks") or [])
+                                              & set(failed_checks)):
+            continue
         hit = dict(meta)
         hit["score"] = round(scores[i], 3)
         out.append(hit)
         if len(out) >= max(1, k):
             break
+    return out
+
+
+def rules_for_failures(failed_check_ids) -> list[dict]:
+    """The rules whose own check failed in this audit, in corpus order.
+
+    This is the only way the knowledge base may feed a recommendation: the
+    audit found a problem, and these are the sourced rules that measure it.
+    """
+    wanted = set(failed_check_ids or [])
+    if not wanted:
+        return []
+    out = []
+    for meta in index()["meta"]:
+        if set(meta.get("app_checks") or []) & wanted:
+            hit = dict(meta)
+            hit["matched_checks"] = sorted(set(meta.get("app_checks") or []) & wanted)
+            out.append(hit)
     return out
 
 

@@ -2,4 +2,4 @@
 from . import (titles, meta, headings, canonical, indexation, duplicates,  # noqa
                images, structured_data, hreflang, security, tech, content,
                crawl_issues, citability, arabic_links, visibility, html_validity,
-               depth, core_web_vitals)
+               depth, core_web_vitals, trust)
