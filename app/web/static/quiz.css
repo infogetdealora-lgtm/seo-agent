@@ -12,7 +12,7 @@
 .zq-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .zq-title{font-weight:600;font-size:1.05rem;background:linear-gradient(90deg,var(--p4),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
 .zq-meta{display:flex;gap:6px;flex-wrap:wrap}
-.zq-pill{font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--glass2);border:1px solid var(--stroke)}
+.zq-pill{font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--glass2);border:1px solid var(--stroke)}
 .zq-best{color:#b45309}
 .zq-sub{color:var(--mut);font-size:.85rem;margin:2px 0 12px}
 .zq-intro{color:var(--mut);font-size:.85rem;margin:0 0 10px}
