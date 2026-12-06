@@ -1,0 +1,51 @@
+/* ============================================================
+   Touch targets — item 91 (Ahmed, 2026-12-06)
+   Measured on the live app at 390/768/1024/1280: 11 controls came
+   out under the 44x44 minimum or wider than the screen. This file
+   is loaded last on both shells and only widens hit areas; no
+   colour, no font, no layout of its own.
+   ============================================================ */
+
+/* 1. header logo: 91x30 at 390, 105x34 at 1280 */
+.topbar .brand,
+header .logo{
+  min-height:44px;padding-block:5px;box-sizing:border-box;
+}
+@media (max-width:1024px){
+  /* the 30px dot at phone width was what made the link 30px tall */
+  .topbar .brand .dot,
+  header .logo .dot{width:34px;height:34px}
+}
+
+/* 2. language switch: 50x36 */
+.topbar nav a.lang,
+header .acts .btn.lang{min-width:44px;min-height:44px}
+@media (max-width:1024px){
+  .nav-burger,
+  .topbar nav a.lang{height:44px;min-height:44px;min-width:44px}
+  .nav-burger{flex:0 0 44px}
+}
+
+/* 3. footer links: 97x21 (the version link was 12px of icon) */
+footer a,
+footer .wrap a{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:44px;min-height:44px;padding-inline:6px;box-sizing:border-box;
+}
+
+/* 8. tour launcher: 46x34 — it shrank to 34px under 720px to stay out of
+   the way; it keeps 44px now and the existing .zt-away state still moves
+   it aside when it would cover a control. */
+@media (max-width:720px){
+  #ztour-launch{width:44px;height:44px;min-width:44px;min-height:44px;font-size:1.1rem}
+}
+
+/* ---------- the second shell (base_zx: .app > .top > .bar-nav) ----------
+   It has its own header markup, so the four rules above never reach it. */
+.zx .top .brand{min-height:44px;padding-block:5px;box-sizing:border-box}
+.zx .bar-end .lang,
+.zx .bar-nav .brand{min-width:44px}
+.zx .bar-end .lang{display:inline-flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box}
+
+/* the landing's own language button (#langBtn) is a .btn: 84x40 at 1280 */
+#langBtn{min-height:44px;box-sizing:border-box}
