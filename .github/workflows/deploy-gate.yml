@@ -59,7 +59,11 @@ jobs:
           HEAD_SHA=$(git rev-parse HEAD)
           echo "main head: $HEAD_SHA"
           echo "live     : $LIVE"
-          if [ "$HEAD_SHA" = "$LIVE" ]; then
+          # /version returns a short sha (8 chars), git rev-parse returns 40.
+          # Comparing them with = can never be true, so the gate used to be red
+          # even when the live build matched (found 2026-12-06: "0 commit(s)
+          # behind main"). Compare on the live sha's own length instead.
+          if [ "${HEAD_SHA:0:${#LIVE}}" = "$LIVE" ]; then
             echo "live matches main"
             {
               echo "### ✅ اللايف مطابق لـmain / live matches main"
