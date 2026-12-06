@@ -504,6 +504,12 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                     elif result["status"]:
                         db.add(Page(crawl_run_id=run.id, url=_clip(url), status_code=result["status"],
                                     redirect_chain=result["redirect_chain"]))
+                    # Item 90: the raw HTML is up to 2MB a page and nothing reads
+                    # it after extract_page() has pulled the fields out. Holding
+                    # the batch's pages meant a few hundred MB of strings that
+                    # outlived their use (measured 2026-12-06).
+                    result["html"] = ""
+                    result["rendered_words"] = result.get("rendered_words")
                 # per-batch watchdog heartbeat + progress commit (the old
                 # %10 conditional could skip every commit on small crawls)
                 run.last_activity_at = dt.datetime.utcnow()
@@ -513,6 +519,26 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                 hb_progress(run.id)
                 _set_pages_count(db, run)
                 db.commit()
+                # Item 90 (measured 2026-12-06): after the commit the batch's
+                # rows are no longer needed, but the session's identity map kept
+                # every Page it had written - 1000 pages of shingles, link lists
+                # and schema JSON is most of the 370MB that then refused the next
+                # audit at the door. Let the written rows go, and hand the heap
+                # back to the OS every 25 pages (trim walks the arenas, so doing
+                # it per page costs more than it saves).
+                try:
+                    for _obj in list(db.identity_map.values()):
+                        if isinstance(_obj, Page):
+                            db.expunge(_obj)
+                except Exception:  # noqa: BLE001 - housekeeping must never stop a crawl
+                    pass
+                if len(seen) % 25 < len(batch):
+                    try:
+                        from app.core import memlog as _mem90
+                        _mem90.trim()
+                        _mem90.note("crawl trim", f"run={run.id} pages={len(seen)}")
+                    except Exception:  # noqa: BLE001
+                        pass
                 # live checklist: the page counter the screen polls
                 _pg.crawl(run.id, len(seen), max_pages)
             pool.shutdown(wait=False)
@@ -521,6 +547,11 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
     except Exception as e:  # never lose the run
         outcome, outcome_err = "failed", str(e)[:500]
     _hb.__exit__(None, None, None)
+    try:
+        from app.core import memlog as _mem_p
+        _mem_p.note("crawl done", f"run={run.id} pages={len(seen)} mb={_mem_p.current_mb()}")
+    except Exception:  # noqa: BLE001 - reporting must never break a crawl
+        pass
     # the caller's audit gate needs the crawl's own verdict, not the row's
     # status: a watchdog flip must not decide whether the pages get checked
     run._crawl_outcome = outcome
