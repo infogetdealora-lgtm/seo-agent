@@ -304,3 +304,10 @@
 }
 @media print{.zx .more-sheet{display:none!important}}
 .zx .more-sheet a small{margin-inline-start:auto;padding-inline-start:16px;font-size:var(--fs-12);color:var(--text-hint);font-weight:400}
+
+/* item 91 (2026-12-06): the issues filter bar measured 424 inside 358 at 390
+   and pushed the page sideways. It wraps now instead of scrolling. */
+@media (max-width:430px){
+  .zx .chipbar{flex-wrap:wrap;overflow-x:visible;max-width:100%;row-gap:var(--p-space-2)}
+  .zx .chipbar>*{max-width:100%}
+}
