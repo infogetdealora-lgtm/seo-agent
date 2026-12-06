@@ -5,7 +5,7 @@ import re
 from urllib.parse import urljoin, urlparse, urldefrag, unquote
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
-from app.core import schema_text
+from app.core import claims as claims_mod, schema_text
 
 # A tag that ended up in the rendered text (broken/unclosed markup).
 _LEAKED_TAG_RE = re.compile(r"</?[a-zA-Z][a-zA-Z0-9]{0,12}(\s[^<>]{0,60})?/?>")
@@ -375,6 +375,8 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         "affiliate": _affiliate_signals(links),
         # R166: does the page show it was written from actual use?
         "experience": _experience_signals(tree, text),
+        # R235: the sentences a human should check, kept as a list, never judged
+        "claims": claims_mod.claims(text),
     }
     mixed = False
     for tag in tree.css("img[src], script[src], link[href], video[src], audio[src], iframe[src]"):

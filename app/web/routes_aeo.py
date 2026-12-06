@@ -125,6 +125,29 @@ def geo_score_json(request: Request, pid: int, db: Session = Depends(get_db)):
     return JSONResponse(geo_score.score(run_checks=ran, failed_checks=failed))
 
 
+@router.get("/projects/{pid}/claims.json")
+def claims_json(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Sentences with a verifiable claim, for a human to review (R235).
+
+    No verdict, no model: the page text is collected at crawl time and returned
+    grouped by page. A page crawled before the signal existed is counted as
+    unmeasured, never as clean.
+    """
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return JSONResponse({"error": "not_found"}, status_code=404)
+    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+           .order_by(CrawlRun.id.desc()).first())
+    if not run:
+        return JSONResponse({"error": "no_crawl"}, status_code=404)
+    from app.core import claims as claims_mod
+    pages = db.query(Page).filter_by(crawl_run_id=run.id).all()
+    return JSONResponse(claims_mod.summarise(pages))
+
+
 @router.get("/projects/{pid}/aeo", response_class=HTMLResponse)
 def aeo_page(request: Request, pid: int, db: Session = Depends(get_db)):
     redir = require_user(request)
