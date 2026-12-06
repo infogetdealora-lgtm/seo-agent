@@ -4,7 +4,10 @@
 .zx{
   --p-space-1:4px;--p-space-2:8px;--p-space-3:12px;--p-space-4:16px;
   --p-space-5:24px;--p-space-6:32px;--p-space-7:48px;--p-space-8:64px;
-  --p-radius-input:10px;--p-radius-pill:999px;--card-radius:14px;--card-pad:24px;
+  /* Two steps, not five: a surface is 4px, a pill is 999px. 10px/14px here
+     were the third and fourth radius in the same shell, and the audit counted
+     seven different radii on the page (item 8, 2026-12-06). */
+  --p-radius-input:4px;--p-radius-pill:999px;--card-radius:4px;--card-pad:24px;
   --fs-12:12px;--fs-13:13px;--fs-14:14px;--fs-15:15px;--fs-16:16px;--fs-20:20px;--fs-26:26px;--fs-32:32px;
   --lh-body:1.7;--lh-dense:1.5;--lh-heading:1.35;--weight-title:700;
   --container:1180px;--header-h:56px;--tabbar-h:60px;--tap-min:44px;--input-h:44px;
