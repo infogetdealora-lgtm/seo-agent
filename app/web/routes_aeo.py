@@ -15,8 +15,8 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
-from app.core.geo import aeo_score, crawlers
-from app.db.models import CrawlRun, Page
+from app.core.geo import aeo_score, crawlers, score as geo_score
+from app.db.models import CrawlRun, Issue, Page
 from app.db.session import get_db
 from .routes import lang_of, owned_project, require_user
 
@@ -93,6 +93,36 @@ def aeo_json(request: Request, pid: int, db: Session = Depends(get_db)):
     if not project:
         return JSONResponse({"error": "not_found"}, status_code=404)
     return JSONResponse(audit(db, project))
+
+
+@router.get("/projects/{pid}/geo-score.json")
+def geo_score_json(request: Request, pid: int, db: Session = Depends(get_db)):
+    """The unified GEO score for the latest finished crawl (R139).
+
+    `failed` comes from the crawl's own issues. `run` is every registered
+    check, minus the visual ones when that phase left no evidence at all -
+    a pillar whose checks never ran must read "not measured", not zero.
+    """
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return JSONResponse({"error": "not_found"}, status_code=404)
+    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+           .order_by(CrawlRun.id.desc()).first())
+    if not run:
+        return JSONResponse({"error": "no_crawl"}, status_code=404)
+    from app.core.audit.base import REGISTRY
+    from app.core.visual.checks import VISUAL_IDS
+    rows = (db.query(Issue.check_id).filter_by(crawl_run_id=run.id).distinct().all())
+    failed = {r[0] for r in rows}
+    ran = set(REGISTRY)
+    if not (failed & set(VISUAL_IDS)):
+        # the browser phase may still have run clean, but nothing in the crawl
+        # proves it did: keep those pillars unmeasured rather than guessing
+        ran -= set(VISUAL_IDS)
+    return JSONResponse(geo_score.score(run_checks=ran, failed_checks=failed))
 
 
 @router.get("/projects/{pid}/aeo", response_class=HTMLResponse)

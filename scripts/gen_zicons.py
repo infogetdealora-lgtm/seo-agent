@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 HERE = pathlib.Path(__file__).parent
 OUT = HERE.parent / "app" / "web" / "static" / "z-icons.css"
-MAP = {'eye': 'eye', 'scan': 'scan-search', 'gauge': 'gauge', 'link': 'link', 'report': 'file-chart-line', 'spark': 'sparkles', 'pdf': 'file-text', 'folder': 'folder', 'gem': 'gem', 'rocket': 'rocket', 'globe': 'globe', 'check': 'check', 'x': 'x', 'clock': 'clock', 'warn': 'triangle-alert', 'lock': 'lock', 'chat': 'message-circle', 'cal': 'calendar', 'gsc': 'chart-line', 'shield': 'shield-check', 'trash': 'trash-2', 'sliders': 'sliders-horizontal', 'grid': 'layout-grid', 'chevron': 'chevron-down'}
+MAP = {'eye': 'eye', 'scan': 'scan-search', 'gauge': 'gauge', 'link': 'link', 'report': 'file-chart-line', 'spark': 'sparkles', 'pdf': 'file-text', 'folder': 'folder', 'gem': 'gem', 'rocket': 'rocket', 'globe': 'globe', 'check': 'check', 'x': 'x', 'clock': 'clock', 'warn': 'triangle-alert', 'lock': 'lock', 'chat': 'message-circle', 'cal': 'calendar', 'gsc': 'chart-line', 'shield': 'shield-check', 'trash': 'trash-2', 'sliders': 'sliders-horizontal', 'grid': 'layout-grid', 'chevron': 'chevron-down', 'chart': 'chart-column', 'refresh': 'refresh-cw'}
 
 def inner(name):
     s = (HERE / "lucide" / f"{name}.svg").read_text()
