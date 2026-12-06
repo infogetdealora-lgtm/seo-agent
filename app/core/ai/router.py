@@ -49,6 +49,16 @@ TOTAL_BUDGET_S = 8.0      # the longest wait for a first token, all providers
 # inside the 8s budget, and a provider that stalls is dropped while the person
 # is still waiting, not after the clock is gone (Fathi, item 78, 2026-12-06).
 PER_CALL_S = 2.5
+# A budget per provider, not one shared pot: 8s split three ways gave gemini
+# 2.8s, it timed out at 3.6-3.7s, and the person got the fallback after 6.6s
+# without another provider ever being tried. The first provider now gets a real
+# 10s, the ones after it 6s each, and the whole wait is their sum - so a slow
+# provider spends its own time, not the next one's (parent, 2026-12-06).
+PRIMARY_PER_CALL_S = 10.0
+OTHER_PER_CALL_S = 6.0
+# One more attempt on the same provider before moving on: a timeout is often a
+# cold connection, and one retry is cheaper than a worse answer.
+RETRY_ONCE = ("timeout", "network")
 # A question that asks for a report, a plan or a list needs a 900-token answer,
 # and 8s is not enough for the first token of one: a 206-char question fell
 # back to the local answer after 9s (measured on the live build, 2026-12-05).
@@ -196,6 +206,13 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
     detail = P.wants_detail(_last_question(messages))
     cap = P.MAX_ANALYSIS_TOKENS if detail else P.MAX_ANSWER_TOKENS
     per_call = DETAIL_PER_CALL_S if detail else PER_CALL_S
+    _names = [n for n in order(keys) if available(n)]
+    _per = [per_call] * len(_names)
+    if not detail:
+        # every provider gets its own slice; the sum is the ceiling
+        _per = [PRIMARY_PER_CALL_S] + [OTHER_PER_CALL_S] * max(0, len(_names) - 1)
+        if budget_s is None:
+            budget_s = sum(_per) or TOTAL_BUDGET_S
     if budget_s is None:
         budget_s = DETAIL_TOTAL_BUDGET_S if detail else TOTAL_BUDGET_S
     deadline = time.monotonic() + budget_s
@@ -205,12 +222,14 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
     # long it took. The caller stores this on the fallback's debug row, so the
     # next «المساعد مردّش» has an answer instead of a guess (parent, 2026-12-05).
     attempts: list[dict] = []
-    for name in order(keys):
+    for _idx, name in enumerate(order(keys)):
         if not available(name):
             continue
         left = deadline - time.monotonic()
         if left <= 0.5:
             break
+        if _idx < len(_per):
+            per_call = _per[_idx]
         row = keys[name] or {}
         key = row.get("key") if isinstance(row, dict) else row
         model = (row.get("model") if isinstance(row, dict) else "") or P.DEFAULT_MODELS.get(name, "")
