@@ -38,6 +38,8 @@ CATEGORY_OF = {
     "trust_reputation_missing": CONTENT, "trust_reputation_unknown": CONTENT,
     # performance
     "slow_page": PERFORMANCE,
+    "meta_unsupported": TECHNICAL, "robots_meta_conflict": TECHNICAL,
+    "param_urls": LINKS,
     "cwv_lcp_slow": PERFORMANCE, "cwv_cls_high": PERFORMANCE,
     "cwv_inp_slow": PERFORMANCE, "cwv_not_measured": TECHNICAL,
     # links and crawl paths

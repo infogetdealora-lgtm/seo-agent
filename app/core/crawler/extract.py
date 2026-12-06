@@ -344,10 +344,20 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
     if pending_q and pending_q[1]:
         faq_pairs.append({"q": pending_q[0], "a": pending_q[1]})
     faq_pairs = faq_pairs[:10]
+    # The meta tags as the page declares them (R131/R132): Google ignores the
+    # names it does not support, and a googlebot tag overrides robots for
+    # Google, so the audit has to see both to say anything about them.
+    meta_map: dict[str, str] = {}
+    for node in tree.css("meta[name], meta[property]"):
+        key = (node.attributes.get("name") or node.attributes.get("property") or "").strip().lower()
+        content = (node.attributes.get("content") or "").strip()
+        if key and content and key not in meta_map:
+            meta_map[key] = content[:200]
     mod_node = tree.css_first('meta[property="article:modified_time"], meta[name="last-modified"]')
     pub_node = tree.css_first('meta[property="article:published_time"], meta[name="date"]')
     time_node = tree.css_first("time[datetime]")
     extras = {
+        "meta": dict(list(meta_map.items())[:30]),
         "first_paragraph": first_paragraph[:300],
         # ب3: markup that leaked into visible text means broken/unclosed tags.
         "leaked_tags": len(_LEAKED_TAG_RE.findall(text)) if text else 0,

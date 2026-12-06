@@ -1,9 +1,100 @@
+"""Technical layer: how the site is served and crawled.
+
+The three checks here were the measurable half of the technical rules that had
+no check (item 3, 2026-12-06): R63 (crawl budget spent on parameter URLs),
+R131 (meta tags Google ignores), R132 (robots vs googlebot).
+"""
+from urllib.parse import parse_qsl, urlsplit
+
 from ..base import register, Check
 
 SLOW_MS = 3000
 
+# R63: parameters that only change how the same content is shown. Every one of
+# them is another URL for the crawler to spend budget on.
+WASTE_PARAMS = {
+    "sessionid", "sid", "phpsessid", "jsessionid", "aspsessionid",
+    "sort", "orderby", "order", "dir", "view", "layout", "filter",
+    "gclid", "fbclid", "msclkid", "yclid", "ref", "referrer",
+}
+TRACKING_PREFIXES = ("utm_",)
 
-def run(ctx):
+# R131: names Google's own list does not support, so the tag does nothing but
+# make the head longer. Kept short on purpose: only names that are documented
+# as ignored, never a guess at a tag we simply do not know.
+IGNORED_META = ("keywords", "revisit-after", "distribution", "rating",
+                "expires", "cache-control", "set-cookie")
+
+
+def _waste_params(url):
+    """The parameter names on this URL that make a duplicate of a page."""
+    query = urlsplit(url or "").query
+    if not query:
+        return []
+    keys = [k.lower() for k, _v in parse_qsl(query, keep_blank_values=True)]
+    waste = {k for k in keys if k in WASTE_PARAMS or k.startswith(TRACKING_PREFIXES)}
+    waste |= {k for k in keys if keys.count(k) > 1}   # ?a=1&a=2 is a third URL
+    return sorted(waste)
+
+
+def run_param_urls(ctx):
+    """R63: aggregate by parameter name, not per URL.
+
+    One finding per parameter says what to fix; one per URL would bury the
+    report under the same sentence a thousand times.
+    """
+    seen: dict[str, dict] = {}
+    for p in ctx.all_pages:
+        for url in [p.url] + list(p.internal_links or []):
+            for key in _waste_params(url):
+                row = seen.setdefault(key, {"param": key, "urls": 0,
+                                            "example": url, "page_id": p.id})
+                row["urls"] += 1
+    return [{"check_id": "param_urls", "severity": "medium",
+             "page_id": row["page_id"],
+             "details": {"param": row["param"], "urls": row["urls"],
+                         "example": row["example"]}}
+            for _k, row in sorted(seen.items())]
+
+
+def run_meta_unsupported(ctx):
+    out = []
+    for p in ctx.ok_pages:
+        tags = [t for t in ((p.extras or {}).get("meta") or {}) if t in IGNORED_META]
+        if tags:
+            out.append({"check_id": "meta_unsupported", "severity": "low",
+                        "page_id": p.id, "details": {"url": p.url,
+                                                     "tags": sorted(tags)}})
+    return out
+
+
+def _indexing(value):
+    v = (value or "").lower()
+    if "noindex" in v or v.strip() == "none":
+        return "noindex"
+    if "index" in v:
+        return "index"
+    return ""
+
+
+def run_robots_conflict(ctx):
+    """R132: the two tags disagree, and Google follows the googlebot one."""
+    out = []
+    for p in ctx.ok_pages:
+        meta = (p.extras or {}).get("meta") or {}
+        robots = meta.get("robots") or p.robots_meta or ""
+        googlebot = meta.get("googlebot") or ""
+        a, b = _indexing(robots), _indexing(googlebot)
+        if a and b and a != b:
+            out.append({"check_id": "robots_meta_conflict", "severity": "medium",
+                        "page_id": p.id,
+                        "details": {"url": p.url, "robots": robots,
+                                    "googlebot": googlebot,
+                                    "google_follows": googlebot}})
+    return out
+
+
+def run_slow(ctx):
     return [{"check_id": "slow_page", "severity": "medium", "page_id": p.id,
              "details": {"url": p.url, "load_ms": p.load_ms}}
             for p in ctx.ok_pages if (p.load_ms or 0) > SLOW_MS]
@@ -11,4 +102,24 @@ def run(ctx):
 
 register(Check("slow_page", "medium", "صفحة بطيئة", "Slow page",
                "زمن التحميل تجاوز 3 ثوانٍ.", "Load time exceeded 3 seconds.",
-               "حسّن الصور والتخزين المؤقت والاستضافة.", "Optimize images, caching and hosting.", run))
+               "حسّن الصور والتخزين المؤقت والاستضافة.", "Optimize images, caching and hosting.", run_slow))
+
+register(Check("param_urls", "medium", "بارامترات في الروابط تستهلك ميزانية الزحف",
+               "URL parameters waste crawl budget",
+               "الزحف بيدخل نفس المحتوى بأشكال كتير (ترتيب، فلتر، جلسة، تتبع)، فميزانية الزحف بتتصرف على نسخ مكررة والصفحات المهمة بتستنى (R63).",
+               "The crawler meets the same content in many shapes (sorting, filters, sessions, tracking), so crawl budget goes to duplicates while the pages that matter wait (R63).",
+               "وحّد الروابط على نسخة واحدة بـcanonical، وامنع البارامترات اللي مش محتاجة في robots.txt، واستخدم أداة بارامترات URLs في Search Console.",
+               "Point the links at one canonical URL, disallow the parameters you do not need in robots.txt, and use the URL Parameters tool in Search Console.", run_param_urls))
+
+register(Check("meta_unsupported", "low", "وسوم ميتا جوجل بتتجاهلها", "Meta tags Google ignores",
+               "الصفحة فيها وسوم ميتا مش مدعومة (زي keywords وrevisit-after)، وجوجل بتتجاهلها — فوجودها مش بيساعد ومش بيضر، بس بتوهم إن فيه إعداد شغال (R131).",
+               "The page carries meta tags Google does not support (such as keywords and revisit-after). Google ignores them, so they neither help nor hurt, but they suggest a setting that is doing something (R131).",
+               "اشيل الوسوم دي، وخلّي الوسوم المدعومة بس: description وrobots وgooglebot وviewport.",
+               "Remove those tags and keep only the supported ones: description, robots, googlebot and viewport.", run_meta_unsupported))
+
+register(Check("robots_meta_conflict", "medium", "تعارض بين robots وgooglebot",
+               "robots and googlebot meta disagree",
+               "الصفحة بتقول لمحركات البحث حاجة ولجوجل حاجة تانية. وسم robots بيمشي على كل المحركات، وgooglebot لجوجل بس، وجوجل بتتبع وسم googlebot — فالتعارض بيخلي النتيجة عكس اللي صاحب الموقع فاكره (R132).",
+               "The page tells search engines one thing and Google another. robots applies to every engine and googlebot to Google only, and Google follows the googlebot tag, so the conflict leaves the page in the state the owner did not intend (R132).",
+               "خلّي الوسمين متفقين، أو استخدم robots لوحدها لو القرار لكل المحركات.",
+               "Make the two tags agree, or use robots alone when the decision is for every engine.", run_robots_conflict))

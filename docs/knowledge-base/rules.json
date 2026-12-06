@@ -1897,9 +1897,11 @@
       "source_key": "crawlbudget",
       "quote": "If Google spends too much time crawling URLs that it shouldn't, Google's crawlers might not explore the rest of your site, or might not increase your crawl budget.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": "",
+      "app_checks": [
+        "param_urls"
+      ],
+      "status": "مغطاة",
+      "note_ar": "الفحص بيقيس الجزء القابل للقياس من القاعدة، والوسم اللي مش في القايمة المدعومة بيتسجل مش بيتخمّن.",
       "layer_ar": "تقني/زحف",
       "confidence_ar": "مؤكد من توثيق رسمي",
       "source_name": "Managing crawl budget for large sites",
@@ -3135,9 +3137,11 @@
       "source_key": "sc-tags",
       "quote": "Clients process the `meta` tags and ignore those they don't support.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "توجيه",
-      "note_ar": "",
+      "app_checks": [
+        "meta_unsupported"
+      ],
+      "status": "مغطاة",
+      "note_ar": "الفحص بيقيس الجزء القابل للقياس من القاعدة، والوسم اللي مش في القايمة المدعومة بيتسجل مش بيتخمّن.",
       "layer_ar": "تقني/زحف",
       "confidence_ar": "مؤكد من توثيق رسمي",
       "source_name": "Meta tags and attributes that Google supports",
@@ -3152,9 +3156,11 @@
       "source_key": "sc-tags",
       "quote": "The `<meta name=\"robots\" ...` tag applies to all search engines, while the `<meta name=\"googlebot ...` tag is specific to Google.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": "",
+      "app_checks": [
+        "robots_meta_conflict"
+      ],
+      "status": "مغطاة",
+      "note_ar": "الفحص بيقيس الجزء القابل للقياس من القاعدة، والوسم اللي مش في القايمة المدعومة بيتسجل مش بيتخمّن.",
       "layer_ar": "تقني/زحف",
       "confidence_ar": "مؤكد من توثيق رسمي",
       "source_name": "Meta tags and attributes that Google supports",
