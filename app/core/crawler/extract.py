@@ -5,6 +5,8 @@ import re
 from urllib.parse import urljoin, urlparse, urldefrag, unquote
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
+from app.core import schema_text
+
 # A tag that ended up in the rendered text (broken/unclosed markup).
 _LEAKED_TAG_RE = re.compile(r"</?[a-zA-Z][a-zA-Z0-9]{0,12}(\s[^<>]{0,60})?/?>")
 _WORD_RE = re.compile(r"\S+")
@@ -281,6 +283,8 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         "faq_pairs": faq_pairs,
         "vis": vis,
         "trust": _trust_signals(tree, links, schema_json),
+        # R77: does the markup say the same numbers the page says?
+        "schema_text": schema_text.compare(schema_json, text),
     }
     mixed = False
     for tag in tree.css("img[src], script[src], link[href], video[src], audio[src], iframe[src]"):

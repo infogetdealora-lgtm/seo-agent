@@ -50,6 +50,7 @@ CATEGORY_OF = {
     "schema_generic_only": STRUCTURED, "schema_type_missing": STRUCTURED,
     "video_schema_missing": STRUCTURED, "sameas_missing": STRUCTURED,
     "og_twitter_missing": STRUCTURED,
+    "schema_text_mismatch": STRUCTURED, "schema_text_unknown": STRUCTURED,
     # visual: measured on the rendered page at 1440 / 390 / 320
     "vis_page_hscroll": VISUAL, "vis_overflow_right": VISUAL,
     "vis_overflow_left": VISUAL, "vis_fixed_width": VISUAL,

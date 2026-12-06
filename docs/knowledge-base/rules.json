@@ -8,8 +8,8 @@
     "sources_total": 92,
     "sources_used": 89,
     "by_status": {
-      "جزئية": 107,
-      "ناقصة": 77,
+      "جزئية": 108,
+      "ناقصة": 76,
       "مغطاة": 39,
       "توجيه": 73
     },
@@ -2144,10 +2144,11 @@
       "quote": "Don't mark up content that is not visible to readers of the page.",
       "confidence": "official",
       "app_checks": [
-        "schema_type_missing"
+        "schema_text_mismatch",
+        "schema_text_unknown"
       ],
-      "status": "ناقصة",
-      "note_ar": "الفحص الحالي بيتأكد من صحة JSON ونوعه، مش من مطابقة الحقول للنص الظاهر.",
+      "status": "جزئية",
+      "note_ar": "بيغطيها schema_text_mismatch للقيم الرقمية (السعر والتقييم وعدد المراجعات والتواريخ) بمقارنة الماركب بالنص الظاهر، وschema_text_unknown لما المقارنة مش ممكنة. الباقي (اسم ووصف مش ظاهرين) لسه مش مغطى، فالحالة جزئية.",
       "layer_ar": "بيانات منظمة",
       "confidence_ar": "مؤكد من توثيق رسمي",
       "source_name": "General structured data guidelines",
