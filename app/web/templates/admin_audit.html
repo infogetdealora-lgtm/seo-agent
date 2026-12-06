@@ -7,6 +7,10 @@
 @media (min-width:721px){
   .table-wrap table{table-layout:fixed;width:100%}
   .table-wrap th,.table-wrap td{overflow-wrap:anywhere;word-break:break-word}
+  /* the When cell keeps the zone in its title: 145px of column minus 32px
+     padding is ~113px and the bare stamp is ~115px, so nowrap holds it to
+     one line instead of spilling onto a second row */
+  .table-wrap td.when{white-space:nowrap}
 }
 </style>{% endblock %}
 {% block content %}
@@ -37,8 +41,8 @@
 <div class="table-wrap">
 <table>
   <colgroup>
-    <col style="width:9.9%"><col style="width:19.7%"><col style="width:17.6%">
-    <col style="width:19.7%"><col style="width:19.7%"><col style="width:13.5%">
+    <col style="width:15%"><col style="width:17.1%"><col style="width:17.6%">
+    <col style="width:17.1%"><col style="width:19.7%"><col style="width:13.5%">
   </colgroup>
   <thead>
   <tr>
@@ -53,7 +57,8 @@
   <tbody>
   {% for e in rows %}
   <tr>
-    <td data-label="{{ t('audit.when') }}">{{ fmt_dt(e.ts) }}</td>
+    {% set when_full = fmt_dt(e.ts) %}
+    <td class="when" data-label="{{ t('audit.when') }}" title="{{ when_full }}">{{ when_full.split(' (')[0] }}</td>
     <td data-label="{{ t('audit.actor') }}" dir="ltr">{{ e.actor_email }}</td>
     <td data-label="{{ t('audit.action') }}"><code dir="ltr">{{ e.action }}</code></td>
     <td data-label="{{ t('audit.target') }}" dir="ltr">{% if e.target_user_id %}<a href="/admin/users/{{ e.target_user_id }}">{{ e.target_email }}</a>{% else %}{{ e.target_email }}{% endif %}</td>

@@ -64,10 +64,12 @@ def test_audit_table_wraps_instead_of_overflowing(admin):
     assert "table-layout:fixed" in html
     assert "<colgroup>" in html
     assert html.count("<col style=") == 6
-    # When is 96px of 967 (9.9%) so the timestamp stays on one line; Details
-    # gives up 20px for it (210 -> 190).
-    assert '<col style="width:9.9%">' in html
-    assert '<col style="width:19.7%"><col style="width:19.7%"><col style="width:13.5%">' in html
+    # When is 145px of 967 (15%) so the bare timestamp stays on one line;
+    # Actor and Account give up 24.6px each for it (19.7% -> 17.1%).
+    assert '<col style="width:15%">' in html
+    assert '<col style="width:17.1%">' in html
+    assert '<col style="width:19.7%"><col style="width:13.5%">' in html
+    assert ".table-wrap td.when{white-space:nowrap}" in html
     assert "overflow-wrap:anywhere" in html
     # the mobile card layout below 721px must stay untouched
     assert "@media (min-width:721px)" in html
@@ -82,3 +84,16 @@ def test_audit_detail_shows_short_label_with_full_json_in_title(admin):
     assert "…" in html, "the visible Details text must be truncated"
     assert "&#34;note&#34;" in html, "the full JSON must be kept in the title attribute"
     assert "x" * 80 in html
+
+def test_audit_when_cell_is_bare_and_keeps_the_zone_in_title(admin):
+    """The When cell showed '2026-12-06 10:53 (Cairo time)', which needs ~206px
+    and wrapped onto 5 lines in a 96px column. The cell now shows the bare
+    stamp and carries the zone in the title."""
+    html = _client(admin).get("/admin/audit").text
+    from app import i18n
+
+    zone = i18n.t("time.tz", "ar")
+    assert 'class="when"' in html
+    assert f" ({zone})</td>" not in html, "the zone must leave the cell text"
+    assert f'title="2026-12-06 10:53 ({zone})"' in html or f"({zone})\"" in html
+    assert "(Cairo time)" not in html
