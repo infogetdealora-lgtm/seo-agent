@@ -38,7 +38,7 @@ def _close_run_done(session, run) -> None:
     # A budget marker stays: the scan is finished, but some checks never ran,
     # and the screen must keep saying "incomplete" instead of "complete"
     # (item 76). Only the stale interrupted verdict is cleared.
-    keep = case((CrawlRun.error.in_(("__audit_budget__", "__time_budget__")),
+    keep = case((CrawlRun.error.in_(("__audit_budget__", "__audit_memory__", "__time_budget__")),
                  CrawlRun.error), else_=None)
     (session.query(CrawlRun)
      .filter(CrawlRun.id == run.id,
