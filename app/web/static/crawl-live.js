@@ -12,6 +12,7 @@
   var phaseEl = document.getElementById('cl-phase');
   var sumEl = document.getElementById('cl-sum');
   var fillEl = document.getElementById('cl-fill');
+  var barEl = document.getElementById('cl-bar');
   var stopped = false;
 
   function L(k) { return box.getAttribute('data-l-' + k) || ''; }
@@ -63,6 +64,7 @@
         if (pagesOfEl && st.page.total) pagesOfEl.textContent = st.page.total;
       }
       if (fillEl && typeof st.pct === 'number') fillEl.style.width = st.pct + '%';
+      if (barEl && typeof st.pct === 'number') barEl.setAttribute('aria-valuenow', Math.round(st.pct));
       if (phaseEl && st.stage === 'audit') phaseEl.textContent = L('audit');
       if (sumEl && st.checks_total) sumEl.textContent = fmt(L('sum'), {d: st.checks_done, s: st.checks_skipped || 0, t: st.checks_total});
       paint(st.checks);
