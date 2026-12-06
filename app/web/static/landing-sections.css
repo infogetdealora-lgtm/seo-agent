@@ -23,13 +23,13 @@
 .zs-findings{display:flex;flex-direction:column;gap:12px}
 .zs-row{display:flex;gap:14px;align-items:flex-start;background:var(--glass);border:1px solid var(--stroke);
   border-radius:var(--p-radius-card);padding:13px 16px;font-size:.95rem}
-.zs-row .pr{flex:0 0 auto;font-size:.72rem;padding:3px 12px;border-radius:var(--p-radius-card);margin-top:2px}
+.zs-row .pr{flex:0 0 auto;font-size:.75rem;padding:3px 12px;border-radius:var(--p-radius-card);margin-top:2px}
 
 /* small methodology note under case study / we-scanned */
 .zs-method{text-align:center;color:var(--mut);font-size:.85rem;max-width:640px;margin:26px auto 0}
 
 /* roadmap chip inside card headings */
-.zs-chip{display:inline-block;vertical-align:middle;font-size:.68rem;font-weight:600;color:var(--p-green-800);
+.zs-chip{display:inline-block;vertical-align:middle;font-size:.75rem;font-weight:600;color:var(--p-green-800);
   background:rgba(20,80,60,.12);border:1px solid rgba(20,80,60,.35);border-radius:var(--p-radius-card);
   padding:2px 10px;margin-inline-start:8px}
 
@@ -95,7 +95,7 @@ h2::after{
   box-shadow:none;
 }
 .zsd-demo{
-  display:inline-block;margin-bottom:10px;font-size:.68rem;font-weight:600;
+  display:inline-block;margin-bottom:10px;font-size:.75rem;font-weight:600;
   color:var(--accent-ink);background:var(--accent-tint);border:1px solid var(--accent-border);
   border-radius:var(--p-radius-chip);padding:3px 12px;
 }
@@ -157,7 +157,7 @@ h2::after{
 }
 .zsd-kpi span{color:var(--mut);font-size:.78rem}
 .zsd-up{
-  font-size:.66rem;font-style:normal;font-weight:600;
+  font-size:.75rem;font-style:normal;font-weight:600;
   color:var(--p-green-50);background:var(--p-green-800);border:1px solid rgba(238,245,241,.35);
   border-radius:var(--p-radius-card);padding:2px 9px;box-shadow:none;white-space:nowrap;
 }
@@ -202,7 +202,7 @@ h2::after{
 }
 .hero .badge::before{
   content:"\2713";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;flex:0 0 auto;
-  margin-inline-end:6px;font-size:.7rem;font-weight:600;color:var(--acc-ink,var(--p-neutral-0));
+  margin-inline-end:6px;font-size:.75rem;font-weight:600;color:var(--acc-ink,var(--p-neutral-0));
   background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
   box-shadow:none;
 }
@@ -264,8 +264,8 @@ h2::after{
 @media(max-width:640px){
   .zsd-kpis{gap:8px;margin-top:22px}
   .zsd-kpi{padding:10px 6px}
-  .zsd-kpi span{font-size:.72rem}
-  .zsd-up{font-size:.6rem;padding:2px 7px}
+  .zsd-kpi span{font-size:.75rem}
+  .zsd-up{font-size:.75rem;padding:2px 7px}
 }
 
 /* 3) fixed breathing room between sections: headings no longer sit on the previous block */
@@ -349,7 +349,7 @@ section{padding-block:72px}
 }
 .cs-card--flip .cs-text{order:2}
 .cs-tag{
-  display:inline-block;font-size:.72rem;font-weight:600;color:var(--acc-hi);
+  display:inline-block;font-size:.75rem;font-weight:600;color:var(--acc-hi);
   background:color-mix(in srgb,var(--acc) 14%,transparent);
   border:1px solid color-mix(in srgb,var(--acc) 38%,transparent);
   border-radius:var(--p-radius-card);padding:3px 12px;
@@ -370,7 +370,7 @@ section{padding-block:72px}
   padding:10px 8px;text-align:center;
 }
 .cs-big b{display:block;font-size:1.7rem;line-height:1.2;direction:ltr}
-.cs-big span{font-size:.72rem;color:var(--mut)}
+.cs-big span{font-size:.75rem;color:var(--mut)}
 .cs-row{display:grid;grid-template-columns:minmax(120px,1fr) 1.6fr 34px;align-items:center;gap:10px;margin:7px 0;font-size:.85rem}
 .cs-bar{height:10px;background:var(--glass2);border:1px solid var(--stroke);border-radius:999px;overflow:hidden}
 .cs-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc-lo),var(--acc-hi))}
@@ -379,7 +379,7 @@ section{padding-block:72px}
 .cs-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 .cs-stat{border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:8px 6px;text-align:center;background:var(--glass2)}
 .cs-stat b{display:block;font-size:1.02rem;direction:ltr}
-.cs-stat span{font-size:.7rem;color:var(--mut)}
+.cs-stat span{font-size:.75rem;color:var(--mut)}
 @media(max-width:860px){
   .cs-card{grid-template-columns:1fr;gap:20px;padding:20px}
   .cs-card--flip .cs-text{order:0}
