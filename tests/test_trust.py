@@ -10,14 +10,14 @@ from selectolax.lexbor import LexborHTMLParser as HTMLParser  # noqa: E402
 from app.core.audit.base import Ctx  # noqa: E402
 from app.core.audit.checks import trust  # noqa: E402
 from app.core.crawler.extract import _trust_signals  # noqa: E402
-from app.core.reports.categories import CATEGORY_OF, CONTENT  # noqa: E402
+from app.core.reports.categories import CATEGORY_OF, CONTENT, STRUCTURED  # noqa: E402
 
 BASE = "https://example.com"
 
 
 def page(path, *, words=200, links=None, trust_signals=None, schema_types=None,
          article_meta=False, headings=None, date_published=None,
-         date_modified=None, status=200, pid=None):
+         date_modified=None, status=200, pid=None, schema_json=None):
     extras = {"trust": trust_signals or {},
               "vis": {"schema_types": schema_types or [],
                       "has_article_meta": article_meta},
@@ -26,7 +26,8 @@ def page(path, *, words=200, links=None, trust_signals=None, schema_types=None,
               "date_modified": date_modified}
     return SimpleNamespace(id=pid if pid is not None else abs(hash(path)) % 10_000,
                            url=BASE + path, status_code=status, word_count=words,
-                           internal_links=links or [], extras=extras)
+                           internal_links=links or [], extras=extras,
+                           schema_json=schema_json or [])
 
 
 def ctx(pages):
@@ -38,7 +39,8 @@ def ids(issues):
 
 
 def test_a_complete_site_raises_nothing():
-    home = page("/", links=[BASE + "/about", BASE + "/contact"])
+    home = page("/", links=[BASE + "/about", BASE + "/contact"],
+                schema_json=[{"@type": "Organization", "name": "Example", "url": BASE}])
     about = page("/about", trust_signals={"about_href": BASE + "/about"})
     contact = page("/contact", trust_signals={"contact_methods": ["mailto"]})
     article = page("/blog/post", words=900, schema_types=["Article"],
@@ -123,6 +125,9 @@ def test_every_trust_check_has_a_report_category():
                      "trust_author_missing", "trust_author_unknown",
                      "trust_date_missing", "trust_date_unknown"):
         assert CATEGORY_OF.get(check_id) == CONTENT, check_id
+    for check_id in ("trust_entity_missing", "trust_entity_incomplete",
+                     "trust_entity_off_home", "trust_entity_unknown"):
+        assert CATEGORY_OF.get(check_id) == STRUCTURED, check_id
 
 
 def test_trust_signals_read_links_methods_and_author():
@@ -151,3 +156,60 @@ def test_trust_signals_stay_empty_when_nothing_is_there():
     signals = _trust_signals(tree, [BASE + "/blog/post"], [])
     assert signals == {"about_href": None, "contact_href": None,
                        "contact_methods": [], "author": None}
+
+
+ORG_OK = [{"@type": "Organization", "name": "Example", "url": BASE}]
+
+
+def test_complete_entity_markup_on_the_home_page_raises_nothing():
+    home = page("/", links=[BASE + "/about", BASE + "/contact"], schema_json=ORG_OK)
+    about = page("/about")
+    contact = page("/contact", trust_signals={"contact_methods": ["mailto"]})
+    issues = ids(trust.run(ctx([home, about, contact])))
+    assert not [i for i in issues if i.startswith("trust_entity")]
+
+
+def test_entity_missing_on_a_real_crawl():
+    home = page("/", links=[BASE + "/about", BASE + "/contact"])
+    about = page("/about")
+    contact = page("/contact", trust_signals={"contact_methods": ["mailto"]})
+    others = [page(f"/p{i}") for i in range(3)]
+    issues = ids(trust.run(ctx([home, about, contact] + others)))
+    assert "trust_entity_missing" in issues
+    assert "trust_entity_unknown" not in issues
+
+
+def test_entity_is_unknown_on_a_tiny_crawl():
+    home = page("/")
+    issues = ids(trust.run(ctx([home, page("/p1")])))
+    assert "trust_entity_unknown" in issues
+    assert "trust_entity_missing" not in issues
+
+
+def test_entity_declared_only_off_the_home_page():
+    home = page("/", links=[BASE + "/about", BASE + "/contact"])
+    about = page("/about", schema_json=ORG_OK)
+    contact = page("/contact", trust_signals={"contact_methods": ["mailto"]})
+    assert "trust_entity_off_home" in ids(trust.run(ctx([home, about, contact])))
+
+
+def test_local_business_without_an_address_is_incomplete():
+    node = {"@type": "LocalBusiness", "name": "Example Store",
+            "url": BASE, "telephone": "+201000000000"}
+    home = page("/", links=[BASE + "/about", BASE + "/contact"], schema_json=[node])
+    about = page("/about")
+    contact = page("/contact", trust_signals={"contact_methods": ["tel"]})
+    issues = [i for i in trust.run(ctx([home, about, contact]))
+              if i["check_id"] == "trust_entity_incomplete"]
+    assert issues and issues[0]["details"]["missing"] == ["address"]
+
+
+def test_nested_entity_node_is_found():
+    wrapped = [{"@context": "https://schema.org",
+                "@graph": [{"@type": "WebSite", "name": "Example", "url": BASE}]}]
+    home = page("/", links=[BASE + "/about", BASE + "/contact"], schema_json=wrapped)
+    about = page("/about")
+    contact = page("/contact", trust_signals={"contact_methods": ["mailto"]})
+    issues = ids(trust.run(ctx([home, about, contact])))
+    assert "trust_entity_missing" not in issues
+    assert "trust_entity_incomplete" not in issues

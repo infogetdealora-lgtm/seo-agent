@@ -25,6 +25,19 @@ MIN_PAGES_FOR_SITE_JUDGEMENT = 5
 ARTICLE_TYPES = {"Article", "NewsArticle", "BlogPosting", "TechArticle",
                  "Report", "ScholarlyArticle", "AnalysisNewsArticle"}
 
+# Entity markup: the machine-readable answer to «who is behind this site».
+# Google reads it for the knowledge panel and site name, and answer engines
+# read it to decide whose words they are quoting.
+ENTITY_TYPES = {"Organization", "LocalBusiness", "Store", "OnlineStore",
+                "Corporation", "ProfessionalService", "Restaurant",
+                "MedicalBusiness", "LegalService", "WebSite"}
+LOCAL_TYPES = {"LocalBusiness", "Store", "OnlineStore", "Corporation",
+               "ProfessionalService", "Restaurant", "MedicalBusiness",
+               "LegalService"}
+ENTITY_REQUIRED = {"Organization": ("name", "url"),
+                   "WebSite": ("name", "url")}
+LOCAL_REQUIRED = ("name", "address")
+
 
 def _path(url: str) -> str:
     return unquote(urlparse(url or "").path or "")
@@ -57,6 +70,87 @@ def _is_article(page) -> bool:
         return True
     headings = len(_extras(page).get("headings") or [])
     return (page.word_count or 0) >= 500 and headings >= 2
+
+
+def _nodes(value, depth: int = 0):
+    """Every JSON-LD node in a page's markup, nested ones included."""
+    if depth > 6:
+        return
+    if isinstance(value, list):
+        for item in value:
+            yield from _nodes(item, depth + 1)
+        return
+    if not isinstance(value, dict):
+        return
+    if "__invalid__" not in value:
+        yield value
+    for item in value.values():
+        if isinstance(item, (list, dict)):
+            yield from _nodes(item, depth + 1)
+
+
+def _types(node) -> set[str]:
+    raw = node.get("@type")
+    raw = raw if isinstance(raw, list) else [raw]
+    return {t for t in raw if isinstance(t, str)}
+
+
+def _entity_pages(ctx) -> list[tuple]:
+    """(page, node) for every page that carries an Organization-ish node."""
+    found = []
+    for page in ctx.ok_pages:
+        for node in _nodes(getattr(page, "schema_json", None) or []):
+            if _types(node) & ENTITY_TYPES:
+                found.append((page, node))
+    return found
+
+
+def _missing_properties(node) -> list[str]:
+    types = _types(node)
+    required = []
+    if types & LOCAL_TYPES:
+        required.extend(LOCAL_REQUIRED)
+    for t in types:
+        required.extend(ENTITY_REQUIRED.get(t, ()))
+    missing = []
+    for prop in required:
+        value = node.get(prop)
+        if value in (None, "", [], {}):
+            missing.append(prop)
+    return sorted(set(missing))
+
+
+def _entity_issues(ctx, home) -> list[dict]:
+    found = _entity_pages(ctx)
+    if not found:
+        if len(ctx.ok_pages) < MIN_PAGES_FOR_SITE_JUDGEMENT:
+            return [{"check_id": "trust_entity_unknown", "severity": "info",
+                     "page_id": home.id,
+                     "details": {"pages_crawled": len(ctx.ok_pages),
+                                 "minimum": MIN_PAGES_FOR_SITE_JUDGEMENT}}]
+        return [{"check_id": "trust_entity_missing", "severity": "high",
+                 "page_id": home.id,
+                 "details": {"pages_crawled": len(ctx.ok_pages),
+                             "looked_for": sorted(ENTITY_TYPES)}}]
+
+    out: list[dict] = []
+    home_path = _path(home.url)
+    on_home = [(p, n) for p, n in found if p.id == home.id]
+    if not on_home:
+        out.append({"check_id": "trust_entity_off_home", "severity": "medium",
+                    "page_id": home.id,
+                    "details": {"home": home.url,
+                                "entity_pages": sorted({p.url for p, _ in found})[:5]}})
+    reported = set()
+    for page, node in found:
+        missing = _missing_properties(node)
+        if missing and page.id not in reported:
+            reported.add(page.id)
+            out.append({"check_id": "trust_entity_incomplete", "severity": "medium",
+                        "page_id": page.id,
+                        "details": {"url": page.url, "types": sorted(_types(node)),
+                                    "missing": missing}})
+    return out
 
 
 def _site_issues(ctx, home) -> list[dict]:
@@ -132,7 +226,8 @@ def run(ctx):
     home = _home(ctx)
     if home is None:
         return []
-    return _site_issues(ctx, home) + _page_issues(ctx, home)
+    return (_site_issues(ctx, home) + _entity_issues(ctx, home)
+            + _page_issues(ctx, home))
 
 
 register(Check("trust_about_missing", "high", "مفيش صفحة «من نحن»",
@@ -201,3 +296,32 @@ register(Check("trust_date_unknown", "info", "مش قادرين نحدد الت�
                "مفيش صفحات مقالية في الزحف، فمفيش تاريخ كان متوقعًا.",
                "The crawl found no article-shaped pages, so no date was expected.",
                "لو الموقع فيه مقالات، اتأكد إن الزحف وصلها.", "If the site has articles, check the crawl reached them.", run))
+
+register(Check("trust_entity_missing", "high", "مفيش بيانات كيان للموقع",
+               "No entity markup",
+               "مفيش Organization ولا LocalBusiness ولا WebSite في أي صفحة، فجوجل ومحركات الإجابة "
+               "مش عارفين مين صاحب الموقع. ده أساس الثقة التقنية في طبقة الكيان.",
+               "No Organization, LocalBusiness or WebSite markup anywhere, so Google and answer engines cannot tell who runs the site.",
+               "أضف Organization (أو LocalBusiness لو فيه مكان فعلي) في JSON-LD على الصفحة الرئيسية.",
+               "Add Organization (or LocalBusiness with a physical location) as JSON-LD on the home page.", run))
+
+register(Check("trust_entity_incomplete", "medium", "بيانات الكيان ناقصة",
+               "Entity markup is incomplete",
+               "الكيان موجود لكن ناقصه خصائص أساسية (الاسم أو الرابط أو العنوان للتجاري)، "
+               "والخصائص الناقصة بتقلل فايدة الماركب.",
+               "The entity exists but is missing required properties (name, url, or a local business address).",
+               "كمّل الخصائص المطلوبة في الماركب: name وurl، وللنشاط المحلي address وtelephone.",
+               "Complete the required properties: name and url, plus address and telephone for a local business.", run))
+
+register(Check("trust_entity_off_home", "medium", "بيانات الكيان مش على الصفحة الرئيسية",
+               "Entity markup is not on the home page",
+               "الكيان متعرّف في صفحة تانية، لكن الرئيسية هي اللي جوجل بيقرأها لتحديد صاحب الموقع واسمه.",
+               "The entity is declared somewhere else, but the home page is where Google looks for the site's owner and name.",
+               "انقل الماركب أو كرّره على الصفحة الرئيسية.",
+               "Move or repeat the markup on the home page.", run))
+
+register(Check("trust_entity_unknown", "info", "مش قادرين نحدد بيانات الكيان",
+               "Cannot determine the entity markup",
+               "الزحف صغير جدًا فمش بنقدر نحكم إن الموقع فيه ماركب كيان ولا لأ.",
+               "The crawl is too small to say whether the site carries entity markup.",
+               "اعمل فحص كامل للموقع.", "Run a fuller crawl.", run))

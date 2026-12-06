@@ -121,3 +121,18 @@
 - ✅ 715 اختبار ناجح، 1 متخطّى.
 
 آخر تحديث: 6 ديسمبر 2026
+
+
+## المرحلة 12 — فحص كيان الموقع (Organization / LocalBusiness) (6 ديسمبر 2026)
+- ✅ 4 فحوص جديدة في `app/core/audit/checks/trust.py`: `trust_entity_missing`،
+  `trust_entity_incomplete`، `trust_entity_off_home`، `trust_entity_unknown`.
+- ✅ بيقرأ JSON-LD بعمق (بما فيه `@graph` المتداخل) ويلاقي Organization / LocalBusiness /
+  Store / OnlineStore / Corporation / ProfessionalService / Restaurant / MedicalBusiness /
+  LegalService / WebSite.
+- ✅ الخصائص المطلوبة: `name` و`url` للكيان وWebSite، و`name` و`address` للنشاط المحلي.
+  الناقص بيطلع بالاسم في التقرير.
+- ✅ نفس انضباط «مش قادر أحدد»: زحف أقل من 5 صفحات = unknown مش missing.
+- ✅ 6 اختبارات جديدة للكيان.
+- ✅ 721 اختبار ناجح، 1 متخطّى.
+
+آخر تحديث: 6 ديسمبر 2026

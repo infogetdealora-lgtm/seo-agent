@@ -32,6 +32,8 @@ CATEGORY_OF = {
     "trust_contact_no_method": CONTENT, "trust_contact_unknown": CONTENT,
     "trust_author_missing": CONTENT, "trust_author_unknown": CONTENT,
     "trust_date_missing": CONTENT, "trust_date_unknown": CONTENT,
+    "trust_entity_missing": STRUCTURED, "trust_entity_incomplete": STRUCTURED,
+    "trust_entity_off_home": STRUCTURED, "trust_entity_unknown": STRUCTURED,
     # performance
     "slow_page": PERFORMANCE,
     "cwv_lcp_slow": PERFORMANCE, "cwv_cls_high": PERFORMANCE,
