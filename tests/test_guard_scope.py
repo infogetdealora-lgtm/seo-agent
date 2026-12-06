@@ -71,7 +71,7 @@ def test_no_readable_limit_keeps_the_cap_inside_a_container(monkeypatch, tmp_pat
     """Render does not expose memory.max; the guard has to stay armed there."""
     monkeypatch.setattr(memlog, "_CGROUP_V2_MAX", str(tmp_path / "missing"))
     monkeypatch.setattr(memlog, "_CGROUP_V1_MAX", str(tmp_path / "missing"))
-    monkeypatch.setattr(memlog, "in_container", lambda: True)
+    monkeypatch.setenv("RENDER", "true")
     assert memlog.guard_cap(300.0) == 300.0
 
 
@@ -80,7 +80,7 @@ def test_a_bare_machine_has_no_cap(monkeypatch, tmp_path):
     cap refused an audit (run 47590548576, 2026-12-06)."""
     monkeypatch.setattr(memlog, "_CGROUP_V2_MAX", str(tmp_path / "missing"))
     monkeypatch.setattr(memlog, "_CGROUP_V1_MAX", str(tmp_path / "missing"))
-    monkeypatch.setattr(memlog, "in_container", lambda: False)
+    monkeypatch.delenv("RENDER", raising=False)
     assert memlog.guard_cap(300.0) is None
     assert memlog.guard_cap(audit_runner.AUDIT_START_MAX_MB) is None
 

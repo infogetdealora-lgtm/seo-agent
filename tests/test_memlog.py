@@ -61,7 +61,7 @@ def test_the_visual_phase_says_its_parallelism_and_has_a_guard():
 
 def test_the_guard_reads_the_whole_container(monkeypatch):
     from app.core.visual import runner as v
-    monkeypatch.setattr("app.core.memlog.in_container", lambda: True)  # the 512MB box
+    monkeypatch.setenv("RENDER", "true")  # the 512MB box
     monkeypatch.setattr("app.core.memlog.current_mb", lambda: 450.0)
     assert v._rss_over(300) == (True, 450.0)
     monkeypatch.setattr("app.core.memlog.current_mb", lambda: 120.0)

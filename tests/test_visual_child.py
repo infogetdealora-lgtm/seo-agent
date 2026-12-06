@@ -29,7 +29,7 @@ def _proc(stdout: str, rc: int = 0, stderr: str = ""):
 
 def test_a_parent_over_the_guard_never_spawns_the_child(monkeypatch):
     monkeypatch.setattr("app.core.memlog.current_mb", lambda: 400.0)
-    monkeypatch.setattr("app.core.memlog.in_container", lambda: True)  # the 512MB box
+    monkeypatch.setenv("RENDER", "true")  # the 512MB box
     monkeypatch.setattr("app.core.debuglog.record_error", lambda *a, **k: 1)
     spawned = []
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: spawned.append(a))
@@ -41,7 +41,7 @@ def test_a_parent_over_the_guard_never_spawns_the_child(monkeypatch):
 
 def test_the_child_issues_are_read_back(monkeypatch):
     monkeypatch.setattr("app.core.memlog.current_mb", lambda: 200.0)
-    monkeypatch.setattr("app.core.memlog.in_container", lambda: True)  # the 512MB box
+    monkeypatch.setenv("RENDER", "true")  # the 512MB box
     monkeypatch.setattr("app.core.debuglog.record_error", lambda *a, **k: 1)
     found = [{"check_id": "visual_overflow", "url": "https://t.test/",
               "evidence": {"viewport": "390x844"}}]
@@ -55,7 +55,7 @@ def test_the_child_issues_are_read_back(monkeypatch):
 
 def test_a_broken_child_is_a_skipped_phase_not_an_exception(monkeypatch):
     monkeypatch.setattr("app.core.memlog.current_mb", lambda: 200.0)
-    monkeypatch.setattr("app.core.memlog.in_container", lambda: True)  # the 512MB box
+    monkeypatch.setenv("RENDER", "true")  # the 512MB box
     monkeypatch.setattr("app.core.debuglog.record_error", lambda *a, **k: 1)
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: _proc(
         json.dumps({"ok": False, "error": "RuntimeError: boom"}), rc=1,
@@ -65,7 +65,7 @@ def test_a_broken_child_is_a_skipped_phase_not_an_exception(monkeypatch):
 
 def test_a_child_that_prints_nothing_is_not_measured(monkeypatch):
     monkeypatch.setattr("app.core.memlog.current_mb", lambda: 200.0)
-    monkeypatch.setattr("app.core.memlog.in_container", lambda: True)  # the 512MB box
+    monkeypatch.setenv("RENDER", "true")  # the 512MB box
     monkeypatch.setattr("app.core.debuglog.record_error", lambda *a, **k: 1)
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: _proc(""))
     assert visual_runner.run_visual_isolated([], settings=None) == ([], False)

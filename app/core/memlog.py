@@ -15,6 +15,7 @@ in the container, Chromium included, which is what the 512MB limit counts.
 """
 import gc
 import logging
+import os
 
 log = logging.getLogger("zuhoor.debug")
 
@@ -92,6 +93,15 @@ def limit_mb() -> float | None:
     return None
 
 
+def on_render() -> bool:
+    """Is this the Render instance the caps were measured on?
+
+    Render sets RENDER=true for every service. Without it, a cap that assumes
+    512MB is a guess about a machine that never said it was small.
+    """
+    return bool(os.environ.get("RENDER"))
+
+
 def guard_cap(default_mb: float) -> float | None:
     """The cap a phase should stop at, or None when the guard does not apply.
 
@@ -104,7 +114,7 @@ def guard_cap(default_mb: float) -> float | None:
     limit = limit_mb()
     if limit is not None and limit > GUARD_MACHINE_MAX_MB:
         return None
-    if limit is None and not in_container():
+    if limit is None and not on_render():
         # A bare machine with no limit: a cap measured on a 512MB box says
         # nothing here (the GitHub runner, and any dev laptop).
         return None
