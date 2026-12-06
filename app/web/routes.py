@@ -1160,6 +1160,13 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return JSONResponse({"detail": "not_found"}, status_code=404)
+    # The poll is the one place a person sits and watches a scan, so it is also
+    # where a run whose process died must be closed. The watchdog only ran when
+    # a new scan started: a dyno killed mid-crawl left a row reading "running"
+    # forever on the very screen showing it, and a hard death leaves no
+    # exception for the phase to catch (Fathi, item 85, 2026-12-06).
+    from app.core.crawler.crawl import close_dead_runs
+    close_dead_runs(db, pid)
     # The row a person is watching is the one that is RUNNING, not the newest
     # id: after a deploy the resume creates a fresh row while the interrupted
     # one still reads failed, so /status answered "failed" while pages were
