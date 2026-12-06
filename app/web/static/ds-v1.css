@@ -54,7 +54,7 @@
 }
 .btn.is-loading{position:relative;color:transparent!important;pointer-events:none}
 .btn.is-loading::after{
-  content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:50%;
+  content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:999px;
   border:2px solid rgba(255,255,255,.45);border-top-color:var(--p-neutral-0);
   animation:ds-spin .7s linear infinite;
 }
