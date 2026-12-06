@@ -32,7 +32,7 @@
 
 .zxp-nav{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;flex-wrap:wrap}
 .zxp-dots{display:flex;gap:6px;margin:0 6px}
-.zxp-dots i{width:7px;height:7px;border-radius:50%;background:var(--glass2);transition:.2s}
+.zxp-dots i{width:7px;height:7px;border-radius:999px;background:var(--glass2);transition:.2s}
 .zxp-dots i.on{background:var(--acc);width:18px;border-radius:999px}
 
 .zxp-btn{
