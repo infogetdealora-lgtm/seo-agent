@@ -156,7 +156,7 @@ def test_committed_corpus_is_well_formed():
     keys = {s["key"] for s in data["sources"]}
     ids = [r["id"] for r in data["rules"]]
     assert len(ids) == len(set(ids)), "rule ids must be unique"
-    assert len(data["rules"]) >= 196
+    assert len(data["rules"]) >= 246
     assert data["stats"]["rules"] == len(data["rules"])
     for rule in data["rules"]:
         assert rule["quote"].strip(), f"{rule['id']} has no quote"
@@ -164,4 +164,4 @@ def test_committed_corpus_is_well_formed():
         assert rule["source_url"].startswith("http"), f"{rule['id']} has no source URL"
         assert rule["confidence"] in {"official", "peer_reviewed", "patent", "proposal", "inference"}
         assert rule["status"] in {"مغطاة", "جزئية", "ناقصة", "توجيه"}
-        assert rule["batch"] in {1, 2, 3, 4}
+        assert rule["batch"] in {1, 2, 3, 4, 5}

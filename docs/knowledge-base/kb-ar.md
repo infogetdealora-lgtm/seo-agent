@@ -1,12 +1,12 @@
 # ظهور: قاعدة معرفة مسنودة بمصادر
 
-**التاريخ:** 6 ديسمبر 2026 · **القواعد:** 196 · **المصادر المتحقَّق منها:** 76 (مستخدم منها 73) · **مطابقة الاقتباسات:** 96/96 (100%)
+**التاريخ:** 6 ديسمبر 2026 · **القواعد:** 246 · **المصادر المتحقَّق منها:** 84 (مستخدم منها 81) · **مطابقة الاقتباسات:** 96/96 (100%)
 
-**الحالة:** مغطاة 32 · جزئية 67 · ناقصة 57 · توجيه 40
+**الحالة:** مغطاة 33 · جزئية 89 · ناقصة 69 · توجيه 55
 
-**الدفعات:** دفعة 1: 46 قاعدة · دفعة 2: 50 قاعدة · دفعة 3: 50 قاعدة · دفعة 4: 50 قاعدة
+**الدفعات:** دفعة 1: 46 قاعدة · دفعة 2: 50 قاعدة · دفعة 3: 50 قاعدة · دفعة 4: 50 قاعدة · دفعة 5: 50 قاعدة
 
-**الثقة:** official: 188 · proposal: 1 · peer_reviewed: 5 · patent: 2
+**الثقة:** official: 238 · proposal: 1 · peer_reviewed: 5 · patent: 2
 
 > **التحذير الأهم قبل أي شغل:** جوجل بتقول صريح إنه مفيش ملفات أو ماركب أو schema خاصة مطلوبة للظهور في AI Overviews وAI Mode (R32، R34). أي حاجة في التطبيق بتوحي بغير كده لازم تتظبط.
 
@@ -97,6 +97,14 @@
 | 74 | [WCAG 2.2 - Understanding SC 1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
 | 75 | [WCAG 2.2 - Understanding SC 2.4.6 Headings and Labels](https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
 | 76 | [Schema.org - WebSite](https://schema.org/WebSite) | الإصدار الحالي | official |
+| 77 | [Write high quality reviews](https://developers.google.com/search/docs/specialty/ecommerce/write-high-quality-reviews) | صفحة موثّقة حاليًا | official |
+| 78 | [Organization structured data](https://developers.google.com/search/docs/appearance/structured-data/organization) | صفحة موثّقة حاليًا | official |
+| 79 | [web.dev - Optimize Interaction to Next Paint](https://web.dev/articles/optimize-inp) | مقالة محدَّثة (web.dev) | official |
+| 80 | [web.dev - Optimize Cumulative Layout Shift](https://web.dev/articles/optimize-cls) | مقالة محدَّثة (web.dev) | official |
+| 81 | [web.dev - Time to First Byte (TTFB)](https://web.dev/articles/ttfb) | مقالة محدَّثة (web.dev) | official |
+| 82 | [Video SEO best practices](https://developers.google.com/search/docs/appearance/video) | صفحة موثّقة حاليًا | official |
+| 83 | [WCAG 2.2 - Understanding SC 2.4.1 Bypass Blocks](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 84 | [WCAG 2.2 - Understanding SC 1.3.1 Info and Relationships](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
 
 ## القواعد
 
@@ -2109,6 +2117,486 @@
 - **الفحص في ظهور:** (مفيش فحص)
 - **الحالة:** توجيه
 
+
+---
+
+# الدفعة 5
+
+
+## محتوى
+
+### R197 - المراجعة عالية الجودة بتساعد الناس يفهموا اللي بيفكروا فيه: منتج، خدمة، مكان، لعبة، فيلم.
+
+- **المصدر:** [Write high quality reviews](https://developers.google.com/search/docs/specialty/ecommerce/write-high-quality-reviews) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Publishing high quality reviews can help people learn more about things they are considering, such as products, services, destinations, games, movies or other topics.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R198 - المراجعة بتتكتب من منظور المستخدم، مش من منظور محرك البحث.
+
+- **المصدر:** [Write high quality reviews](https://developers.google.com/search/docs/specialty/ecommerce/write-high-quality-reviews) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Evaluate from a user's perspective.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R199 - لما تقول «الأفضل» لازم تقول ليه، بدليل من تجربة مباشرة.
+
+- **المصدر:** [Write high quality reviews](https://developers.google.com/search/docs/specialty/ecommerce/write-high-quality-reviews) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > When recommending something as the best overall or the best for a certain purpose, include why you consider it the best, with first-hand supporting evidence.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cit_no_evidence`
+- **الحالة:** جزئية
+
+### R200 - لازم دليل على التجربة نفسها: صور أو صوت أو روابط من تجربتك، عشان تدعم خبرتك وأصالة المراجعة.
+
+- **المصدر:** [Write high quality reviews](https://developers.google.com/search/docs/specialty/ecommerce/write-high-quality-reviews) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Provide evidence such as visuals, audio, or other links of your own experience with what you are reviewing, to support your expertise and reinforce the authenticity of your review.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R201 - ركّز على عوامل القرار المهمة اللي بتعتمد على خبرتك، مش على سرد مواصفات.
+
+- **المصدر:** [Write high quality reviews](https://developers.google.com/search/docs/specialty/ecommerce/write-high-quality-reviews) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Focus on the most important decision-making factors, based on your experience or expertise (for example, a car review might determine that fuel economy and safety are key decision-making factors and rate performance in those areas).
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R202 - المراجعة ممكن تكون من موظف خبير أو تاجر بيوجّه بين منتجات، أو مدوّن مستقل، أو هيئة تحرير.
+
+- **المصدر:** [Write high quality reviews](https://developers.google.com/search/docs/specialty/ecommerce/write-high-quality-reviews) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > An expert staff member or a merchant who guides people between competing products.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+
+## بيانات منظمة
+
+### R203 - Organization مفيش فيها خصائص «مطلوبة»، لكن كل خاصية بتضيفها بتوضّح الكيان أكتر.
+
+- **المصدر:** [Organization structured data](https://developers.google.com/search/docs/appearance/structured-data/organization) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > There are no required properties; instead, we recommend adding as many properties that are relevant to your organization.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `trust_entity_missing`
+- **الحالة:** جزئية
+
+### R204 - أهم الخصائص: الاسم، وجود فعلي على الأرض (عنوان أو تليفون)، ووجود أونلاين (رابط أو لوجو).
+
+- **المصدر:** [Organization structured data](https://developers.google.com/search/docs/appearance/structured-data/organization) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > We recommend focusing on properties that are useful to your users, such as `name` or `alternateName` for your business name as well as an indication of real-world presence (for example, `address` or `telephone`) and online presence (for example, `url` or `logo`).
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `trust_entity_incomplete`
+- **الحالة:** جزئية
+
+### R205 - بعض خصائص Organization بتميّزك عن غيرك (iso6523, naics) وبعضها بيأثر في اللوجو واللوحة المعرفية.
+
+- **المصدر:** [Organization structured data](https://developers.google.com/search/docs/appearance/structured-data/organization) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Some properties are used behind the scenes to disambiguate your organization from other organizations (like `iso6523` and `naics`), while others can influence visual elements in Search results (such as which `logo` is shown in Search results and your knowledge panel).
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+
+## أداء
+
+### R206 - تأخير الإدخال بيحصل قبل ما معالج الحدث يبدأ، وغالبًا سببه مهام طويلة على الـ main thread.
+
+- **المصدر:** [web.dev - Optimize Interaction to Next Paint](https://web.dev/articles/optimize-inp) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > An input delay occurs until event handlers start running, possibly caused by factors such as long tasks on the main thread.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_inp_slow`
+- **الحالة:** جزئية
+
+### R207 - أفضل نصيحة لتحسين الاستجابة: اعمل أقل شغل ممكن جوه معالجات الأحداث.
+
+- **المصدر:** [web.dev - Optimize Interaction to Next Paint](https://web.dev/articles/optimize-inp) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > The best general advice in optimizing event callbacks is to do as little work as possible in them.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_inp_slow`
+- **الحالة:** جزئية
+
+### R208 - الـ yielding (زي setTimeout) بيقسّم الشغل الطويل ويسيب فرصة للمتصفح يستجيب.
+
+- **المصدر:** [web.dev - Optimize Interaction to Next Paint](https://web.dev/articles/optimize-inp) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > You can use `setTimeout` by itself or abstract its use into a separate function for more ergonomic yielding.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_inp_slow`
+- **الحالة:** جزئية
+
+### R209 - قيمة INP النهائية هي أطول تفاعل اتقاس، مش متوسط.
+
+- **المصدر:** [web.dev - Optimize Interaction to Next Paint](https://web.dev/articles/optimize-inp) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > The final INP value is the longest interaction observed (sometimes ignoring outliers).
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_inp_slow`
+- **الحالة:** مغطاة
+
+### R210 - أشهر أسباب CLS الوحش: صور بدون أبعاد.
+
+- **المصدر:** [web.dev - Optimize Cumulative Layout Shift](https://web.dev/articles/optimize-cls) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > The most common causes of a poor CLS are:
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_cls_high`
+- **الحالة:** جزئية
+
+### R211 - إعلانات وembeds وiframes بدون أبعاد بتزحزح المحتوى.
+
+- **المصدر:** [web.dev - Optimize Cumulative Layout Shift](https://web.dev/articles/optimize-cls) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > Ads, embeds, and iframes without dimensions.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_cls_high`
+- **الحالة:** جزئية
+
+### R212 - تبديل الخط البديل بخط الويب بيسبب FOUT وبيحرك النص.
+
+- **المصدر:** [web.dev - Optimize Cumulative Layout Shift](https://web.dev/articles/optimize-cls) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > The fallback font is swapped with the web font, incurring a Flash of Unstyled Text (FOUT).
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_cls_high`
+- **الحالة:** جزئية
+
+### R213 - الانزياحات بتحصل بعد التحميل الأولي كمان، مش في التحميل بس.
+
+- **المصدر:** [web.dev - Optimize Cumulative Layout Shift](https://web.dev/articles/optimize-cls) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > Layout shifts are very common during page load, as all the necessary resources are fetched to initially render the page, but layout shifts can also happen after the initial load.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_cls_high`
+- **الحالة:** جزئية
+
+### R214 - TTFB المطلوب 0.8 ثانية أو أقل كدليل عملي.
+
+- **المصدر:** [web.dev - Time to First Byte (TTFB)](https://web.dev/articles/ttfb) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > As a rough guide, most sites should strive to have a TTFB of 0.8 seconds or less.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `slow_page`
+- **الحالة:** جزئية
+- **ملاحظة:** فحص slow_page بيقيس زمن التحميل الكلي، مش TTFB لوحده.
+
+### R215 - TTFB العالي بيقول إن السيرفر بطيء في الرد على الطلبات.
+
+- **المصدر:** [web.dev - Time to First Byte (TTFB)](https://web.dev/articles/ttfb) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > It helps identify when a web server is too slow to respond to requests.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `slow_page`
+- **الحالة:** جزئية
+
+
+## بيانات منظمة
+
+### R216 - الفيديو لازم له صورة مصغّرة صالحة على رابط ثابت.
+
+- **المصدر:** [Video SEO best practices](https://developers.google.com/search/docs/appearance/video) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > The video must have a valid thumbnail that's available at a stable URL.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `video_schema_missing`
+- **الحالة:** جزئية
+
+### R217 - لو رابط الصورة المصغّرة بيتغير كتير، جوجل ممكن ما تقدرش تفهرس الفيديو.
+
+- **المصدر:** [Video SEO best practices](https://developers.google.com/search/docs/appearance/video) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > If the video's thumbnail URL changes too often, Google may not be able to successfully index your videos.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `video_schema_missing`
+- **الحالة:** جزئية
+
+### R218 - في السكيما، رابط مشغل الفيديو بيتحط في VideoObject.embedUrl.
+
+- **المصدر:** [Video SEO best practices](https://developers.google.com/search/docs/appearance/video) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > If you're using structured data, provide the video player URL as the value for the `VideoObject.embedUrl` property.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `video_schema_missing`
+- **الحالة:** جزئية
+
+
+## تقني/زحف
+
+### R219 - نفس المتطلبات التقنية للظهور في نتائج البحث بتنطبق على الفيديو.
+
+- **المصدر:** [Video SEO best practices](https://developers.google.com/search/docs/appearance/video) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > The technical requirements for getting your content in Google's search results applies to videos too.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+
+## وصولية
+
+### R220 - لازم تكون فيه وسيلة لتخطي الكتل المتكررة في كل الصفحات (زي القائمة).
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 2.4.1 Bypass Blocks](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > A mechanism is available to bypass blocks of content that are repeated on multiple web pages.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R221 - التطبيق العملي: رابط «تخطي» أو عنوان أو معلم أرضي بيسمح بتجاوز التكرار.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 2.4.1 Bypass Blocks](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Provide a means of skipping repeating content.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R222 - المعلومات والبنية والعلاقات اللي بتبان بالشكل لازم تتحدد برمجيًا أو تكون في النص.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 1.3.1 Info and Relationships](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Information, structure, and relationships conveyed through presentation can be programmatically determined or are available in text.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R223 - البنية البرمجية ببتخلي المعلومات المهمة للفهم متاحة للكل، مش للشكل بس.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 1.3.1 Info and Relationships](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Having these structures and these relationships programmatically determined or available in text ensures that information important for comprehension will be perceivable to all.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R224 - العلاقات اللي بتظهر بالشكل (عناوين، جداول، قوائم) لازم تتكتب بكود يعبّر عنها.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 1.3.1 Info and Relationships](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Use code to reinforce relationships and information conveyed through presentation.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `broken_markup`
+- **الحالة:** جزئية
+
+
+## ثقة وكيان (E-E-A-T)
+
+### R225 - أغلب الصفحات بتتعمل عشان تفيد الناس، فليها غرض مفيد.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Most pages are created to be helpful for people, thus having a beneficial purpose.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R226 - الصفحة اللي بتتعمل للفلوس بمحاولة ضعيفة أو معدومة لإفادة الزائر مش ليها غرض مفيد.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > to make money) with very little or no attempt to benefit website visitors or otherwise serve a beneficial purpose.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `thin_page`
+- **الحالة:** جزئية
+
+### R227 - أدنى تقييم للصفحات اللي فيه شك قوي إنها بتستخدم ممارسات مخادعة أو ضارة.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > The Lowest rating should be used for pages or websites you strongly suspect are engaging in deceptive or malicious practices.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R228 - أي صفحة فيها خداع من أي نوع بتاخد أدنى تقييم لأنها غير جديرة بالثقة.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > All pages or websites using deception of any type should be rated Lowest because they are Untrustworthy.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R229 - الصفحة الرئيسية هي الصفحة الأساسية للموقع، وده اللي بيحدد منين بنقرأ هوية الموقع.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > A homepage of a website is the main page of the site.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `trust_entity_off_home`
+- **الحالة:** جزئية
+
+### R230 - معلومات عن خبرة صانع المحتوى من بره الموقع بترفع مستوى الثقة فيه.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > While conducting reputation research, you may find information about the expertise of the content creator which increases your level of Trust.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R231 - توصيات من جهات خبيرة زي الجمعيات المهنية دليل قوي على سمعة إيجابية.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Recommendations from expert sources, such as professional societies, are strong evidence of a positive reputation.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R232 - الجوايز المرموقة أو تاريخ تقارير أصلية عالية الجودة دليل سمعة قوية لمواقع الأخبار.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Prestigious awards or a history of high-quality original reporting are strong evidence of positive reputation for news websites.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R233 - الإعلانات نفسها ممكن تساهم في تجربة كويسة، فوجودها مش عيب في حد ذاته.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Ads may contribute to a good user experience.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R234 - نية المستخدم هي اللي بيحاول يعمله لما يبحث، والقرار بيتاخد على أساسها.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > User Intent: What the user is trying to accomplish when they search.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R235 - الصفحات المعلوماتية ومواضيع YMYL محتاجة دقة وتوافق مع الإجماع العلمي المستقر.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > For informational pages and pages on YMYL topics, accuracy and consistency with well established expert consensus is important.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R236 - الدقة في الصفحات المعلوماتية بتتقاس بمدى صحة المحتوى فعليًا.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Accuracy: For informational pages, consider the extent to which the content is factually accurate.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cit_no_evidence`
+- **الحالة:** جزئية
+
+### R237 - فيه مواضيع خطرها عالي لأن المحتوى فيها بيأثر في صحة الناس أو استقرارهم المالي أو أمانهم.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Some topics have a high risk of harm because content about these topics could significantly impact the health, financial stability, or safety of people, or the welfare or well-being of society.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R238 - صفحة الشراء غرضها تبيع أو تدّي معلومات عن المنتج، والغرض بيحدد معيار الجودة.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Shopping page To sell or give information about the product.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+
+## محتوى
+
+### R239 - المعيار هو جودة المحتوى مش طريقة إنتاجه؛ ده اللي بيخلي النتائج موثوقة.
+
+- **المصدر:** [Google Search's guidance about AI-generated content (Search Central Blog)](https://developers.google.com/search/blog/2023/02/google-search-and-ai-content) - 8 فبراير 2023
+- **الاقتباس الحرفي:**
+  > Our focus on the quality of content, rather than how content is produced, is a useful guide that has helped us deliver reliable, high quality results to users for years.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R240 - تقييم المحتوى بالطريقة دي بيساعد إنك تفضل في اتجاه اللي الأنظمة بتكافئه، سواء استخدمت AI أو لأ.
+
+- **المصدر:** [Google Search's guidance about AI-generated content (Search Central Blog)](https://developers.google.com/search/blog/2023/02/google-search-and-ai-content) - 8 فبراير 2023
+- **الاقتباس الحرفي:**
+  > Evaluating your content in this way, whether you're using AI-generated content or not, will help you stay on course with what our systems seek to reward.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R241 - الأنظمة مصممة تظهر معلومات موثوقة، ونظام المحتوى المفيد جزء من ده.
+
+- **المصدر:** [Google Search's guidance about AI-generated content (Search Central Blog)](https://developers.google.com/search/blog/2023/02/google-search-and-ai-content) - 8 فبراير 2023
+- **الاقتباس الحرفي:**
+  > It continues today, including through our ranking systems designed to surface reliable information and our helpful content system.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R242 - لما جوجل تحدد تاريخ النشر، بتعرضه في النتائج لو كان مفيدًا للمستخدم.
+
+- **المصدر:** [Influence your byline dates in Google Search](https://developers.google.com/search/docs/appearance/publication-dates) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > When Google can determine the byline date of your page or video, it can expose this information in Search results, if this information is considered to be useful to the user.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `trust_date_missing`
+- **الحالة:** جزئية
+
+### R243 - إنت اللي بتقدّم المعلومات اللي تساعد جوجل تحدد تاريخ النشر.
+
+- **المصدر:** [Influence your byline dates in Google Search](https://developers.google.com/search/docs/appearance/publication-dates) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > You can provide information to help Google determine the byline date.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `trust_date_missing`, `cit_no_update_date`
+- **الحالة:** جزئية
+
+### R244 - خلّي حد تاني موثوق ومش تابع للموقع يقيّم المحتوى بصراحة.
+
+- **المصدر:** [Creating Helpful, Reliable, People-First Content (E-E-A-T / Who-How-Why)](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Consider having others you trust but who are unaffiliated with your site provide an honest assessment.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R245 - هل المحتوى مكتوب أو مراجَع من خبير أو متحمس بيثبت إنه فاهم الموضوع؟
+
+- **المصدر:** [Creating Helpful, Reliable, People-First Content (E-E-A-T / Who-How-Why)](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Is this content written or reviewed by an expert or enthusiast who demonstrably knows the topic well?
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `trust_author_missing`
+- **الحالة:** جزئية
+
+### R246 - دخلت مجال متخصص من غير خبرة حقيقية عشان تجيب ترافيك؟ ده سؤال تشخيصي مهم.
+
+- **المصدر:** [Creating Helpful, Reliable, People-First Content (E-E-A-T / Who-How-Why)](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Did you decide to enter some niche topic area without any real expertise, but instead mainly because you thought you'd get search traffic?
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
 ---
 
 ## خريطة سريعة: قاعدة ← فحص ← حالة
@@ -2311,6 +2799,56 @@
 | R194 | نوع WebSite هو اللي بيحمل اسم الموقع ولغته، ومستخدم على ملايين الدومينات. | trust_entity_missing | جزئية |
 | R195 | نسب التباين في المعيار بتتعامل كحدود فاصلة، مش كأرقام تتقرّب. | - | توجيه |
 | R196 | Product snippets للصفحات اللي الناس مش بتشتري منها مباشرة، وMerchant listings لصفحات البي… | - | توجيه |
+| R197 | المراجعة عالية الجودة بتساعد الناس يفهموا اللي بيفكروا فيه: منتج، خدمة، مكان، لعبة، فيلم. | - | توجيه |
+| R198 | المراجعة بتتكتب من منظور المستخدم، مش من منظور محرك البحث. | - | توجيه |
+| R199 | لما تقول «الأفضل» لازم تقول ليه، بدليل من تجربة مباشرة. | cit_no_evidence | جزئية |
+| R200 | لازم دليل على التجربة نفسها: صور أو صوت أو روابط من تجربتك، عشان تدعم خبرتك وأصالة المراج… | - | ناقصة |
+| R201 | ركّز على عوامل القرار المهمة اللي بتعتمد على خبرتك، مش على سرد مواصفات. | - | ناقصة |
+| R202 | المراجعة ممكن تكون من موظف خبير أو تاجر بيوجّه بين منتجات، أو مدوّن مستقل، أو هيئة تحرير. | - | توجيه |
+| R203 | Organization مفيش فيها خصائص «مطلوبة»، لكن كل خاصية بتضيفها بتوضّح الكيان أكتر. | trust_entity_missing | جزئية |
+| R204 | أهم الخصائص: الاسم، وجود فعلي على الأرض (عنوان أو تليفون)، ووجود أونلاين (رابط أو لوجو). | trust_entity_incomplete | جزئية |
+| R205 | بعض خصائص Organization بتميّزك عن غيرك (iso6523, naics) وبعضها بيأثر في اللوجو واللوحة ال… | - | توجيه |
+| R206 | تأخير الإدخال بيحصل قبل ما معالج الحدث يبدأ، وغالبًا سببه مهام طويلة على الـ main thread. | cwv_inp_slow | جزئية |
+| R207 | أفضل نصيحة لتحسين الاستجابة: اعمل أقل شغل ممكن جوه معالجات الأحداث. | cwv_inp_slow | جزئية |
+| R208 | الـ yielding (زي setTimeout) بيقسّم الشغل الطويل ويسيب فرصة للمتصفح يستجيب. | cwv_inp_slow | جزئية |
+| R209 | قيمة INP النهائية هي أطول تفاعل اتقاس، مش متوسط. | cwv_inp_slow | مغطاة |
+| R210 | أشهر أسباب CLS الوحش: صور بدون أبعاد. | cwv_cls_high | جزئية |
+| R211 | إعلانات وembeds وiframes بدون أبعاد بتزحزح المحتوى. | cwv_cls_high | جزئية |
+| R212 | تبديل الخط البديل بخط الويب بيسبب FOUT وبيحرك النص. | cwv_cls_high | جزئية |
+| R213 | الانزياحات بتحصل بعد التحميل الأولي كمان، مش في التحميل بس. | cwv_cls_high | جزئية |
+| R214 | TTFB المطلوب 0.8 ثانية أو أقل كدليل عملي. | slow_page | جزئية |
+| R215 | TTFB العالي بيقول إن السيرفر بطيء في الرد على الطلبات. | slow_page | جزئية |
+| R216 | الفيديو لازم له صورة مصغّرة صالحة على رابط ثابت. | video_schema_missing | جزئية |
+| R217 | لو رابط الصورة المصغّرة بيتغير كتير، جوجل ممكن ما تقدرش تفهرس الفيديو. | video_schema_missing | جزئية |
+| R218 | في السكيما، رابط مشغل الفيديو بيتحط في VideoObject.embedUrl. | video_schema_missing | جزئية |
+| R219 | نفس المتطلبات التقنية للظهور في نتائج البحث بتنطبق على الفيديو. | - | توجيه |
+| R220 | لازم تكون فيه وسيلة لتخطي الكتل المتكررة في كل الصفحات (زي القائمة). | - | ناقصة |
+| R221 | التطبيق العملي: رابط «تخطي» أو عنوان أو معلم أرضي بيسمح بتجاوز التكرار. | - | ناقصة |
+| R222 | المعلومات والبنية والعلاقات اللي بتبان بالشكل لازم تتحدد برمجيًا أو تكون في النص. | - | ناقصة |
+| R223 | البنية البرمجية ببتخلي المعلومات المهمة للفهم متاحة للكل، مش للشكل بس. | - | ناقصة |
+| R224 | العلاقات اللي بتظهر بالشكل (عناوين، جداول، قوائم) لازم تتكتب بكود يعبّر عنها. | broken_markup | جزئية |
+| R225 | أغلب الصفحات بتتعمل عشان تفيد الناس، فليها غرض مفيد. | - | توجيه |
+| R226 | الصفحة اللي بتتعمل للفلوس بمحاولة ضعيفة أو معدومة لإفادة الزائر مش ليها غرض مفيد. | thin_page | جزئية |
+| R227 | أدنى تقييم للصفحات اللي فيه شك قوي إنها بتستخدم ممارسات مخادعة أو ضارة. | - | ناقصة |
+| R228 | أي صفحة فيها خداع من أي نوع بتاخد أدنى تقييم لأنها غير جديرة بالثقة. | - | ناقصة |
+| R229 | الصفحة الرئيسية هي الصفحة الأساسية للموقع، وده اللي بيحدد منين بنقرأ هوية الموقع. | trust_entity_off_home | جزئية |
+| R230 | معلومات عن خبرة صانع المحتوى من بره الموقع بترفع مستوى الثقة فيه. | - | ناقصة |
+| R231 | توصيات من جهات خبيرة زي الجمعيات المهنية دليل قوي على سمعة إيجابية. | - | ناقصة |
+| R232 | الجوايز المرموقة أو تاريخ تقارير أصلية عالية الجودة دليل سمعة قوية لمواقع الأخبار. | - | ناقصة |
+| R233 | الإعلانات نفسها ممكن تساهم في تجربة كويسة، فوجودها مش عيب في حد ذاته. | - | توجيه |
+| R234 | نية المستخدم هي اللي بيحاول يعمله لما يبحث، والقرار بيتاخد على أساسها. | - | توجيه |
+| R235 | الصفحات المعلوماتية ومواضيع YMYL محتاجة دقة وتوافق مع الإجماع العلمي المستقر. | - | ناقصة |
+| R236 | الدقة في الصفحات المعلوماتية بتتقاس بمدى صحة المحتوى فعليًا. | cit_no_evidence | جزئية |
+| R237 | فيه مواضيع خطرها عالي لأن المحتوى فيها بيأثر في صحة الناس أو استقرارهم المالي أو أمانهم. | - | توجيه |
+| R238 | صفحة الشراء غرضها تبيع أو تدّي معلومات عن المنتج، والغرض بيحدد معيار الجودة. | - | توجيه |
+| R239 | المعيار هو جودة المحتوى مش طريقة إنتاجه؛ ده اللي بيخلي النتائج موثوقة. | - | توجيه |
+| R240 | تقييم المحتوى بالطريقة دي بيساعد إنك تفضل في اتجاه اللي الأنظمة بتكافئه، سواء استخدمت AI … | - | توجيه |
+| R241 | الأنظمة مصممة تظهر معلومات موثوقة، ونظام المحتوى المفيد جزء من ده. | - | توجيه |
+| R242 | لما جوجل تحدد تاريخ النشر، بتعرضه في النتائج لو كان مفيدًا للمستخدم. | trust_date_missing | جزئية |
+| R243 | إنت اللي بتقدّم المعلومات اللي تساعد جوجل تحدد تاريخ النشر. | trust_date_missing, cit_no_update_date | جزئية |
+| R244 | خلّي حد تاني موثوق ومش تابع للموقع يقيّم المحتوى بصراحة. | - | توجيه |
+| R245 | هل المحتوى مكتوب أو مراجَع من خبير أو متحمس بيثبت إنه فاهم الموضوع؟ | trust_author_missing | جزئية |
+| R246 | دخلت مجال متخصص من غير خبرة حقيقية عشان تجيب ترافيك؟ ده سؤال تشخيصي مهم. | - | توجيه |
 
 ## الفجوات مرتبة بالأولوية
 
@@ -2387,6 +2925,18 @@
 - **R188** - الأيقونات المستقلة (زي أيقونة طباعة بلا نص) بتتحسب رسوم ومحتاجة تباين.
 - **R189** - النص لازم يتكبّر لحد 200% من غير فقد محتوى أو وظيفة.
 - **R190** - 200% معناها ضعف العرض والارتفاع، والتكبير لازم يشتغل بوسيلة واحدة على الأقل يدعمها المتصفح.
+- **R200** - لازم دليل على التجربة نفسها: صور أو صوت أو روابط من تجربتك، عشان تدعم خبرتك وأصالة المراجعة.
+- **R201** - ركّز على عوامل القرار المهمة اللي بتعتمد على خبرتك، مش على سرد مواصفات.
+- **R220** - لازم تكون فيه وسيلة لتخطي الكتل المتكررة في كل الصفحات (زي القائمة).
+- **R221** - التطبيق العملي: رابط «تخطي» أو عنوان أو معلم أرضي بيسمح بتجاوز التكرار.
+- **R222** - المعلومات والبنية والعلاقات اللي بتبان بالشكل لازم تتحدد برمجيًا أو تكون في النص.
+- **R223** - البنية البرمجية ببتخلي المعلومات المهمة للفهم متاحة للكل، مش للشكل بس.
+- **R227** - أدنى تقييم للصفحات اللي فيه شك قوي إنها بتستخدم ممارسات مخادعة أو ضارة.
+- **R228** - أي صفحة فيها خداع من أي نوع بتاخد أدنى تقييم لأنها غير جديرة بالثقة.
+- **R230** - معلومات عن خبرة صانع المحتوى من بره الموقع بترفع مستوى الثقة فيه.
+- **R231** - توصيات من جهات خبيرة زي الجمعيات المهنية دليل قوي على سمعة إيجابية.
+- **R232** - الجوايز المرموقة أو تاريخ تقارير أصلية عالية الجودة دليل سمعة قوية لمواقع الأخبار.
+- **R235** - الصفحات المعلوماتية ومواضيع YMYL محتاجة دقة وتوافق مع الإجماع العلمي المستقر.
 
 ### جزئية
 
@@ -2457,6 +3007,28 @@
 - **R192** - العناوين الواضحة بتخلي المستخدم يلاقي اللي بيدور عليه ويفهم علاقة الأجزاء ببعضها.
 - **R193** - الويب سايت في السكيما هو مجموعة صفحات مترابطة على دومين واحد.
 - **R194** - نوع WebSite هو اللي بيحمل اسم الموقع ولغته، ومستخدم على ملايين الدومينات.
+- **R199** - لما تقول «الأفضل» لازم تقول ليه، بدليل من تجربة مباشرة.
+- **R203** - Organization مفيش فيها خصائص «مطلوبة»، لكن كل خاصية بتضيفها بتوضّح الكيان أكتر.
+- **R204** - أهم الخصائص: الاسم، وجود فعلي على الأرض (عنوان أو تليفون)، ووجود أونلاين (رابط أو لوجو).
+- **R206** - تأخير الإدخال بيحصل قبل ما معالج الحدث يبدأ، وغالبًا سببه مهام طويلة على الـ main thread.
+- **R207** - أفضل نصيحة لتحسين الاستجابة: اعمل أقل شغل ممكن جوه معالجات الأحداث.
+- **R208** - الـ yielding (زي setTimeout) بيقسّم الشغل الطويل ويسيب فرصة للمتصفح يستجيب.
+- **R210** - أشهر أسباب CLS الوحش: صور بدون أبعاد.
+- **R211** - إعلانات وembeds وiframes بدون أبعاد بتزحزح المحتوى.
+- **R212** - تبديل الخط البديل بخط الويب بيسبب FOUT وبيحرك النص.
+- **R213** - الانزياحات بتحصل بعد التحميل الأولي كمان، مش في التحميل بس.
+- **R214** - TTFB المطلوب 0.8 ثانية أو أقل كدليل عملي.
+- **R215** - TTFB العالي بيقول إن السيرفر بطيء في الرد على الطلبات.
+- **R216** - الفيديو لازم له صورة مصغّرة صالحة على رابط ثابت.
+- **R217** - لو رابط الصورة المصغّرة بيتغير كتير، جوجل ممكن ما تقدرش تفهرس الفيديو.
+- **R218** - في السكيما، رابط مشغل الفيديو بيتحط في VideoObject.embedUrl.
+- **R224** - العلاقات اللي بتظهر بالشكل (عناوين، جداول، قوائم) لازم تتكتب بكود يعبّر عنها.
+- **R226** - الصفحة اللي بتتعمل للفلوس بمحاولة ضعيفة أو معدومة لإفادة الزائر مش ليها غرض مفيد.
+- **R229** - الصفحة الرئيسية هي الصفحة الأساسية للموقع، وده اللي بيحدد منين بنقرأ هوية الموقع.
+- **R236** - الدقة في الصفحات المعلوماتية بتتقاس بمدى صحة المحتوى فعليًا.
+- **R242** - لما جوجل تحدد تاريخ النشر، بتعرضه في النتائج لو كان مفيدًا للمستخدم.
+- **R243** - إنت اللي بتقدّم المعلومات اللي تساعد جوجل تحدد تاريخ النشر.
+- **R245** - هل المحتوى مكتوب أو مراجَع من خبير أو متحمس بيثبت إنه فاهم الموضوع؟
 
 ## ملاحظات منهجية
 
