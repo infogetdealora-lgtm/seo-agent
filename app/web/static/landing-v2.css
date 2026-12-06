@@ -38,7 +38,7 @@ section.wrap > .sub{text-align:center}
   gap:10px;padding:0 6px;min-width:0;
 }
 .flow-num{
-  position:relative;z-index:1;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+  position:relative;z-index:1;width:52px;height:52px;border-radius:999px;display:grid;place-items:center;
   font-weight:600;font-size:1.15rem;color:#fff;
   background:linear-gradient(135deg,var(--p4),var(--p2));
   box-shadow:none;
