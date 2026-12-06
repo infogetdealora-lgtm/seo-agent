@@ -1271,5 +1271,14 @@
   "tracking.notice.bad_meta": "That Meta pixel ID looks wrong — it is 15 or 16 digits.",
   "tracking.notice.bad_snap": "That Snapchat pixel ID looks wrong — it is a UUID.",
   "tracking.notice.bad_x": "That X pixel ID looks wrong — 4 to 10 lower-case letters and digits.",
-  "tracking.result.script_only_generic": "The platform script is there but the pixel ID is not visible — likely loaded from Tag Manager, so confirm in the platform dashboard."
+  "tracking.result.script_only_generic": "The platform script is there but the pixel ID is not visible — likely loaded from Tag Manager, so confirm in the platform dashboard.",
+  "rankings.title": "Daily keyword rank",
+  "rankings.subtitle": "Each keyword's average position by day, from stored Search Console data.",
+  "rankings.col.query": "Keyword",
+  "rankings.col.last": "Latest position",
+  "rankings.col.delta": "Change",
+  "rankings.col.impressions": "Impressions",
+  "rankings.col.days": "Days with data",
+  "rankings.note": "Position is the impressions-weighted average; a lower number is better. Google data lags two to three days.",
+  "rankings.empty": "No rank data yet. Connect Search Console and wait for the first sync."
 }

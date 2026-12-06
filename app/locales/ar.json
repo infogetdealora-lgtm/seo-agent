@@ -1271,5 +1271,14 @@
   "tracking.notice.bad_meta": "الـMeta Pixel ID شكله غلط — بيبقى 15 أو 16 رقم.",
   "tracking.notice.bad_snap": "الـSnapchat Pixel ID شكله غلط — بيبقى كود بصيغة UUID.",
   "tracking.notice.bad_x": "الـX Pixel ID شكله غلط — حروف صغيرة وأرقام من 4 لـ10 خانات.",
-  "tracking.result.script_only_generic": "سكربت المنصة موجود لكن الـPixel ID مش ظاهر. غالبًا بيتحمّل من Tag Manager، فتأكد من لوحة المنصة."
+  "tracking.result.script_only_generic": "سكربت المنصة موجود لكن الـPixel ID مش ظاهر. غالبًا بيتحمّل من Tag Manager، فتأكد من لوحة المنصة.",
+  "rankings.title": "الترتيب اليومي للكلمات",
+  "rankings.subtitle": "متوسط ترتيب كل كلمة يوم بيوم من بيانات Search Console المخزّنة.",
+  "rankings.col.query": "الكلمة",
+  "rankings.col.last": "آخر ترتيب",
+  "rankings.col.delta": "التغيّر",
+  "rankings.col.impressions": "الظهور",
+  "rankings.col.days": "أيام فيها بيانات",
+  "rankings.note": "الترتيب هو متوسط مرجّح بالظهور، ورقم أقل يعني ترتيب أفضل. بيانات جوجل بتتأخر يومين أو ثلاثة.",
+  "rankings.empty": "مفيش بيانات ترتيب لسه. اربط Search Console وانتظر أول مزامنة."
 }

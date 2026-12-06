@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1><span class="ic-tile"><i class="zi zi-gauge"></i></span> {{ t('rankings.title') }} &mdash; <bdi>{{ project.name }}</bdi></h1>
+  <p class="sub">{{ t('rankings.subtitle') }}</p>
+</div>
+{% if rows %}
+<div class="card" style="overflow-x:auto">
+<table class="tbl">
+  <thead><tr><th>{{ t('rankings.col.query') }}</th><th>{{ t('rankings.col.last') }}</th><th>{{ t('rankings.col.delta') }}</th><th>{{ t('rankings.col.impressions') }}</th><th>{{ t('rankings.col.days') }}</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td><bdi>{{ r.query }}</bdi></td>
+    <td>{{ r.last }}</td>
+    <td>{% if r.delta < 0 %}<span class="ok">▲ {{ -r.delta }}</span>{% elif r.delta > 0 %}<span class="warn">▼ {{ r.delta }}</span>{% else %}0{% endif %}</td>
+    <td>{{ r.impressions }}</td>
+    <td>{{ r.series|length }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted small">{{ t('rankings.note') }}</p>
+{% else %}
+<div class="card"><p class="muted">{{ t('rankings.empty') }}</p></div>
+{% endif %}
+{% endblock %}
