@@ -236,37 +236,42 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
         if not key:
             continue
         tried += 1
-        t_one = time.monotonic()
-        try:
-            _kw = {"client": P.client_for(min(left, per_call)), "max_tokens": cap}
-            if emit is not None:
-                _kw["emit"] = emit
-            reply = P.chat(name, key, model, system, messages, **_kw)
-            if reply:
-                note_success(name)
-                note_latency(name, P.LAST_TIMING.get("first_token_ms"))
-                return reply, name
-            raise LLMError("empty_reply")
-        except Exception as e:  # noqa: BLE001 - any failure moves to the next
-            last = e
-            msg = str(e)
-            low = msg.lower()
-            attempts.append({"p": name, "e": _short(e),
-                             "ms": int((time.monotonic() - t_one) * 1000)})
-            if (isinstance(e, (LLMBalanceExhausted, P.LLMInvalidKey))
-                    or any(t in low for t in HARD_FAIL)):
-                # out for the session, not for three strikes
-                note_hard_failure(name)
-                continue
-            if isinstance(e, LLMBalanceExhausted):
-                msg = "balance"
-            if any(t in msg for t in RETRYABLE) or isinstance(e, (LLMBalanceExhausted,)):
+        # A timeout is usually a cold connection, so the same provider gets one
+        # more attempt before the next one is tried - and the retry is cut from
+        # that provider's own slice, so it never eats the seconds of the
+        # provider after it (parent, 2026-12-06).
+        for _attempt in range(2):
+            t_one = time.monotonic()
+            try:
+                _kw = {"client": P.client_for(min(max(deadline - time.monotonic(), 0.5),
+                                                  per_call)),
+                       "max_tokens": cap}
+                if emit is not None:
+                    _kw["emit"] = emit
+                reply = P.chat(name, key, model, system, messages, **_kw)
+                if reply:
+                    note_success(name)
+                    note_latency(name, P.LAST_TIMING.get("first_token_ms"))
+                    return reply, name
+                raise LLMError("empty_reply")
+            except Exception as e:  # noqa: BLE001 - any failure moves to the next
+                last = e
+                low = str(e).lower()
+                attempts.append({"p": name, "e": _short(e),
+                                 "ms": int((time.monotonic() - t_one) * 1000),
+                                 **({"retry": True} if _attempt else {})})
+                if (isinstance(e, (LLMBalanceExhausted, P.LLMInvalidKey))
+                        or any(t in low for t in HARD_FAIL)):
+                    # out for the session, not for three strikes
+                    note_hard_failure(name)
+                    break
+                if _attempt == 0 and any(t in low for t in RETRY_ONCE):
+                    continue          # one more try on this provider
+                # an invalid key or a bad model name is this provider's
+                # problem, not the account's: skip it and keep the others
                 note_failure(name)
-                continue
-            # an invalid key or a bad model name is this provider's problem,
-            # not the account's: skip it and keep the others working
-            note_failure(name)
-            continue
+                break
+        continue
     if not tried and keys:
         # Everything on this account is cooling down. One key and no other
         # option must not mean ten minutes of dead chat, so the best one gets

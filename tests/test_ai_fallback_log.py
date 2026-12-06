@@ -56,7 +56,8 @@ def test_a_slow_first_provider_still_leaves_the_second_one_usable(monkeypatch):
     reply, provider = R.answer({"gemini": {"key": "k1"}, "groq": {"key": "k2"}},
                                "sys", [{"role": "user", "content": "hi"}])
     assert reply == "the answer" and provider == "groq"
-    assert calls == ["gemini", "groq"]
+    # the timeout is retried once on the same provider before the next is tried
+    assert calls == ["gemini", "gemini", "groq"]
 
 
 def test_the_chain_of_attempts_rides_on_the_error(monkeypatch):
@@ -70,7 +71,8 @@ def test_the_chain_of_attempts_rides_on_the_error(monkeypatch):
     with pytest.raises(P.LLMError) as e:
         R.answer(keys, "sys", [{"role": "user", "content": "hi"}])
     chain = e.value.attempts
-    assert [a["p"] for a in chain] == ["groq", "gemini"]
+    # one retry per provider on a timeout, so each name appears twice
+    assert [a["p"] for a in chain] == ["groq", "groq", "gemini", "gemini"]
     assert all(isinstance(a["ms"], int) for a in chain)
     assert "timeout" in chain[0]["e"]
 

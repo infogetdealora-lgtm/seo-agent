@@ -113,7 +113,11 @@ def test_a_failing_provider_moves_to_the_next(monkeypatch, exc):
     keys = {"gemini": {"key": "a", "model": ""}, "groq": {"key": "b", "model": ""}}
     reply, used = R.answer(keys, "sys", [{"role": "user", "content": "hi"}])
     assert reply == "من gemini" and used == "gemini"
-    assert calls == ["groq", "gemini"]
+    # a timeout or a network drop gets one more attempt on the same provider
+    # before the next one is tried; a rate limit or a dead balance does not
+    # (parent, 2026-12-06).
+    expected = ["groq", "groq", "gemini"] if str(exc) in R.RETRY_ONCE else ["groq", "gemini"]
+    assert calls == expected
 
 
 def test_every_provider_failing_raises_all_providers_failed(monkeypatch):
