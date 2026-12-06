@@ -48,8 +48,18 @@ def test_dashboard_goes_to_the_only_project():
     assert r.headers["location"] == f"/projects/{pids[0]}/dashboard"
 
 
-def test_dashboard_with_more_than_one_project_lands_on_the_list():
-    email, _ = _user("lg-many@zuhoor.dev", 2)
+def test_dashboard_with_more_than_one_project_opens_the_newest_one():
+    """Two projects is not "no project": the old link opens the one the person
+    was working on last, not the picker (parent, 2026-12-06)."""
+    email, pids = _user("lg-many@zuhoor.dev", 2)
+    client.post("/login", data={"email": email, "password": "Passw0rd-legacy"})
+    r = client.get("/dashboard", follow_redirects=False)
+    assert r.status_code == 303
+    assert r.headers["location"] == f"/projects/{pids[-1]}/dashboard"
+
+
+def test_dashboard_with_no_project_still_lands_on_the_list():
+    email, _ = _user("lg-none@zuhoor.dev", 0)
     client.post("/login", data={"email": email, "password": "Passw0rd-legacy"})
     r = client.get("/dashboard", follow_redirects=False)
     assert r.status_code == 303
