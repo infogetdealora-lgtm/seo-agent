@@ -1261,5 +1261,8 @@
   "geo.gap.consistency": "Consistency across pages",
   "geo.gap.offsite_mentions": "Off-site mentions and links",
   "geo.gap.answer_formats": "Variety of answer formats (tables, lists, comparisons)",
-  "visual.one_viewport": "Visual checks were measured at one viewport ({vp}); the other widths are not covered, so this is not full visual coverage."
+  "visual.one_viewport": "Visual checks were measured at one viewport ({vp}); the other widths are not covered, so this is not full visual coverage.",
+  "project.incomplete.memory": "The audit stopped at its memory ceiling: the pages and checks it finished are saved, and the rest did not run. This is not a fault in your site — continue the scan once the server has room.",
+  "project.audit_progress_memory": "{done} of {total} checks ran · {skipped} skipped at the memory ceiling",
+  "scan.why.memory": "stopped at the memory ceiling"
 }
