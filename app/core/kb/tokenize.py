@@ -40,9 +40,23 @@ STOPWORDS = frozenset(normalize(w) for w in _RAW_STOPWORDS.split())
 
 
 def tokenize(text: str) -> list[str]:
-    """Tokens worth indexing: 2+ characters, no stopwords, normalised."""
-    return [t for t in _WORD.findall(normalize(text))
-            if len(t) > 1 and t not in STOPWORDS]
+    """Tokens worth indexing: 2+ characters, no stopwords, normalised.
+
+    Arabic writes the definite article as a «ال» prefix and drops it just as
+    freely, so «التباين» in a question has to reach a rule written «تباين».
+    Both forms are indexed; the bare form is only added when the word is long
+    enough to still mean something without the prefix.
+    """
+    out: list[str] = []
+    for token in _WORD.findall(normalize(text)):
+        if len(token) < 2 or token in STOPWORDS:
+            continue
+        out.append(token)
+        if len(token) >= 5 and token.startswith("ال"):
+            bare = token[2:]
+            if bare not in STOPWORDS and bare not in out:
+                out.append(bare)
+    return out
 
 
 # Query expansion for the words a site owner uses but a rule does not have to.

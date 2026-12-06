@@ -99,7 +99,7 @@ def test_endpoint_answers_a_signed_in_question(monkeypatch):
 
     assert client.post("/kb/ask", json={"query": ""}).status_code == 400
     assert client.post("/kb/ask", json={"query": "robots", "k": 999}).json()["count"] <= 50
-    assert client.get("/kb/stats").json()["rules"] >= 96
+    assert client.get("/kb/stats").json()["rules"] >= 146
 
 
 def test_a_plain_arabic_complaint_reaches_the_metric_rule():
@@ -114,3 +114,10 @@ def test_site_name_question_lands_on_the_site_name_rule():
     # spells it, so the expansion has to carry the query across.
     hits = ids(store.ask("بيانات منظمة لأسماء المواقع", k=5))
     assert "R79" in hits
+
+
+def test_definite_article_does_not_hide_the_word():
+    # «التباين» in a question, «تباين» in the rule: the prefix is not a
+    # different word, and a user who types it must still reach the rule.
+    assert "تباين" in tokenize("التباين")
+    assert "R110" in ids(store.ask("التباين في الألوان", k=5))

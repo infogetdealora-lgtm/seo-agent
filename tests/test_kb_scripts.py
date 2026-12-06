@@ -82,6 +82,19 @@ def test_verify_quotes_accepts_exact_quote_and_rejects_tampered_one(tmp_path):
     assert bad["failures"][0][0] == "R01"
 
 
+def test_verify_quotes_tolerates_the_pdf_hyphen_space(tmp_path):
+    # Saved PDF text reads "16- pillar"; the quote a human writes is "16-pillar".
+    page = tmp_path / "page.md"
+    page.write_text("We introduce GEO- 16, a 16- pillar auditing framework.", encoding="utf-8")
+    corpus = tmp_path / "rules.json"
+    corpus.write_text(json.dumps({"rules": [
+        {"id": "R01", "source_key": "demo",
+         "quote": "We introduce GEO-16, a 16-pillar auditing framework."},
+    ]}, ensure_ascii=False), encoding="utf-8")
+    result = verify_quotes.verify(corpus, {"demo": str(page)}, quiet=True)
+    assert result["matched"] == 1 and result["failed"] == 0
+
+
 def test_verify_quotes_reports_unmapped_source(tmp_path):
     corpus = tmp_path / "rules.json"
     corpus.write_text(json.dumps({"rules": [
@@ -120,7 +133,7 @@ def test_committed_corpus_is_well_formed():
     keys = {s["key"] for s in data["sources"]}
     ids = [r["id"] for r in data["rules"]]
     assert len(ids) == len(set(ids)), "rule ids must be unique"
-    assert len(data["rules"]) >= 96
+    assert len(data["rules"]) >= 146
     assert data["stats"]["rules"] == len(data["rules"])
     for rule in data["rules"]:
         assert rule["quote"].strip(), f"{rule['id']} has no quote"
@@ -128,4 +141,4 @@ def test_committed_corpus_is_well_formed():
         assert rule["source_url"].startswith("http"), f"{rule['id']} has no source URL"
         assert rule["confidence"] in {"official", "peer_reviewed", "patent", "proposal", "inference"}
         assert rule["status"] in {"مغطاة", "جزئية", "ناقصة", "توجيه"}
-        assert rule["batch"] in {1, 2}
+        assert rule["batch"] in {1, 2, 3}

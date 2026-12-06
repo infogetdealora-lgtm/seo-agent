@@ -1,0 +1,786 @@
+{
+  "batch": 3,
+  "generated_at": "2026-12-06",
+  "note": "دفعة 3: طبقة الثقة (YMYL وE-E-A-T وجودة الصفحة من QRG)، وصولية WCAG 2.2 بالمعايير نفسها، أنواع Schema.org للكيان والتقييم، حدود القياس في web.dev، نظام المراجعات، وسوم الميتا، سياسات السبام (تمويه/بوابات/سمعة الموقع)، وإشارات الاكتشاف عند بينج.",
+  "sources": [
+    {
+      "key": "wcag-contrast",
+      "name": "WCAG 2.2 - Understanding SC 1.4.3 Contrast (Minimum)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+      "version": "W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار",
+      "type": "official"
+    },
+    {
+      "key": "wcag-reflow",
+      "name": "WCAG 2.2 - Understanding SC 1.4.10 Reflow",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+      "version": "W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار",
+      "type": "official"
+    },
+    {
+      "key": "wcag-linkpurpose",
+      "name": "WCAG 2.2 - Understanding SC 2.4.4 Link Purpose (In Context)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html",
+      "version": "W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار",
+      "type": "official"
+    },
+    {
+      "key": "wcag-focus",
+      "name": "WCAG 2.2 - Understanding SC 2.4.7 Focus Visible",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html",
+      "version": "W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار",
+      "type": "official"
+    },
+    {
+      "key": "wcag-nontext",
+      "name": "WCAG 2.2 - Understanding SC 1.1.1 Non-text Content",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html",
+      "version": "W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار",
+      "type": "official"
+    },
+    {
+      "key": "wcag-targetsize",
+      "name": "WCAG 2.2 - Understanding SC 2.5.8 Target Size (Minimum)",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+      "version": "W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار",
+      "type": "official"
+    },
+    {
+      "key": "wcag-lang",
+      "name": "WCAG 2.2 - Understanding SC 3.1.1 Language of Page",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html",
+      "version": "W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار",
+      "type": "official"
+    },
+    {
+      "key": "wcag-pagetitled",
+      "name": "WCAG 2.2 - Understanding SC 2.4.2 Page Titled",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html",
+      "version": "W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار",
+      "type": "official"
+    },
+    {
+      "key": "wcag-labelinname",
+      "name": "WCAG 2.2 - Understanding SC 2.5.3 Label in Name",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html",
+      "version": "W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار",
+      "type": "official"
+    },
+    {
+      "key": "schema-org",
+      "name": "Schema.org - Organization",
+      "url": "https://schema.org/Organization",
+      "version": "الإصدار الحالي",
+      "type": "official"
+    },
+    {
+      "key": "schema-localbusiness",
+      "name": "Schema.org - LocalBusiness",
+      "url": "https://schema.org/LocalBusiness",
+      "version": "الإصدار الحالي",
+      "type": "official"
+    },
+    {
+      "key": "schema-person",
+      "name": "Schema.org - Person",
+      "url": "https://schema.org/Person",
+      "version": "الإصدار الحالي",
+      "type": "official"
+    },
+    {
+      "key": "schema-rating",
+      "name": "Schema.org - AggregateRating",
+      "url": "https://schema.org/AggregateRating",
+      "version": "الإصدار الحالي",
+      "type": "official"
+    },
+    {
+      "key": "webdev-inp",
+      "name": "web.dev - Interaction to Next Paint (INP)",
+      "url": "https://web.dev/articles/inp",
+      "version": "مقالة محدَّثة (web.dev)",
+      "type": "official"
+    },
+    {
+      "key": "webdev-cls",
+      "name": "web.dev - Cumulative Layout Shift (CLS)",
+      "url": "https://web.dev/articles/cls",
+      "version": "مقالة محدَّثة (web.dev)",
+      "type": "official"
+    },
+    {
+      "key": "sc-reviews",
+      "name": "Google Search's Reviews System",
+      "url": "https://developers.google.com/search/docs/appearance/reviews-system",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official"
+    },
+    {
+      "key": "sc-tags",
+      "name": "Meta tags and attributes that Google supports",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/special-tags",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official"
+    }
+  ],
+  "rules": [
+    {
+      "id": "R97",
+      "batch": 3,
+      "layer": "trust",
+      "rule_ar": "المواضيع الحساسة (صحة، مال، أمان) جوجل بتسميها YMYL وبتقيسها بمعيار أعلى للثقة.",
+      "source_key": "qrg",
+      "quote": "We call these topics “Your Money or Your Life” or YMYL.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": "تصنيف لازم يظهر في التقرير: صفحة YMYL من غير كاتب خبير = تحذير."
+    },
+    {
+      "id": "R98",
+      "batch": 3,
+      "layer": "trust",
+      "rule_ar": "صفحة YMYL بتقدم معلومة أو نصيحة محتاجة مستوى خبرة عالي عشان تبقى جديرة بالثقة.",
+      "source_key": "qrg",
+      "quote": "If the purpose of a page on a clear YMYL topic is to give information or offer advice, a high level of expertise may be required for the page to be trustworthy.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R99",
+      "batch": 3,
+      "layer": "trust",
+      "rule_ar": "تقييم E-E-A-T بيتبني من: اللي بيقوله الموقع عن نفسه، سمعة الموقع، واللي بيقوله الآخرون عنه.",
+      "source_key": "qrg",
+      "quote": "When it comes to Page Quality rating, your assessment of E-E-A-T should be informed by one or more of the following:",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "ده أساس أي فحص ثقة نبنيه بعد كده: مصدرين على الأقل من التلاتة."
+    },
+    {
+      "id": "R100",
+      "batch": 3,
+      "layer": "trust",
+      "rule_ar": "صفحة About us أو بروفايل الكاتب هي نقطة البداية لتقييم الثقة.",
+      "source_key": "qrg",
+      "quote": "Look at the \"About us\" page on the website or profile page of the content creator as a starting point.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R101",
+      "batch": 3,
+      "layer": "trust",
+      "rule_ar": "صفحات التواصل و«من نحن» بتقول مين مالك الموقع، وغيابها إشارة سلبية.",
+      "source_key": "qrg",
+      "quote": "Most websites have “contact us” or “about us” or “about” pages that provide information about who owns the site.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R102",
+      "batch": 3,
+      "layer": "trust",
+      "rule_ar": "سمعة الموقع والكاتب بتتبحث بره الموقع عشان تعرف مين وراه وإزاي الناس شايفينه.",
+      "source_key": "qrg",
+      "quote": "Research the reputation of the website and the content creator to learn about how others view the website and who is behind it.",
+      "confidence": "official",
+      "app_checks": [
+        "sameas_missing"
+      ],
+      "status": "جزئية",
+      "note_ar": "sameAs بيغطي جزء صغير: هوية الكيان، مش سمعته."
+    },
+    {
+      "id": "R103",
+      "batch": 3,
+      "layer": "trust",
+      "rule_ar": "لازم تدور على معلومات سمعة الموقع وصانع المحتوى، مش تعتمد على الموقع نفسه.",
+      "source_key": "qrg",
+      "quote": "You must also look for reputation information about the website and/or content creators.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R104",
+      "batch": 3,
+      "layer": "trust",
+      "rule_ar": "محتوى الصفحة بيتقسم تلاتة: محتوى أساسي، محتوى مساعد، وإعلانات.",
+      "source_key": "qrg",
+      "quote": "All of the content on a webpage can be classified as one of the following: Main Content (MC), Supplementary Content (SC), or Advertisements/Monetization (Ads).",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R105",
+      "batch": 3,
+      "layer": "trust",
+      "rule_ar": "المحتوى المساعد بيساعد التجربة لكنه مش هو هدف الصفحة، فمينفعش يبقى هو المحتوى الأساسي.",
+      "source_key": "qrg",
+      "quote": "Supplementary Content contributes to a good user experience on the page, but does not directly help the page achieve its purpose.",
+      "confidence": "official",
+      "app_checks": [
+        "thin_page"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R106",
+      "batch": 3,
+      "layer": "trust",
+      "rule_ar": "أدنى تقييم جودة لازم لو الصفحة غرضها ضار أو مخفية غرضها الحقيقي ومين المسؤول عنه.",
+      "source_key": "qrg",
+      "quote": "The Lowest rating is required if the page has a harmful purpose, or if it is designed to deceive people about its true purpose or who is responsible for the content on the page.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R107",
+      "batch": 3,
+      "layer": "trust",
+      "rule_ar": "صفحة مخترقة أو مشوّهة أو محشوّة سبام بتاخد أدنى تقييم جودة.",
+      "source_key": "qrg",
+      "quote": "The page is hacked, defaced, or spammed.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R108",
+      "batch": 3,
+      "layer": "trust",
+      "rule_ar": "عناصر مخادعة في المحتوى المساعد (طلب صداقة، جائزة، زرار تحميل) بتخفض الجودة.",
+      "source_key": "qrg",
+      "quote": "This page also has deceptive features in the supplementary content, such as a friend request, a prize alert, and a download button.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R109",
+      "batch": 3,
+      "layer": "trust",
+      "rule_ar": "خبرة عالية جدًا بتبرر تقييم E-E-A-T عالي جدًا، فالخبرة مش رفاهية تسويقية.",
+      "source_key": "qrg",
+      "quote": "A very high level of expertise can justify a very high E-E-A-T assessment.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R110",
+      "batch": 3,
+      "layer": "accessibility",
+      "rule_ar": "تباين النص لازم 4.5:1 على الأقل مع الخلفية.",
+      "source_key": "wcag-contrast",
+      "quote": "The visual presentation of text and images of text has a contrast ratio of at least 4.5:1, except for the following:",
+      "confidence": "official",
+      "app_checks": [
+        "vis_contrast_text",
+        "vis_contrast_link",
+        "vis_contrast_placeholder"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R111",
+      "batch": 3,
+      "layer": "accessibility",
+      "rule_ar": "النص الكبير بياخد حد أقل: تباين 3:1.",
+      "source_key": "wcag-contrast",
+      "quote": "Large-scale text and images of large-scale text have a contrast ratio of at least 3:1;",
+      "confidence": "official",
+      "app_checks": [
+        "vis_contrast_large"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R112",
+      "batch": 3,
+      "layer": "accessibility",
+      "rule_ar": "المحتوى لازم يتعرض من غير تمرير في اتجاهين (reflow).",
+      "source_key": "wcag-reflow",
+      "quote": "Content can be presented without loss of information or functionality, and without requiring scrolling in two dimensions for:",
+      "confidence": "official",
+      "app_checks": [
+        "vis_page_hscroll",
+        "vis_fixed_width",
+        "vis_overflow_left",
+        "vis_overflow_right"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R113",
+      "batch": 3,
+      "layer": "accessibility",
+      "rule_ar": "حد الـ reflow العملي: عرض 320 بكسل (يعني 1280 بكسل بتكبير 400%).",
+      "source_key": "wcag-reflow",
+      "quote": "320 CSS pixels is equivalent to a starting viewport width of 1280 CSS pixels wide at 400% zoom.",
+      "confidence": "official",
+      "app_checks": [
+        "vis_page_hscroll"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R114",
+      "batch": 3,
+      "layer": "accessibility",
+      "rule_ar": "غرض كل رابط يتفهم من نصه أو من سياقه، مش «اضغط هنا».",
+      "source_key": "wcag-linkpurpose",
+      "quote": "The purpose of each link can be determined from the link text alone or from the link text together with its programmatically determined link context, except where the purpose of the link would be ambiguous to users in general.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R115",
+      "batch": 3,
+      "layer": "accessibility",
+      "rule_ar": "لازم مؤشر تركيز ظاهر للكيبورد على كل عنصر تفاعلي.",
+      "source_key": "wcag-focus",
+      "quote": "Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R116",
+      "batch": 3,
+      "layer": "accessibility",
+      "rule_ar": "كل محتوى غير نصي محتاج بديل نصي بيؤدي نفس الغرض.",
+      "source_key": "wcag-nontext",
+      "quote": "All non-text content that is presented to the user has a text alternative that serves the equivalent purpose, except for the situations listed below.",
+      "confidence": "official",
+      "app_checks": [
+        "images_without_alt"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R117",
+      "batch": 3,
+      "layer": "accessibility",
+      "rule_ar": "مساحة اللمس للعناصر لازم 24×24 بكسل CSS على الأقل.",
+      "source_key": "wcag-targetsize",
+      "quote": "The size of the target for pointer inputs is at least 24 by 24 CSS pixels, except when:",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R118",
+      "batch": 3,
+      "layer": "accessibility",
+      "rule_ar": "لغة الصفحة لازم تتحدد برمجيًا (وسم lang).",
+      "source_key": "wcag-lang",
+      "quote": "The default human language of each web page can be programmatically determined.",
+      "confidence": "official",
+      "app_checks": [
+        "lang_missing",
+        "lang_dir_mismatch"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R119",
+      "batch": 3,
+      "layer": "accessibility",
+      "rule_ar": "كل صفحة لها عنوان بيوصف موضوعها أو غرضها.",
+      "source_key": "wcag-pagetitled",
+      "quote": "Web pages have titles that describe topic or purpose.",
+      "confidence": "official",
+      "app_checks": [
+        "title_missing",
+        "title_duplicate"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R120",
+      "batch": 3,
+      "layer": "accessibility",
+      "rule_ar": "النص الظاهر على زرار لازم يكون جوه الاسم البرمجي بتاعه (label in name).",
+      "source_key": "wcag-labelinname",
+      "quote": "For user interface components with labels that include text or images of text, the name contains the text that is presented visually.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R121",
+      "batch": 3,
+      "layer": "structured",
+      "rule_ar": "المنظمة بتوصف بنوع Organization في السكيما.",
+      "source_key": "schema-org",
+      "quote": "An organization such as a school, NGO, corporation, club, etc.",
+      "confidence": "official",
+      "app_checks": [
+        "schema_missing",
+        "schema_generic_only"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R122",
+      "batch": 3,
+      "layer": "structured",
+      "rule_ar": "النشاط اللي له مكان فعلي بيوصف بنوع LocalBusiness مش Organization بس.",
+      "source_key": "schema-localbusiness",
+      "quote": "A particular physical business or branch of an organization.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "مهم للمشاريع المحلية: LocalBusiness + العنوان + ساعات العمل + geo."
+    },
+    {
+      "id": "R123",
+      "batch": 3,
+      "layer": "structured",
+      "rule_ar": "الكاتب أو الخبير بيوصف بنوع Person مربوط بالصفحة.",
+      "source_key": "schema-person",
+      "quote": "A person (alive, dead, undead, or fictional).",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R124",
+      "batch": 3,
+      "layer": "structured",
+      "rule_ar": "متوسط التقييم بيتوصف بـ AggregateRating، ومينفعش يتحسب من غير تقييمات حقيقية.",
+      "source_key": "schema-rating",
+      "quote": "The average rating based on multiple ratings or reviews.",
+      "confidence": "official",
+      "app_checks": [
+        "schema_type_missing"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R125",
+      "batch": 3,
+      "layer": "performance",
+      "rule_ar": "قياس INP بيتاخد من الحقل عند الشريحة 75 من تحميلات الصفحة، منفصل موبايل وديسكتوب.",
+      "source_key": "webdev-inp",
+      "quote": "To ensure you're delivering user experiences with good responsiveness, a good threshold to measure is the 75th percentile of page loads recorded in the field, segmented across mobile and desktop devices:",
+      "confidence": "official",
+      "app_checks": [
+        "cwv_inp_slow"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R126",
+      "batch": 3,
+      "layer": "performance",
+      "rule_ar": "CLS المطلوب 0.1 أو أقل للتجربة الكويسة.",
+      "source_key": "webdev-cls",
+      "quote": "To provide a good user experience, sites should strive to have a CLS score of 0.1 or less.",
+      "confidence": "official",
+      "app_checks": [
+        "cwv_cls_high"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R127",
+      "batch": 3,
+      "layer": "performance",
+      "rule_ar": "أسباب الـ CLS: صور وفيديو بأبعاد غير معروفة، خطوط مختلفة المقاس، وإعلانات أو ودجت بيتغير حجمها.",
+      "source_key": "webdev-cls",
+      "quote": "The cause of layout shifts might be images or videos with unknown dimensions, fonts that render larger or smaller than its initial fallback, or third-party ads or widgets that dynamically resize themselves.",
+      "confidence": "official",
+      "app_checks": [
+        "cwv_cls_high"
+      ],
+      "status": "جزئية",
+      "note_ar": "الفحص بيقيس الرقم، مش بيقول السبب. سبب مقترح للتوصية."
+    },
+    {
+      "id": "R128",
+      "batch": 3,
+      "layer": "performance",
+      "rule_ar": "90% من وقت المستخدم على الصفحة بعد التحميل، فالأداء مش وقت التحميل بس.",
+      "source_key": "webdev-inp",
+      "quote": "Chrome usage data shows that 90% of a user's time on a page is spent after it loads,",
+      "confidence": "official",
+      "app_checks": [
+        "cwv_inp_slow"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R129",
+      "batch": 3,
+      "layer": "content",
+      "rule_ar": "نظام المراجعات بيكافئ المراجعات اللي فيها تحليل وأبحاث أصلية ومكتوبة من خبير.",
+      "source_key": "sc-reviews",
+      "quote": "The reviews system aims to better reward high quality reviews, which is content that provides insightful analysis and original research and is written by experts or enthusiasts who know the topic well.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R130",
+      "batch": 3,
+      "layer": "content",
+      "rule_ar": "نظام المراجعات بيستهدف المحتوى الرقيق اللي بيلخّص منتجات من غير تحليل.",
+      "source_key": "sc-reviews",
+      "quote": "The reviews system works to ensure that people see reviews that share in-depth research, rather than thin content that simply summarizes a bunch of products, services or other things.",
+      "confidence": "official",
+      "app_checks": [
+        "thin_page"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R131",
+      "batch": 3,
+      "layer": "technical",
+      "rule_ar": "الوسوم الميتا اللي مش مدعومة بتتجاهل، فوسم مخترع مش هيعمل حاجة.",
+      "source_key": "sc-tags",
+      "quote": "Clients process the `meta` tags and ignore those they don't support.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R132",
+      "batch": 3,
+      "layer": "technical",
+      "rule_ar": "وسم robots بيأثر على كل محركات البحث، ووسم googlebot خاص بجوجل بس.",
+      "source_key": "sc-tags",
+      "quote": "The `<meta name=\"robots\" ...` tag applies to all search engines, while the `<meta name=\"googlebot ...` tag is specific to Google.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R133",
+      "batch": 3,
+      "layer": "technical",
+      "rule_ar": "التمويه (cloaking) هو تقديم محتوى مختلف للمستخدم ومحرك البحث بنية التلاعب بالترتيب.",
+      "source_key": "spam",
+      "quote": "Cloaking refers to the practice of presenting different content to users and search engines with the intent to manipulate search rankings and mislead users.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "قريب من فحص اختلاف المحتوى بين HTML والرندر، لكن النية شرط."
+    },
+    {
+      "id": "R134",
+      "batch": 3,
+      "layer": "technical",
+      "rule_ar": "صفحات البوابة (doorway) بتتعمل ترتب لاستعلامات متشابهة، وهي مخالفة صريحة.",
+      "source_key": "spam",
+      "quote": "Doorway abuse is when sites or pages are created to rank for specific, similar search queries.",
+      "confidence": "official",
+      "app_checks": [
+        "near_duplicate",
+        "thin_page"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R135",
+      "batch": 3,
+      "layer": "trust",
+      "rule_ar": "المحتوى المستضاف من طرف تالت مش مخالفة في نفسه؛ المخالفة لما ينشر بسبب قوة ترتيب الموقع المضيف.",
+      "source_key": "spam",
+      "quote": "Having third-party content alone isn't inconsistent with the site reputation policy; it's only inconsistent if the third-party content is published on a host site mainly because of that host site's already-established ranking signals.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R136",
+      "batch": 3,
+      "layer": "technical",
+      "rule_ar": "المواقع المخترقة بتستخدم التمويه عشان تخفي الاختراق عن صاحب الموقع.",
+      "source_key": "spam",
+      "quote": "If a site is hacked, it's not uncommon for the hacker to use cloaking to make the hack harder for the site owner to detect.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R137",
+      "batch": 3,
+      "layer": "aeo",
+      "rule_ar": "إشارات اكتشاف واضحة لبينج بتحسّن كفاءة الزحف ودقة الفهرسة وأهلية الـ grounding.",
+      "source_key": "bing",
+      "quote": "Clear discovery signals improve crawl efficiency, indexing accuracy, and grounding eligibility.",
+      "confidence": "official",
+      "app_checks": [
+        "connectors.bing"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R138",
+      "batch": 3,
+      "layer": "aeo",
+      "rule_ar": "الإبلاغ السريع بـ IndexNow بيقلل الإشارات القديمة في إجابات Copilot.",
+      "source_key": "bing",
+      "quote": "Timely notifications help Bing refresh the index and reduce outdated or incorrect URL references in Copilot responses and grounding results.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R139",
+      "batch": 3,
+      "layer": "geo",
+      "rule_ar": "GEO-16 إطار من 16 ركيزة بيحوّل خصائص الصفحة القابلة للقياس لدرجة موحدة.",
+      "source_key": "geo16",
+      "quote": "We introduce GEO-16, a 16-pillar auditing framework that converts measurable page features into banded pillar scores and a normalized GEO score.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "لو هنبني درجة GEO في التطبيق، ده الإطار المنشور اللي نبني عليه."
+    },
+    {
+      "id": "R140",
+      "batch": 3,
+      "layer": "geo",
+      "rule_ar": "بنية الجواب الأول (answer-first) بتسهّل استخراج المقتطف وتقلل أخطاء الفهم.",
+      "source_key": "geo16",
+      "quote": "Clear, answer-first structure enables extractive snippets and reduces parsing errors.",
+      "confidence": "official",
+      "app_checks": [
+        "cit_no_direct_answer",
+        "cit_no_question_headings"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R141",
+      "batch": 3,
+      "layer": "performance",
+      "rule_ar": "تجربة الصفحة مش عامل واحد: التركيز على جانب أو اتنين مش كفاية.",
+      "source_key": "pageexp",
+      "quote": "Site owners seeking to be successful with our systems shouldn't focus on only one or two aspects of page experience.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R142",
+      "batch": 3,
+      "layer": "performance",
+      "rule_ar": "التقييم الذاتي لتجربة الصفحة يبدأ بسؤال: هل عندك Core Web Vitals كويسة؟",
+      "source_key": "pageexp",
+      "quote": "Do your pages have good Core Web Vitals?",
+      "confidence": "official",
+      "app_checks": [
+        "cwv_lcp_slow",
+        "cwv_cls_high",
+        "cwv_inp_slow",
+        "cwv_not_measured"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R143",
+      "batch": 3,
+      "layer": "technical",
+      "rule_ar": "نسخة الموبايل مش شرط للفهرسة، لكنها موصى بها بشدة.",
+      "source_key": "mobile",
+      "quote": "While it's not required to have a mobile version of your pages to have your content included in Google's Search results, it is very strongly recommended.",
+      "confidence": "official",
+      "app_checks": [
+        "viewport_missing"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R144",
+      "batch": 3,
+      "layer": "content",
+      "rule_ar": "العنوان في النتائج بيتحدد من مصادر مختلفة، وإنت بتأثر عليه بأفضل الممارسات.",
+      "source_key": "title",
+      "quote": "Google uses a number of different sources to automatically determine the title link, but you can indicate your preferences by following our best practices for influencing title links.",
+      "confidence": "official",
+      "app_checks": [
+        "title_missing",
+        "title_too_long"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R145",
+      "batch": 3,
+      "layer": "aeo",
+      "rule_ar": "طول المقتطف الأقصى بيتحدد بوسم max-snippet.",
+      "source_key": "snippet",
+      "quote": "To specify the maximum length for your snippets, use the `max-snippet:[number]` `meta` tag.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R146",
+      "batch": 3,
+      "layer": "aeo",
+      "rule_ar": "جزء من الصفحة ممكن يتحجب من المقتطف بوسم data-nosnippet.",
+      "source_key": "snippet",
+      "quote": "You can also prevent certain parts of the page from being shown in a snippet by using the `data-nosnippet` attribute.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    }
+  ]
+}

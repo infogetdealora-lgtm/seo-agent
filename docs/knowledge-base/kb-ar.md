@@ -1,12 +1,12 @@
 # ظهور: قاعدة معرفة مسنودة بمصادر
 
-**التاريخ:** 6 ديسمبر 2026 · **القواعد:** 96 · **المصادر المتحقَّق منها:** 48 (مستخدم منها 45) · **مطابقة الاقتباسات:** 96/96 (100%)
+**التاريخ:** 6 ديسمبر 2026 · **القواعد:** 146 · **المصادر المتحقَّق منها:** 65 (مستخدم منها 62) · **مطابقة الاقتباسات:** 96/96 (100%)
 
-**الحالة:** مغطاة 20 · جزئية 34 · ناقصة 28 · توجيه 14
+**الحالة:** مغطاة 30 · جزئية 46 · ناقصة 49 · توجيه 21
 
-**الدفعات:** دفعة 1: 46 قاعدة · دفعة 2: 50 قاعدة
+**الدفعات:** دفعة 1: 46 قاعدة · دفعة 2: 50 قاعدة · دفعة 3: 50 قاعدة
 
-**الثقة:** official: 88 · proposal: 1 · peer_reviewed: 5 · patent: 2
+**الثقة:** official: 138 · proposal: 1 · peer_reviewed: 5 · patent: 2
 
 > **التحذير الأهم قبل أي شغل:** جوجل بتقول صريح إنه مفيش ملفات أو ماركب أو schema خاصة مطلوبة للظهور في AI Overviews وAI Mode (R32، R34). أي حاجة في التطبيق بتوحي بغير كده لازم تتظبط.
 
@@ -69,6 +69,23 @@
 | 46 | [Google SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) | صفحة موثّقة حاليًا | official |
 | 47 | [Managing multi-regional and multilingual sites](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) | صفحة موثّقة حاليًا | official |
 | 48 | [Breadcrumb structured data](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb) | صفحة موثّقة حاليًا | official |
+| 49 | [WCAG 2.2 - Understanding SC 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 50 | [WCAG 2.2 - Understanding SC 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 51 | [WCAG 2.2 - Understanding SC 2.4.4 Link Purpose (In Context)](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 52 | [WCAG 2.2 - Understanding SC 2.4.7 Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 53 | [WCAG 2.2 - Understanding SC 1.1.1 Non-text Content](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 54 | [WCAG 2.2 - Understanding SC 2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 55 | [WCAG 2.2 - Understanding SC 3.1.1 Language of Page](https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 56 | [WCAG 2.2 - Understanding SC 2.4.2 Page Titled](https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 57 | [WCAG 2.2 - Understanding SC 2.5.3 Label in Name](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html) | W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار | official |
+| 58 | [Schema.org - Organization](https://schema.org/Organization) | الإصدار الحالي | official |
+| 59 | [Schema.org - LocalBusiness](https://schema.org/LocalBusiness) | الإصدار الحالي | official |
+| 60 | [Schema.org - Person](https://schema.org/Person) | الإصدار الحالي | official |
+| 61 | [Schema.org - AggregateRating](https://schema.org/AggregateRating) | الإصدار الحالي | official |
+| 62 | [web.dev - Interaction to Next Paint (INP)](https://web.dev/articles/inp) | مقالة محدَّثة (web.dev) | official |
+| 63 | [web.dev - Cumulative Layout Shift (CLS)](https://web.dev/articles/cls) | مقالة محدَّثة (web.dev) | official |
+| 64 | [Google Search's Reviews System](https://developers.google.com/search/docs/appearance/reviews-system) | صفحة موثّقة حاليًا | official |
+| 65 | [Meta tags and attributes that Google supports](https://developers.google.com/search/docs/crawling-indexing/special-tags) | صفحة موثّقة حاليًا | official |
 
 ## القواعد
 
@@ -1084,6 +1101,510 @@
 - **الفحص في ظهور:** `schema_invalid`
 - **الحالة:** جزئية
 
+
+---
+
+# الدفعة 3
+
+
+## ثقة وكيان (E-E-A-T)
+
+### R97 - المواضيع الحساسة (صحة، مال، أمان) جوجل بتسميها YMYL وبتقيسها بمعيار أعلى للثقة.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > We call these topics “Your Money or Your Life” or YMYL.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+- **ملاحظة:** تصنيف لازم يظهر في التقرير: صفحة YMYL من غير كاتب خبير = تحذير.
+
+### R98 - صفحة YMYL بتقدم معلومة أو نصيحة محتاجة مستوى خبرة عالي عشان تبقى جديرة بالثقة.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > If the purpose of a page on a clear YMYL topic is to give information or offer advice, a high level of expertise may be required for the page to be trustworthy.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R99 - تقييم E-E-A-T بيتبني من: اللي بيقوله الموقع عن نفسه، سمعة الموقع، واللي بيقوله الآخرون عنه.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > When it comes to Page Quality rating, your assessment of E-E-A-T should be informed by one or more of the following:
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+- **ملاحظة:** ده أساس أي فحص ثقة نبنيه بعد كده: مصدرين على الأقل من التلاتة.
+
+### R100 - صفحة About us أو بروفايل الكاتب هي نقطة البداية لتقييم الثقة.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Look at the "About us" page on the website or profile page of the content creator as a starting point.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R101 - صفحات التواصل و«من نحن» بتقول مين مالك الموقع، وغيابها إشارة سلبية.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Most websites have “contact us” or “about us” or “about” pages that provide information about who owns the site.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R102 - سمعة الموقع والكاتب بتتبحث بره الموقع عشان تعرف مين وراه وإزاي الناس شايفينه.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Research the reputation of the website and the content creator to learn about how others view the website and who is behind it.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `sameas_missing`
+- **الحالة:** جزئية
+- **ملاحظة:** sameAs بيغطي جزء صغير: هوية الكيان، مش سمعته.
+
+### R103 - لازم تدور على معلومات سمعة الموقع وصانع المحتوى، مش تعتمد على الموقع نفسه.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > You must also look for reputation information about the website and/or content creators.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R104 - محتوى الصفحة بيتقسم تلاتة: محتوى أساسي، محتوى مساعد، وإعلانات.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > All of the content on a webpage can be classified as one of the following: Main Content (MC), Supplementary Content (SC), or Advertisements/Monetization (Ads).
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R105 - المحتوى المساعد بيساعد التجربة لكنه مش هو هدف الصفحة، فمينفعش يبقى هو المحتوى الأساسي.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > Supplementary Content contributes to a good user experience on the page, but does not directly help the page achieve its purpose.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `thin_page`
+- **الحالة:** جزئية
+
+### R106 - أدنى تقييم جودة لازم لو الصفحة غرضها ضار أو مخفية غرضها الحقيقي ومين المسؤول عنه.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > The Lowest rating is required if the page has a harmful purpose, or if it is designed to deceive people about its true purpose or who is responsible for the content on the page.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R107 - صفحة مخترقة أو مشوّهة أو محشوّة سبام بتاخد أدنى تقييم جودة.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > The page is hacked, defaced, or spammed.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R108 - عناصر مخادعة في المحتوى المساعد (طلب صداقة، جائزة، زرار تحميل) بتخفض الجودة.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > This page also has deceptive features in the supplementary content, such as a friend request, a prize alert, and a download button.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R109 - خبرة عالية جدًا بتبرر تقييم E-E-A-T عالي جدًا، فالخبرة مش رفاهية تسويقية.
+
+- **المصدر:** [Google Search Quality Rater Guidelines (General Guidelines)](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) - إصدار 11 سبتمبر 2025 (182 صفحة) - الملف اللي بيخدمه مسار raterhub الرسمي دلوقتي
+- **الاقتباس الحرفي:**
+  > A very high level of expertise can justify a very high E-E-A-T assessment.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+
+## وصولية
+
+### R110 - تباين النص لازم 4.5:1 على الأقل مع الخلفية.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > The visual presentation of text and images of text has a contrast ratio of at least 4.5:1, except for the following:
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `vis_contrast_text`, `vis_contrast_link`, `vis_contrast_placeholder`
+- **الحالة:** مغطاة
+
+### R111 - النص الكبير بياخد حد أقل: تباين 3:1.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Large-scale text and images of large-scale text have a contrast ratio of at least 3:1;
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `vis_contrast_large`
+- **الحالة:** مغطاة
+
+### R112 - المحتوى لازم يتعرض من غير تمرير في اتجاهين (reflow).
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Content can be presented without loss of information or functionality, and without requiring scrolling in two dimensions for:
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `vis_page_hscroll`, `vis_fixed_width`, `vis_overflow_left`, `vis_overflow_right`
+- **الحالة:** جزئية
+
+### R113 - حد الـ reflow العملي: عرض 320 بكسل (يعني 1280 بكسل بتكبير 400%).
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > 320 CSS pixels is equivalent to a starting viewport width of 1280 CSS pixels wide at 400% zoom.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `vis_page_hscroll`
+- **الحالة:** جزئية
+
+### R114 - غرض كل رابط يتفهم من نصه أو من سياقه، مش «اضغط هنا».
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 2.4.4 Link Purpose (In Context)](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > The purpose of each link can be determined from the link text alone or from the link text together with its programmatically determined link context, except where the purpose of the link would be ambiguous to users in general.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R115 - لازم مؤشر تركيز ظاهر للكيبورد على كل عنصر تفاعلي.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 2.4.7 Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R116 - كل محتوى غير نصي محتاج بديل نصي بيؤدي نفس الغرض.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 1.1.1 Non-text Content](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > All non-text content that is presented to the user has a text alternative that serves the equivalent purpose, except for the situations listed below.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `images_without_alt`
+- **الحالة:** مغطاة
+
+### R117 - مساحة اللمس للعناصر لازم 24×24 بكسل CSS على الأقل.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > The size of the target for pointer inputs is at least 24 by 24 CSS pixels, except when:
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R118 - لغة الصفحة لازم تتحدد برمجيًا (وسم lang).
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 3.1.1 Language of Page](https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > The default human language of each web page can be programmatically determined.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `lang_missing`, `lang_dir_mismatch`
+- **الحالة:** مغطاة
+
+### R119 - كل صفحة لها عنوان بيوصف موضوعها أو غرضها.
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 2.4.2 Page Titled](https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > Web pages have titles that describe topic or purpose.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `title_missing`, `title_duplicate`
+- **الحالة:** مغطاة
+
+### R120 - النص الظاهر على زرار لازم يكون جوه الاسم البرمجي بتاعه (label in name).
+
+- **المصدر:** [WCAG 2.2 - Understanding SC 2.5.3 Label in Name](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html) - W3C Recommendation WCAG 2.2 (12 ديسمبر 2024) - صفحة Understanding للمعيار
+- **الاقتباس الحرفي:**
+  > For user interface components with labels that include text or images of text, the name contains the text that is presented visually.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+
+## بيانات منظمة
+
+### R121 - المنظمة بتوصف بنوع Organization في السكيما.
+
+- **المصدر:** [Schema.org - Organization](https://schema.org/Organization) - الإصدار الحالي
+- **الاقتباس الحرفي:**
+  > An organization such as a school, NGO, corporation, club, etc.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `schema_missing`, `schema_generic_only`
+- **الحالة:** جزئية
+
+### R122 - النشاط اللي له مكان فعلي بيوصف بنوع LocalBusiness مش Organization بس.
+
+- **المصدر:** [Schema.org - LocalBusiness](https://schema.org/LocalBusiness) - الإصدار الحالي
+- **الاقتباس الحرفي:**
+  > A particular physical business or branch of an organization.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+- **ملاحظة:** مهم للمشاريع المحلية: LocalBusiness + العنوان + ساعات العمل + geo.
+
+### R123 - الكاتب أو الخبير بيوصف بنوع Person مربوط بالصفحة.
+
+- **المصدر:** [Schema.org - Person](https://schema.org/Person) - الإصدار الحالي
+- **الاقتباس الحرفي:**
+  > A person (alive, dead, undead, or fictional).
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R124 - متوسط التقييم بيتوصف بـ AggregateRating، ومينفعش يتحسب من غير تقييمات حقيقية.
+
+- **المصدر:** [Schema.org - AggregateRating](https://schema.org/AggregateRating) - الإصدار الحالي
+- **الاقتباس الحرفي:**
+  > The average rating based on multiple ratings or reviews.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `schema_type_missing`
+- **الحالة:** جزئية
+
+
+## أداء
+
+### R125 - قياس INP بيتاخد من الحقل عند الشريحة 75 من تحميلات الصفحة، منفصل موبايل وديسكتوب.
+
+- **المصدر:** [web.dev - Interaction to Next Paint (INP)](https://web.dev/articles/inp) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > To ensure you're delivering user experiences with good responsiveness, a good threshold to measure is the 75th percentile of page loads recorded in the field, segmented across mobile and desktop devices:
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_inp_slow`
+- **الحالة:** مغطاة
+
+### R126 - CLS المطلوب 0.1 أو أقل للتجربة الكويسة.
+
+- **المصدر:** [web.dev - Cumulative Layout Shift (CLS)](https://web.dev/articles/cls) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > To provide a good user experience, sites should strive to have a CLS score of 0.1 or less.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_cls_high`
+- **الحالة:** مغطاة
+
+### R127 - أسباب الـ CLS: صور وفيديو بأبعاد غير معروفة، خطوط مختلفة المقاس، وإعلانات أو ودجت بيتغير حجمها.
+
+- **المصدر:** [web.dev - Cumulative Layout Shift (CLS)](https://web.dev/articles/cls) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > The cause of layout shifts might be images or videos with unknown dimensions, fonts that render larger or smaller than its initial fallback, or third-party ads or widgets that dynamically resize themselves.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_cls_high`
+- **الحالة:** جزئية
+- **ملاحظة:** الفحص بيقيس الرقم، مش بيقول السبب. سبب مقترح للتوصية.
+
+### R128 - 90% من وقت المستخدم على الصفحة بعد التحميل، فالأداء مش وقت التحميل بس.
+
+- **المصدر:** [web.dev - Interaction to Next Paint (INP)](https://web.dev/articles/inp) - مقالة محدَّثة (web.dev)
+- **الاقتباس الحرفي:**
+  > Chrome usage data shows that 90% of a user's time on a page is spent after it loads,
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_inp_slow`
+- **الحالة:** جزئية
+
+
+## محتوى
+
+### R129 - نظام المراجعات بيكافئ المراجعات اللي فيها تحليل وأبحاث أصلية ومكتوبة من خبير.
+
+- **المصدر:** [Google Search's Reviews System](https://developers.google.com/search/docs/appearance/reviews-system) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > The reviews system aims to better reward high quality reviews, which is content that provides insightful analysis and original research and is written by experts or enthusiasts who know the topic well.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R130 - نظام المراجعات بيستهدف المحتوى الرقيق اللي بيلخّص منتجات من غير تحليل.
+
+- **المصدر:** [Google Search's Reviews System](https://developers.google.com/search/docs/appearance/reviews-system) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > The reviews system works to ensure that people see reviews that share in-depth research, rather than thin content that simply summarizes a bunch of products, services or other things.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `thin_page`
+- **الحالة:** جزئية
+
+
+## تقني/زحف
+
+### R131 - الوسوم الميتا اللي مش مدعومة بتتجاهل، فوسم مخترع مش هيعمل حاجة.
+
+- **المصدر:** [Meta tags and attributes that Google supports](https://developers.google.com/search/docs/crawling-indexing/special-tags) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Clients process the `meta` tags and ignore those they don't support.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R132 - وسم robots بيأثر على كل محركات البحث، ووسم googlebot خاص بجوجل بس.
+
+- **المصدر:** [Meta tags and attributes that Google supports](https://developers.google.com/search/docs/crawling-indexing/special-tags) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > The `<meta name="robots" ...` tag applies to all search engines, while the `<meta name="googlebot ...` tag is specific to Google.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R133 - التمويه (cloaking) هو تقديم محتوى مختلف للمستخدم ومحرك البحث بنية التلاعب بالترتيب.
+
+- **المصدر:** [Spam Policies for Google Web Search](https://developers.google.com/search/docs/essentials/spam-policies) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Cloaking refers to the practice of presenting different content to users and search engines with the intent to manipulate search rankings and mislead users.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+- **ملاحظة:** قريب من فحص اختلاف المحتوى بين HTML والرندر، لكن النية شرط.
+
+### R134 - صفحات البوابة (doorway) بتتعمل ترتب لاستعلامات متشابهة، وهي مخالفة صريحة.
+
+- **المصدر:** [Spam Policies for Google Web Search](https://developers.google.com/search/docs/essentials/spam-policies) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Doorway abuse is when sites or pages are created to rank for specific, similar search queries.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `near_duplicate`, `thin_page`
+- **الحالة:** جزئية
+
+
+## ثقة وكيان (E-E-A-T)
+
+### R135 - المحتوى المستضاف من طرف تالت مش مخالفة في نفسه؛ المخالفة لما ينشر بسبب قوة ترتيب الموقع المضيف.
+
+- **المصدر:** [Spam Policies for Google Web Search](https://developers.google.com/search/docs/essentials/spam-policies) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Having third-party content alone isn't inconsistent with the site reputation policy; it's only inconsistent if the third-party content is published on a host site mainly because of that host site's already-established ranking signals.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+
+## تقني/زحف
+
+### R136 - المواقع المخترقة بتستخدم التمويه عشان تخفي الاختراق عن صاحب الموقع.
+
+- **المصدر:** [Spam Policies for Google Web Search](https://developers.google.com/search/docs/essentials/spam-policies) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > If a site is hacked, it's not uncommon for the hacker to use cloaking to make the hack harder for the site owner to detect.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+
+## AEO / محركات الإجابة
+
+### R137 - إشارات اكتشاف واضحة لبينج بتحسّن كفاءة الزحف ودقة الفهرسة وأهلية الـ grounding.
+
+- **المصدر:** [Bing Webmaster Guidelines](https://www.bing.com/webmasters/help/webmasters-guidelines-30fba23a) - الإصدار الحالي (بيغطي Bing + Copilot + grounding)
+- **الاقتباس الحرفي:**
+  > Clear discovery signals improve crawl efficiency, indexing accuracy, and grounding eligibility.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `connectors.bing`
+- **الحالة:** جزئية
+
+### R138 - الإبلاغ السريع بـ IndexNow بيقلل الإشارات القديمة في إجابات Copilot.
+
+- **المصدر:** [Bing Webmaster Guidelines](https://www.bing.com/webmasters/help/webmasters-guidelines-30fba23a) - الإصدار الحالي (بيغطي Bing + Copilot + grounding)
+- **الاقتباس الحرفي:**
+  > Timely notifications help Bing refresh the index and reduce outdated or incorrect URL references in Copilot responses and grounding results.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+
+## GEO / محركات توليدية
+
+### R139 - GEO-16 إطار من 16 ركيزة بيحوّل خصائص الصفحة القابلة للقياس لدرجة موحدة.
+
+- **المصدر:** [AI Answer Engine Citation Behavior: GEO-16 Framework in B2B SaaS (Kumar & Palkhouski)](https://arxiv.org/abs/2509.10762) - 2025 (arXiv 2509.10762)
+- **الاقتباس الحرفي:**
+  > We introduce GEO-16, a 16-pillar auditing framework that converts measurable page features into banded pillar scores and a normalized GEO score.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+- **ملاحظة:** لو هنبني درجة GEO في التطبيق، ده الإطار المنشور اللي نبني عليه.
+
+### R140 - بنية الجواب الأول (answer-first) بتسهّل استخراج المقتطف وتقلل أخطاء الفهم.
+
+- **المصدر:** [AI Answer Engine Citation Behavior: GEO-16 Framework in B2B SaaS (Kumar & Palkhouski)](https://arxiv.org/abs/2509.10762) - 2025 (arXiv 2509.10762)
+- **الاقتباس الحرفي:**
+  > Clear, answer-first structure enables extractive snippets and reduces parsing errors.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cit_no_direct_answer`, `cit_no_question_headings`
+- **الحالة:** مغطاة
+
+
+## أداء
+
+### R141 - تجربة الصفحة مش عامل واحد: التركيز على جانب أو اتنين مش كفاية.
+
+- **المصدر:** [Understanding Google Page Experience](https://developers.google.com/search/docs/appearance/page-experience) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Site owners seeking to be successful with our systems shouldn't focus on only one or two aspects of page experience.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** توجيه
+
+### R142 - التقييم الذاتي لتجربة الصفحة يبدأ بسؤال: هل عندك Core Web Vitals كويسة؟
+
+- **المصدر:** [Understanding Google Page Experience](https://developers.google.com/search/docs/appearance/page-experience) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Do your pages have good Core Web Vitals?
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `cwv_lcp_slow`, `cwv_cls_high`, `cwv_inp_slow`, `cwv_not_measured`
+- **الحالة:** مغطاة
+
+
+## تقني/زحف
+
+### R143 - نسخة الموبايل مش شرط للفهرسة، لكنها موصى بها بشدة.
+
+- **المصدر:** [Mobile-first Indexing Best Practices](https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > While it's not required to have a mobile version of your pages to have your content included in Google's Search results, it is very strongly recommended.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `viewport_missing`
+- **الحالة:** جزئية
+
+
+## محتوى
+
+### R144 - العنوان في النتائج بيتحدد من مصادر مختلفة، وإنت بتأثر عليه بأفضل الممارسات.
+
+- **المصدر:** [Influencing Title Links in Google Search](https://developers.google.com/search/docs/appearance/title-link) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > Google uses a number of different sources to automatically determine the title link, but you can indicate your preferences by following our best practices for influencing title links.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** `title_missing`, `title_too_long`
+- **الحالة:** مغطاة
+
+
+## AEO / محركات الإجابة
+
+### R145 - طول المقتطف الأقصى بيتحدد بوسم max-snippet.
+
+- **المصدر:** [How to Write Meta Descriptions / Snippets](https://developers.google.com/search/docs/appearance/snippet) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > To specify the maximum length for your snippets, use the `max-snippet:[number]` `meta` tag.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
+### R146 - جزء من الصفحة ممكن يتحجب من المقتطف بوسم data-nosnippet.
+
+- **المصدر:** [How to Write Meta Descriptions / Snippets](https://developers.google.com/search/docs/appearance/snippet) - صفحة موثّقة حاليًا
+- **الاقتباس الحرفي:**
+  > You can also prevent certain parts of the page from being shown in a snippet by using the `data-nosnippet` attribute.
+- **الثقة:** مؤكد من توثيق رسمي
+- **الفحص في ظهور:** (مفيش فحص)
+- **الحالة:** ناقصة
+
 ---
 
 ## خريطة سريعة: قاعدة ← فحص ← حالة
@@ -1186,14 +1707,66 @@
 | R94 | المسار يمثل مسار المستخدم الطبيعي، مش نسخة من بنية الـ URL. | - | ناقصة |
 | R95 | إرسال السايتماب بيعرّف جوجل بالتغييرات الجاية. | sitemap_missing | مغطاة |
 | R96 | الخصائص المطلوبة شرط للأهلية للظهور كمسار. | schema_invalid | جزئية |
+| R97 | المواضيع الحساسة (صحة، مال، أمان) جوجل بتسميها YMYL وبتقيسها بمعيار أعلى للثقة. | - | توجيه |
+| R98 | صفحة YMYL بتقدم معلومة أو نصيحة محتاجة مستوى خبرة عالي عشان تبقى جديرة بالثقة. | - | ناقصة |
+| R99 | تقييم E-E-A-T بيتبني من: اللي بيقوله الموقع عن نفسه، سمعة الموقع، واللي بيقوله الآخرون عن… | - | ناقصة |
+| R100 | صفحة About us أو بروفايل الكاتب هي نقطة البداية لتقييم الثقة. | - | ناقصة |
+| R101 | صفحات التواصل و«من نحن» بتقول مين مالك الموقع، وغيابها إشارة سلبية. | - | ناقصة |
+| R102 | سمعة الموقع والكاتب بتتبحث بره الموقع عشان تعرف مين وراه وإزاي الناس شايفينه. | sameas_missing | جزئية |
+| R103 | لازم تدور على معلومات سمعة الموقع وصانع المحتوى، مش تعتمد على الموقع نفسه. | - | ناقصة |
+| R104 | محتوى الصفحة بيتقسم تلاتة: محتوى أساسي، محتوى مساعد، وإعلانات. | - | توجيه |
+| R105 | المحتوى المساعد بيساعد التجربة لكنه مش هو هدف الصفحة، فمينفعش يبقى هو المحتوى الأساسي. | thin_page | جزئية |
+| R106 | أدنى تقييم جودة لازم لو الصفحة غرضها ضار أو مخفية غرضها الحقيقي ومين المسؤول عنه. | - | ناقصة |
+| R107 | صفحة مخترقة أو مشوّهة أو محشوّة سبام بتاخد أدنى تقييم جودة. | - | ناقصة |
+| R108 | عناصر مخادعة في المحتوى المساعد (طلب صداقة، جائزة، زرار تحميل) بتخفض الجودة. | - | ناقصة |
+| R109 | خبرة عالية جدًا بتبرر تقييم E-E-A-T عالي جدًا، فالخبرة مش رفاهية تسويقية. | - | توجيه |
+| R110 | تباين النص لازم 4.5:1 على الأقل مع الخلفية. | vis_contrast_text, vis_contrast_link, vis_contrast_placeholder | مغطاة |
+| R111 | النص الكبير بياخد حد أقل: تباين 3:1. | vis_contrast_large | مغطاة |
+| R112 | المحتوى لازم يتعرض من غير تمرير في اتجاهين (reflow). | vis_page_hscroll, vis_fixed_width, vis_overflow_left, vis_overflow_right | جزئية |
+| R113 | حد الـ reflow العملي: عرض 320 بكسل (يعني 1280 بكسل بتكبير 400%). | vis_page_hscroll | جزئية |
+| R114 | غرض كل رابط يتفهم من نصه أو من سياقه، مش «اضغط هنا». | - | ناقصة |
+| R115 | لازم مؤشر تركيز ظاهر للكيبورد على كل عنصر تفاعلي. | - | ناقصة |
+| R116 | كل محتوى غير نصي محتاج بديل نصي بيؤدي نفس الغرض. | images_without_alt | مغطاة |
+| R117 | مساحة اللمس للعناصر لازم 24×24 بكسل CSS على الأقل. | - | ناقصة |
+| R118 | لغة الصفحة لازم تتحدد برمجيًا (وسم lang). | lang_missing, lang_dir_mismatch | مغطاة |
+| R119 | كل صفحة لها عنوان بيوصف موضوعها أو غرضها. | title_missing, title_duplicate | مغطاة |
+| R120 | النص الظاهر على زرار لازم يكون جوه الاسم البرمجي بتاعه (label in name). | - | ناقصة |
+| R121 | المنظمة بتوصف بنوع Organization في السكيما. | schema_missing, schema_generic_only | جزئية |
+| R122 | النشاط اللي له مكان فعلي بيوصف بنوع LocalBusiness مش Organization بس. | - | ناقصة |
+| R123 | الكاتب أو الخبير بيوصف بنوع Person مربوط بالصفحة. | - | ناقصة |
+| R124 | متوسط التقييم بيتوصف بـ AggregateRating، ومينفعش يتحسب من غير تقييمات حقيقية. | schema_type_missing | جزئية |
+| R125 | قياس INP بيتاخد من الحقل عند الشريحة 75 من تحميلات الصفحة، منفصل موبايل وديسكتوب. | cwv_inp_slow | مغطاة |
+| R126 | CLS المطلوب 0.1 أو أقل للتجربة الكويسة. | cwv_cls_high | مغطاة |
+| R127 | أسباب الـ CLS: صور وفيديو بأبعاد غير معروفة، خطوط مختلفة المقاس، وإعلانات أو ودجت بيتغير … | cwv_cls_high | جزئية |
+| R128 | 90% من وقت المستخدم على الصفحة بعد التحميل، فالأداء مش وقت التحميل بس. | cwv_inp_slow | جزئية |
+| R129 | نظام المراجعات بيكافئ المراجعات اللي فيها تحليل وأبحاث أصلية ومكتوبة من خبير. | - | توجيه |
+| R130 | نظام المراجعات بيستهدف المحتوى الرقيق اللي بيلخّص منتجات من غير تحليل. | thin_page | جزئية |
+| R131 | الوسوم الميتا اللي مش مدعومة بتتجاهل، فوسم مخترع مش هيعمل حاجة. | - | توجيه |
+| R132 | وسم robots بيأثر على كل محركات البحث، ووسم googlebot خاص بجوجل بس. | - | ناقصة |
+| R133 | التمويه (cloaking) هو تقديم محتوى مختلف للمستخدم ومحرك البحث بنية التلاعب بالترتيب. | - | ناقصة |
+| R134 | صفحات البوابة (doorway) بتتعمل ترتب لاستعلامات متشابهة، وهي مخالفة صريحة. | near_duplicate, thin_page | جزئية |
+| R135 | المحتوى المستضاف من طرف تالت مش مخالفة في نفسه؛ المخالفة لما ينشر بسبب قوة ترتيب الموقع ا… | - | توجيه |
+| R136 | المواقع المخترقة بتستخدم التمويه عشان تخفي الاختراق عن صاحب الموقع. | - | ناقصة |
+| R137 | إشارات اكتشاف واضحة لبينج بتحسّن كفاءة الزحف ودقة الفهرسة وأهلية الـ grounding. | connectors.bing | جزئية |
+| R138 | الإبلاغ السريع بـ IndexNow بيقلل الإشارات القديمة في إجابات Copilot. | - | ناقصة |
+| R139 | GEO-16 إطار من 16 ركيزة بيحوّل خصائص الصفحة القابلة للقياس لدرجة موحدة. | - | ناقصة |
+| R140 | بنية الجواب الأول (answer-first) بتسهّل استخراج المقتطف وتقلل أخطاء الفهم. | cit_no_direct_answer, cit_no_question_headings | مغطاة |
+| R141 | تجربة الصفحة مش عامل واحد: التركيز على جانب أو اتنين مش كفاية. | - | توجيه |
+| R142 | التقييم الذاتي لتجربة الصفحة يبدأ بسؤال: هل عندك Core Web Vitals كويسة؟ | cwv_lcp_slow, cwv_cls_high, cwv_inp_slow, cwv_not_measured | مغطاة |
+| R143 | نسخة الموبايل مش شرط للفهرسة، لكنها موصى بها بشدة. | viewport_missing | جزئية |
+| R144 | العنوان في النتائج بيتحدد من مصادر مختلفة، وإنت بتأثر عليه بأفضل الممارسات. | title_missing, title_too_long | مغطاة |
+| R145 | طول المقتطف الأقصى بيتحدد بوسم max-snippet. | - | ناقصة |
+| R146 | جزء من الصفحة ممكن يتحجب من المقتطف بوسم data-nosnippet. | - | ناقصة |
 
 ## الفجوات مرتبة بالأولوية
 
 - **R02 — Googlebot مش في قايمة البوتات** (ناقصة): أخطر فجوة: التطبيق بيقول «جاهز» والموقع ممكن يكون حاجب جوجل. إضافة Googlebot للقايمة سطر واحد (اتعملت في الإصلاح الأول).
 - **R27 — Core Web Vitals** (جزئية): pagespeed.py كان بيجيب LCP/CLS من غير ما حد يقرأهم؛ بقى فيه فحص core_web_vitals (اتعمل في الإصلاح الثالث).
-- **R18 — طبقة الثقة والكيان (E-E-A-T / YMYL / الكاتب / About-Contact)** (ناقصة): مفيش فحص لها، وهي اللي بتفرق في الأسواق المالية والصحية.
+- **R99 — طبقة الثقة (E-E-A-T / YMYL / About-Contact / السمعة)** (ناقصة): مفيش فحص واحد لطبقة الثقة، وهي اللي بتفرق في الأسواق المالية والصحية. الدفعة 3 رصدت 13 قاعدة ثقة كلها ناقصة أو جزئية.
+- **R114 — وصولية: غرض الرابط والتركيز ومساحة اللمس** (ناقصة): WCAG 2.4.4 و2.4.7 و2.5.8 مفيش لهم فحص (التباين والـ reflow والـ alt مغطاة).
 - **R34 — وزن llms.txt** (مغطاة): 15% من درجة AEO كانت على ملف مش مطلوب رسميًا؛ نزل لـ5% واتسمى تجريبي (الإصلاح الثاني).
 - **R44 — IndexNow** (ناقصة): مفيش تكامل؛ أقوى ميزة «سرعة» ممكنة لبينج وCopilot.
+- **R139 — درجة GEO موحدة (GEO-16)** (ناقصة): الإطار المنشور موجود (16 ركيزة) والتطبيق عنده فحوص منفصلة، بس مفيش درجة تجمعهم.
 - **R49 — رندر الجافاسكريبت** (ناقصة): الصفحة فيها علم js_rendered، بس مفيش فحص بيحذر إن المحتوى الأساسي مش في HTML الخام.
 - **R77 — مطابقة السكيما للمحتوى الظاهر** (ناقصة): الفحص بيتأكد من الصيغة والنوع، مش من إن كل حقل في الماركب ظاهر للقارئ.
 - **R39 — تدقيق الاستشهاد** (ناقصة): مفيش فحص بيقارن ادعاءات الصفحة بمصادرها، ولا تتبع فجوة الإسناد.
@@ -1231,6 +1804,27 @@
 - **R86** - لو المحتوى بيختلف حسب موقع الزائر، لازم تتأكد إن اللي جوجل بتشوفه (من أمريكا غالبًا) مقبول.
 - **R90** - متستخدمش تحليل IP لتغيير المحتوى؛ جوجل مش بتقدر تزحف الاختلافات.
 - **R94** - المسار يمثل مسار المستخدم الطبيعي، مش نسخة من بنية الـ URL.
+- **R98** - صفحة YMYL بتقدم معلومة أو نصيحة محتاجة مستوى خبرة عالي عشان تبقى جديرة بالثقة.
+- **R99** - تقييم E-E-A-T بيتبني من: اللي بيقوله الموقع عن نفسه، سمعة الموقع، واللي بيقوله الآخرون عنه.
+- **R100** - صفحة About us أو بروفايل الكاتب هي نقطة البداية لتقييم الثقة.
+- **R101** - صفحات التواصل و«من نحن» بتقول مين مالك الموقع، وغيابها إشارة سلبية.
+- **R103** - لازم تدور على معلومات سمعة الموقع وصانع المحتوى، مش تعتمد على الموقع نفسه.
+- **R106** - أدنى تقييم جودة لازم لو الصفحة غرضها ضار أو مخفية غرضها الحقيقي ومين المسؤول عنه.
+- **R107** - صفحة مخترقة أو مشوّهة أو محشوّة سبام بتاخد أدنى تقييم جودة.
+- **R108** - عناصر مخادعة في المحتوى المساعد (طلب صداقة، جائزة، زرار تحميل) بتخفض الجودة.
+- **R114** - غرض كل رابط يتفهم من نصه أو من سياقه، مش «اضغط هنا».
+- **R115** - لازم مؤشر تركيز ظاهر للكيبورد على كل عنصر تفاعلي.
+- **R117** - مساحة اللمس للعناصر لازم 24×24 بكسل CSS على الأقل.
+- **R120** - النص الظاهر على زرار لازم يكون جوه الاسم البرمجي بتاعه (label in name).
+- **R122** - النشاط اللي له مكان فعلي بيوصف بنوع LocalBusiness مش Organization بس.
+- **R123** - الكاتب أو الخبير بيوصف بنوع Person مربوط بالصفحة.
+- **R132** - وسم robots بيأثر على كل محركات البحث، ووسم googlebot خاص بجوجل بس.
+- **R133** - التمويه (cloaking) هو تقديم محتوى مختلف للمستخدم ومحرك البحث بنية التلاعب بالترتيب.
+- **R136** - المواقع المخترقة بتستخدم التمويه عشان تخفي الاختراق عن صاحب الموقع.
+- **R138** - الإبلاغ السريع بـ IndexNow بيقلل الإشارات القديمة في إجابات Copilot.
+- **R139** - GEO-16 إطار من 16 ركيزة بيحوّل خصائص الصفحة القابلة للقياس لدرجة موحدة.
+- **R145** - طول المقتطف الأقصى بيتحدد بوسم max-snippet.
+- **R146** - جزء من الصفحة ممكن يتحجب من المقتطف بوسم data-nosnippet.
 
 ### جزئية
 
@@ -1268,6 +1862,18 @@
 - **R92** - الكلمات المحلية في الـ URL أو النطاق الدولي مسموحة، بشرط ترميز UTF-8 سليم.
 - **R93** - BreadcrumbList لازم فيه عنصرين على الأقل.
 - **R96** - الخصائص المطلوبة شرط للأهلية للظهور كمسار.
+- **R102** - سمعة الموقع والكاتب بتتبحث بره الموقع عشان تعرف مين وراه وإزاي الناس شايفينه.
+- **R105** - المحتوى المساعد بيساعد التجربة لكنه مش هو هدف الصفحة، فمينفعش يبقى هو المحتوى الأساسي.
+- **R112** - المحتوى لازم يتعرض من غير تمرير في اتجاهين (reflow).
+- **R113** - حد الـ reflow العملي: عرض 320 بكسل (يعني 1280 بكسل بتكبير 400%).
+- **R121** - المنظمة بتوصف بنوع Organization في السكيما.
+- **R124** - متوسط التقييم بيتوصف بـ AggregateRating، ومينفعش يتحسب من غير تقييمات حقيقية.
+- **R127** - أسباب الـ CLS: صور وفيديو بأبعاد غير معروفة، خطوط مختلفة المقاس، وإعلانات أو ودجت بيتغير حجمها.
+- **R128** - 90% من وقت المستخدم على الصفحة بعد التحميل، فالأداء مش وقت التحميل بس.
+- **R130** - نظام المراجعات بيستهدف المحتوى الرقيق اللي بيلخّص منتجات من غير تحليل.
+- **R134** - صفحات البوابة (doorway) بتتعمل ترتب لاستعلامات متشابهة، وهي مخالفة صريحة.
+- **R137** - إشارات اكتشاف واضحة لبينج بتحسّن كفاءة الزحف ودقة الفهرسة وأهلية الـ grounding.
+- **R143** - نسخة الموبايل مش شرط للفهرسة، لكنها موصى بها بشدة.
 
 ## ملاحظات منهجية
 

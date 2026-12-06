@@ -4,7 +4,8 @@
 
 The map is {"source_key": "/path/to/saved/page.txt"}: the page as it was fetched
 on the day the rule was written. The script normalises both sides (whitespace,
-backticks, curly quotes, dashes, typographic apostrophes) and looks for the
+backticks, curly quotes, dashes, typographic apostrophes, and the space that PDF
+extraction leaves after a hyphen) and looks for the
 quote as a contiguous run of words. A quote that is not found is printed, and
 the exit code is non-zero: a rule without its exact sentence does not ship.
 
@@ -27,7 +28,11 @@ def norm(text: str) -> str:
             .replace("\u201c", '"').replace("\u201d", '"')
             .replace("\u2019", "'").replace("\u2018", "'")
             .replace("\u2014", "-").replace("\u2013", "-"))
-    return re.sub(r"\s+", " ", text).strip().lower()
+    text = re.sub(r"\s+", " ", text)
+    # PDF and HTML extraction often leaves a space after a hyphen ("16- pillar"),
+    # which is a formatting artifact, not a difference in wording.
+    text = text.replace("- ", "-")
+    return text.strip().lower()
 
 
 def verify(corpus_path: Path, source_map: dict, quiet: bool = False) -> dict:
