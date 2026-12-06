@@ -214,6 +214,12 @@ def _technical_summary(db: Session, pid: int, lang: str):
             "run_id": run.id, "pages": run.pages_count or 0}
 
 
+def _geo_card(db, pid: int, lang: str):
+    """The unified GEO score, shaped for the dashboard card (R139)."""
+    from .routes_aeo import geo_for_ui
+    return geo_for_ui(db, pid, lang)
+
+
 @router.get("/projects/{pid}/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
     redir = require_user(request)
@@ -254,7 +260,8 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
             tech_scan_at=_dash_scan_at(db, pid, lang_of(request)),
             page_title=i18n.t("dash.title", lang_of(request)),
             health=_cached(("health", pid), lambda: health_score(db, pid)),
-            series=_cached(("series", pid), lambda: daily_series(db, pid))))
+            series=_cached(("series", pid), lambda: daily_series(db, pid)),
+            geo=_geo_card(db, pid, lang_of(request))))
 
 
 def _zx_nav(pid: int):

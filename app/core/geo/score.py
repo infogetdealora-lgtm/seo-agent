@@ -52,6 +52,19 @@ UNMEASURED = [
 ]
 
 
+# The same seven, as ids: the report and the dashboard name them in the page's
+# own language instead of carrying Arabic strings into an English UI.
+UNMEASURED_KEYS = [
+    "citation_density",
+    "topical_depth",
+    "freshness",
+    "original_media",
+    "consistency",
+    "offsite_mentions",
+    "answer_formats",
+]
+
+
 def _band(score: float) -> str:
     if score >= 80:
         return "قوي"
@@ -96,6 +109,7 @@ def score(run_checks, failed_checks) -> dict:
     if not total_weight:
         return {"score": None, "band": None, "coverage": 0.0,
                 "pillars": pillars, "unmeasured_pillars": UNMEASURED,
+                "unmeasured_keys": UNMEASURED_KEYS,
                 "note_ar": "مفيش فحص واحد اتنفذ، فالدرجة مش متاحة — مش صفر."}
     value = round(weighted / total_weight, 1)
     measured = [p for p in pillars if p["measured"]]
@@ -105,6 +119,7 @@ def score(run_checks, failed_checks) -> dict:
         "coverage": round(len(measured) / len(PILLARS), 2),
         "pillars": pillars,
         "unmeasured_pillars": UNMEASURED,
+        "unmeasured_keys": UNMEASURED_KEYS,
         "note_ar": ("الدرجة محسوبة على الركائز المقاسة بس (وزن كل ركيزة معاد توزيعه)، "
                     "والركائز اللي مفيش لها فحص بتتسجل «مش مقاسة» مش صفر."),
     }

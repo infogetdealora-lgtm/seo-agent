@@ -49,6 +49,38 @@
 </div>
 {% endif %}
 
+{# The unified GEO score over the pillars this audit can actually measure
+   (R139). A pillar with no check behind it reads «مش مقاسة» / "Not measured" -
+   never a zero, and never a silent pass (parent, 2026-12-06). #}
+{% if geo %}
+<div class="card geo">
+  <h3>{{ t('geo.title') }}</h3>
+  {% if geo.available %}
+  <div class="score" data-band="{{ 'low' if geo.score < 50 else ('mid' if geo.score < 75 else 'good') }}">{{ geo.score }}<span>/100</span></div>
+  <div class="muted">{{ t('geo.band.' + geo.band) }} · {{ t('geo.coverage', pct=geo.coverage_pct) }}{% if geo.unmeasured_count %} · {{ t('geo.unmeasured_note', n=geo.unmeasured_count) }}{% endif %}</div>
+  <ul class="geo-pillars">
+    {% for p in geo.pillars %}
+    <li class="geo-pillar{{ '' if p.measured else ' is-unmeasured' }}">
+      <span class="geo-name">{{ p.title }}</span>
+      {% if p.measured %}
+      <span class="geo-val"><b>{{ p.score }}</b> <span class="muted">{{ t('geo.band.' + p.band) }}</span>{% if p.failed %}<span class="muted"> · {{ t('geo.failed', n=p.failed|length) }}</span>{% endif %}</span>
+      {% else %}
+      <span class="geo-val"><span class="geo-unmeasured">{{ t('geo.unmeasured') }}</span></span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="hint">{{ geo.note }}</p>
+  {% else %}
+  <p class="muted">{{ geo.note }}</p>
+  {% endif %}
+  {% if geo.gaps %}
+  <h4>{{ t('geo.gaps_title') }}</h4>
+  <ul class="geo-gaps muted">{% for g in geo.gaps %}<li>{{ g }}</li>{% endfor %}</ul>
+  {% endif %}
+</div>
+{% endif %}
+
 {% if not connection or connection.status != 'active' %}
 <span id="queries"></span>
 <div class="card">

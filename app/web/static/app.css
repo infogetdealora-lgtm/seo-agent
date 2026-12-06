@@ -533,3 +533,24 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* GEO score card (R139): a pillar with no measurement says so in words, in the
+   same slot where a measured one shows its number, so the two cannot be
+   confused at a glance (parent, 2026-12-06). */
+.geo .score { margin-bottom: 4px; }
+.geo > .score, .geo > .muted { text-align: center; }
+.geo-pillars { list-style: none; margin: 14px auto 8px; padding: 0; max-width: 560px;
+  display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; }
+.geo-pillar { display: contents; }
+.geo-name { color: var(--txt); }
+.geo-val { text-align: end; white-space: nowrap; }
+.geo-pillar.is-unmeasured .geo-name { color: var(--muted, #94a3b8); }
+/* no data, not a warning: a grey dashed chip, kept away from the severity
+   colours so "not measured" never reads as a finding */
+.geo-unmeasured { color: #cbd5e1; font-weight: 600; font-size: .85em;
+  background: rgba(148, 163, 184, .14); border: 1px dashed rgba(148, 163, 184, .5);
+  border-radius: 999px; padding: 1px 9px; }
+.geo-gaps { list-style: none; margin: 6px auto 0; padding: 0; max-width: 560px;
+  display: grid; gap: 4px; }
+.geo-gaps li { margin: 0; }
+.geo-gaps li::before { content: "·"; margin-inline-end: 6px; color: var(--muted, #94a3b8); }

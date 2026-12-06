@@ -95,6 +95,74 @@ def aeo_json(request: Request, pid: int, db: Session = Depends(get_db)):
     return JSONResponse(audit(db, project))
 
 
+BAND_KEYS = ((80, "strong"), (60, "medium"), (40, "weak"))
+
+
+def _band_key(value: float) -> str:
+    for floor, key in BAND_KEYS:
+        if value >= floor:
+            return key
+    return "critical"
+
+
+def geo_raw(db: Session, pid: int) -> dict | None:
+    """The unified GEO score for the latest finished crawl, or None.
+
+    `failed` comes from the crawl's own issues. `ran` is every registered check,
+    minus the visual ones when that phase left no evidence at all - a pillar
+    whose checks never ran must read "not measured", not zero.
+    """
+    from app.core.audit.base import REGISTRY
+    from app.core.visual.checks import VISUAL_IDS
+    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+           .order_by(CrawlRun.id.desc()).first())
+    if not run:
+        return None
+    rows = (db.query(Issue.check_id).filter_by(crawl_run_id=run.id).distinct().all())
+    failed = {r[0] for r in rows}
+    ran = set(REGISTRY)
+    if not (failed & set(VISUAL_IDS)):
+        # the browser phase may still have run clean, but nothing in the crawl
+        # proves it did: keep those pillars unmeasured rather than guessing
+        ran -= set(VISUAL_IDS)
+    return geo_score.score(run_checks=ran, failed_checks=failed)
+
+
+def geo_for_ui(db: Session, pid: int, lang: str = "ar") -> dict:
+    """The same score, shaped for the dashboard card in the page's language.
+
+    A pillar with no measurement keeps `measured: False` and gets no band: the
+    template prints «مش مقاسة» / "Not measured" there instead of a zero, so the
+    card never turns missing evidence into a bad grade (parent, 2026-12-06).
+    """
+    from app import i18n
+    raw = geo_raw(db, pid)
+    if raw is None:
+        return {"available": False, "note": i18n.t("geo.empty", lang)}
+    pillars = []
+    for p in raw["pillars"]:
+        measured = bool(p.get("measured"))
+        pillars.append({
+            "id": p["id"],
+            "title": i18n.t("geo.pillar." + p["id"], lang),
+            "measured": measured,
+            "score": p["score"],
+            "band": _band_key(p["score"]) if measured else None,
+            "failed": p.get("failed") or [],
+        })
+    total = raw.get("score")
+    return {
+        "available": total is not None,
+        "score": total,
+        "band": _band_key(total) if total is not None else None,
+        "coverage_pct": round((raw.get("coverage") or 0) * 100),
+        "pillars": pillars,
+        "gaps": [i18n.t("geo.gap." + k, lang) for k in raw.get("unmeasured_keys", [])],
+        "unmeasured_count": sum(1 for p in pillars if not p["measured"]),
+        "note": i18n.t("geo.note", lang),
+    }
+
+
 @router.get("/projects/{pid}/geo-score.json")
 def geo_score_json(request: Request, pid: int, db: Session = Depends(get_db)):
     """The unified GEO score for the latest finished crawl (R139).
@@ -109,20 +177,10 @@ def geo_score_json(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return JSONResponse({"error": "not_found"}, status_code=404)
-    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
-           .order_by(CrawlRun.id.desc()).first())
-    if not run:
+    raw = geo_raw(db, pid)
+    if raw is None:
         return JSONResponse({"error": "no_crawl"}, status_code=404)
-    from app.core.audit.base import REGISTRY
-    from app.core.visual.checks import VISUAL_IDS
-    rows = (db.query(Issue.check_id).filter_by(crawl_run_id=run.id).distinct().all())
-    failed = {r[0] for r in rows}
-    ran = set(REGISTRY)
-    if not (failed & set(VISUAL_IDS)):
-        # the browser phase may still have run clean, but nothing in the crawl
-        # proves it did: keep those pillars unmeasured rather than guessing
-        ran -= set(VISUAL_IDS)
-    return JSONResponse(geo_score.score(run_checks=ran, failed_checks=failed))
+    return JSONResponse(raw)
 
 
 @router.get("/projects/{pid}/claims.json")
