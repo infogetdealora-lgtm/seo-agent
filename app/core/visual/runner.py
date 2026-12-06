@@ -103,7 +103,8 @@ CHILD_MAX_S = 180.0
 
 
 def run_visual_isolated(pages, settings=None, max_pages: int = 1,
-                        max_seconds: float = 60.0) -> tuple[list[dict], bool]:
+                        max_seconds: float = 60.0,
+                        used: dict | None = None) -> tuple[list[dict], bool]:
     """Run the browser phase in a child process. Returns (issues, measured).
 
     A fresh interpreter is the only way to give the browser room on a 512MB
@@ -153,6 +154,9 @@ def run_visual_isolated(pages, settings=None, max_pages: int = 1,
         log.warning("visual: %sMB of room, so one viewport (390x844) instead of three",
                     room["room_mb"])
     payload["guard_mb"] = room["guard_mb"]
+    if used is not None:
+        # what the browser will really render, for the report to say out loud
+        used["viewports"] = payload.get("viewports") or "default"
     timeout = min(CHILD_MAX_S, float(max_seconds) + 60.0)
     try:
         proc = subprocess.run([_sys.executable, "-m", "app.core.visual.worker"],

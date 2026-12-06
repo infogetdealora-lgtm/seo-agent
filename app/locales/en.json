@@ -1253,5 +1253,6 @@
   "geo.gap.original_media": "Original media (images/video the site produced)",
   "geo.gap.consistency": "Consistency across pages",
   "geo.gap.offsite_mentions": "Off-site mentions and links",
-  "geo.gap.answer_formats": "Variety of answer formats (tables, lists, comparisons)"
+  "geo.gap.answer_formats": "Variety of answer formats (tables, lists, comparisons)",
+  "visual.one_viewport": "Visual checks were measured at one viewport ({vp}); the other widths are not covered, so this is not full visual coverage."
 }

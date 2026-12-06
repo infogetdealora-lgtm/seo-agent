@@ -190,6 +190,11 @@
              else t('scan.why.done'))) }}
 </p>
 {% endif %}
+{# A browser phase that only had room for one viewport says so, where the run
+   is read - not only in the log (item 88). #}
+{% if run and run.visual_viewports and run.visual_viewports != 'default' and ',' not in run.visual_viewports %}
+<p class="hint">{{ t('visual.one_viewport', vp=run.visual_viewports) }}</p>
+{% endif %}
 {% if is_free %}<p class="hint">{{ t('crawl.cap.note', cap=eff_cap) }}</p>{% endif %}
 
 <div class="card">

@@ -65,6 +65,9 @@ def _migrate_accounts():
     if "live_checks" not in crcols:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN live_checks TEXT"))
+    if "visual_viewports" not in crcols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN visual_viewports VARCHAR(60)"))
     # A run that a deploy cut off is interrupted, not failed: 'failed' is for a
     # run that broke, and the card says «جزئي — هيستأنف» for the other one
     # (Ahmed, 2026-12-05). One-time migration over the old rows.

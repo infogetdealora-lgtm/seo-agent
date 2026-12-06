@@ -164,6 +164,9 @@
 <div class="meta-grid">
   <div class="cell"><b>{{ crawl_at }}</b><span>{{ 'تاريخ الفحص' if rtl else 'Crawl date' }}</span></div>
   <div class="cell"><b>{{ pages_count }}</b><span><span style="white-space:nowrap">{{ 'الصفحات المفحوصة (الحد' if rtl else 'Pages crawled (limit' }} {{ max_pages }})</span></span></div>
+  {% if visual_viewports and visual_viewports != 'default' and ',' not in visual_viewports %}
+  <div class="cell"><b>{{ visual_viewports }}</b><span>{{ 'الفحوص البصرية على عرض واحد — العروض التانية مش مغطّية' if rtl else 'Visual checks on one viewport — other widths not covered' }}</span></div>
+  {% endif %}
   <div class="cell"><b>{{ generated_at }}</b><span>{{ 'تاريخ التقرير' if rtl else 'Report date' }}</span></div>
   {% if platform_label %}<div class="cell"><b>{{ platform_label }}</b><span>{{ 'المنصة المكتشفة' if rtl else 'Detected platform' }}</span></div>{% endif %}
 </div>

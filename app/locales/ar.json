@@ -1253,5 +1253,6 @@
   "geo.gap.original_media": "تعدد الوسائط الأصلية (صور/فيديو من إنتاج الموقع)",
   "geo.gap.consistency": "الاتساق عبر الصفحات (consistency)",
   "geo.gap.offsite_mentions": "الإشارات خارج الموقع (mentions and links)",
-  "geo.gap.answer_formats": "تنوع صيغ الإجابة (جداول وقوائم ومقارنات)"
+  "geo.gap.answer_formats": "تنوع صيغ الإجابة (جداول وقوائم ومقارنات)",
+  "visual.one_viewport": "الفحوص البصرية اتقاست على عرض واحد ({vp}) — العروض التانية مش مغطّية، فالنتيجة دي مش تغطية كاملة للفيجوال."
 }

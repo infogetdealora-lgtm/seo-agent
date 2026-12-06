@@ -123,6 +123,10 @@ class CrawlRun(Base):
     # falls back to «68 مستنيين» over a run that already measured 35 checks
     # (Fathi, item 78, 2026-12-06).
     live_checks = Column(Text)
+    # The viewports the browser phase actually rendered, e.g. "390x844" when the
+    # container only had room for one. The report says so instead of letting a
+    # one-viewport measurement read as full visual coverage (item 88).
+    visual_viewports = Column(String(60))
 
 
 class Page(Base):

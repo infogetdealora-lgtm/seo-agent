@@ -119,6 +119,7 @@ def build_report(project, run, issues, diff, lang: str = "ar",
                       .astimezone(ZoneInfo("Africa/Cairo"))
                       .strftime("%Y-%m-%d %H:%M") + (" (بتوقيت القاهرة)" if lang == "ar" else " (Cairo time)")),
         pages_count=pages_count,
+        visual_viewports=(getattr(run, "visual_viewports", "") or ""),
         max_pages=(max_pages if max_pages is not None
                    else get_settings().max_crawl_pages))
 

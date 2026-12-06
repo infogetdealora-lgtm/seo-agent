@@ -282,13 +282,14 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             _mem.note("pages released", f"run={run.id} kept={len(_vpages)} of {_n_pages}")
             _snap: dict = {"pages": 0, "issues": []}
             _mem.note("visual start", f"run={run.id} cap={cap}")
+            _used: dict = {}
             if getattr(settings, "visual_subprocess", True):
                 # A child process of its own: the audit is already at 332.8MB
                 # when the text checks end, and the same process can never hold
                 # both (run 46, 2026-12-06).
                 vfound, measured = _vrunner.run_visual_isolated(
                     _vpages, settings=settings, max_pages=cap,
-                    max_seconds=max(1.0, left_total - 2))
+                    max_seconds=max(1.0, left_total - 2), used=_used)
             else:
                 vfound = _run_with_deadline(
                     lambda: _vrunner.run_visual_audit(
@@ -296,6 +297,9 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
                         max_seconds=max(1.0, left_total - 2), snapshot=_snap),
                     left_total)
                 vfound, measured = _visual_findings(vfound, _snap)
+            run.visual_viewports = (_used.get("viewports")
+                                    or getattr(settings, "visual_viewports", "")
+                                    or "default")[:60]
             if not measured:
                 # Why it measured nothing matters: the guard cutting the phase is
                 # not the same as a browser that failed, and the log says which.
