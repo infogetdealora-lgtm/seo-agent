@@ -176,3 +176,51 @@ def test_an_ordinary_interrupted_run_is_still_resumed(monkeypatch):
     resumed = autoresume.resume_interrupted_runs(Factory)
     assert resumed == [rid]
     assert len(launched) == 1
+
+
+def test_the_guard_runs_before_the_browser_launches():
+    """Run 45 died inside `browser.launch()` at 461MB: the per-page guard never
+    ran. The check has to be before the browser, not before the first page."""
+    from app.core.visual import runner as v
+    src = inspect.getsource(v.run_visual_audit)
+    assert "_rss_over(MEM_GUARD_MB)" in src
+    assert src.index("_rss_over(MEM_GUARD_MB)") < src.index("return _render(")
+
+
+def test_a_phase_over_the_guard_never_launches_the_browser(monkeypatch):
+    from app.core.visual import runner as v
+    monkeypatch.setattr("app.core.memlog.current_mb", lambda: 461.0)
+    monkeypatch.setattr("app.core.debuglog.record_error", lambda *a, **k: 1)
+    launched = []
+    monkeypatch.setattr(v, "_render", lambda *a, **k: launched.append(1))
+
+    class P:
+        id = 1
+        url = "https://t.test/"
+
+    assert v.run_visual_audit([P()], max_pages=1) is None  # None = nothing measured
+    assert launched == []
+
+
+def test_the_audit_releases_its_results_at_the_end():
+    src = inspect.getsource(audit_runner.run_audit)
+    assert "_run_cache" in src and "found.clear()" in src
+    assert src.index("found.clear()") > src.index('_mem.note("audit end"')
+
+
+def test_an_audit_over_the_start_ceiling_refuses_to_start(monkeypatch):
+    """A second audit in the same process starts near the ceiling; refusing is
+    the only way it does not walk into the kill."""
+    db = _db()
+    p = Project(name="t", base_url="https://t.test")
+    db.add(p)
+    db.commit()
+    run = CrawlRun(project_id=p.id, status="running", pages_count=1000)
+    db.add(run)
+    db.commit()
+    rid = run.id
+    monkeypatch.setattr("app.core.memlog.current_mb", lambda: 438.3)
+    monkeypatch.setattr("app.core.debuglog.record_error", lambda *a, **k: 1)
+    assert audit_runner.run_audit(db, run, "https://t.test", mode="manual") == 0
+    row = db.get(CrawlRun, rid)
+    assert row.status == "failed" and row.error == "__needs_restart__"

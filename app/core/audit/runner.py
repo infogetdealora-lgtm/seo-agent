@@ -1,4 +1,5 @@
 """Run all registered checks over a crawl run and store issues."""
+import datetime as dt
 import json
 
 from sqlalchemy.exc import DBAPIError
@@ -9,11 +10,33 @@ from . import checks  # noqa: F401  (registers everything)
 from app.core.visual import checks as _visual_checks  # noqa: F401  (registers titles)
 from app.config import get_settings
 
+# The container's process memory above which an audit must not start: measured
+# 2026-12-06, the audit that began at 243MB finished at 363MB, and the one that
+# began at 438MB died as soon as Chromium launched. 350 leaves the room the
+# second half of an audit needs (Fathi, item 81).
+AUDIT_START_MAX_MB = 350.0
+
 
 def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -> int:
     """mode='manual' (user pressed "scan"): short link-probe budget so the
     result lands in minutes; the polite full pass stays in the weekly run."""
     from app.core import memlog as _mem
+    # A process that already ran an audit does not give the memory back, so a
+    # second one starts near the ceiling and dies at the browser (run 45 began
+    # at 438MB RSS). Past this much, refuse to start and say so instead of
+    # walking into the kill: the service needs a restart first (Fathi, item 81,
+    # 2026-12-06).
+    _start_mb = _mem.current_mb()
+    if _start_mb is not None and _start_mb >= AUDIT_START_MAX_MB:
+        _mem.note("audit refused",
+                  f"run={run.id} mb={_start_mb} cap={AUDIT_START_MAX_MB}")
+        (db.query(CrawlRun)
+         .filter(CrawlRun.id == run.id)
+         .update({"status": "failed", "error": "__needs_restart__",
+                  "finished_at": dt.datetime.utcnow()},
+                 synchronize_session=False))
+        db.commit()
+        return 0
     _mem.note("audit start", f"run={run.id}")
     all_pages = db.query(Page).filter_by(crawl_run_id=run.id).all()
     _mem.note("audit pages loaded", f"run={run.id} pages={len(all_pages)}")
@@ -279,6 +302,19 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
         record_error(RuntimeError("audit timing"), where="audit timing", path=f"run={run.id}",
                      method="BG", extra=f"{_phase} issues={len(found)} pages={_n_pages}")
     except Exception:
+        pass
+    # Let go of what this audit measured before the next one starts. Run 45
+    # began its audit at 438MB RSS because run 44's results were still resident
+    # in the same process, and that is what killed it: the check cache holds
+    # every result and `found` held 5593 issue dicts (measured 2026-12-06).
+    try:
+        ctx.__dict__.get("_run_cache", {}).clear()
+        ctx.pages, ctx.all_pages = [], []
+        found.clear()
+        unsaved.clear()
+        _mem.gc_now()
+        _mem.note("audit released", f"run={run.id} issues={count}")
+    except Exception:  # noqa: BLE001 - releasing must never break the audit
         pass
     return count
 

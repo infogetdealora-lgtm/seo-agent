@@ -112,6 +112,18 @@ def run_visual_audit(pages, settings=None, max_pages: int = 3,
         log.info("visual audit skipped: another browser is already running")
         return None
     try:
+        # Before the browser, not before the first page: on run 45 the
+        # container read 461MB when the phase began, and `browser.launch()`
+        # alone killed the instance — the per-page check never got a chance to
+        # run (Fathi, item 81, 2026-12-06).
+        over, mb = _rss_over(MEM_GUARD_MB)
+        if over:
+            from app.core import memlog as _mem0
+            _mem0.note("visual guard",
+                       f"guard={MEM_GUARD_MB} mb={mb} stage=before-launch")
+            log.warning("visual audit skipped: memory %sMB is already over the "
+                        "%sMB guard, so the browser was never launched", mb, MEM_GUARD_MB)
+            return None
         try:
             return _render(pages, targets, sizes, timeout_ms, budget_s, per_check,
                            started, seen, order, snapshot)
