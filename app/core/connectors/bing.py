@@ -75,3 +75,48 @@ def fetch_query_stats(api_key: str, site_url: str) -> list[dict]:
                   params={"apikey": api_key, "siteUrl": site_url}, timeout=30)
     r.raise_for_status()
     return parse_query_stats(r.json())
+
+
+# --- Keyword Research: market impressions for any term (GetKeywordStats) -----
+# The same account API key, a different endpoint: weekly strict and broad
+# impressions for one term, oldest first. Docs (learn.microsoft.com,
+# IWebmasterApi.GetKeywordStats) and the live payload shape:
+#   {"d":[{"BroadImpressions":1397,"Date":"/Date(1720854000000)/",
+#          "Impressions":597,"Query":"dog beds"}, ...]}
+KEYWORD_WEEKS = 8
+
+
+def parse_keyword_stats(payload: dict) -> list[dict]:
+    """Weekly impressions for one term, newest week first."""
+    rows = []
+    for x in (payload or {}).get("d") or []:
+        d = parse_wcf_date(x.get("Date"))
+        q = (x.get("Query") or "").strip()
+        if not d or not q:
+            continue
+        rows.append({"week": d, "query": q[:500],
+                     "impressions": int(x.get("Impressions") or 0),
+                     "broad": int(x.get("BroadImpressions") or 0)})
+    rows.sort(key=lambda r: r["week"], reverse=True)
+    return rows[:KEYWORD_WEEKS]
+
+
+def fetch_keyword_stats(api_key: str, term: str, country: str, language: str) -> list[dict]:
+    r = httpx.get(f"{BASE}/GetKeywordStats",
+                  params={"apikey": api_key, "q": term,
+                          "country": country, "language": language}, timeout=20)
+    r.raise_for_status()
+    return parse_keyword_stats(r.json())
+
+
+def latest_volume(rows: list[dict]) -> dict | None:
+    """The newest week's strict impressions, or None when Bing has no data.
+
+    None is the honest answer here: the UI writes «غير متاح» rather than a
+    zero or an estimate (parent rule, 2026-12-06).
+    """
+    if not rows:
+        return None
+    top = max(rows, key=lambda r: r["week"])
+    return {"week": top["week"], "impressions": top["impressions"],
+            "broad": top["broad"], "source": "Bing"}
