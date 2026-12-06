@@ -20,7 +20,7 @@ from app.db.models import CrawlRun, Issue, Project
 from app.web import auth
 from app.web.routes import get_db, lang_of, require_user
 from app.web.routes_ai import _active_key, _msg, answer_chat, account_keys, sse_answer
-from app.core.ai.chat_context import build_system
+from app.core.ai.chat_context import answer_lang, build_system
 
 router = APIRouter()
 
@@ -175,6 +175,7 @@ async def floating_chat_stream(request: Request, db: Session = Depends(get_db)):
     if not keys:
         return JSONResponse({"ok": False, "code": "no_key",
                              "message": _msg("no_key", lang)})
+    lang = answer_lang(text, lang)      # the question, not the UI setting
     return sse_answer(db, project, lang, msgs, keys, build_system(db, project, lang),
                       user=user)
 
