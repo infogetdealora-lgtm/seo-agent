@@ -64,6 +64,10 @@ def test_audit_table_wraps_instead_of_overflowing(admin):
     assert "table-layout:fixed" in html
     assert "<colgroup>" in html
     assert html.count("<col style=") == 6
+    # When is 96px of 967 (9.9%) so the timestamp stays on one line; Details
+    # gives up 20px for it (210 -> 190).
+    assert '<col style="width:9.9%">' in html
+    assert '<col style="width:19.7%"><col style="width:19.7%"><col style="width:13.5%">' in html
     assert "overflow-wrap:anywhere" in html
     # the mobile card layout below 721px must stay untouched
     assert "@media (min-width:721px)" in html
