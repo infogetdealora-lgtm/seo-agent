@@ -25,6 +25,15 @@ ABOUT_PATH_RE = re.compile(
 CONTACT_PATH_RE = re.compile(
     r"(contact|contact-us|contactus|reach-us|support|"
     r"\u0627\u062a\u0635\u0644|\u062a\u0648\u0627\u0635\u0644|\u0627\u0644\u062f\u0639\u0645)", re.I)
+# Where a site keeps proof that other people vouch for it (R99: the reputation
+# part of the trust layer). Narrow on purpose: a random page that happens to
+# contain the word "reviews" is not a reputation page.
+REPUTATION_PATH_RE = re.compile(
+    r"(reviews?|testimonials?|press|media-kit|in-the-news|newsroom|awards?|"
+    r"certificat|accreditation|case-?studies|clients|partners|"
+    r"\u0622\u0631\u0627\u0621|\u062a\u0642\u064a\u064a\u0645\u0627\u062a|"
+    r"\u0634\u0647\u0627\u062f\u0627\u062a|\u062c\u0648\u0627\u0626\u0632|"
+    r"\u0639\u0645\u0644\u0627\u0624\u0646\u0627)", re.I)
 
 
 def _author_from(node, depth: int = 0):
@@ -132,8 +141,24 @@ def _trust_signals(tree, links, schema_json):
         node = tree.css_first('[rel="author"], [itemprop="author"], .author, .byline')
         if node is not None:
             author = (node.text(strip=True) or "").strip()[:120] or None
+    reputation = []
+    for link in links or []:
+        path = unquote(urlparse(link).path or "")
+        if REPUTATION_PATH_RE.search(path):
+            reputation.append(link[:200])
+    # Review / rating markup is reputation evidence even without a page.
+    schema_reviews = False
+    for node in (schema_json or []):
+        if isinstance(node, dict) and "__invalid__" not in node:
+            blob = json.dumps(node, ensure_ascii=False)
+            if ('"aggregateRating"' in blob or '"Review"' in blob
+                    or '"review"' in blob or '"AggregateRating"' in blob):
+                schema_reviews = True
+                break
     return {"about_href": about_href, "contact_href": contact_href,
-            "contact_methods": sorted(set(methods)), "author": author}
+            "contact_methods": sorted(set(methods)), "author": author,
+            "reputation_links": sorted(set(reputation))[:5],
+            "schema_reviews": schema_reviews}
 
 
 def normalize_url(url: str) -> str:

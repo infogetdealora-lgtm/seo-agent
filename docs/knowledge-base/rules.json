@@ -8,8 +8,8 @@
     "sources_total": 92,
     "sources_used": 89,
     "by_status": {
-      "جزئية": 108,
-      "ناقصة": 71,
+      "جزئية": 109,
+      "ناقصة": 70,
       "مغطاة": 44,
       "توجيه": 73
     },
@@ -2544,9 +2544,12 @@
       "source_key": "qrg",
       "quote": "When it comes to Page Quality rating, your assessment of E-E-A-T should be informed by one or more of the following:",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": "ده أساس أي فحص ثقة نبنيه بعد كده: مصدرين على الأقل من التلاتة.",
+      "app_checks": [
+        "trust_reputation_missing",
+        "trust_reputation_unknown"
+      ],
+      "status": "جزئية",
+      "note_ar": "اتغطى نصّها: trust_reputation_missing (مفيش صفحة آراء/جوائز/صحافة ولا ماركب تقييمات) وtrust_reputation_unknown («مش قادر أحدد» لو الزحف أقل من 5 صفحات). جودة السمعة نفسها (مصادر مستقلة، حقيقية ولا لأ) لسه مش متقاسة.",
       "layer_ar": "ثقة وكيان (E-E-A-T)",
       "confidence_ar": "مؤكد من توثيق رسمي",
       "source_name": "Google Search Quality Rater Guidelines (General Guidelines)",

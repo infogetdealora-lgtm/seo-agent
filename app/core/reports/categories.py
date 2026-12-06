@@ -34,6 +34,7 @@ CATEGORY_OF = {
     "trust_date_missing": CONTENT, "trust_date_unknown": CONTENT,
     "trust_entity_missing": STRUCTURED, "trust_entity_incomplete": STRUCTURED,
     "trust_entity_off_home": STRUCTURED, "trust_entity_unknown": STRUCTURED,
+    "trust_reputation_missing": CONTENT, "trust_reputation_unknown": CONTENT,
     # performance
     "slow_page": PERFORMANCE,
     "cwv_lcp_slow": PERFORMANCE, "cwv_cls_high": PERFORMANCE,

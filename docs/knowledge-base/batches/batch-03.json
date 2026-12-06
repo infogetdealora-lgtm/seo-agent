@@ -156,9 +156,12 @@
       "source_key": "qrg",
       "quote": "When it comes to Page Quality rating, your assessment of E-E-A-T should be informed by one or more of the following:",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": "ده أساس أي فحص ثقة نبنيه بعد كده: مصدرين على الأقل من التلاتة."
+      "app_checks": [
+        "trust_reputation_missing",
+        "trust_reputation_unknown"
+      ],
+      "status": "جزئية",
+      "note_ar": "اتغطى نصّها: trust_reputation_missing (مفيش صفحة آراء/جوائز/صحافة ولا ماركب تقييمات) وtrust_reputation_unknown («مش قادر أحدد» لو الزحف أقل من 5 صفحات). جودة السمعة نفسها (مصادر مستقلة، حقيقية ولا لأ) لسه مش متقاسة."
     },
     {
       "id": "R100",

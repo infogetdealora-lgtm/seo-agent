@@ -157,7 +157,8 @@ def test_trust_signals_stay_empty_when_nothing_is_there():
     tree = HTMLParser("<html><body><p>hello</p></body></html>")
     signals = _trust_signals(tree, [BASE + "/blog/post"], [])
     assert signals == {"about_href": None, "contact_href": None,
-                       "contact_methods": [], "author": None}
+                       "contact_methods": [], "author": None,
+                       "reputation_links": [], "schema_reviews": False}
 
 
 ORG_OK = [{"@type": "Organization", "name": "Example", "url": BASE,

@@ -339,3 +339,66 @@ register(Check("trust_entity_unknown", "info", "مش قادرين نحدد بي�
                "الزحف صغير جدًا فمش بنقدر نحكم إن الموقع فيه ماركب كيان ولا لأ.",
                "The crawl is too small to say whether the site carries entity markup.",
                "اعمل فحص كامل للموقع.", "Run a fuller crawl.", run))
+
+
+# --------------------------------------------------------------- reputation
+# R99: the trust layer has a reputation half. What a single crawl can see is
+# whether the site offers any proof at all - a reviews/testimonials/press page,
+# or review and rating markup - not whether that proof is good.
+
+def run_reputation(ctx):
+    out = []
+    for p in ctx.ok_pages:
+        sig = (p.extras or {}).get("trust")
+        if not isinstance(sig, dict):
+            continue
+        if sig.get("reputation_links") or sig.get("schema_reviews"):
+            continue
+        # A two-page crawl cannot see a reputation page that lives on page
+        # nine: that is "cannot tell", and it is reported as such below.
+        if len(ctx.ok_pages) < 5:
+            continue
+        out.append({"check_id": "trust_reputation_missing", "severity": "medium",
+                    "page_id": p.id, "details": {"url": p.url}})
+    return out
+
+
+def run_reputation_unknown(ctx):
+    out = []
+    if len(ctx.ok_pages) >= 5:
+        return out
+    for p in ctx.ok_pages:
+        sig = (p.extras or {}).get("trust")
+        if not isinstance(sig, dict):
+            continue
+        if sig.get("reputation_links") or sig.get("schema_reviews"):
+            continue
+        out.append({"check_id": "trust_reputation_unknown", "severity": "info",
+                    "page_id": p.id,
+                    "details": {"url": p.url, "pages_crawled": len(ctx.ok_pages),
+                                "reason": "crawl_too_small"}})
+    return out
+
+
+register(Check("trust_reputation_missing", "medium",
+               "مفيش دليل سمعة على الموقع",
+               "No reputation evidence on the site",
+               "الصفحة مش مربوطة بأي صفحة آراء أو شهادات أو صحافة أو جوائز، ومفيش ماركب تقييمات. "
+               "طبقة الثقة مش بس «مين إنت» و«إزاي أتواصل معاك»، فيها كمان «مين تاني بيثق فيك» — "
+               "وده اللي بيفرق في الموضوعات الحساسة (YMYL).",
+               "The page links to no reviews, testimonials, press or awards page, and there is no review markup. "
+               "The trust layer is not only who you are and how to reach you, it is also who else vouches for you, which is what moves YMYL topics.",
+               "أضف صفحة آراء عملاء حقيقية أو شهادات أو تغطية صحافة أو جوائز، واربطها من الموقع، وأضف ماركب تقييمات لو عنده تقييمات فعلية.",
+               "Add a real reviews, testimonials, press or awards page, link it from the site, and add rating markup when you have genuine ratings.",
+               run_reputation))
+
+register(Check("trust_reputation_unknown", "info",
+               "مش قادرين نحدد وجود دليل سمعة",
+               "Cannot tell whether reputation evidence exists",
+               "الزحف صغير (أقل من 5 صفحات)، فمش قادرين نقول إذا فيه صفحة آراء أو جوائز في مكان تاني في الموقع. "
+               "الحالة دي «مش قادر أحدد»، مش ناقص.",
+               "The crawl covered fewer than five pages, so we cannot say whether a reviews or awards page exists elsewhere on the site. "
+               "This is \"cannot tell\", not a missing item.",
+               "وسّع عدد صفحات الزحف أو أضف صفحة السمعة واربطها من القائمة الرئيسية.",
+               "Raise the crawl page limit, or add the reputation page and link it from the main navigation.",
+               run_reputation_unknown))
