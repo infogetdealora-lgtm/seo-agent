@@ -1220,5 +1220,10 @@
   "live.sum_time": "و{n} بسبب الوقت",
   "project.audit_progress_time": "{done} من {total} فحص اشتغل · {skipped} متخطى بسبب الوقت (السكان خلص وقته قبلهم)",
   "live.sum_visual": "و{n} بصري بدون وقت",
-  "live.budget": "الميزانية {n} ثانية"
+  "live.budget": "الميزانية {n} ثانية",
+  "zx.kw.ideas.title": "أفكار كلمات",
+  "zx.kw.ideas.sub": "مبنية من الاستعلامات اللي الناس كتبتها فعلاً للوصول لك. الرقم = مرات الظهور اللي ورا العبارة، والعمود التاني = عدد الاستعلامات اللي استخدمتها.",
+  "zx.kw.ideas.col.kw": "الفكرة",
+  "zx.kw.ideas.col.score": "مرات الظهور",
+  "zx.kw.ideas.col.support": "الاستعلامات"
 }

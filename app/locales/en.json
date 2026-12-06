@@ -1220,5 +1220,10 @@
   "live.sum_time": "and {n} out of time",
   "project.audit_progress_time": "{done} of {total} checks ran · {skipped} skipped for time (the scan ran out of clock before them)",
   "live.sum_visual": "and {n} browser checks out of time",
-  "live.budget": "{n}s budget"
+  "live.budget": "{n}s budget",
+  "zx.kw.ideas.title": "Keyword ideas",
+  "zx.kw.ideas.sub": "Built from the queries people actually used to reach you. The score is the impressions behind the phrase; support is how many queries used it.",
+  "zx.kw.ideas.col.kw": "Idea",
+  "zx.kw.ideas.col.score": "Impressions",
+  "zx.kw.ideas.col.support": "Queries"
 }

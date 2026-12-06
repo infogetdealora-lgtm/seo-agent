@@ -25,6 +25,18 @@
 </tr>{% endfor %}</tbody></table>
 </section>
 {% if capped %}<p class="sub" style="margin-block:var(--p-space-3)">{{ t('zx.kw.cap') }}</p>{% endif %}
+{% if ideas %}
+<section class="card" style="margin-block:var(--p-space-4)">
+  <h2>{{ t('zx.kw.ideas.title') }}</h2>
+  <div class="sub">{{ t('zx.kw.ideas.sub') }}</div>
+  <table class="kw-table"><thead><tr><th scope="col">{{ t('zx.kw.ideas.col.kw') }}</th><th scope="col" class="num">{{ t('zx.kw.ideas.col.score') }}</th><th scope="col" class="num">{{ t('zx.kw.ideas.col.support') }}</th></tr></thead>
+  <tbody>{% for i in ideas %}<tr>
+    <td data-l="{{ t('zx.kw.ideas.col.kw') }}"><bdi class="kw-q">{{ i.keyword }}</bdi></td>
+    <td class="z-num num" data-l="{{ t('zx.kw.ideas.col.score') }}">{{ i.score|round|int }}</td>
+    <td class="z-num num" data-l="{{ t('zx.kw.ideas.col.support') }}">{{ i.support }}</td>
+  </tr>{% endfor %}</tbody></table>
+</section>
+{% endif %}
 {% endif %}
 {% endif %}
 {% endblock %}

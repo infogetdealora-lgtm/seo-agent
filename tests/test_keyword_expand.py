@@ -188,3 +188,43 @@ def test_a_project_with_no_queries_expands_to_nothing():
     out = E.expand(db, pid, today=dt.date(2026, 12, 6))
     db.close()
     assert out == []
+
+
+# --- the tab that shows them (item 81) --------------------------------------
+
+def test_the_keywords_tab_shows_the_ideas():
+    """The module existed and nothing called it. This is the wiring: a project
+    with GSC queries must show an idea on /projects/<id>/keywords."""
+    import datetime as _dt
+    from fastapi.testclient import TestClient
+    from app.db.models import GscQuery
+    from app.db.session import SessionLocal
+    from app.main import app as _app
+    from app.web import auth
+
+    client = TestClient(_app)
+    db = SessionLocal()
+    user = db.query(auth.User).filter_by(email="kwtab@zuhoor.dev").first()
+    if not user:
+        user = auth.create_user(db, "kwtab@zuhoor.dev", "Passw0rd-kwtab", confirmed=True)
+    from app.db.models import Project
+    proj = Project(user_id=user.id, name="kwtab", base_url="https://kwtab.test")
+    db.add(proj)
+    db.commit()
+    db.refresh(proj)
+    pid = proj.id
+    db.query(GscQuery).filter_by(project_id=pid).delete()
+    when = _dt.datetime.combine(_dt.date.today() - _dt.timedelta(days=2), _dt.time.min)
+    for q, imp in (("كود خصم نمشي", 900), ("كود خصم نون", 700), ("كود خصم نمشي 2026", 300)):
+        db.add(GscQuery(project_id=pid, date=when, query=q,
+                        page="https://kwtab.test/", impressions=imp, clicks=0))
+    db.commit()
+    db.close()
+
+    client.post("/login", data={"email": "kwtab@zuhoor.dev", "password": "Passw0rd-kwtab"})
+    r = client.get(f"/projects/{pid}/keywords?f=all")
+    assert r.status_code == 200
+    html = r.text
+    assert "أفكار كلمات" in html or "Keyword ideas" in html
+    assert "كود خصم" in html            # the top pair, from the real rows
+    assert "هل كود خصم" in html          # the question form

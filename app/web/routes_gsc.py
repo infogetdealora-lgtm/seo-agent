@@ -369,6 +369,14 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
         flt = "near"
     shown = [r for r in rows if r["near"]] if flt == "near" else rows
     shown.sort(key=lambda r: -r["imps"])
+    # Keyword ideas from the same queries (item 81): the module recombines what
+    # people actually typed. Nothing is stored, so the tab is a live view of the
+    # data, and a project with no queries simply shows no ideas.
+    try:
+        from app.core.keywords.expand import expand as _expand
+        ideas = _expand(db, pid, max_ideas=40)
+    except Exception:  # noqa: BLE001 - an idea list must never break the tab
+        ideas = []
     cap = limits.get("queries")
     capped = bool(cap) and len(shown) > cap
     if cap:
@@ -378,7 +386,8 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
     return templates.TemplateResponse(
         request, "keywords_zx.html",
         ctx(request, db, project=project, rows=shown, total=total, near_n=near_n, flt=flt,
-            window_days=WINDOW_DAYS, capped=capped, connection=_gsc_connection(db, pid),
+            window_days=WINDOW_DAYS, capped=capped, ideas=ideas,
+            connection=_gsc_connection(db, pid),
             nav=nav, nav_tabs=nav_tabs, nav_current="keywords",
             page_title=i18n.t("zx.nav.keywords", lang)))
 
