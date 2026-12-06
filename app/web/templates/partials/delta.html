@@ -1,0 +1,8 @@
+{# item 43 / 59: one coloured direction badge — arrow, colour and the change text.
+   `d` is {"dir": "up"|"down"|"flat"|"warn", "pct": int|None} from delta_of().
+   Green = improved, red = worse, orange = flat or no figure to compare with. #}
+{% macro badge(d) -%}
+{%- if d -%}
+<span class="delta delta-{{ d.dir }}" title="{{ t('delta.' + d.dir) }}{% if d.pct is not none %} · {{ d.pct }}%{% endif %}"><span class="delta-arrow" aria-hidden="true">{% if d.dir == 'up' %}▲{% elif d.dir == 'down' %}▼{% else %}■{% endif %}</span><span class="delta-pct">{% if d.pct is not none %}{{ d.pct }}%{% else %}{{ t('delta.new') }}{% endif %}</span><span class="sr-only">{{ t('delta.' + d.dir) }}</span></span>
+{%- endif -%}
+{%- endmacro %}

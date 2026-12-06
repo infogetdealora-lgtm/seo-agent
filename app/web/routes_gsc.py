@@ -14,7 +14,7 @@ from app.core.crypto import encrypt_secret
 from app.core.gsc.sync import attempt_sync, sync_project
 from app.core.opportunities.finders import collect as collect_opportunities
 from app.core.planner.weekly import generate_weekly_tasks, iso_week
-from app.core.planner.dashboard import health_score, daily_series
+from app.core.planner.dashboard import health_score, daily_series, delta_of
 from . import auth
 from app import i18n
 from .routes import (ctx, require_user, owned_project, plan_limits, service_gate,
@@ -210,8 +210,24 @@ def _technical_summary(db: Session, pid: int, lang: str):
         label = ((check.title_ar if lang == "ar" else check.title_en)
                  if check else check_id)
         top.append({"label": label, "severity": sev, "n": n, "id": check_id})
-    return {"score": tech_score(by_sev, run.pages_count or 0), "by_sev": by_sev, "top": top,
-            "run_id": run.id, "pages": run.pages_count or 0}
+    score = tech_score(by_sev, run.pages_count or 0)
+    # item 59: the technical score carries a direction badge, but only against a
+    # real earlier crawl of the same project. No earlier crawl -> no badge, never
+    # a made-up change (parent, 2026-12-06).
+    prev_run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+                .filter(CrawlRun.id < run.id).order_by(CrawlRun.id.desc()).first())
+    prev_score = _run_score(db, prev_run, tech_score) if prev_run else None
+    return {"score": score, "by_sev": by_sev, "top": top,
+            "run_id": run.id, "pages": run.pages_count or 0,
+            "delta": delta_of(score, prev_score) if prev_score is not None else None}
+
+
+def _run_score(db: Session, run, tech_score):
+    """Technical score of one finished crawl run, same formula as the card."""
+    rows = (db.query(Issue.severity, func.count(Issue.id))
+            .filter(Issue.crawl_run_id == run.id)
+            .group_by(Issue.severity).all())
+    return tech_score({sev: n for sev, n in rows}, run.pages_count or 0)
 
 
 def _geo_card(db, pid: int, lang: str):

@@ -22,9 +22,12 @@
 }
 
 
-/* contrast: the delta badge in the dashboard sim is dark (#0F3B2C), but
-   .zsd-kpi span{color:var(--mut)} painted its .ar/.en spans dark grey (1.55:1) */
-.zsd-kpi .zsd-up,.zsd-kpi .zsd-up span{color:var(--p-green-50)}
+/* contrast: .zsd-kpi span{color:var(--mut)} painted the badge's own spans dark
+   grey (1.55:1). The badge text keeps its state ink; item 43 also gave the badge
+   a state colour (green / red / orange) instead of near-white on dark green. */
+.zsd-kpi .zsd-up,.zsd-kpi .zsd-up span{color:var(--p-success-ink)}
+.zsd-kpi .zsd-down,.zsd-kpi .zsd-down span{color:var(--p-danger-ink)}
+.zsd-kpi .zsd-warn,.zsd-kpi .zsd-warn span{color:var(--p-warning-ink)}
 
 /* the case-study eyebrow sat at 4.19:1 on its 14% green tint; #14503C is 7.3:1 */
 .cs-tag{color:var(--acc)}
