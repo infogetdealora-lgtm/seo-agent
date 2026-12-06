@@ -15,8 +15,10 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
+from app.core.aeo import score as vis_score
 from app.core.geo import aeo_score, crawlers, score as geo_score
-from app.db.models import CrawlRun, Issue, Page
+from app.db.models import (AeoAnswer, AeoQuestion, AeoScore, CrawlRun,
+                           Issue, Page, Project)
 from app.db.session import get_db
 from .routes import lang_of, owned_project, require_user
 
@@ -35,6 +37,22 @@ COPY = {
         "missing": "مفقود",
         "severity": {"high": "خطير", "mid": "متوسط", "low": "بسيط"},
         "rerun": "افحص تاني",
+        "vis": "ظهورك في إجابات الذكاء الاصطناعي",
+        "vis_lead": "الأرقام من آخر قياس لأسئلة المشترين. كل رقم جنبه المقام اللي اتقاس عليه.",
+        "vis_none": "لسه مفيش قياس لإجابات الذكاء الاصطناعي على المشروع ده — الرقم مش صفر، هو مش مقاس.",
+        "vis_answers": "إجابة",
+        "vis_mention": "نسبة الذكر",
+        "vis_cite": "نسبة الاقتباس",
+        "vis_rec": "نسبة الترشيح",
+        "vis_pos": "متوسط الترتيب",
+        "vis_sov": "حصة الصوت",
+        "vis_of": "من",
+        "vis_fixes": "إصلاحات من الإجابات",
+        "vis_evidence": "الدليل",
+        "vis_no_pos": "مش ظاهرين",
+        "fix_not_mentioned": "الإجابة مذكرتش اسمنا: المحتوى اللي بيجاوب السؤال ده ناقص أو مش مقروء.",
+        "fix_not_cited": "اتذكرنا من غير لينك: محتاج صفحة مرجعية تتقتبس.",
+        "fix_not_recommended": "اتذكرنا في مقارنة مش ترشيح: محتاج صفحة مقارنة بحجة واضحة.",
     },
     "en": {
         "title": "AEO/GEO readiness",
@@ -48,6 +66,22 @@ COPY = {
         "missing": "missing",
         "severity": {"high": "high", "mid": "medium", "low": "low"},
         "rerun": "Re-check",
+        "vis": "Your presence in AI answers",
+        "vis_lead": "Numbers from the latest measurement of buyer questions. Every number carries its denominator.",
+        "vis_none": "No AI-answer measurement for this project yet - the number is not zero, it is unmeasured.",
+        "vis_answers": "answers",
+        "vis_mention": "Mention rate",
+        "vis_cite": "Citation rate",
+        "vis_rec": "Recommendation rate",
+        "vis_pos": "Average position",
+        "vis_sov": "Share of voice",
+        "vis_of": "of",
+        "vis_fixes": "Fixes from the answers",
+        "vis_evidence": "Evidence",
+        "vis_no_pos": "not named",
+        "fix_not_mentioned": "The answer never named us: the content answering this question is missing or unreadable.",
+        "fix_not_cited": "Named but not linked: it needs a reference page an engine can cite.",
+        "fix_not_recommended": "Named in a comparison, not a recommendation: it needs a comparison page with a clear argument.",
     },
 }
 
@@ -163,6 +197,101 @@ def geo_for_ui(db: Session, pid: int, lang: str = "ar") -> dict:
     }
 
 
+def visibility_raw(db: Session, pid: int) -> dict | None:
+    """The latest AI-visibility measurement for a project, or None.
+
+    Rows come from `aeo_scores`, written by the phase-2 runner; the question and
+    the answer are joined back in so every number can show the sentence it came
+    from. No rows means None - the screen then says "not measured" instead of
+    printing zeros, the same rule as the GEO card.
+    """
+    last = (db.query(AeoScore).filter_by(project_id=pid)
+            .order_by(AeoScore.id.desc()).first())
+    if last is None:
+        return None
+    run_id = last.run_id or ""
+    scores = (db.query(AeoScore).filter_by(project_id=pid, run_id=run_id)
+              .order_by(AeoScore.id).all())
+    if not scores:
+        return None
+    answer_ids = [s.answer_id for s in scores]
+    answers = {a.id: a for a in db.query(AeoAnswer)
+               .filter(AeoAnswer.id.in_(answer_ids)).all()}
+    questions = {q.id: q for q in db.query(AeoQuestion)
+                 .filter(AeoQuestion.project_id == pid).all()}
+    rows = []
+    for s in scores:
+        a = answers.get(s.answer_id)
+        q = questions.get(a.question_id) if a else None
+        rows.append({
+            "answer_id": s.answer_id,
+            "question": q.text if q else "",
+            "qid": q.qid if q else "",
+            "provider": a.provider if a else "",
+            "model": a.model if a else "",
+            "mentioned": bool(s.mentioned),
+            "cited": bool(s.cited),
+            "recommended": bool(s.recommended),
+            "position": s.position,
+            "competitors_named": s.competitors or [],  # key aggregate() reads
+            "nobody": bool(s.nobody),
+            "evidence": s.evidence or "",
+            "empty": bool(a.empty) if a else False,
+        })
+    project = db.query(Project).filter_by(id=pid).first()
+    brand = (project.name if project else "") or ""
+    return {"run_id": run_id, "brand": brand, "rows": rows,
+            "aggregate": vis_score.aggregate(rows, brand)}
+
+
+def visibility_for_ui(db: Session, pid: int) -> dict:
+    """The aggregate plus the fix list, each fix carrying its question."""
+    raw = visibility_raw(db, pid)
+    if raw is None:
+        return {"available": False}
+    agg = raw["aggregate"]
+    fixes = []
+    for r in raw["rows"]:
+        if not r["mentioned"]:
+            fixes.append({"kind": "not_mentioned", "qid": r["qid"],
+                          "question": r["question"]})
+        elif not r["cited"]:
+            fixes.append({"kind": "not_cited", "qid": r["qid"],
+                          "question": r["question"]})
+        elif not r["recommended"]:
+            fixes.append({"kind": "not_recommended", "qid": r["qid"],
+                          "question": r["question"]})
+    return {
+        "available": True,
+        "run_id": raw["run_id"],
+        "brand": raw["brand"],
+        "answers": agg["answers"],
+        "mention_rate": agg["mention_rate"],
+        "citation_rate": agg["citation_rate"],
+        "recommendation_rate": agg["recommendation_rate"],
+        "avg_position": agg["avg_position"],
+        "share_of_voice": agg["share_of_voice"],
+        "nobody_recommended": agg["nobody_recommended"],
+        "fixes": fixes,
+        "evidence": [r for r in raw["rows"] if r["evidence"]][:10],
+    }
+
+
+@router.get("/projects/{pid}/visibility.json")
+def visibility_json(request: Request, pid: int, db: Session = Depends(get_db)):
+    """The AI-visibility numbers, each with its denominator (phase 2, item F)."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return JSONResponse({"error": "not_found"}, status_code=404)
+    data = visibility_for_ui(db, pid)
+    if not data["available"]:
+        return JSONResponse({"error": "not_measured"}, status_code=404)
+    return JSONResponse(data)
+
+
 @router.get("/projects/{pid}/geo-score.json")
 def geo_score_json(request: Request, pid: int, db: Session = Depends(get_db)):
     """The unified GEO score for the latest finished crawl (R139).
@@ -216,6 +345,7 @@ def aeo_page(request: Request, pid: int, db: Session = Depends(get_db)):
         return RedirectResponse("/?notice=not_found", status_code=303)
     lang = lang_of(request) if lang_of(request) in COPY else "ar"
     data = audit(db, project)
+    data["visibility"] = visibility_for_ui(db, pid)
     return HTMLResponse(_html(data, COPY[lang], lang))
 
 
@@ -232,6 +362,35 @@ def _html(data: dict, c: dict, lang: str) -> str:
         f'{i["title"]}<br><span>{i["fix"]}</span></li>'
         for i in r["issues"])
     llms = data["access"]["llms"]
+    vis = data.get("visibility") or {"available": False}
+    if not vis.get("available"):
+        vis_html = f'<h2>{c["vis"]}</h2><p>{c["vis_none"]}</p>'
+    else:
+        n = vis["answers"]
+        pos = vis["avg_position"]
+        metrics = [
+            (c["vis_mention"], f'{vis["mention_rate"]}%', f'{c["vis_of"]} {n} {c["vis_answers"]}'),
+            (c["vis_cite"], f'{vis["citation_rate"]}%', f'{c["vis_of"]} {n} {c["vis_answers"]}'),
+            (c["vis_rec"], f'{vis["recommendation_rate"]}%', f'{c["vis_of"]} {n} {c["vis_answers"]}'),
+            (c["vis_pos"], (f'{pos}' if pos else c["vis_no_pos"]),
+             f'{c["vis_of"]} {n} {c["vis_answers"]}'),
+            (c["vis_sov"], f'{vis["share_of_voice"]}%', f'{c["vis_of"]} {n} {c["vis_answers"]}'),
+        ]
+        cards = "".join(
+            f'<div class="card"><b>{v}</b><span>{k}</span><em>{d}</em></div>'
+            for k, v, d in metrics)
+        fixes = "".join(
+            f'<li class="s-mid"><b>{c["fix_" + f["kind"]]}</b><br>'
+            f'<span>{f["question"]}</span></li>'
+            for f in vis["fixes"])
+        fixes_html = (f'<h2>{c["vis_fixes"]} ({len(vis["fixes"])})</h2><ul>{fixes}</ul>'
+                      if vis["fixes"] else "")
+        ev = "".join(
+            f'<li><span>{e["question"]}</span><br>«{e["evidence"]}»</li>'
+            for e in vis["evidence"])
+        ev_html = (f'<h2>{c["vis_evidence"]}</h2><ul>{ev}</ul>' if ev else "")
+        vis_html = (f'<h2>{c["vis"]}</h2><p>{c["vis_lead"]}</p>'
+                    f'<div class="grid">{cards}</div>{fixes_html}{ev_html}')
     return f"""<!doctype html><html lang="{lang}" dir="{dir_attr}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{c["title"]} — {data["project"]["name"]}</title>
@@ -246,6 +405,11 @@ def _html(data: dict, c: dict, lang: str) -> str:
  .s-high b{{color:#ff7a7a}} .s-mid b{{color:#f5c451}} .s-low b{{color:#9aa0ff}}
  span{{color:#b9b8cf;font-size:14px}}
  .pill{{display:inline-block;padding:2px 10px;border-radius:999px;background:#22233c;margin-inline-end:6px}}
+ .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}}
+ .card{{background:#181933;border:1px solid #2a2b45;border-radius:12px;padding:12px}}
+ .card b{{display:block;font-size:26px;color:#f5c451}}
+ .card span{{display:block;font-size:13px;color:#cfcee4}}
+ .card em{{display:block;font-size:12px;color:#8f8fa8;font-style:normal}}
 </style></head><body><div class="wrap">
 <h1>{c["title"]}</h1>
 <p>{c["lead"]}</p>
@@ -255,5 +419,6 @@ def _html(data: dict, c: dict, lang: str) -> str:
 ({llms["bytes"]} B)</p>
 <h2>{c["cats"]}</h2><table>{"".join(f"<tr><td>{x['label']}</td><td>{x['score']}</td><td>{x['weight']}%</td></tr>" for x in r["categories"])}</table>
 <h2>{c["issues"]} ({len(r["issues"])})</h2><ul>{issues}</ul>
+{vis_html}
 <p><a style="color:#f5c451" href="?">{c["rerun"]}</a></p>
 </div></body></html>"""
