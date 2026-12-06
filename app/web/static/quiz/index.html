@@ -76,11 +76,11 @@ h2{font-size:21px;font-weight:600;line-height:1.45;margin-top:14px}
   <!-- start -->
   <section id="start">
     <h1 data-t="h1">اختبار السيو</h1>
-    <p class="lead" data-t="lead">عشرة أسئلة من بنك خمسين سؤالًا، والاختيارات تتغير مكانها في كل مرة</p>
+    <p class="lead" data-t="lead">عشرة أسئلة من بنك أسئلة متجدد، والاختيارات تتغير مكانها في كل مرة</p>
     <div class="card">
       <p class="small" data-t="indep">مدخل مستقل: يعمل في أي وقت، بلا فحص ولا مشروع مفتوح</p>
       <div class="meta">
-        <span data-t="m1">50 سؤالًا في البنك</span>
+        <span data-t="m1">عدد الأسئلة في البنك: —</span>
         <span data-t="m2">10 أسئلة في الجلسة</span>
         <span data-t="m3">بلا تكرار داخل الجلسة</span>
       </div>
@@ -122,13 +122,13 @@ h2{font-size:21px;font-weight:600;line-height:1.45;margin-top:14px}
 <script>
 (function(){
   var T = {
-    ar: {brand:"ظهور", h1:"اختبار السيو", lead:"عشرة أسئلة من بنك خمسين سؤالًا، والاختيارات تتغير مكانها في كل مرة",
-      indep:"مدخل مستقل: يعمل في أي وقت، بلا فحص ولا مشروع مفتوح", m1:"50 سؤالًا في البنك", m2:"10 أسئلة في الجلسة",
+    ar: {brand:"ظهور", h1:"اختبار السيو", lead:"عشرة أسئلة من بنك أسئلة متجدد، والاختيارات تتغير مكانها في كل مرة",
+      indep:"مدخل مستقل: يعمل في أي وقت، بلا فحص ولا مشروع مفتوح", m1:"عدد الأسئلة في البنك: —", m2:"10 أسئلة في الجلسة",
       m3:"بلا تكرار داخل الجلسة", startBtn:"ابدأ الاختبار", next:"التالي", again:"جلسة جديدة",
       qn:"سؤال", of:"من", res:"نتيجتك", right:"إجابة صحيحة", ofq:"من", note:"الاختيارات خلطت في هذه الجلسة، والإجابة الصحيحة محسوبة بعد الخلط",
       correct:"الصحيح", picked:"اخترت", lang:"English"},
-    en: {brand:"Zuhoor", h1:"SEO quiz", lead:"Ten questions drawn from a bank of fifty, with the options reordered every time",
-      indep:"Standalone: runs any time, with no scan and no open project", m1:"50 questions in the bank", m2:"10 questions per session",
+    en: {brand:"Zuhoor", h1:"SEO quiz", lead:"Ten questions from a growing question bank, with the options reordered every time",
+      indep:"Standalone: runs any time, with no scan and no open project", m1:"Questions in the bank: —", m2:"10 questions per session",
       m3:"No repeats inside a session", startBtn:"Start the quiz", next:"Next", again:"New session",
       qn:"Question", of:"of", res:"Your score", right:"correct", ofq:"of", note:"Options were shuffled in this session, and the correct answer was scored after the shuffle",
       correct:"Correct", picked:"You picked", lang:"العربية"}
@@ -172,13 +172,14 @@ h2{font-size:21px;font-weight:600;line-height:1.45;margin-top:14px}
   var PARAM = new URLSearchParams(location.search);
   function fillCounts(){
     if (!bank) return;
-    var n = (bank.byLang && bank.byLang[lang]) ? bank.byLang[lang].length
-          : (bank.size || (bank.questions ? bank.questions.length : 0));
-    document.querySelector('[data-t="m1"]').textContent = (lang==='ar' ? n + ' سؤالًا في البنك' : n + ' questions in the bank');
+    // the whole bank, not byLang: byLang is 128 Arabic and 116 English, and the
+    // page must say one number that is true for both (parent, 2026-12-06)
+    var n = (bank.questions ? bank.questions.length : (bank.size || 0));
+    document.querySelector('[data-t="m1"]').textContent = (lang==='ar' ? 'عدد الأسئلة في البنك: ' + n : 'Questions in the bank: ' + n);
     document.querySelector('[data-t="m2"]').textContent = (lang==='ar' ? SIZE + ' أسئلة في الجلسة' : SIZE + ' questions per session');
     document.querySelector('[data-t="lead"]').textContent = (lang==='ar'
-      ? SIZE + ' سؤالًا من بنك ' + n + ' سؤال، والاختيارات تتغير مكانها في كل مرة'
-      : SIZE + ' questions drawn from a bank of ' + n + ', with the options reordered every time');
+      ? SIZE + ' أسئلة من بنك أسئلة متجدد، والاختيارات تتغير مكانها في كل مرة.'
+      : SIZE + ' questions from a growing question bank, with the options reordered every time.');
     if (PARAM.get('lang') === 'en') { lang = 'en'; apply(); fillCounts(); return; }
     if (PARAM.get('autostart')) {
       start();
@@ -255,7 +256,8 @@ h2{font-size:21px;font-weight:600;line-height:1.45;margin-top:14px}
   document.getElementById('againBtn').addEventListener('click', start);
   document.getElementById('langBtn').addEventListener('click', function(){
     lang = lang === 'ar' ? 'en' : 'ar';
-    fillCounts();
+    apply();
+    fillCounts();          // after apply(): the numbers must survive a language switch
     if (session && idx >= 0 && !document.getElementById('quiz').classList.contains('hide')) {
       session = session.map(function(q){ return q; });
     }
