@@ -67,7 +67,7 @@ body.zx .zchat-panel{inset-block-end:calc(var(--tabbar-h) + 14px + 56px + 16px +
 .zchat-msg.me{align-self:flex-start;background:linear-gradient(135deg,rgba(28,122,91,.16),rgba(28,122,91,.09))}
 .zchat-msg.bot{align-self:flex-end}
 .zchat-msg.err{border-color:rgba(200,60,60,.4);color:#a3262b;background:rgba(253,235,235,.7)}
-.zchat-msg small{display:block;color:var(--mut, #5b6b64);font-size:.7rem;margin-block-end:2px}
+.zchat-msg small{display:block;color:var(--mut, #5b6b64);font-size:.75rem;margin-block-end:2px}
 .zchat-msg a{color:#146c50;text-decoration:underline}
 .zchat-empty{color:var(--mut, #5b6b64);font-size:.85rem;margin:0;line-height:1.7}
 .zchat-wait{opacity:.7}
@@ -88,7 +88,7 @@ body.zx .zchat-panel{inset-block-end:calc(var(--tabbar-h) + 14px + 56px + 16px +
   background:linear-gradient(135deg,#1c7a5b,#0f5138);color:#fff;font:inherit;font-size:.85rem;
   font-weight:600;padding:0 14px;cursor:pointer}
 .zchat-send:disabled{opacity:.6;cursor:default}
-.zchat-note{margin:0;padding:0 14px 12px;color:var(--mut, #5b6b64);font-size:.7rem;line-height:1.6}
+.zchat-note{margin:0;padding:0 14px 12px;color:var(--mut, #5b6b64);font-size:.75rem;line-height:1.6}
 
 @media (max-width:640px){
   .zchat-fab{inset-inline-end:14px}
