@@ -61,3 +61,19 @@ def test_dashboard_signed_out_keeps_the_next_hop():
     assert r.status_code == 303
     assert r.headers["location"].startswith("/login?next=")
     assert "%2Fdashboard" in r.headers["location"]
+
+
+def test_issues_redirects_like_dashboard():
+    email, pids = _user("lg-issues@zuhoor.dev", 1)
+    client.post("/login", data={"email": email, "password": "Passw0rd-legacy"})
+    r = client.get("/issues", follow_redirects=False)
+    assert r.status_code == 303
+    assert r.headers["location"] == f"/projects/{pids[0]}/issues"
+
+
+def test_account_goes_to_settings():
+    email, _ = _user("lg-acct@zuhoor.dev", 1)
+    client.post("/login", data={"email": email, "password": "Passw0rd-legacy"})
+    r = client.get("/account", follow_redirects=False)
+    assert r.status_code == 303
+    assert r.headers["location"] == "/settings/account"
