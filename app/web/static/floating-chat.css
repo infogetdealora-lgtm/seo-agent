@@ -10,7 +10,7 @@
   inset-inline-end:18px;
   inline-size:56px; block-size:56px;
   display:grid; place-items:center;
-  border:0; border-radius:50%;
+  border:0; border-radius:999px;
   background:linear-gradient(135deg,#1c7a5b,#0f5138);
   color:#fff; cursor:pointer;
   box-shadow:0 8px 22px rgba(12,48,36,.34), 0 2px 6px rgba(0,0,0,.18);
