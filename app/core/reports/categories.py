@@ -62,6 +62,7 @@ CATEGORY_OF = {
     "vis_clip_line_clamp": VISUAL,
     # serving/crawl: robots.txt could not be read at all (RFC 9309 2.3.1.4)
     "robots_unreachable": TECHNICAL, "robots_missing": TECHNICAL,
+    "js_content_only": TECHNICAL, "js_render_unknown": TECHNICAL,
     "vis_brand_off_color": VISUAL, "vis_brand_many_accents": VISUAL,
 }
 

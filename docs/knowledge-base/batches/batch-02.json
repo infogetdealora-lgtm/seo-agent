@@ -121,9 +121,12 @@
       "source_key": "howsearch",
       "quote": "During the crawl, Google renders the page and runs any JavaScript it finds using a recent version of Chrome, similar to how your browser renders pages you visit.",
       "confidence": "official",
-      "app_checks": [],
-      "status": "ناقصة",
-      "note_ar": "الصفحة فيها علم js_rendered بس مفيش فحص بيحذر إن المحتوى الأساسي مش موجود في HTML الخام."
+      "app_checks": [
+        "js_content_only",
+        "js_render_unknown"
+      ],
+      "status": "مغطاة",
+      "note_ar": "بيغطيها js_content_only: الـHTML اللي رجع شبه فاضي والرندر طلّع محتوى، وjs_render_unknown لما الرندر ما اتنفذش (حالة «مش قادر أحدد»)."
     },
     {
       "id": "R50",
@@ -243,9 +246,11 @@
       "source_key": "jsseo",
       "quote": "Keep in mind that server-side or pre-rendering is still a great idea because it makes your website faster for users and crawlers, and not all bots can run JavaScript.",
       "confidence": "official",
-      "app_checks": [],
+      "app_checks": [
+        "js_content_only"
+      ],
       "status": "ناقصة",
-      "note_ar": ""
+      "note_ar": " بيرتبط بـjs_content_only: نفس الإشارة بتوجه لرندر على السيرفر."
     },
     {
       "id": "R59",

@@ -169,6 +169,8 @@ def _do_scan(db: Session, scan: FreeScan) -> None:
         for issue in check.issues(ctx):
             if issue["check_id"] == "link_unverified":
                 continue  # the free scan probes only a few links; "unverified" would be noise
+            if issue["check_id"] == "js_render_unknown":
+                continue  # the free scan never renders, so it cannot judge R49
             issues.append({"check_id": issue["check_id"],
                            "severity": issue["severity"],
                            "details": issue.get("details") or {}})

@@ -130,11 +130,22 @@ def fetch(client: httpx.Client, url: str, rps: float = 2.0,
             "redirect_chain": chain, "error": "too many redirects"}
 
 
-def looks_empty(html: str) -> bool:
+def visible_text(html: str) -> str:
+    """The text of the page as delivered, tags and scripts stripped."""
     import re
-    body = re.search(r"<body[^>]*>(.*?)</body>", html, re.S | re.I)
-    text = re.sub(r"<[^>]+>", "", body.group(1) if body else html).strip()
-    return len(text) < 50
+    body = re.search(r"<body[^>]*>(.*?)</body>", html or "", re.S | re.I)
+    raw = body.group(1) if body else (html or "")
+    raw = re.sub(r"<(script|style|noscript)[^>]*>.*?</\1>", " ", raw, flags=re.S | re.I)
+    return re.sub(r"<[^>]+>", " ", raw)
+
+
+def looks_empty(html: str) -> bool:
+    return len(visible_text(html).strip()) < 50
+
+
+def raw_word_count(html: str) -> int:
+    """Words in the HTML as served, before any rendering (R49)."""
+    return len(visible_text(html).split())
 
 
 # Chromium is memory-hungry: a render slot keeps the pool from launching one

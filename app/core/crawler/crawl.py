@@ -13,12 +13,24 @@ log = logging.getLogger(__name__)
 from app.db.models import CrawlRun, Page, Issue
 from .robots import parse_robots, robots_policy, sitemaps_from_robots, robots_url
 from .sitemap import parse_sitemap
-from .fetch import fetch, looks_empty, render_with_playwright, USER_AGENT
+from .fetch import (fetch, looks_empty, raw_word_count, render_with_playwright,
+                    visible_text, USER_AGENT)
 from .extract import extract_page, same_host, normalize_url, is_excluded_path
 
 
 class CrawlBusy(RuntimeError):
     """Another crawl holds the process slot; this one never started."""
+
+
+def _with_render_signal(extras, raw_words, rendered_words, js_rendered):
+    """Attach the raw-vs-rendered measurement the R49 check reads."""
+    out = dict(extras or {})
+    if raw_words is None:
+        return out
+    out["render"] = {"raw_words": int(raw_words or 0),
+                     "rendered_words": int(rendered_words or 0),
+                     "rendered": bool(js_rendered)}
+    return out
 
 
 def live_run(db: Session, project_id: int, stale_minutes: int = 2):
@@ -387,6 +399,10 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                                "load_ms": 0, "redirect_chain": [],
                                "error": "time_budget"}
                 result = fetch(client, u, rps, timeout=max(2.0, min(12.0, left)))
+                # R49: the raw HTML and the rendered page are two different
+                # documents, and the gap between them is the finding.
+                result["raw_words"] = raw_word_count(result["html"]) if result["status"] == 200 else 0
+                result["rendered_words"] = result["raw_words"]
                 if result["status"] == 200 and use_js and looks_empty(result["html"]):
                     left = _left()
                     if left > 2:
@@ -395,6 +411,7 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                         if rendered:
                             result["html"] = rendered
                             result["js_rendered"] = True
+                            result["rendered_words"] = len(visible_text(rendered).split())
                 return u, result
 
             while queue and len(seen) < max_pages:
@@ -442,7 +459,9 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                             internal_links=data["internal_links"],
                             images_without_alt=data["images_without_alt"],
                             content_hash=data["content_hash"], shingles=data["shingles"],
-                            extras=data.get("extras"),
+                            extras=_with_render_signal(
+                                data.get("extras"), result.get("raw_words"),
+                                result.get("rendered_words"), js_rendered),
                             from_sitemap=url in sitemap_urls,
                             redirect_chain=result["redirect_chain"], js_rendered=js_rendered)
                         db.add(page)
