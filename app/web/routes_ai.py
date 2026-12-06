@@ -327,6 +327,12 @@ def _chain_note(e) -> str:
     parts = [f"{a.get('p', '?')}:{a.get('e', '?')}({a.get('ms', 0)}ms)"
              for a in attempts[:6]]
     note = f"tried={tried} " + " | ".join(parts)
+    # keys/usable answer the question the row could not: was a second provider
+    # even available, or did the account have one key? (Fathi, item 78)
+    keys = getattr(e, "keys", None) or []
+    usable = getattr(e, "usable", None) or []
+    if keys:
+        note += f" | keys={','.join(keys)} usable={','.join(usable) or '-'}"
     fr = (P.LAST_TIMING or {}).get("finish_reason") or ""
     if fr:
         note += f" | finish_reason={fr}"

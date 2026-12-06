@@ -39,13 +39,16 @@ COOLDOWN_S = 600          # 10 minutes after three consecutive failures
 FAILS_BEFORE_COOLDOWN = 3
 QUOTA_SOFT_RATIO = 0.9    # at 90% of the daily allowance, go to the next one
 TOTAL_BUDGET_S = 8.0      # the longest wait for a first token, all providers
-# A single provider gets less than half of that wait. 7 of the 8 seconds meant
-# one hung provider consumed the whole budget and no other was ever tried: the
-# live chat answered from the crawl after 6.5s with a single attempt (Fathi,
-# item 78, 2026-12-05). 3.5s leaves room for a second provider inside 8s, and
-# groq answers in half a second when it is healthy — a provider that hangs has
-# to be left behind quickly, not waited out.
-PER_CALL_S = 3.5
+# A single provider gets less than a third of that wait. 7 of the 8 seconds
+# meant one hung provider consumed the whole budget and no other was ever
+# tried: the live chat answered from the crawl after 6.5s with a single
+# attempt (Fathi, item 78, 2026-12-05). 2.5s, not 3.5s: the live rows read
+# `tried=1 gemini: timeout(3612ms)` and `(3697ms)` — gemini sat right on the
+# old 3.5s line, so the answer fell back after 6.7s with nothing else tried,
+# while groq answered the same account in 347-2103ms. Three providers now fit
+# inside the 8s budget, and a provider that stalls is dropped while the person
+# is still waiting, not after the clock is gone (Fathi, item 78, 2026-12-06).
+PER_CALL_S = 2.5
 # A question that asks for a report, a plan or a list needs a 900-token answer,
 # and 8s is not enough for the first token of one: a 206-char question fell
 # back to the local answer after 9s (measured on the live build, 2026-12-05).
@@ -277,6 +280,12 @@ def answer(keys: dict, system: str, messages: list[dict], lang: str = "ar",
         err.last = last          # the last real failure, for a precise message
         err.tried = tried
         err.attempts = attempts
+        # Which providers this account even had, and which of those were
+        # usable: `tried=1 gemini: timeout(3697ms)` could mean "no other key"
+        # or "the other key was cooling down", and the row could not tell the
+        # two apart (Fathi, item 78, 2026-12-06).
+        err.keys = [p for p in order(keys)]
+        err.usable = [p for p in err.keys if available(p)]
         raise err
     if last is not None:
         last.attempts = attempts

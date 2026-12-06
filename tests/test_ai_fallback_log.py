@@ -14,10 +14,49 @@ from app.web import routes_ai
 
 
 def test_a_single_call_cannot_eat_the_whole_wait():
-    """Two providers must fit inside the total budget."""
-    assert R.PER_CALL_S <= 3.5
-    assert R.PER_CALL_S * 2 <= R.TOTAL_BUDGET_S
+    """Three providers must fit inside the total budget.
+
+    Measured live (item 78): gemini's first token took 3612ms and 3697ms, which
+    sat on the old 3.5s line, so the chat fell back after 6.7s with one attempt.
+    2.5s a call leaves room for two more inside the 8s budget.
+    """
+    assert R.PER_CALL_S <= 2.5
+    assert R.PER_CALL_S * 3 <= R.TOTAL_BUDGET_S
     assert R.DETAIL_PER_CALL_S < R.DETAIL_TOTAL_BUDGET_S
+
+
+def test_the_fallback_error_says_which_keys_the_account_had(monkeypatch):
+    """`tried=1` alone could not say whether a second provider existed."""
+    R.reset_state()
+
+    def fake(provider, *a, **k):
+        raise P.LLMError("timeout")
+
+    monkeypatch.setattr(P, "chat", fake)
+    keys = {n: {"key": "k", "model": ""} for n in ("groq", "gemini")}
+    with pytest.raises(P.LLMError) as e:
+        R.answer(keys, "sys", [{"role": "user", "content": "hi"}])
+    assert e.value.keys == ["groq", "gemini"]
+    assert e.value.usable == ["groq", "gemini"]
+
+
+def test_a_slow_first_provider_still_leaves_the_second_one_usable(monkeypatch):
+    """The first provider times out; the second one answers."""
+    R.reset_state()
+    calls = []
+
+    def fake(provider, *a, **k):
+        calls.append(provider)
+        if provider == "gemini":
+            raise P.LLMError("timeout")
+        return "the answer"
+
+    monkeypatch.setattr(P, "chat", fake)
+    monkeypatch.setattr(R, "order", lambda keys: ["gemini", "groq"])
+    reply, provider = R.answer({"gemini": {"key": "k1"}, "groq": {"key": "k2"}},
+                               "sys", [{"role": "user", "content": "hi"}])
+    assert reply == "the answer" and provider == "groq"
+    assert calls == ["gemini", "groq"]
 
 
 def test_the_chain_of_attempts_rides_on_the_error(monkeypatch):
@@ -63,3 +102,21 @@ def test_the_fallback_row_says_which_providers_were_tried(monkeypatch):
     assert seen["path"] == "/projects/1/chat/send"
     assert "tried=2" in seen["extra"]
     assert "groq" in seen["extra"] and "3500ms" in seen["extra"]
+
+
+def test_the_row_says_keys_and_usable(monkeypatch):
+    seen = {}
+
+    def fake_record(exc, **kw):
+        seen.update(kw)
+        return 1
+
+    monkeypatch.setattr("app.core.debuglog.record_error", fake_record)
+    err = P.LLMError("all_providers_failed")
+    err.tried = 1
+    err.attempts = [{"p": "gemini", "e": "LLMError: timeout", "ms": 3697}]
+    err.keys = ["gemini", "groq"]
+    err.usable = ["gemini"]
+    routes_ai._log_fallback(err, "/projects/3/chat/send", None)
+    assert "keys=gemini,groq" in seen["extra"]
+    assert "usable=gemini" in seen["extra"]
