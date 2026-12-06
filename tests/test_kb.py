@@ -99,7 +99,7 @@ def test_endpoint_answers_a_signed_in_question(monkeypatch):
 
     assert client.post("/kb/ask", json={"query": ""}).status_code == 400
     assert client.post("/kb/ask", json={"query": "robots", "k": 999}).json()["count"] <= 50
-    assert client.get("/kb/stats").json()["rules"] >= 46
+    assert client.get("/kb/stats").json()["rules"] >= 96
 
 
 def test_a_plain_arabic_complaint_reaches_the_metric_rule():
@@ -107,3 +107,10 @@ def test_a_plain_arabic_complaint_reaches_the_metric_rule():
     # expansion carries the intent across, and only for the query.
     assert ids(store.ask("الموقع بطيء", k=1)) == ["R27"]
     assert ids(store.ask("سرعة الصفحة ضعيفة", k=1)) == ["R27"]
+
+
+def test_site_name_question_lands_on_the_site_name_rule():
+    # Batch 2 added the WebSite/site-name rules; «أسماء» is not how the rule
+    # spells it, so the expansion has to carry the query across.
+    hits = ids(store.ask("بيانات منظمة لأسماء المواقع", k=5))
+    assert "R79" in hits

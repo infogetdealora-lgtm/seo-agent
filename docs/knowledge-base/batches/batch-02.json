@@ -1,0 +1,748 @@
+{
+  "batch": 2,
+  "generated_at": "2026-12-06",
+  "note": "دفعة 2: توثيق Search Central الأساسي (كيف يعمل البحث، robots، JavaScript، ميزانية الزحف، الروابط، بنية URL، المقتطفات المميزة، سياسات البيانات المنظمة، أسماء المواقع، دليل المبتدئين، المواقع متعددة اللغات، المسار).",
+  "sources": [
+    {
+      "key": "howsearch",
+      "name": "How Search Works",
+      "url": "https://developers.google.com/search/docs/fundamentals/how-search-works",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official"
+    },
+    {
+      "key": "robotsintro",
+      "name": "Robots.txt Introduction",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/robots/intro",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official"
+    },
+    {
+      "key": "jsseo",
+      "name": "JavaScript SEO Basics",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official"
+    },
+    {
+      "key": "crawlbudget",
+      "name": "Managing crawl budget for large sites",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official"
+    },
+    {
+      "key": "linkscrawl",
+      "name": "Links crawlable (link best practices)",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/links-crawlable",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official"
+    },
+    {
+      "key": "urlstruct",
+      "name": "URL structure best practices",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/url-structure",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official"
+    },
+    {
+      "key": "snippets",
+      "name": "Featured snippets and your website",
+      "url": "https://developers.google.com/search/docs/appearance/featured-snippets",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official"
+    },
+    {
+      "key": "sdpolicies",
+      "name": "General structured data guidelines",
+      "url": "https://developers.google.com/search/docs/appearance/structured-data/sd-policies",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official"
+    },
+    {
+      "key": "sitenames",
+      "name": "Site names in Google Search",
+      "url": "https://developers.google.com/search/docs/appearance/site-names",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official"
+    },
+    {
+      "key": "starter",
+      "name": "Google SEO Starter Guide",
+      "url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official"
+    },
+    {
+      "key": "multireg",
+      "name": "Managing multi-regional and multilingual sites",
+      "url": "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official"
+    },
+    {
+      "key": "breadcrumb",
+      "name": "Breadcrumb structured data",
+      "url": "https://developers.google.com/search/docs/appearance/structured-data/breadcrumb",
+      "version": "صفحة موثّقة حاليًا",
+      "type": "official"
+    }
+  ],
+  "rules": [
+    {
+      "id": "R47",
+      "batch": 2,
+      "layer": "aeo",
+      "rule_ar": "جوجل مش بتاخد فلوس مقابل زحف أسرع ولا ترتيب أعلى؛ أي حد يقول غير كده غلط.",
+      "source_key": "howsearch",
+      "quote": "it's important to note that Google doesn't accept payment to crawl a site more frequently, or rank it higher. If anyone tells you otherwise, they're wrong.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": "قاعدة توجيه للواجهة: أي عرض «تسريع فهرسة مدفوع» يتقال للعميل إنه مش من جوجل."
+    },
+    {
+      "id": "R48",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "جوجل محرك آلي بالكامل: بتزحف وتكتشف الصفحات لوحدها من غير إرسال يدوي.",
+      "source_key": "howsearch",
+      "quote": "Google Search is a fully-automated search engine that uses software known as web crawlers that explore the web regularly to find pages to add to our index.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R49",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "الزحف بيشمل رندر للجافاسكريبت بمتصفح كروم حديث؛ الصفحة اللي محتواها بيتبني بالـJS بعد التحميل لازم تتأكد إن جوجل شايفاه.",
+      "source_key": "howsearch",
+      "quote": "During the crawl, Google renders the page and runs any JavaScript it finds using a recent version of Chrome, similar to how your browser renders pages you visit.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": "الصفحة فيها علم js_rendered بس مفيش فحص بيحذر إن المحتوى الأساسي مش موجود في HTML الخام."
+    },
+    {
+      "id": "R50",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "الصفحة بتتزحف بعد ما جوجل تكتشف رابطها، فالاكتشاف نفسه شرط قبل أي فحص.",
+      "source_key": "howsearch",
+      "quote": "Once Google discovers a page's URL, it may visit (or \"crawl\") the page to find out what's on it.",
+      "confidence": "official",
+      "app_checks": [
+        "orphan_page",
+        "deep_page"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R51",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "robots.txt بيتحكم في الزحف مش في الفهرسة؛ صفحة ممنوعة من الزحف ممكن تظهر في النتائج.",
+      "source_key": "robotsintro",
+      "quote": "This is used mainly to avoid overloading your site with requests; it is not a mechanism for keeping a web page out of Google.",
+      "confidence": "official",
+      "app_checks": [
+        "noindex_in_sitemap",
+        "robots_missing"
+      ],
+      "status": "جزئية",
+      "note_ar": "مهم لرسالة الواجهة: مانقولش للعميل «حجبنا الصفحة» لما المقصود إخفاؤها من النتائج."
+    },
+    {
+      "id": "R52",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "robots.txt مش بيلزم الزاحف؛ التنفيذ في إيد الزاحف نفسه.",
+      "source_key": "robotsintro",
+      "quote": "The instructions in robots.txt files cannot enforce crawler behavior to your site; it's up to the crawler to obey them.",
+      "confidence": "official",
+      "app_checks": [
+        "geo.crawlers"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R53",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "كل زاحف بيفسر صيغة robots.txt بطريقته، فالصيغة الغلط مش بتتفهم.",
+      "source_key": "robotsintro",
+      "quote": "Different crawlers interpret syntax differently.",
+      "confidence": "official",
+      "app_checks": [
+        "geo.crawlers"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R54",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "robots.txt لإدارة حمل الزحف وتجنّب الصفحات غير المهمة، مش لإخفاء المحتوى.",
+      "source_key": "robotsintro",
+      "quote": "You can use a robots.txt file for web pages (HTML, PDF, or other non-media formats that Google can read), to manage crawling traffic if you think your server will be overwhelmed by requests from Google's crawler, or to avoid crawling unimportant or similar pages on your site.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R55",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "منع زحف ملف صورة أو فيديو مش بيمنع حد إنه يربط له أو يوصله.",
+      "source_key": "robotsintro",
+      "quote": "This won't prevent other pages or users from linking to your image, video, or audio file.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R56",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "روابط الجافاسكريبت مقبولة لو الناتج روابط HTML عادية بماركب صحيح.",
+      "source_key": "jsseo",
+      "quote": "It's fine to use JavaScript to inject links into the DOM, as long as such links follow the best practices for crawlable links.",
+      "confidence": "official",
+      "app_checks": [
+        "internal_broken_link",
+        "orphan_page"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R57",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "لمنع اكتشاف الروابط استخدم nofollow.",
+      "source_key": "jsseo",
+      "quote": "To prevent link discovery, use the `nofollow` mechanism.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R58",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "الرندر على السيرفر أو pre-rendering أفضل: أسرع للمستخدم والزاحف، ومش كل البوتات بتشغل جافاسكريبت.",
+      "source_key": "jsseo",
+      "quote": "Keep in mind that server-side or pre-rendering is still a great idea because it makes your website faster for users and crawlers, and not all bots can run JavaScript.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R59",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "مينفعش الجافاسكريبت يغيّر canonical لقيمة مختلفة عن اللي في HTML الأصلي.",
+      "source_key": "jsseo",
+      "quote": "You can use JavaScript to set the canonical URL, but keep in mind that you shouldn't use JavaScript to change the canonical URL to something else than the URL you specified as the canonical URL in the original HTML.",
+      "confidence": "official",
+      "app_checks": [
+        "canonical_conflict"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R60",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "مش كل صفحة بتتزحف بتتفهرس؛ الزحف خطوة والفهرسة قرار تاني.",
+      "source_key": "crawlbudget",
+      "quote": "For Google Search, not every page that is crawled will necessarily be indexed.",
+      "confidence": "official",
+      "app_checks": [
+        "noindex_in_sitemap"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R61",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "جوجل بتزحف في حدود قدرة السيرفر (hostload) ومش بتغرق الموقع.",
+      "source_key": "crawlbudget",
+      "quote": "Google wants to crawl your site without overwhelming your servers.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R62",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "إدارة جرد الـ URLs: لازم تقول لجوجل تزحف إيه وتسيب إيه.",
+      "source_key": "crawlbudget",
+      "quote": "Manage your URL inventory: Use the appropriate tools to tell Google which pages to crawl and which not to crawl.",
+      "confidence": "official",
+      "app_checks": [
+        "orphan_page",
+        "noindex_in_sitemap",
+        "sitemap_problem"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R63",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "الزحف على URLs مش مهمة بياكل ميزانية الزحف ويمنع اكتشاف باقي الموقع.",
+      "source_key": "crawlbudget",
+      "quote": "If Google spends too much time crawling URLs that it shouldn't, Google's crawlers might not explore the rest of your site, or might not increase your crawl budget.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R64",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "معظم صيغ الروابط غير رابط HTML عادي مش بتتسحب ولا تتفهم.",
+      "source_key": "linkscrawl",
+      "quote": "Most links in other formats won't be parsed and extracted by Google's crawlers.",
+      "confidence": "official",
+      "app_checks": [
+        "internal_broken_link",
+        "orphan_page"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R65",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "الروابط اللي بتتضاف بالجافاسكريبت قابلة للزحف لو بنفس ماركب HTML.",
+      "source_key": "linkscrawl",
+      "quote": "Links are also crawlable when you use JavaScript to insert them into a page dynamically as long as it uses the HTML markup shown above.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R66",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "بنية URL قابلة للزحف شرط لكفاءة الزحف؛ غير كده جوجل بتزحف الموقع بطريقة غير كفؤة.",
+      "source_key": "urlstruct",
+      "quote": "To make sure Google Search can crawl your site effectively, use a crawlable URL structure that meets the following requirements.",
+      "confidence": "official",
+      "app_checks": [
+        "deep_page",
+        "arabic_slug_mismatch"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R67",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "ممنوع استخدام fragments (#) لتغيير محتوى الصفحة.",
+      "source_key": "urlstruct",
+      "quote": "Don't use fragments to change the content of a page, as Google Search generally doesn't support URL fragments.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R68",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "الـ URL يبقى فيه كلمات مقروءة بدل أرقام طويلة.",
+      "source_key": "urlstruct",
+      "quote": "When possible, use readable words rather than long ID numbers in your URLs.",
+      "confidence": "official",
+      "app_checks": [
+        "arabic_slug_mismatch"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R69",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "استخدم لغة الجمهور في الـ URL (والكلمات المنقولة صوتيًا لو لازم).",
+      "source_key": "urlstruct",
+      "quote": "Use words in your audience's language in the URL (and, if applicable, transliterated words).",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R70",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "معاملات الـ URL بترميز موحد: = بين المفتاح والقيمة و& بين المعاملات.",
+      "source_key": "urlstruct",
+      "quote": "When specifying URL parameters, use the following common encoding: an equal sign (`=`) to separate key-value pairs and add additional parameters with an ampersand (`&`).",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R71",
+      "batch": 2,
+      "layer": "aeo",
+      "rule_ar": "مفيش حد أدنى معروف لطول النص المطلوب للمقتطف المميز؛ الطول متغيّر.",
+      "source_key": "snippets",
+      "quote": "Google does not provide an exact minimum length required to appear as a featured snippet.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R72",
+      "batch": 2,
+      "layer": "aeo",
+      "rule_ar": "max-snippet لتقليل ظهور المقتطفات المميزة مع الحفاظ على المقتطفات العادية.",
+      "source_key": "snippets",
+      "quote": "If you want to retain snippets in regularly-formatted search results, but you don't want to appear in featured snippets, experiment with setting the `max-snippet` rule to lower lengths.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R73",
+      "batch": 2,
+      "layer": "aeo",
+      "rule_ar": "nosnippet هو الحل المضمون لإخفاء المقتطف.",
+      "source_key": "snippets",
+      "quote": "If you need a guaranteed solution, use the `nosnippet` rule.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R74",
+      "batch": 2,
+      "layer": "structured",
+      "rule_ar": "البيانات المنظمة لازم متخالفش سياسات محتوى جوجل (ومنها سياسات السبام) عشان تبقى مؤهلة.",
+      "source_key": "sdpolicies",
+      "quote": "To be eligible for rich result appearance in Google Search results, structured data shouldn't violate the Content policies for Google Search (which include our spam policies).",
+      "confidence": "official",
+      "app_checks": [
+        "schema_invalid"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R75",
+      "batch": 2,
+      "layer": "structured",
+      "rule_ar": "جوجل مش بتضمن ظهور النتيجة الغنية حتى لو الماركب سليم في أداة الاختبار.",
+      "source_key": "sdpolicies",
+      "quote": "Important: Google does not guarantee that your structured data will show up in search results, even if your page is marked up correctly according to the Rich Results Test.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": "مهم للوعد التسويقي: السكيما بترفع الأهلية مش بتضمن النتيجة."
+    },
+    {
+      "id": "R76",
+      "batch": 2,
+      "layer": "structured",
+      "rule_ar": "متحجبش صفحات البيانات المنظمة عن Googlebot بـ robots.txt أو noindex.",
+      "source_key": "sdpolicies",
+      "quote": "Don't block your structured data pages to Googlebot using robots.txt, `noindex`, or any other access control methods.",
+      "confidence": "official",
+      "app_checks": [
+        "robots_missing",
+        "noindex_in_sitemap"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R77",
+      "batch": 2,
+      "layer": "structured",
+      "rule_ar": "ممنوع تعمل ماركب لمحتوى مش ظاهر للقارئ في الصفحة.",
+      "source_key": "sdpolicies",
+      "quote": "Don't mark up content that is not visible to readers of the page.",
+      "confidence": "official",
+      "app_checks": [
+        "schema_type_missing"
+      ],
+      "status": "ناقصة",
+      "note_ar": "الفحص الحالي بيتأكد من صحة JSON ونوعه، مش من مطابقة الحقول للنص الظاهر."
+    },
+    {
+      "id": "R78",
+      "batch": 2,
+      "layer": "structured",
+      "rule_ar": "ممنوع ماركب محتوى مضلل زي تقييمات مزيفة أو محتوى بعيد عن موضوع الصفحة.",
+      "source_key": "sdpolicies",
+      "quote": "Don't mark up irrelevant or misleading content, such as fake reviews or content unrelated to the focus of a page.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R79",
+      "batch": 2,
+      "layer": "trust",
+      "rule_ar": "اسم الموقع بيتحدد بـ WebSite structured data على الصفحة الرئيسية.",
+      "source_key": "sitenames",
+      "quote": "To indicate your site name preference, add `WebSite` structured data to your home page.",
+      "confidence": "official",
+      "app_checks": [
+        "schema_missing",
+        "sameas_missing"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R80",
+      "batch": 2,
+      "layer": "trust",
+      "rule_ar": "اسم الموقع يبقى مختصر ومعروف، مش الاسم القانوني الكامل.",
+      "source_key": "sitenames",
+      "quote": "Use a concise, commonly-recognized name for your site (for example, \"Google\" instead of \"Google, Inc\").",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R81",
+      "batch": 2,
+      "layer": "trust",
+      "rule_ar": "تجنّب الاسم العام؛ الأسماء العامة مش بتُختار كاسم موقع.",
+      "source_key": "sitenames",
+      "quote": "Avoid using a generic name.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R82",
+      "batch": 2,
+      "layer": "trust",
+      "rule_ar": "اسم الموقع لازم يكون متسق بين السكيما وباقي إشارات الصفحة الرئيسية.",
+      "source_key": "sitenames",
+      "quote": "Make sure whatever you use as the site name in structured data is consistent with how you refer to your site in other sources on your home page that our system considers.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R83",
+      "batch": 2,
+      "layer": "trust",
+      "rule_ar": "الاسم الطويل ممكن يتقطع على بعض الأجهزة.",
+      "source_key": "sitenames",
+      "quote": "While there's no limit to how long a site name can be, long site names may be truncated on some devices.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R84",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "في الغالب مش محتاج تعمل حاجة غير إنك تنشر الموقع؛ الاكتشاف تلقائي.",
+      "source_key": "starter",
+      "quote": "You usually don't need to do anything except publish your site on the web.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "توجيه",
+      "note_ar": ""
+    },
+    {
+      "id": "R85",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "جوجل لازم تشوف الصفحة زي المستخدم العادي؛ حجب CSS أو JS بيمنعها تفهم الصفحة.",
+      "source_key": "starter",
+      "quote": "When Google crawls a page, it should ideally see the page the same way an average user does.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R86",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "لو المحتوى بيختلف حسب موقع الزائر، لازم تتأكد إن اللي جوجل بتشوفه (من أمريكا غالبًا) مقبول.",
+      "source_key": "starter",
+      "quote": "If your pages have different information depending on the user's physical location, make sure you're satisfied with the information that Google sees from its crawler's location, which is generally the US.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R87",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "لكل نسخة لغوية URL مختلف، مش كوكيز ولا إعدادات متصفح.",
+      "source_key": "multireg",
+      "quote": "Google recommends using different URLs for each language version of a page rather than using cookies or browser settings to adjust the content language on the page.",
+      "confidence": "official",
+      "app_checks": [
+        "hreflang_not_reciprocal"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R88",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "لغة الصفحة بتتحدد من المحتوى الظاهر، مش من وسم lang ولا من الـ URL.",
+      "source_key": "multireg",
+      "quote": "Google uses the visible content of your page to determine its language. We don't use any code-level language information such as `lang` attributes, or the URL.",
+      "confidence": "official",
+      "app_checks": [
+        "lang_dir_mismatch"
+      ],
+      "status": "مغطاة",
+      "note_ar": "الفحص بيمسك عدم التطابق، والسند هنا إنه مش عامل ترتيب مباشر."
+    },
+    {
+      "id": "R89",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "متعملش تحويل تلقائي بين نسخ اللغات حسب تخمين لغة المستخدم.",
+      "source_key": "multireg",
+      "quote": "Avoid automatically redirecting users from one language version of a site to a different language version of a site.",
+      "confidence": "official",
+      "app_checks": [
+        "redirect"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R90",
+      "batch": 2,
+      "layer": "technical",
+      "rule_ar": "متستخدمش تحليل IP لتغيير المحتوى؛ جوجل مش بتقدر تزحف الاختلافات.",
+      "source_key": "multireg",
+      "quote": "Don't use IP analysis to adapt your content.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R91",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "جوجل بتزحف من مواقع مختلفة ومبتغيّرش مصدر الزحف، فلازم تقول لها صريح عن كل نسخة إقليمية.",
+      "source_key": "multireg",
+      "quote": "Google crawls the web from different locations around the world. We do not attempt to vary the crawler source used for a single site in order to find any possible variations in a page.",
+      "confidence": "official",
+      "app_checks": [
+        "hreflang_duplicate"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R92",
+      "batch": 2,
+      "layer": "links",
+      "rule_ar": "الكلمات المحلية في الـ URL أو النطاق الدولي مسموحة، بشرط ترميز UTF-8 سليم.",
+      "source_key": "multireg",
+      "quote": "It's fine to use localized words in the URL, or to use an Internationalized Domain Name (IDN).",
+      "confidence": "official",
+      "app_checks": [
+        "arabic_slug_mismatch"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R93",
+      "batch": 2,
+      "layer": "structured",
+      "rule_ar": "BreadcrumbList لازم فيه عنصرين على الأقل.",
+      "source_key": "breadcrumb",
+      "quote": "To specify breadcrumbs, define a `BreadcrumbList` that contains at least two `ListItems`.",
+      "confidence": "official",
+      "app_checks": [
+        "schema_type_missing"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    },
+    {
+      "id": "R94",
+      "batch": 2,
+      "layer": "structured",
+      "rule_ar": "المسار يمثل مسار المستخدم الطبيعي، مش نسخة من بنية الـ URL.",
+      "source_key": "breadcrumb",
+      "quote": "We recommend providing breadcrumbs that represent a typical user path to a page, instead of mirroring the URL structure.",
+      "confidence": "official",
+      "app_checks": [],
+      "status": "ناقصة",
+      "note_ar": ""
+    },
+    {
+      "id": "R95",
+      "batch": 2,
+      "layer": "structured",
+      "rule_ar": "إرسال السايتماب بيعرّف جوجل بالتغييرات الجاية.",
+      "source_key": "breadcrumb",
+      "quote": "To keep Google informed of future changes, we recommend that you submit a sitemap.",
+      "confidence": "official",
+      "app_checks": [
+        "sitemap_missing"
+      ],
+      "status": "مغطاة",
+      "note_ar": ""
+    },
+    {
+      "id": "R96",
+      "batch": 2,
+      "layer": "structured",
+      "rule_ar": "الخصائص المطلوبة شرط للأهلية للظهور كمسار.",
+      "source_key": "breadcrumb",
+      "quote": "You must include the required properties for your content to be eligible for display with breadcrumbs.",
+      "confidence": "official",
+      "app_checks": [
+        "schema_invalid"
+      ],
+      "status": "جزئية",
+      "note_ar": ""
+    }
+  ]
+}

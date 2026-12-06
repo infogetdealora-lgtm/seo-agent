@@ -71,6 +71,10 @@ SYNONYMS = {
     "ثقه": ["trust", "eeat"],
     "تحديث": ["date", "fresh"],
     "فجوات": ["gap"],
+    "اسماء": ["اسم", "sitename", "website"],
+    "الاسماء": ["اسم", "sitename", "website"],
+    "للاسماء": ["اسم", "sitename", "website"],
+    "لاسماء": ["اسم", "sitename", "website"],
 }
 
 
