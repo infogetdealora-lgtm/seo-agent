@@ -43,7 +43,7 @@ bdi{unicode-bidi:isolate}
 }
 /* floating glow orbs behind the hero */
 .hero{position:relative}
-.hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(70px);pointer-events:none}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:999px;filter:blur(70px);pointer-events:none}
 .hero::before{width:340px;height:340px;top:-40px;inset-inline-end:2%;background:rgba(20,80,60,.28)}
 .hero::after{width:260px;height:260px;bottom:-30px;inset-inline-start:4%;background:rgba(33,95,163,.16)}
 #scan .card,#scan form{transition:box-shadow .3s}
