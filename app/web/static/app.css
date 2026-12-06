@@ -149,7 +149,7 @@ button:hover, .btn:hover { background: var(--glass2); transform: translateY(-1px
 .btn.is-loading, button.is-loading { position: relative; color: var(--p-neutral-0); pointer-events: none; }
 .btn.is-loading::after, button.is-loading::after {
   content: ""; display: inline-block; width: 14px; height: 14px; margin-inline-start: 8px;
-  border: 2px solid currentColor; border-top-color: transparent; border-radius:50%;
+  border: 2px solid currentColor; border-top-color: transparent; border-radius:999px;
   vertical-align: -2px; animation: ds-spin .7s linear infinite;
 }
 @keyframes ds-spin { to { transform: rotate(360deg); } }
@@ -324,7 +324,7 @@ details summary { cursor: pointer; }
 
 /* ---------- theme toggle ---------- */
 .theme-toggle {
-  width: 38px; height: 38px; padding: 0; margin: 0; border-radius:50%;
+  width: 38px; height: 38px; padding: 0; margin: 0; border-radius:999px;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 1rem; line-height: 1; vertical-align: middle;
 }
