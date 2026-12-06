@@ -158,6 +158,42 @@ def _prune_old_runs(db: Session, project_id: int, keep: int = KEEP_COMPLETED_RUN
     return len(stale)
 
 
+def sitemap_read(sm_list, results, base):
+    """Turn the fetched sitemap bodies into what the crawl needs from them.
+
+    Returns (page urls on this host, child sitemaps to fetch, whether any
+    sitemap parsed to at least one URL, the sitemap_problem rows). A declared
+    sitemap that does not answer 200 is a finding, not a shrug: the site tells
+    search engines where its pages are and then does not serve the file
+    (R13, R62, R272).
+    """
+    urls: set[str] = set()
+    children: list[str] = []
+    issues: list[dict] = []
+    seen = False
+    for sm in sm_list:
+        r = results.get(sm) or {}
+        if r.get("status") != 200:
+            issues.append({"check_id": "sitemap_problem", "severity": "medium",
+                           "details": {"sitemap": sm, "status": r.get("status")}})
+            continue
+        pages, ch = parse_sitemap(r.get("html") or "")
+        children.extend(ch[:20])
+        for u in pages:
+            if same_host(u, base) and not is_excluded_path(u):
+                urls.add(normalize_url(u))
+        seen = seen or bool(pages)
+    return urls, children, seen, issues
+
+
+def sitemap_missing_issue(seen_any: bool, sm_list) -> dict | None:
+    """sitemap_missing (R13, R95) when nothing declared or served parsed."""
+    if seen_any:
+        return None
+    return {"check_id": "sitemap_missing", "severity": "medium",
+            "details": {"tried": list(sm_list)}}
+
+
 def _finalize_run(db: Session, run: CrawlRun, status: str,
                   error: str | None = None) -> bool:
     """Write the terminal state of a crawl run — only over 'running'
@@ -345,36 +381,23 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
             # sitemaps (parallel: index files first, then child sitemaps)
             from concurrent.futures import ThreadPoolExecutor
             sm_list = sitemaps_from_robots(robots_text, base)
-            sitemap_seen_any = False
             with ThreadPoolExecutor(max_workers=workers) as sm_pool:
                 sm_results = dict(zip(sm_list[:20], sm_pool.map(lambda u: fetch(client, u, rps), sm_list[:20])))
-            child_list = []
-            for sm in sm_list[:20]:
-                smr = sm_results[sm]
-                if smr["status"] != 200:
-                    db.add(Issue(crawl_run_id=run.id, check_id="sitemap_problem",
-                                 severity="medium",
-                                 details={"sitemap": sm, "status": smr["status"]}))
-                    continue
-                pages, children = parse_sitemap(smr["html"])
-                child_list.extend(children[:20])
-                for u in pages:
-                    if same_host(u, base) and not is_excluded_path(u):
-                        sitemap_urls.add(normalize_url(u))
-                sitemap_seen_any = sitemap_seen_any or bool(pages)
+            _sm_urls, child_list, sitemap_seen_any, _sm_issues = sitemap_read(
+                sm_list[:20], sm_results, base)
+            sitemap_urls |= _sm_urls
+            for _sm_issue in _sm_issues:
+                db.add(Issue(crawl_run_id=run.id, **_sm_issue))
             if child_list:
                 with ThreadPoolExecutor(max_workers=workers) as ch_pool:
-                    ch_results = ch_pool.map(lambda u: fetch(client, u, rps), child_list)
-                for cr in ch_results:
-                    if cr["status"] == 200:
-                        cp, _ = parse_sitemap(cr["html"])
-                        for u in cp:
-                            if same_host(u, base) and not is_excluded_path(u):
-                                sitemap_urls.add(normalize_url(u))
-                        sitemap_seen_any = sitemap_seen_any or bool(cp)
-            if not sitemap_seen_any:
-                db.add(Issue(crawl_run_id=run.id, check_id="sitemap_missing",
-                             severity="medium", details={"tried": sm_list}))
+                    ch_results = list(ch_pool.map(lambda u: fetch(client, u, rps), child_list))
+                _ch_urls, _ch_children, _ch_seen, _ = sitemap_read(
+                    child_list, dict(zip(child_list, ch_results)), base)
+                sitemap_urls |= _ch_urls
+                sitemap_seen_any = sitemap_seen_any or _ch_seen
+            _missing = sitemap_missing_issue(sitemap_seen_any, sm_list)
+            if _missing:
+                db.add(Issue(crawl_run_id=run.id, **_missing))
             queue.extend(u for u in sorted(sitemap_urls) if u not in queue and u not in seen)
 
             from concurrent.futures import ThreadPoolExecutor

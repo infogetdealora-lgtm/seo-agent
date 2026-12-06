@@ -196,3 +196,37 @@ def test_title_length_message_is_guidance_not_a_google_rule():
     assert "580" not in c.fix_ar and "580" not in c.explain_ar
     assert "إرشاد" in c.fix_ar
     assert "no official character limit" in c.explain_en
+
+
+def test_meta_too_long_is_a_pixel_width_not_a_character_count():
+    """R07 -> meta_too_long. The limit is 920px (docs/ASSUMPTIONS.md), so the
+    same character count can pass in latin and fail in Arabic."""
+    from app.core.audit.textwidth import META_PX_LIMIT
+    wide = "وصفا " * 30         # 150 chars, 1050px: Arabic glyphs are ~8px each
+    narrow = "abcd " * 30       # 150 chars, 810px: latin is ~6px each
+    assert len(wide) == len(narrow) == 150
+    out = run("meta_too_long", ctx_for([page(1, meta_description=wide)]))
+    assert len(out) == 1
+    assert out[0]["details"]["px"] > META_PX_LIMIT
+    assert out[0]["details"]["limit"] == META_PX_LIMIT
+    assert run("meta_too_long", ctx_for([page(1, meta_description=narrow)])) == []
+
+
+def test_meta_too_short_boundary_is_fifty_characters():
+    """R07 -> meta_too_short: under 50 characters, and a long one is never
+    also called short (the two are one measurement, not two)."""
+    assert len(run("meta_too_short", ctx_for([page(1, meta_description="أ" * 49)]))) == 1
+    assert run("meta_too_short", ctx_for([page(1, meta_description="أ" * 50)])) == []
+    long_md = "وصفا " * 30
+    assert run("meta_too_short", ctx_for([page(1, meta_description=long_md)])) == []
+    assert len(run("meta_too_long", ctx_for([page(1, meta_description=long_md)]))) == 1
+
+
+def test_title_too_short_boundary_is_twenty_characters():
+    """R06 -> title_too_short: a title under 20 characters wastes the result
+    line; 20 is the edge, and a short title is not a long one."""
+    short_title, ok_title = "كوبون خصم", "كوبونات نون اليوم 2026"
+    assert len(short_title) < 20 <= len(ok_title)
+    assert len(run("title_too_short", ctx_for([page(1, title=short_title)]))) == 1
+    assert run("title_too_short", ctx_for([page(1, title=ok_title)])) == []
+    assert run("title_too_long", ctx_for([page(1, title=ok_title)])) == []

@@ -206,3 +206,73 @@ def test_llms_presence_moves_the_total_by_at_most_its_weight():
                 f"- [ص{i}](https://example.com/p{i})\n" for i in range(6)))}))),
         aeo_score.extract(HTML))["score"]
     assert 0 <= with_llms - without <= 5
+
+
+def _cats(access, html=HTML):
+    page = aeo_score.extract(html)
+    return {c["key"]: c["score"] for c in aeo_score.score(access, page)["categories"]}
+
+
+def test_llms_category_ladder_is_exact():
+    """R34/R36 -> aeo_score.llms: 60 for the file, +10 H1, +10 summary, +20 for
+    five links (+10 for one). The slice is 5% of the total, so the ladder has
+    to be exact or the score moves by numbers nobody can trace."""
+    def access(**llms):
+        return {"bots": [], "host": "example.com",
+                "robots": {"sitemaps": [], "blanket_block": False},
+                "home": {"status": 200}, "llms": llms}
+
+    assert _cats(access(present=True))["llms"] == 60
+    assert _cats(access(present=True, h1="X"))["llms"] == 70
+    assert _cats(access(present=True, h1="X", summary="s"))["llms"] == 80
+    assert _cats(access(present=True, h1="X", summary="s", links=1))["llms"] == 90
+    assert _cats(access(present=True, h1="X", summary="s", links=5))["llms"] == 100
+    assert _cats(access(present=False))["llms"] == 0
+
+
+TRUST_HTML = """<!doctype html><html lang="ar"><head>
+<title>اتصل بنا — متجر كوبونات</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"Example",
+ "sameAs":["https://x.com/example"],"dateModified":"2026-12-01"}
+</script></head><body><h1>تواصل معنا</h1>
+""" + "".join(f'<a href="/p{i}">صفحة {i}</a>' for i in range(10)) + """
+<a href="https://www.sama.gov.sa/">مصدر خارجي</a></body></html>"""
+
+
+def test_trust_category_components_add_up_to_one_hundred():
+    """R22 -> aeo_score.trust: sameAs 25, dates 20, an external source 20, a
+    contact/about signal 15, ten internal links 20. Each one is a number with a
+    source, and the five together are the whole category."""
+    access = {"bots": [], "host": "example.com",
+              "robots": {"sitemaps": [], "blanket_block": False},
+              "home": {"status": 200}, "llms": {"present": False}}
+    assert _cats(access, TRUST_HTML)["trust"] == 100
+    bare = ("<html lang='ar'><head><title>متجر</title></head>"
+            "<body><h1>متجر</h1></body></html>")
+    assert _cats(access, bare)["trust"] == 0
+
+
+def test_access_probe_reads_robots_and_names_every_bot_it_checked():
+    """R03/R35/R52/R53 -> geo.crawlers: the reach probe behind the access
+    score. It must report the sitemaps robots declares and a state per bot."""
+    fetch = _fetcher({"/": (200, HTML), "/robots.txt": (200, ROBOTS_BLOCKED),
+                      "/sitemap.xml": (200, "<urlset></urlset>")})
+    access = crawlers.audit_access("https://example.com", fetch=fetch)
+    assert access["robots"]["sitemaps"] == ["https://example.com/sitemap.xml"]
+    assert access["paths_checked"] == ["/"]
+    states = {b["agent"]: b["state"] for b in access["bots"]}
+    assert states["GPTBot"] == "blocked" and states["Googlebot"] == "allowed"
+
+
+def test_llms_probe_reads_h1_summary_and_links():
+    """R34/R36 -> geo.llms_txt: the live probe the llms category is scored
+    from. A file that is not there is absent, not empty-but-present."""
+    body = ("# Example\n\n> أكواد خصم محدثة يوميًا.\n\n## صفحات\n"
+            + "".join(f"- [صفحة {i}](https://example.com/p{i})\n" for i in range(6)))
+    got = crawlers.audit_llms("https://example.com", fetch=_fetcher({"/llms.txt": (200, body)}))
+    assert got["present"] is True
+    assert got["h1"] == "Example" and got["summary"] == "أكواد خصم محدثة يوميًا."
+    assert got["links"] == 6 and got["sections"] == 1
+    miss = crawlers.audit_llms("https://example.com", fetch=_fetcher({}))
+    assert miss["present"] is False and miss["links"] == 0 and miss["status"] == 404

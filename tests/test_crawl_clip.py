@@ -56,7 +56,10 @@ def test_excluded_paths():
 
 
 def test_crawl_sitemap_filter_wired():
+    """Sitemap URLs are filtered before they reach the queue, and so is the
+    queue itself. Parent and child sitemaps go through the same reader now, so
+    the filter is one line there instead of one per loop."""
     import inspect
     from app.core.crawler import crawl
-    src = inspect.getsource(crawl._run_crawl_inner)
-    assert src.count("is_excluded_path(u)") >= 3  # 2 sitemap loops + queue
+    assert inspect.getsource(crawl.sitemap_read).count("is_excluded_path(u)") == 1
+    assert inspect.getsource(crawl._run_crawl_inner).count("is_excluded_path(") >= 1

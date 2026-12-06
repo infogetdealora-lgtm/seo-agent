@@ -63,3 +63,16 @@ def test_a_single_language_site_gets_no_hreflang_finding():
 def test_hreflang_checks_have_a_report_category():
     for check_id in ("hreflang_no_xdefault", "hreflang_unknown"):
         assert CATEGORY_OF.get(check_id) == LINKS, check_id
+
+
+def test_duplicate_hreflang_code_is_flagged():
+    """R12, R91, R266 -> hreflang_duplicate: the same language code declared
+    twice on one page (two English targets, say) is not a valid declaration."""
+    dup = [{"hreflang": "en", "href": BASE + "/en"},
+           {"hreflang": "en", "href": BASE + "/en-gb"},
+           {"hreflang": "x-default", "href": BASE + "/en"}]
+    assert "hreflang_duplicate" in ids(hreflang.run(ctx([page("/en", hreflangs=dup)])))
+    clean = [{"hreflang": "en", "href": BASE + "/en"},
+             {"hreflang": "ar", "href": BASE + "/ar"},
+             {"hreflang": "x-default", "href": BASE + "/en"}]
+    assert "hreflang_duplicate" not in ids(hreflang.run(ctx([page("/en", hreflangs=clean)])))
