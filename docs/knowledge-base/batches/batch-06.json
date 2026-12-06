@@ -525,10 +525,12 @@
       "confidence": "official",
       "app_checks": [
         "thin_page",
-        "near_duplicate"
+        "near_duplicate",
+        "affiliate_thin",
+        "affiliate_thin_unknown"
       ],
       "status": "جزئية",
-      "note_ar": ""
+      "note_ar": "اتغطى الجزء اللي بيقيسه زحف واحد: affiliate_thin (روابط عمولة + محتوى قليل) وaffiliate_thin_unknown («مش قادر أحدد» لما النص مش متقاس). الجزء الباقي — نفس المحتوى متكرر على نطاقات تانية — محتاج صفحات من موقع تاني، فمش مغطى."
     },
     {
       "id": "R282",

@@ -62,6 +62,45 @@ def _author_from(node, depth: int = 0):
     return None
 
 
+# Affiliate and paid-tracking links, as a page actually carries them (R281).
+# Two families: known affiliate/tracking hosts and the query parameters or path
+# segments that only exist to attribute a click. Deliberately narrow: a plain
+# outbound link is not an affiliate link, and guessing would turn every shop
+# link into a finding.
+_AFFILIATE_HOST_RE = re.compile(
+    r"(^|\.)(awin1\.com|shareasale\.com|impact\.com|prf\.hn|clickbank\.net|"
+    r"cj\.com|anrdoezrs\.net|dpbolvw\.net|jdoqocy\.com|kqzyfj\.com|tkqlhce\.com|"
+    r"linksynergy\.com|admitad\.com|partnerize\.com|travelpayouts\.com|"
+    r"aliexpress\.com|sovrn\.com|viglink\.com|skimresources\.com)$", re.I)
+_AFFILIATE_PARAM_RE = re.compile(
+    r"[?&](aff|aff_id|affid|affiliate|affiliate_id|partner|partner_id|ref|refid|"
+    r"referrer|tag|via|irclickid|clickid|ranMID|ranEAID)=", re.I)
+_AFFILIATE_UTM_RE = re.compile(r"[?&]utm_(source|medium)=(affiliate|aff|partner)", re.I)
+_AFFILIATE_PATH_RE = re.compile(r"/(go|out|redirect|refer|click|away)(/|\?|$)", re.I)
+
+
+def _affiliate_signals(links):
+    """How many links on the page exist to attribute a click, and which."""
+    hits = []
+    for link in links or []:
+        try:
+            parsed = urlparse(link)
+        except ValueError:
+            continue
+        host = (parsed.hostname or "").lower()
+        why = None
+        if host and _AFFILIATE_HOST_RE.search(host):
+            why = "host"
+        elif (_AFFILIATE_PARAM_RE.search("?" + (parsed.query or ""))
+              or _AFFILIATE_UTM_RE.search("?" + (parsed.query or ""))):
+            why = "param"
+        elif _AFFILIATE_PATH_RE.search(parsed.path or ""):
+            why = "path"
+        if why:
+            hits.append({"href": link[:200], "why": why})
+    return {"count": len(hits), "sample": hits[:5]}
+
+
 def _trust_signals(tree, links, schema_json):
     """About/Contact links, contact methods, and the author name, if present."""
     about_href = contact_href = None
@@ -285,6 +324,8 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         "trust": _trust_signals(tree, links, schema_json),
         # R77: does the markup say the same numbers the page says?
         "schema_text": schema_text.compare(schema_json, text),
+        # R281: does this page exist to send paid clicks?
+        "affiliate": _affiliate_signals(links),
     }
     mixed = False
     for tag in tree.css("img[src], script[src], link[href], video[src], audio[src], iframe[src]"):
