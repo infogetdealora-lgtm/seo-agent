@@ -18,6 +18,26 @@ from app.config import get_settings
 AUDIT_START_MAX_MB = 350.0
 
 
+def _mark_visual_stop(db: Session, run: CrawlRun, code: str, detail: str) -> None:
+    """Say in the run row and in the error log why the browser phase stopped.
+
+    Run 45 died inside the visual phase and left no "audit end" line and no
+    reason: the phase was cut and nothing said so (Fathi, items 85 and 86,
+    2026-12-06). The marker in run.error is what the UI reads; the debug row is
+    what a human reads.
+    """
+    from app.core import debuglog as _dl
+    _dl.record_error(RuntimeError(code), where="audit_visual",
+                     path=f"run={run.id}", method="BG", extra=detail[:200])
+    try:
+        if not run.error or run.error in ("__audit_budget__",):
+            run.error = code
+            db.add(run)
+            db.commit()
+    except Exception:  # noqa: BLE001 - a marker must never break the audit
+        pass
+
+
 def refuses_to_start(start_mb, cap) -> bool:
     """Should the audit refuse to start? A cap of None means "no guard here"."""
     return cap is not None and start_mb is not None and start_mb >= float(cap)
@@ -277,8 +297,16 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
                     left_total)
                 vfound, measured = _visual_findings(vfound, _snap)
             if not measured:
+                # Why it measured nothing matters: the guard cutting the phase is
+                # not the same as a browser that failed, and the log says which.
+                _over, _mb = _vrunner._rss_over(_vrunner.MEM_GUARD_MB)
+                _why = "visual guard" if _over else "visual budget"
+                if _over:
+                    _mark_visual_stop(db, run, "__visual_guard__",
+                                      f"mb={_mb} guard={_vrunner.MEM_GUARD_MB} "
+                                      f"pages={len(_vpages)}")
                 for cid in _vid:
-                    _pg.check_skip_visual(run.id, cid, "visual budget")
+                    _pg.check_skip_visual(run.id, cid, _why)
                 raise _VisualSkipped()
             found.extend(vfound)
             if not _write_issues(db, run.id, vfound):
@@ -290,6 +318,10 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
         except _VisualSkipped:
             pass
         except Exception as e:  # noqa: BLE001 - the text audit must still finish
+            # The exception goes to the log with the run id: a phase that dies
+            # silently is what cost us run 45's evidence (item 85).
+            _mark_visual_stop(db, run, "__visual_failed__",
+                              f"{type(e).__name__}: {e}"[:200])
             for cid in _vid:  # never leave a visual check sitting at ⏳
                 _pg.check_fail(run.id, cid, str(e)[:120])
     _hp(run.id)
