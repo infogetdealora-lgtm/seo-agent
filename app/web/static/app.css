@@ -178,6 +178,12 @@ input:focus, select:focus, textarea:focus {
 select option { background: var(--bg2); color: var(--txt); }
 input[type="radio"], input[type="checkbox"] { display: inline-block; width: auto;
   margin-inline-end: 8px; }
+/* The country and channel pickers on /projects/<id>/client: the label is the
+   tap target (44x44) and the box itself is 24px, not the browser's 13px. The
+   audit measured 29 boxes at 13x13 (parent, 2026-12-06). */
+.chk { display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; min-width: 44px; cursor: pointer; }
+.chk input[type="checkbox"] { width: 24px; height: 24px; margin: 0; flex: none; }
 select.inline, form.inline select { display: inline-block; width: auto;
   margin-block-start: 0; padding: 8px 12px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
@@ -383,7 +389,9 @@ details summary { cursor: pointer; }
 .proj-item { position: relative; }
 .proj-del {
   position: absolute; top: 10px; inset-inline-end: 10px; z-index: 2;
-  width: 34px; height: 34px; padding: 0; border-radius:var(--p-radius-card);
+  /* 44x44, not 34x34: the delete button is a touch target like any other, and
+     the audit measured 34x34 on the projects list (parent, 2026-12-06). */
+  width: 44px; height: 44px; padding: 0; border-radius:var(--p-radius-card);
   display: grid; place-items: center; margin: 0;
   color: var(--mut); background: transparent; border: 1px solid transparent;
 }
@@ -447,7 +455,7 @@ input[aria-invalid="true"]{border-color:var(--err)}
 
 /* AI bots list: whole row is the tap target (44px), checkbox 22px (UX list item 6) */
 .bot-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 0; cursor: pointer; }
-.bot-row input[type="checkbox"] { width: 22px; height: 22px; margin: 0; flex: none; }
+.bot-row input[type="checkbox"] { width: 24px; height: 24px; margin: 0; flex: none; }
 
 /* ---------- landing plans: features that are announced, not shipped ---------- */
 .soon-tag {
