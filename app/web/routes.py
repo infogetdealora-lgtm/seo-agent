@@ -339,8 +339,6 @@ def landing_page(request: Request):
     return templates.TemplateResponse(
         request, "landing.html",
         ctx(request, plans=plans, feature_defs=plan_store.FEATURE_DEFS,
-            wa_links=plan_store.plan_whatsapp_links(
-                plans, lang_of(request), _sales_whatsapp()),
             # the plan buttons ask by email now; landing.html still links to
             # /signup until its owner swaps the href (2026-12-06)
             mail_links=plan_store.plan_mailto_links(
@@ -405,8 +403,6 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
         return templates.TemplateResponse(
             request, "landing.html",
             ctx(request, plans=plans, feature_defs=plan_store.FEATURE_DEFS,
-                wa_links=plan_store.plan_whatsapp_links(
-                    plans, lang_of(request), _sales_whatsapp()),
                 scan_notice=request.query_params.get("scan_notice")))
     projects = (db.query(Project).filter_by(user_id=user.id)
                 .order_by(Project.id.desc()).all())

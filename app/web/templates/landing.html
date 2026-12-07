@@ -90,7 +90,7 @@ header{position:sticky;top:10px;z-index:50}
 .btn.primary:hover{box-shadow:none;color:var(--p-neutral-0)}
 .btn.zs-gold,.btn.zs-gold:hover{color:var(--p-neutral-0)}
 .btn.big{padding:12px 32px;font-size:1.05rem;border-radius:var(--p-radius-card)}
-/* plan card: WhatsApp call to action */
+/* plan card: email call to action */
 .plan-cta{display:flex;align-items:center;justify-content:center;width:100%;margin-top:14px;
   text-align:center;font-weight:600;min-height:44px;padding:12px 16px;border-radius:var(--r);box-shadow:none}
 .plan-cta:not(.primary){background:var(--surface);color:var(--text);border:1px solid var(--line-strong)}
@@ -497,9 +497,7 @@ details.faq p{padding:0 16px 16px;color:var(--mut);margin:0;font-size:.95rem}
         <li><span class="plan-row-label">{{ t('feat.api') }}</span><span class="plan-row-value"><span class="soon-tag">{{ t('feat.soon') }}</span></span></li>
         {% endif %}
       </ul>
-      {% if p['key'] == 'agency' and wa_links.get(p['key']) %}
-      <a class="btn plan-cta" href="{{ wa_links[p['key']] }}" target="_blank" rel="noopener">{{ t('plan.cta.contact') }}</a>
-      {% elif p['is_active'] and p['price_cents'] %}
+      {% if p['is_active'] and p['price_cents'] %}
       {% set mail = mail_links.get(p['key']) if mail_links else '' %}
       {% if mail %}
       <a class="btn{% if p['key'] == 'start' or p['order'] == 1 %} primary{% endif %} plan-cta" href="{{ mail }}">{{ t('plan.cta.email') }}</a>
@@ -517,7 +515,7 @@ details.faq p{padding:0 16px 16px;color:var(--mut);margin:0;font-size:.95rem}
     </div>
     {% endfor %}
   </div>
-  <p class="sub"><span class="ar">للاشتراك اضغط زر الباقة وراسلنا على واتساب. يُفعَّل الاشتراك بعد وصول التحويل.</span><span class="en">To subscribe, press the plan button and message us on WhatsApp. The plan is activated once the transfer arrives.</span></p>
+  <p class="sub"><span class="ar">للاشتراك اضغط زر الباقة وراسلنا على الإيميل. يُفعَّل الاشتراك بعد وصول التحويل.</span><span class="en">To subscribe, press the plan button and email us. The plan is activated once the transfer arrives.</span></p>
 </section>
 
 {% include "partials/landing_final_cta.html" %}
