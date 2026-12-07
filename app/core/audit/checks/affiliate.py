@@ -60,9 +60,9 @@ def run_unknown(ctx):
 register(Check("affiliate_thin", "medium",
                "صفحة أفلييت رقيقة",
                "Thin affiliate page",
-               "الصفحة فيها روابط بتوزّع عمولة (أفلييت/تتبع) ومحتواها الأصلي قليل جدًا، "
-               "ودي الحالة اللي جوجل بتسميها «صفحات أفلييت رقيقة» وبتعتبرها تجربة بحث سيئة. "
-               "المشكلة مش في الأفلييت نفسه، المشكلة في إن الصفحة مش بتضيف حاجة قبل ما تاخد العمولة.",
+               "الصفحة تحتوي روابط توزّع عمولة (أفلييت/تتبع) ومحتواها الأصلي قليل جدًا، "
+               "وهذه الحالة التي تسميها جوجل «صفحات أفلييت رقيقة» وتعتبرها تجربة بحث سيئة. "
+               "المشكلة ليست في الأفلييت نفسه، بل في أن الصفحة لا تضيف شيئًا قبل أن تأخذ العمولة.",
                "The page carries affiliate or click-tracking links and almost no original content. "
                "Google names this pattern (thin affiliate pages) as a poor search experience: the problem is not the affiliate link, it is the page adding nothing before taking the commission.",
                "أضف قيمة أصلية قبل الروابط: مقارنة، تجربة استخدام، أسعار محدثة، صور من عندك — أو اجمع الصفحات الرقيقة في صفحة واحدة قوية.",
@@ -70,12 +70,12 @@ register(Check("affiliate_thin", "medium",
                run_thin))
 
 register(Check("affiliate_thin_unknown", "info",
-               "مش قادرين نحدد إذا كانت صفحة الأفلييت رقيقة",
+               "لا يمكن تحديد إن كانت صفحة الأفلييت رقيقة",
                "Cannot tell whether the affiliate page is thin",
-               "الصفحة فيها روابط أفلييت لكن عدد كلماتها مش متاح (صفحة بتترندر بالجافاسكريبت أو النص مااتقاسش)، "
-               "فمش قادرين نحكم إذا المحتوى قليل ولا لأ. الحالة دي «مش قادر أحدد»، مش ناقص.",
+               "الصفحة تحتوي روابط أفلييت لكن عدد كلماتها غير متاح (صفحة تُرندَر بالجافاسكريبت أو النص لم يُقس)، "
+               "فلا يمكن الحكم على قلة المحتوى من عدمها. الحالة هذه «لا يمكن التحديد»، وليست نقصًا.",
                "The page carries affiliate links but its word count is unavailable (a JavaScript-rendered page, or the text was never measured), "
                "so the thin-content judgement cannot be made. This is \"cannot tell\", not a missing item.",
-               "أعد الفحص مع الرندر الكامل عشان النص يتقاس، وبعدها الحكم يبقى ممكن.",
+               "أعد الفحص مع الرندر الكامل ليُقاس النص، وبعدها يصبح الحكم ممكنًا.",
                "Re-run the crawl with full rendering so the text can be measured, then the judgement becomes possible.",
                run_unknown))

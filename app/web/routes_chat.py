@@ -73,7 +73,7 @@ def _suggestions(db, project, lang, issues, run):
         title = it["title_ar"] if ar else it["title_en"]
         if ar:
             out.append({"label": f"{title} — {it['count']}",
-                        "prompt": f"إزاي أصلّح مشكلة «{title}» اللي ظاهرة في {it['count']} صفحة؟"})
+                        "prompt": f"كيف أصلح مشكلة «{title}» الظاهرة في {it['count']} صفحة؟"})
         else:
             out.append({"label": f"{title} — {it['count']}",
                         "prompt": f"How do I fix \"{title}\" on the {it['count']} pages where it appears?"})

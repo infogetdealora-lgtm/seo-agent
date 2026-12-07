@@ -96,4 +96,4 @@ def test_page_without_data_says_unmeasured():
     email, pid = _setup("vis-d@zuhoor.dev", [])
     client.post("/login", data={"email": email, "password": "Passw0rd-vis"})
     html = client.get(f"/projects/{pid}/aeo").text
-    assert "مش مقاس" in html
+    assert "غير مقاس" in html

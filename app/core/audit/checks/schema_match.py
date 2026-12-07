@@ -58,23 +58,23 @@ def run_unknown(ctx):
 
 
 register(Check("schema_text_mismatch", "high",
-               "البيانات المنظمة بتقول حاجة غير اللي في الصفحة",
+               "البيانات المنظمة تقول شيئًا مخالفًا لما في الصفحة",
                "Structured data disagrees with the visible page",
-               "قيمة في JSON-LD (سعر أو تقييم أو عدد مراجعات أو تاريخ) مش موجودة في النص الظاهر للزائر. "
+               "قيمة في JSON-LD (سعر أو تقييم أو عدد مراجعات أو تاريخ) غير موجودة في النص الظاهر للزائر. "
                "جوجل بتطلب إن البيانات المنظمة تطابق المحتوى الظاهر، والاختلاف بيتقرأ كتضليل وبيعرّض الموقع لإجراء يدوي.",
                "A JSON-LD value (price, rating, review count or date) is not present in the text a visitor can read. "
                "Google requires structured data to match the visible content; a disagreement reads as misleading and risks a manual action.",
-               "طابق القيمة في الماركب مع اللي مكتوب فعلاً في الصفحة، أو اعرضها في النص لو هي الصح، أو شيلها من الماركب لو بقت قديمة.",
+               "طابق القيمة في الماركب مع ما هو مكتوب فعليًا في الصفحة، أو اعرضها في النص إن كانت هي الصحيحة، أو أزلها من الماركب إن صارت قديمة.",
                "Make the markup value match what the page actually says: show it in the text if it is right, or remove it from the markup if it is stale.",
                run_mismatch))
 
 register(Check("schema_text_unknown", "info",
-               "مش قادرين نطابق البيانات المنظمة بالنص",
+               "لا يمكن مطابقة البيانات المنظمة بالنص",
                "Cannot compare structured data with the page text",
-               "مفيش قيم رقمية قابلة للمقارنة في الماركب، أو النص اللي وصناله الزاحف قليل جدًا (صفحة بتترندر بالجافاسكريبت). "
-               "الحالة دي «مش قادر أحدد»، مش خطأ ومش ناقص.",
+               "لا توجد قيم رقمية قابلة للمقارنة في الماركب، أو أن النص الذي وصل إليه الزاحف قليل جدًا (صفحة تُرندَر بالجافاسكريبت). "
+               "الحالة هذه «لا يمكن التحديد»، وليست خطأ ولا نقصًا.",
                "There are no comparable numeric values in the markup, or the text the crawler could read is too thin (a JavaScript-rendered page). "
                "This is \"cannot tell\", not a fault and not a missing item.",
-               "لو الصفحة بتترندر بالجافاسكريبت، فعّل الرندر الكامل وأعد الفحص عشان المقارنة تبقى ممكنة.",
+               "إذا كانت الصفحة تُرندَر بالجافاسكريبت، ففعّل الرندر الكامل وأعد الفحص لتصبح المقارنة ممكنة.",
                "If the page is JavaScript-rendered, enable full rendering and re-run the check so the comparison can happen.",
                run_unknown))

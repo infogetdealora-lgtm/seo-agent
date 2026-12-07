@@ -128,7 +128,7 @@ register(Check("css_js_blocked", "high", "robots.txt بيمنع CSS أو JS",
                "robots.txt blocks CSS or JS",
                "ملف robots.txt بيمنع زواحف البحث من قراءة ملفات التنسيق أو الجافاسكريبت، فجوجل بتشوف الصفحة من غير شكلها وبتحكم عليها ناقص — وده بيأثر على الفهم والترتيب (R85).",
                "robots.txt stops search crawlers from reading the stylesheets or scripts, so Google sees the page without them and judges it incomplete, which affects understanding and ranking (R85).",
-               "افتح مسارات CSS وJS في robots.txt (زي /wp-content/ و/static/)، واقفل بس الصفحات اللي مش محتاجة زحف.",
+               "افتح مسارات CSS وJS في robots.txt (مثل /wp-content/ و/static/)، وأغلق فقط الصفحات التي لا تحتاج زحفًا.",
                "Allow the CSS and JS paths in robots.txt (such as /wp-content/ and /static/) and block only the pages that do not need crawling.", run_css_js_blocked))
 
 
@@ -148,9 +148,9 @@ def run_image_sitemap(ctx):
                          "sitemap_images": images}}]
 
 
-register(Check("image_sitemap_missing", "low", "مفيش مدخلات صور في خريطة الموقع",
+register(Check("image_sitemap_missing", "low", "لا توجد مدخلات صور في خريطة الموقع",
                "No image entries in the sitemap",
-               "الصفحات فيها صور وخريطة الموقع مفيهاش أي مدخل صورة، فالصور اللي جوجل مش هيكتشفها من الروابط مش معلنة (R10).",
+               "الصفحات تحتوي صورًا وخريطة الموقع لا تضم أي مدخل صورة، فالصور التي لن يكتشفها جوجل من الروابط غير معلنة (R10).",
                "The pages carry images and the sitemap declares no image entries, so the images a crawler will not find by following links are undeclared (R10).",
                "أضف image:image وimage:loc لكل صورة مهمة في السايتماب، أو اربط الصور من صفحات المحتوى.",
                "Add image:image and image:loc for each image that matters to the sitemap, or link the images from the content pages.", run_image_sitemap))
@@ -170,18 +170,18 @@ register(Check("param_urls", "medium", "بارامترات في الروابط �
                "URL parameters waste crawl budget",
                "الزحف بيدخل نفس المحتوى بأشكال كتير (ترتيب، فلتر، جلسة، تتبع)، فميزانية الزحف بتتصرف على نسخ مكررة والصفحات المهمة بتستنى (R63).",
                "The crawler meets the same content in many shapes (sorting, filters, sessions, tracking), so crawl budget goes to duplicates while the pages that matter wait (R63).",
-               "وحّد الروابط على نسخة واحدة بـcanonical، وامنع البارامترات اللي مش محتاجة في robots.txt، واستخدم أداة بارامترات URLs في Search Console.",
+               "وحّد الروابط على نسخة واحدة بـcanonical، وامنع البارامترات غير اللازمة في robots.txt، واستخدم أداة بارامترات URLs في Search Console.",
                "Point the links at one canonical URL, disallow the parameters you do not need in robots.txt, and use the URL Parameters tool in Search Console.", run_param_urls))
 
 register(Check("meta_unsupported", "low", "وسوم ميتا جوجل بتتجاهلها", "Meta tags Google ignores",
-               "الصفحة فيها وسوم ميتا مش مدعومة (زي keywords وrevisit-after)، وجوجل بتتجاهلها — فوجودها مش بيساعد ومش بيضر، بس بتوهم إن فيه إعداد شغال (R131).",
+               "الصفحة تحتوي وسوم ميتا غير مدعومة (مثل keywords وrevisit-after)، وجوجل تتجاهلها — فوجودها لا يساعد ولا يضر، لكنه يوهم بوجود إعداد شغال (R131).",
                "The page carries meta tags Google does not support (such as keywords and revisit-after). Google ignores them, so they neither help nor hurt, but they suggest a setting that is doing something (R131).",
                "اشيل الوسوم دي، وخلّي الوسوم المدعومة بس: description وrobots وgooglebot وviewport.",
                "Remove those tags and keep only the supported ones: description, robots, googlebot and viewport.", run_meta_unsupported))
 
 register(Check("robots_meta_conflict", "medium", "تعارض بين robots وgooglebot",
                "robots and googlebot meta disagree",
-               "الصفحة بتقول لمحركات البحث حاجة ولجوجل حاجة تانية. وسم robots بيمشي على كل المحركات، وgooglebot لجوجل بس، وجوجل بتتبع وسم googlebot — فالتعارض بيخلي النتيجة عكس اللي صاحب الموقع فاكره (R132).",
+               "الصفحة تقول لمحركات البحث شيئًا ولجوجل شيئًا آخر. وسم robots يسري على كل المحركات، وgooglebot لجوجل فقط، وجوجل تتبع وسم googlebot — فالتعارض بيخلي النتيجة عكس اللي صاحب الموقع فاكره (R132).",
                "The page tells search engines one thing and Google another. robots applies to every engine and googlebot to Google only, and Google follows the googlebot tag, so the conflict leaves the page in the state the owner did not intend (R132).",
                "خلّي الوسمين متفقين، أو استخدم robots لوحدها لو القرار لكل المحركات.",
                "Make the two tags agree, or use robots alone when the decision is for every engine.", run_robots_conflict))

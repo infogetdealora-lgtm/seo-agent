@@ -528,7 +528,7 @@ CHECKS = [
           "استخدم gap موحّدًا على الحاوية بدل هوامش فردية.",
           "Use one gap on the container instead of per-item margins.", _none),
     Check("vis_grid_orphan", "low", "عنصر وحيد في آخر صف", "One item alone in the last row",
-          "آخر صف فيه عنصر واحد فقط بعد صفوف كاملة، فالشبكة تبدو ناقصة.",
+          "آخر صف يحمل عنصرًا واحدًا فقط بعد صفوف كاملة، فالشبكة تبدو ناقصة.",
           "The last row holds a single item after full rows, so the grid looks unfinished.",
           "اضبط عدد الأعمدة أو أضف عنصرًا/وسّع الأخير ليكمل الصف.",
           "Adjust the column count, or let the last item fill the row.", _none),
@@ -557,31 +557,31 @@ CHECKS = [
           "استبدله بلون من الهوية أو أضفه رسميًا للهوية.",
           "Replace it with a brand colour, or add it to the brand palette on purpose.", _none),
     Check("vis_brand_many_accents", "low", "ألوان أساسية أكتر من اللازم", "Too many accent colours",
-          "الصفحة تستخدم أكتر من ثلاثة ألوان مشبعة، فالعين ما تعرفش إيه الأهم.",
+          "الصفحة تستخدم أكثر من ثلاثة ألوان مشبعة، فالعين لا تعرف الأهم.",
           "The page uses more than three saturated colours, so nothing reads as the priority.",
           "اختار لونًا أساسيًا واحدًا ولونًا ثانويًا، والباقي درجات رمادية.",
           "Pick one primary and one secondary colour; keep the rest neutral.", _none),
 
     # 6. accessibility (WCAG 2.2 A/AA -- R257, R258, R259)
-    Check("vis_focus_missing", "medium", "مفيش مؤشر تركيز ظاهر", "No visible focus indicator",
+    Check("vis_focus_missing", "medium", "لا يوجد مؤشر تركيز ظاهر", "No visible focus indicator",
           "عنصر قابل للتركيز (رابط أو زر أو حقل) ما بيتغيرش شكله لما يوصل له التركيز بالكيبورد، "
-          "فمستخدم الكيبورد ما بيعرفش هو فين. دي WCAG 2.4.7 (مستوى AA) وبتخلي الموقع غير قابل للاستخدام بالكيبورد.",
+          "فمستخدم الكيبورد لا يعرف موضعه. وهذا WCAG 2.4.7 (مستوى AA) ويجعل الموقع غير قابل للاستخدام بالكيبورد.",
           "A focusable element (link, button or field) looks identical once keyboard focus lands on it, so a keyboard user cannot tell where they are. "
           "This is WCAG 2.4.7 (level AA) and makes the site unusable without a mouse.",
           "أضف مؤشر تركيز واضح: outline بسماكة 2px على الأقل، أو تغيير لون/حدود ملحوظ عند :focus-visible، ومتـشيلهوش بـoutline: none.",
           "Add a clear focus style: an outline of at least 2px, or a visible colour/border change on :focus-visible, and never remove it with outline: none.",
           _none),
-    Check("vis_link_purpose", "medium", "نص الرابط مش بيقول هو بيوّدي فين", "Link text does not say where it goes",
+    Check("vis_link_purpose", "medium", "نص الرابط لا يوضح إلى أين يؤدي", "Link text does not say where it goes",
           "الرابط نصه عام («اضغط هنا»، «المزيد») أو فاضي من غير aria-label أو عنوان صورة، فالقارئ — وقارئ الشاشة — "
-          "ما بيعرفش الرابط بيوّدي فين قبل ما يضغط. دي WCAG 2.4.4 (مستوى A).",
+          "لا يعرف إلى أين يؤدي الرابط قبل النقر. وهذا WCAG 2.4.4 (مستوى A).",
           "The link text is generic (\"click here\", \"read more\") or empty with no aria-label or image alt, so neither a reader nor a screen reader knows where it goes before opening it. "
           "This is WCAG 2.4.4 (level A).",
           "اكتب نص الرابط وصفًا للوجهة («أسعار الشحن»، «تحميل الكتالوج»)، أو أضف aria-label يوضح الوجهة.",
           "Write link text that names the destination (\"shipping prices\", \"download the catalogue\"), or add an aria-label that says where it goes.",
           _none),
     Check("vis_touch_small", "medium", "مساحة لمس أصغر من 24×24", "Touch target smaller than 24x24",
-          "عنصر بيتلمس (رابط أو زر أو حقل) أصغر من 24×24 بكسل على الموبايل، فالضغط عليه بيصيب عنصرًا تاني. "
-          "دي WCAG 2.5.8 (مستوى AA في 2.2)، والاستثناء للروابط اللي جوه جملة.",
+          "عنصر للمس (رابط أو زر أو حقل) أصغر من 24×24 بكسل على الموبايل، فيصيب الضغط عليه عنصرًا آخر. "
+          "وهذا WCAG 2.5.8 (مستوى AA في 2.2)، والاستثناء للروابط داخل جملة.",
           "A tappable element (link, button or field) is smaller than 24x24 CSS pixels on a phone, so taps land on the wrong thing. "
           "This is WCAG 2.5.8 (level AA in 2.2); links inside a sentence are the standard exception.",
           "كبّر مساحة اللمس لـ24×24 على الأقل (padding أو min-height)، أو زوّد المسافة بين العناصر المتجاورة.",

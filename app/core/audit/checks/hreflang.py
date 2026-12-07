@@ -47,17 +47,17 @@ def run(ctx):
 register(Check("hreflang_duplicate", "medium", "hreflang مكرر", "Duplicate hreflang",
                "كود اللغة نفسه متكرر في hreflang.", "The same hreflang code appears twice.",
                "أعلن كل لغة مرة واحدة.", "Declare each language once.", run))
-register(Check("hreflang_no_xdefault", "medium", "مفيش x-default في hreflang",
+register(Check("hreflang_no_xdefault", "medium", "لا يوجد x-default في hreflang",
                "No x-default hreflang",
-               "الموقع بيعلن أكتر من لغة من غير قيمة x-default، فمفيش نسخة احتياطية لأي لغة مش معلنة.",
+               "الموقع يعلن أكثر من لغة دون قيمة x-default، فلا توجد نسخة احتياطية لأي لغة غير معلنة.",
                "Several locales are declared without an x-default, so there is no fallback for unlisted languages.",
-               "أضف hreflang=\"x-default\" للنسخة اللي تخدم باقي اللغات.",
+               "أضف hreflang=\"x-default\" للنسخة التي تخدم باقي اللغات.",
                "Add hreflang=\"x-default\" to the page that serves the remaining languages.", run))
-register(Check("hreflang_unknown", "info", "مش قادرين نحدد hreflang",
+register(Check("hreflang_unknown", "info", "لا يمكن تحديد hreflang",
                "Cannot determine hreflang",
-               "الموقع فيه أكتر من لغة في وسم lang ومفيش أي hreflang معلن، فمش بنقدر نحكم إن النسخ اللغوية موجودة ولا لأ.",
+               "الموقع يحتوي أكثر من لغة في وسم lang ولا يوجد أي hreflang معلن، فلا يمكن الحكم على وجود النسخ اللغوية من عدمه.",
                "The site uses more than one html lang but declares no hreflang, so the variants cannot be confirmed.",
-               "لو فيه نسخ لغوية، أعلنها بـhreflang أو في السايتماب.", "If variants exist, declare them with hreflang or in the sitemap.", run))
+               "إن وُجدت نسخ لغوية، فأعلنها بـhreflang أو في السايتماب.", "If variants exist, declare them with hreflang or in the sitemap.", run))
 register(Check("hreflang_not_reciprocal", "medium", "hreflang غير متبادل", "Non-reciprocal hreflang",
                "صفحة الهدف لا تعيد الإشارة إلى هذه الصفحة.", "The target page does not link back.",
                "أضف الإشارة العكسية في صفحة الهدف.", "Add the return tag on the target page.", run))
