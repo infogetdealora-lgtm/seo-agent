@@ -320,3 +320,10 @@
 .cmp-form label{min-width:0}
 .cmp-form select,.cmp-form input{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .cmp-form button{justify-self:start}
+
+/* Bing search-volume bar above the keywords table (item 82). */
+.kw-vol-bar{display:flex;flex-wrap:wrap;gap:var(--p-space-2);align-items:center;
+  margin-block:var(--p-space-3);}
+.kw-vol-bar .muted{font-size:var(--p-font-size-300);}
+.kw-table small.src{display:block;font-size:var(--p-font-size-250);opacity:.75;}
+@media (max-width:640px){.kw-vol-bar{flex-direction:column;align-items:stretch;}}
