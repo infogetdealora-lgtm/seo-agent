@@ -120,6 +120,33 @@ def list_sites(access_token: str) -> list[str]:
     return [e["siteUrl"] for e in r.json().get("siteEntry", [])]
 
 
+SITEMAPS_URL = "https://www.googleapis.com/webmasters/v3/sites/{site}/sitemaps"
+
+
+def list_sitemaps(access_token: str, site_url: str) -> list[dict]:
+    """The sitemaps Search Console has for this property.
+
+    Needs the write scope as well as the read one, so a read-only grant raises
+    instead of pretending the property has no sitemaps.
+    """
+    from urllib.parse import quote
+    url = SITEMAPS_URL.format(site=quote(site_url, safe=""))
+    r = httpx.get(url, headers={"Authorization": f"Bearer {access_token}"}, timeout=30)
+    r.raise_for_status()
+    return r.json().get("sitemap") or []
+
+
+def submit_sitemap(access_token: str, site_url: str, sitemap_url: str) -> dict:
+    """Submit (or re-submit) a sitemap. Returns the API's own status code."""
+    from urllib.parse import quote
+    url = SITEMAPS_URL.format(site=quote(site_url, safe="")) + "/" + quote(sitemap_url, safe="")
+    r = httpx.put(url, headers={"Authorization": f"Bearer {access_token}"}, timeout=30)
+    if r.status_code >= 400:
+        raise httpx.HTTPStatusError(f"submit sitemap http {r.status_code}",
+                                    request=r.request, response=r)
+    return {"ok": True, "status": r.status_code}
+
+
 def query_analytics(access_token: str, site_url: str, start: str, end: str,
                     dimensions: list[str], row_limit: int = 25000,
                     start_row: int = 0) -> list[dict]:
