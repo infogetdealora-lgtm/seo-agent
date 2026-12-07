@@ -1026,17 +1026,32 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
                                    if r[1] in SEVERITY_ORDER else 99))
         cap = plan_limits(user)["report_issues"]
         diff = diff_with_previous(db, run)
-        GROUP_SHOW = 50
+        GROUP_SHOW = 5  # rendered rows per group; the rest open on /issues
         gmap = {}
         for check_id, severity, cnt in counts:
             gmap[check_id] = {"check_id": check_id, "severity": severity,
                               "rows": [], "total": cnt}
         shown = 0
         per_group_counts = {cid: 0 for cid, _, _ in counts}
-        rows = (db.query(Issue.check_id, Issue.severity, Issue.details)
-                .filter(Issue.crawl_run_id == run.id).all())
+        # Perf (Fathi, 2026-12-07): the row cap belongs in SQL. Before this,
+        # every issue row of the run (details JSON included) was loaded and
+        # sorted in Python, then thrown away past the cap - 1,202 rows across
+        # 46 groups on project 20. row_number() over the severity rank keeps
+        # exactly GROUP_SHOW rows per check_id, ordered the same way.
+        from sqlalchemy import case as _case
         sev_rank = {v: i for i, v in enumerate(SEVERITY_ORDER)}
-        rows.sort(key=lambda r: sev_rank.get(r[1], 99))
+        sev_case = _case(*[(Issue.severity == v, i) for v, i in sev_rank.items()],
+                         else_=99)
+        ranked = (db.query(
+                      Issue.check_id.label("check_id"),
+                      Issue.severity.label("severity"),
+                      Issue.details.label("details"),
+                      func.row_number().over(
+                          partition_by=Issue.check_id,
+                          order_by=(sev_case, Issue.id)).label("rn"))
+                  .filter(Issue.crawl_run_id == run.id).subquery())
+        rows = (db.query(ranked.c.check_id, ranked.c.severity, ranked.c.details)
+                .filter(ranked.c.rn <= GROUP_SHOW).all())
         class _Iss:  # template expects issue.details / issue.check_id
             __slots__ = ("check_id", "severity", "details")
 

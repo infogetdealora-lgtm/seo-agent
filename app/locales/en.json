@@ -1338,5 +1338,6 @@
   "zx.opt.g.h1_many": "More than one H1",
   "zx.opt.g.thin_content": "Under 300 words",
   "zx.opt.g.images_no_alt": "Images without alt",
-  "zx.opt.g.schema_missing": "No structured schema"
+  "zx.opt.g.schema_missing": "No structured schema",
+  "issues.group.more_btn": "More ({n})"
 }

@@ -592,7 +592,31 @@ _LINK_ALERT_CHECKS = {"internal_broken_link", "arabic_link_dead",
 _LINK_ALERT_MAX = 20  # per crawl run; overflow collapses into one summary row
 
 
+_DIFF_CACHE: dict = {}
+_DIFF_CACHE_MAX = 64
+
+
 def diff_with_previous(db: Session, run: CrawlRun) -> dict:
+    """Cached per finished run: a done crawl never changes, so the second and
+    later page views reuse the first answer (Fathi, 2026-12-07)."""
+    # The engine is part of the key: two databases can hold a run with the
+    # same id (tests build one per case), and a stale answer would be wrong.
+    try:
+        _bind = db.get_bind()
+    except Exception:
+        _bind = None
+    key = (id(_bind), run.project_id, run.id)
+    hit = _DIFF_CACHE.get(key)
+    if hit is not None:
+        return hit
+    out = _diff_uncached(db, run)
+    if len(_DIFF_CACHE) >= _DIFF_CACHE_MAX:
+        _DIFF_CACHE.clear()
+    _DIFF_CACHE[key] = out
+    return out
+
+
+def _diff_uncached(db: Session, run: CrawlRun) -> dict:
     """Re-crawl diff: which (check_id, url) pairs are new vs fixed.
 
     Only pages comparable in BOTH runs enter the diff: a content issue is
@@ -609,24 +633,43 @@ def diff_with_previous(db: Session, run: CrawlRun) -> dict:
     if not prev:
         return empty
 
+    # The diff only ever reads (check_id, url) pairs and the pages' status, so
+    # both sides are fetched as distinct SQL rows instead of whole Issue rows:
+    # before this, one page view pulled every issue row of both runs into
+    # memory and then compared them in Python.
+    # Postgres can hand back the url field alone (details ->> 'url'), which is
+    # what keeps the scan small. Any other backend (SQLite in tests) has no
+    # JSON path operator on a plain JSON column, so it reads the rows and
+    # extracts in Python - same answer, slower.
+    _pg = getattr(getattr(db, "bind", None), "dialect", None)
+    _pg = getattr(_pg, "name", "") == "postgresql"
+
     def keys(run_id):
-        # Light columns only: full Issue+Page rows (shingles/extras) OOM'd the
-        # 512MB instance on coupon sites with ~37k near-dup issues. Every
-        # issue carries details.url, so the Page join is unnecessary.
+        if _pg:
+            rows = (db.query(Issue.check_id, Issue.details["url"].astext)
+                    .filter(Issue.crawl_run_id == run_id).distinct().all())
+            return {(check_id, url or "") for check_id, url in rows}
         rows = (db.query(Issue.check_id, Issue.details)
                 .filter(Issue.crawl_run_id == run_id).all())
         return {(check_id, (details or {}).get("url") or "")
                 for check_id, details in rows}
 
-    def page_urls(run_id, ok_only):
-        q = db.query(Page.url).filter(Page.crawl_run_id == run_id)
-        if ok_only:
-            q = q.filter(Page.status_code == 200)
-        return {u for (u,) in q.all() if u}
+    def page_urls(run_id):
+        """One scan per run, split here: ok pages and any pages."""
+        rows = (db.query(Page.url, Page.status_code)
+                .filter(Page.crawl_run_id == run_id).all())
+        ok, any_ = set(), set()
+        for url, status in rows:
+            if not url:
+                continue
+            any_.add(url)
+            if status == 200:
+                ok.add(url)
+        return ok, any_
 
     cur, old = keys(run.id), keys(prev.id)
-    ok_cur, ok_old = page_urls(run.id, True), page_urls(prev.id, True)
-    any_cur, any_old = page_urls(run.id, False), page_urls(prev.id, False)
+    ok_cur, any_cur = page_urls(run.id)
+    ok_old, any_old = page_urls(prev.id)
 
     def comparable(check_id, url):
         if not url:
