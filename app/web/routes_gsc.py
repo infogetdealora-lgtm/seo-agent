@@ -812,6 +812,7 @@ SERVICES = [
     {"type": "gsc", "name": "Google Search Console", "kind": "oauth"},
     {"type": "bing", "name": "Bing Webmaster Tools", "kind": "api_key"},
     {"type": "yandex", "name": "Yandex Webmaster", "kind": "token"},
+    {"type": "wordpress", "name": "WordPress", "kind": "credentials"},
     {"type": "shopify", "name": "Shopify", "kind": "token"},
     {"type": "salla", "name": "Salla", "kind": "token"},
     {"type": "zid", "name": "Zid", "kind": "token"},
@@ -861,6 +862,14 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
             card["bing_rows"] = ([] if not last else
                                  db.query(BingQuery).filter_by(project_id=pid, week=last)
                                  .order_by(BingQuery.impressions.desc()).limit(20).all())
+        if s["type"] == "wordpress" and card["connected"]:
+            try:
+                _wp = _json.loads(decrypt_secret(c.encrypted_credentials) or "{}")
+            except Exception:  # noqa: BLE001 - never break the page over stored creds
+                _wp = {}
+            card["wp_site"] = _wp.get("base_url", "")
+            card["wp_user"] = _wp.get("username", "")
+            card["wp_connected_as"] = _wp.get("connected_as", "")
         if s["type"] == "shopify" and card["connected"]:
             try:
                 _sp = _json.loads(decrypt_secret(c.encrypted_credentials) or "{}")
@@ -1030,12 +1039,14 @@ def disconnect_gsc(request: Request, pid: int, db: Session = Depends(get_db)):
 @router.post("/projects/{pid}/connections/{stype}")
 def save_service_key(request: Request, pid: int, stype: str,
                      api_key: str = Form(""), token: str = Form(""),
+                     base_url: str = Form(""), username: str = Form(""),
+                     app_password: str = Form(""),
                      shop_domain: str = Form(""), access_token: str = Form(""),
                      zid_partner_token: str = Form(""), zid_manager_token: str = Form(""),
                      db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "shopify", "salla", "zid"):
+    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "wordpress", "shopify", "salla", "zid"):
         return RedirectResponse("/", status_code=303)
     if stype == "zid":
         # Zid needs two values: the partner token (Authorization) and the
@@ -1110,6 +1121,37 @@ def save_service_key(request: Request, pid: int, stype: str,
         db.add(conn)
         db.commit()
         return RedirectResponse(f"/projects/{pid}/connections?connected=shopify", status_code=303)
+    if stype == "wordpress":
+        # An application password is the only credential we accept: it is
+        # revocable on its own and never the account's real password. We test
+        # it against /users/me before storing anything, so a typo cannot leave
+        # a connection row that silently fails on the first write.
+        from app.core.connectors.wordpress import WordPressConnector
+        site = (base_url or "").strip()
+        if site and not site.lower().startswith(("http://", "https://")):
+            site = "https://" + site
+        if not site or not username.strip() or not app_password.strip():
+            return RedirectResponse(f"/projects/{pid}/connections?err=wordpress_fields", status_code=303)
+        try:
+            probe = WordPressConnector(site, username.strip(), app_password.strip()).test_connection()
+        except Exception:  # noqa: BLE001 - an unreachable site is a form error, not a 500
+            # The message of an httpx failure can carry the request URL; the
+            # credentials themselves are never logged, and nothing is stored.
+            return RedirectResponse(f"/projects/{pid}/connections?err=wordpress", status_code=303)
+        if not probe.get("ok"):
+            code = "wordpress_auth" if probe.get("error") == "auth" else "wordpress"
+            return RedirectResponse(f"/projects/{pid}/connections?err={code}", status_code=303)
+        conn = (db.query(Connection).filter_by(project_id=pid, type="wordpress").first()
+                or Connection(project_id=pid, type="wordpress"))
+        conn.encrypted_credentials = encrypt_secret(_json.dumps(
+            {"base_url": site, "username": username.strip(),
+             "app_password": app_password.strip(),
+             "connected_as": probe.get("user") or ""}))
+        conn.status = "active"
+        conn.sync_error = None
+        db.add(conn)
+        db.commit()
+        return RedirectResponse(f"/projects/{pid}/connections?connected=wordpress", status_code=303)
     if stype == "bing":
         ok, err = test_bing_api_key(api_key)
         payload = {"api_key": api_key}
