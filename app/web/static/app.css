@@ -306,6 +306,11 @@ details summary { cursor: pointer; }
         background: var(--glass); color: var(--mut); }
 .chip.on { color: var(--ok); border-color: rgba(110,231,183,.4);
            background: rgba(52,211,153,.12); }
+/* A chip that carries an address (a page URL, a file name, an inline image)
+   must break instead of widening the page: one base64 chip took the changes
+   page to 809px on a 390px phone (live measurement, 2026-12-07). */
+.chip-path { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+.cmp-urls bdi { overflow-wrap: anywhere; word-break: break-word; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 720px) {

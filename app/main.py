@@ -304,6 +304,11 @@ templates.env.filters.setdefault("tojson", lambda v, indent=None: _json.dumps(v,
 # Readable (non-ASCII-escaped) JSON for <pre> blocks; autoescape still applies. The built-in
 # tojson stays untouched because it is the HTML-safe one used inside <script>.
 templates.env.filters["pretty_json"] = lambda v, indent=2: _json.dumps(v, ensure_ascii=False, indent=indent, default=str)
+# A change row's entity id can be a full URL or a data: URI; the page shows a
+# short label instead of a chip that widens the layout on a phone.
+from app.core.changes.display import short_entity as _short_entity, entity_title as _entity_title  # noqa: E402
+templates.env.filters["short_entity"] = _short_entity
+templates.env.filters["entity_title"] = _entity_title
 class _CachedStatic(StaticFiles):
     """Static assets: public, 1 day (images/CSS rarely change; cuts repeat-visit weight)."""
     async def get_response(self, path, scope):

@@ -118,3 +118,32 @@ def test_propose_alt_without_crawl_says_so():
     r = client.post(f"/projects/{pid}/changes/propose-alt", follow_redirects=False)
     assert r.status_code == 303
     assert "notice=no_crawl" in r.headers["location"]
+
+
+def test_inline_image_change_shows_a_label_not_the_base64_id():
+    """The chip must not print a data: URI: it widened the page on a phone."""
+    from app.db.models import Change, Project
+    from app.db.session import SessionLocal
+    from app.web import auth
+
+    email = "chg-inline@zuhoor.dev"
+    db = SessionLocal()
+    user = db.query(auth.User).filter_by(email=email).first()
+    if not user:
+        user = auth.create_user(db, email, "Passw0rd-chg", confirmed=True)
+    proj = Project(user_id=user.id, name="chg-inline", base_url="https://chg2.test")
+    db.add(proj)
+    db.commit()
+    db.refresh(proj)
+    db.add(Change(project_id=proj.id, entity_type="image",
+                  entity_id="data:image/svg+xml;base64,PHN2ZyB4bWxucz0i",
+                  field="alt", before="", after="ctk logo", reason_ar="بلا نص بديل",
+                  status="proposed"))
+    db.commit()
+    pid = proj.id
+    db.close()
+
+    client.post("/login", data={"email": email, "password": "Passw0rd-chg"})
+    body = client.get(f"/projects/{pid}/changes").text
+    assert "base64" not in body
+    assert "صورة مدمجة" in body
