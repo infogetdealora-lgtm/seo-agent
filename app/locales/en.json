@@ -1456,5 +1456,7 @@
   "zx.rep.scan_date": "Scan date",
   "zx.rep.share": "Share",
   "zx.rep.summary": "Executive summary",
-  "zx.rep.title": "Site report"
+  "zx.rep.title": "Site report",
+  "scan.fresh": "Rescan from the start",
+  "scan.fresh_note": "Clears the saved checkpoints and starts from zero: every check runs again. Pages from earlier scans stay in their own reports."
 }

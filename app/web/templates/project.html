@@ -176,6 +176,13 @@
      «اتفحص 16 من 2,987» beats a button with no context (Ahmed, 2026-12-05). #}
   <button type="submit" {% if run.status == 'running' %}disabled{% endif %}><i class="zi zi-scan"></i> {{ t('scan.new') }}</button>
 </form>
+<form method="post" action="/projects/{{ project.id }}/crawl?fresh=1" class="rescan-bar">
+      {{ csrf_field(request) }}
+  {# From zero on purpose: the saved checkpoints are dropped first, so the
+     audit runs every check again instead of continuing the last one. #}
+  <button type="submit" {% if run.status == 'running' %}disabled{% endif %}><i class="zi zi-refresh"></i> {{ t('scan.fresh') }}</button>
+</form>
+<p class="muted" style="margin:4px 0 0">{{ t('scan.fresh_note') }}</p>
 {% if resumable %}
 <form method="post" action="/projects/{{ project.id }}/crawl?resume=1" class="rescan-bar">
       {{ csrf_field(request) }}
