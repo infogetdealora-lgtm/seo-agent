@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1><span class="ic-tile"><i class="zi zi-chart"></i></span> {{ t('bai.title') }} &mdash; <bdi>{{ project.name }}</bdi></h1>
+  <p class="sub">{{ t('bai.sub') }}</p>
+</div>
+
+{% set _bai = request.query_params.get('bai') %}
+{% if _bai and _bai.isdigit() %}<p class="notice-ok">{{ t('bai.imported', n=_bai) }}</p>
+{% elif _bai == 'headers' %}<p class="notice-err" role="alert">{{ t('bai.headers.note') }}</p>
+{% elif _bai == 'empty' %}<p class="notice-err" role="alert">{{ t('bai.empty_file') }}</p>
+{% elif _bai == 'too_big' %}<p class="notice-err" role="alert">{{ t('bai.too_big') }}</p>
+{% elif _bai == 'nofile' %}<p class="notice-err" role="alert">{{ t('bai.nofile') }}</p>{% endif %}
+
+{% if seen_headers %}
+<div class="card">
+  <h2>{{ t('bai.headers.title') }}</h2>
+  <p class="muted small">{{ t('bai.headers.sub') }}</p>
+  <ul class="bai-heads">
+    {% for h in seen_headers %}<li><bdi>{{ h }}</bdi></li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="card">
+  <p class="muted small">{{ t('bai.how') }}</p>
+  <form method="post" action="/projects/{{ project.id }}/bing-ai/import" enctype="multipart/form-data">
+    {{ csrf_field(request) }}
+    <input type="file" name="file" accept=".csv,text/csv" required>
+    <button type="submit" class="btn primary" style="margin-inline-start:8px">{{ t('bai.upload') }}</button>
+  </form>
+</div>
+
+<div class="card">
+  {% if rows %}
+  <p class="muted">{{ t('bai.totals', citations=total_citations, queries=queries_n) }}</p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>{{ t('bai.col.date') }}</th><th>{{ t('bai.col.query') }}</th><th>{{ t('bai.col.citations') }}</th><th>{{ t('bai.col.pages') }}</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr><td>{{ r.date.strftime('%Y-%m-%d') }}</td><td><bdi>{{ r.query }}</bdi></td><td>{{ r.citations }}</td><td>{{ r.cited_pages }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">{{ t('bai.empty') }}</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -376,6 +376,24 @@ class BotVisit(Base):
     ts = Column(DateTime, default=utcnow, index=True)
 
 
+class BingAiDaily(Base):
+    """One row from a Bing Webmaster Tools "AI Performance" export.
+
+    Microsoft publishes no API for citations or grounding queries: the report
+    lives in the Bing UI and the only way out is its own CSV/Excel download.
+    So one row here is one line of that export, kept with its date and its
+    grounding query. Re-importing a date replaces that date, never duplicates
+    it."""
+    __tablename__ = "bing_ai_daily"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
+    date = Column(DateTime, index=True)
+    query = Column(String(300), default="")
+    citations = Column(Integer, default=0)
+    cited_pages = Column(Integer, default=0)
+    imported_at = Column(DateTime, default=utcnow)
+
+
 # --- Column-length safety (Kareem 2026-12-02) -------------------------------
 # Real-world values (OAuth redirect URLs, odd lang/robots/header values)
 # overflow VARCHAR(n) on Postgres; one bad row aborts the whole flush and
