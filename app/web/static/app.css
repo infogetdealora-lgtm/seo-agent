@@ -218,8 +218,8 @@ bdi { unicode-bidi: isolate; }
   display: inline-block; padding: 2px 8px; border-radius:var(--r-sm); font-size: 12px;
   font-weight: 600; line-height: 1.45; border: 1px solid transparent;
 }
-.sev-critical { background: var(--p-danger-tint); color: #8C1D18; }
-.sev-high { background: var(--p-danger-tint); color: #8C1D18; }
+.sev-critical { background: var(--p-danger-tint); color: var(--p-danger-ink); }
+.sev-high { background: var(--p-danger-tint); color: var(--p-danger-ink); }
 .sev-medium { background: var(--p-warning-tint); color: #8A5306; }
 .sev-low { background: var(--p-success-tint); color: #17603A; }
 .sev-info { background: var(--p-nile-100); color: var(--p-info-ink); }

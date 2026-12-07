@@ -120,7 +120,7 @@
   /* ظل واحد فقط، للعنصر العائم المساعد */
   --shadow-pop: 6px 22px 0 rgba(20, 32, 27, .12);
   /* حالات الخطورة — نمط فاتح واحد + حبر داكن */
-  --sev-high-bg: var(--p-danger-tint); --sev-high-ink: #8C1D18;
+  --sev-high-bg: var(--p-danger-tint); --sev-high-ink: var(--p-danger-ink);
   --sev-med-bg:  var(--p-warning-tint); --sev-med-ink:  #8A5306;
   --sev-low-bg:  var(--p-success-tint); --sev-low-ink:  #17603A;
   /* حركة: 150–200ms ease-out على اللون والحد والظل بس */
