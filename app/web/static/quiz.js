@@ -35,7 +35,7 @@
     { l: 2, q: { ar: 'ما الذي تقيسه Core Web Vitals؟', en: 'What do Core Web Vitals measure?' },
       a: [{ ar: 'تجربة المستخدم وسرعة التحميل', en: 'User experience and loading speed' }, { ar: 'عدد الكلمات', en: 'Word count' }, { ar: 'عدد اللينكات الخارجية', en: 'Number of outbound links' }, { ar: 'عمر الدومين', en: 'Domain age' }], c: 0,
       e: { ar: 'بتقيس سرعة الاستجابة والاستقرار البصري وسرعة ظهور أكبر عنصر.', en: 'They measure responsiveness, visual stability, and how fast the main element appears.' } },
-    { l: 2, q: { ar: 'أقوى لينك خارجي يأتي من أين؟', en: 'Which backlink carries the most weight?' },
+    { l: 2, q: { ar: 'من أين يأتي أقوى رابط خارجي؟', en: 'Which backlink carries the most weight?' },
       a: [{ ar: 'موقع موثوق وموضوعه قريب من موضوعك', en: 'A trusted site whose topic is close to yours' }, { ar: 'أي موقع يقبل روابط مدفوعة', en: 'Any site that sells paid links' }, { ar: 'مزرعة روابط', en: 'A link farm' }, { ar: 'تعليق سبام', en: 'A spam comment' }], c: 0,
       e: { ar: 'الصلة والثقة هما ما يمنح الوزن. الروابط المدفوعة والسبام تضر.', en: 'Relevance and trust carry the weight. Paid links and spam hurt.' } },
     { l: 2, q: { ar: 'صفحة انتقلت إلى عنوان جديد — ما الصحيح؟', en: 'A page moved to a new URL — what is right?' },
