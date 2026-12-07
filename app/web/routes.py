@@ -1247,6 +1247,12 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
 
 
 _DEAD_SCAN_AT: dict = {}
+# A poll every 1.5s against a remote database costs a round trip each time and
+# the answer cannot change faster than the crawl thread writes it. Two seconds
+# of memory per project keeps the endpoint off the database for repeat polls
+# without ever showing a number older than one poll interval.
+_STATUS_CACHE: dict = {}
+_STATUS_CACHE_S = 2.0
 
 
 @router.get("/projects/{pid}/status")
@@ -1258,6 +1264,12 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
     email = auth.current_user(request)
     if not email:
         return JSONResponse({"detail": "auth"}, status_code=401)
+    # Keyed by project AND account: a cache hit must never answer for a
+    # project the caller does not own.
+    _ck = (pid, (email or "").strip().lower())
+    _hit = _STATUS_CACHE.get(_ck)
+    if _hit and time.monotonic() - _hit[0] < _STATUS_CACHE_S:
+        return JSONResponse(_hit[1])
     # One round trip for user + project + the run being watched (Fathi,
     # 2026-12-07): this endpoint is polled while a scan runs and used to spend
     # ~800ms on its own queries. The row is the RUNNING one, not the newest id:
@@ -1328,6 +1340,9 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
                         "phase_text": i18n.t("progress.links", lg, d=ph["done"], t=ph["total"])})
         elif done >= cap:
             out.update({"phase": "audit", "phase_text": i18n.t("progress.analyzing", lg)})
+    _STATUS_CACHE[_ck] = (time.monotonic(), out)
+    if len(_STATUS_CACHE) > 200:
+        _STATUS_CACHE.clear()
     return JSONResponse(out)
 
 

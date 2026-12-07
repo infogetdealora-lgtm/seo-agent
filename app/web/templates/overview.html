@@ -29,7 +29,7 @@
   <button class="z-btn z-btn--secondary" type="button" disabled aria-busy="true">{{ t('zx.ov.scanning.btn') }}</button>
   <p class="muted"><a href="/projects/{{ project.id }}">{{ t('live.open') }}</a></p>
 </section>
-<script src="/static/scan-live.js?v={{ asset_v }}"></script>
+<script src="/static/scan-live.js?v={{ asset_v }}" defer></script>
 {% elif failed %}
 <section class="card notice notice--warn" role="status">
   <h2 style="margin-block-end:6px">{{ t('zx.ov.error.title') }}</h2>
