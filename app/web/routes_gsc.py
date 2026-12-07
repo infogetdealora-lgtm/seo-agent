@@ -1,6 +1,7 @@
 """Phase 2 web routes: Google connect flow, sync, weekly tasks, dashboard."""
 import json
 import threading
+import httpx
 from fastapi import APIRouter, Request, Depends, Form, UploadFile, File
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
@@ -426,6 +427,73 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
             nav=nav, nav_tabs=nav_tabs, nav_current="keywords",
             page_title=i18n.t("zx.nav.keywords", lang)))
 
+
+
+@router.get("/projects/{pid}/compare", response_class=HTMLResponse)
+def compare_pages(request: Request, pid: int, q: str = "", rival: str = "",
+                  db: Session = Depends(get_db)):
+    """Comparing Pages (item 57): our page against the page that outranks it.
+
+    The rival URL is supplied by the user: Google's own result order is not
+    something this app can fetch without a SERP key, and a guessed competitor
+    would be a made-up number. Both pages are fetched here and measured, so
+    every figure on the page comes from real HTML.
+    """
+    redir = require_user(request)
+    if redir:
+        return redir
+    from app.main import templates
+    from app.db.models import GscQuery
+    from app.core.opportunities.finders import WINDOW_DAYS, _window_start
+    from app.core.compare.pages import analyze, gaps
+
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    lang = lang_of(request)
+    since = _window_start()
+    agg = (db.query(GscQuery.query, GscQuery.page,
+                    func.sum(GscQuery.impressions), func.avg(GscQuery.position))
+           .filter(GscQuery.project_id == pid, GscQuery.date >= since)
+           .group_by(GscQuery.query, GscQuery.page).all())
+    cands = []
+    for query, page, imps, pos in agg:
+        pos = pos or 0
+        if page and 11 <= pos <= 100:
+            cands.append({"query": query, "page": page, "imps": imps or 0,
+                          "pos": round(pos, 1)})
+    cands.sort(key=lambda r: -r["imps"])
+    cands = cands[:60]
+
+    mine = theirs = rows = None
+    error = ""
+    if q and rival:
+        our_url = next((c["page"] for c in cands if c["query"] == q), "")
+        try:
+            from app.core.crawler.fetch import fetch
+            with httpx.Client(follow_redirects=True, timeout=15.0,
+                              headers={"User-Agent": "ZuhoorBot/1.0 (+https://zuhoor.app/bot)"}) as client:
+                ours_res = fetch(client, our_url) if our_url else {"html": "", "error": "no_page"}
+                rival_res = fetch(client, rival)
+            if ours_res.get("error") or not ours_res.get("html"):
+                error = "ours"
+            elif rival_res.get("error") or not rival_res.get("html"):
+                error = "rival"
+            else:
+                mine = analyze(ours_res["html"], ours_res.get("final_url") or our_url, q)
+                theirs = analyze(rival_res["html"], rival_res.get("final_url") or rival, q)
+                rows = gaps(mine, theirs)
+        except Exception:  # noqa: BLE001 - a failed fetch must not 500 the page
+            error = "fetch"
+
+    nav, nav_tabs = _zx_nav(pid)
+    return templates.TemplateResponse(
+        request, "compare_zx.html",
+        ctx(request, db, project=project, cands=cands, q=q, rival=rival,
+            mine=mine, theirs=theirs, rows=rows, error=error,
+            window_days=WINDOW_DAYS, connection=_gsc_connection(db, pid),
+            nav=nav, nav_tabs=nav_tabs, nav_current="keywords",
+            page_title=i18n.t("zx.cmp.title", lang)))
 
 
 def _dash_scan_at(db, pid: int, lang: str) -> str:

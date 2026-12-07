@@ -1,0 +1,50 @@
+{% extends "base_zx.html" %}
+{% block content %}
+<h1>{{ t('zx.cmp.title') }}</h1>
+<div class="sub">{{ t('zx.cmp.sub', days=window_days) }}</div>
+
+<section class="card" style="margin-block:var(--p-space-4)">
+  <form method="get" action="/projects/{{ project.id }}/compare" class="cmp-form">
+    <label for="cmp-q">{{ t('zx.cmp.pick') }}</label>
+    <select id="cmp-q" name="q" required>
+      <option value="">{{ t('zx.cmp.pick_ph') }}</option>
+      {% for c in cands %}
+      <option value="{{ c.query }}"{% if c.query == q %} selected{% endif %}>{{ c.query }} — {{ t('zx.cmp.pos') }} {{ c.pos }} · {{ c.imps }}</option>
+      {% endfor %}
+    </select>
+    <label for="cmp-rival">{{ t('zx.cmp.rival') }}</label>
+    <input id="cmp-rival" name="rival" type="url" dir="ltr" placeholder="https://…" value="{{ rival }}" required>
+    <button type="submit" class="z-btn z-btn--primary">{{ t('zx.cmp.go') }}</button>
+  </form>
+  <p class="hint">{{ t('zx.cmp.note') }}</p>
+  {% if not cands %}<p class="empty-note">{{ t('zx.cmp.empty') }}</p>{% endif %}
+</section>
+
+{% if error %}
+<section class="card"><p class="notice-err" role="alert">{{ t('zx.cmp.err.' ~ error) }}</p></section>
+{% endif %}
+
+{% if rows %}
+<section class="card">
+  <h2>{{ q }}</h2>
+  <p class="muted"><bdi dir="ltr">{{ mine.url }}</bdi> · <bdi dir="ltr">{{ theirs.url }}</bdi></p>
+  <table class="kw-table">
+    <thead><tr>
+      <th scope="col">{{ t('zx.cmp.col.field') }}</th>
+      <th scope="col" class="num">{{ t('zx.cmp.col.mine') }}</th>
+      <th scope="col" class="num">{{ t('zx.cmp.col.rival') }}</th>
+      <th scope="col" class="num">{{ t('zx.cmp.col.short') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}<tr>
+      <td data-l="{{ t('zx.cmp.col.field') }}">{{ t('zx.cmp.f.' ~ r.field) }}</td>
+      <td class="z-num num" data-l="{{ t('zx.cmp.col.mine') }}">{{ r.mine }}</td>
+      <td class="z-num num" data-l="{{ t('zx.cmp.col.rival') }}">{{ r.rival }}</td>
+      <td class="z-num num" data-l="{{ t('zx.cmp.col.short') }}">{% if r.short %}−{{ r.short }}{% else %}—{% endif %}</td>
+    </tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="hint">{{ t('zx.cmp.schema') }}: {{ mine.schema_types|join(', ') or '—' }} / {{ theirs.schema_types|join(', ') or '—' }}</p>
+</section>
+{% endif %}
+{% endblock %}

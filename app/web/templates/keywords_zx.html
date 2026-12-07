@@ -21,7 +21,7 @@
   <td class="z-num num" data-l="{{ t('zx.kw.col.pos') }}">{{ r.pos if r.pos else '—' }}</td>
   <td class="z-num num" data-l="{{ t('zx.kw.col.imps') }}">{{ r.imps if r.imps else '—' }}</td>
   <td class="z-num num" data-l="{{ t('zx.kw.col.clicks') }}">{{ r.clicks if r.imps else '—' }}</td>
-  <td class="kw-col-act" data-l="{{ t('zx.kw.col.act') }}">{% if r.page %}<a class="z-btn z-btn--secondary kw-act" href="/projects/{{ project.id }}/changes?entity_type=page&amp;entity_id={{ r.page|urlencode }}&amp;field=content&amp;reason={{ t('opps.why.near_page_one')|urlencode }}">{{ t('zx.kw.improve') }}</a>{% endif %}</td>
+  <td class="kw-col-act" data-l="{{ t('zx.kw.col.act') }}">{% if r.page %}<a class="z-btn z-btn--secondary kw-act" href="/projects/{{ project.id }}/changes?entity_type=page&amp;entity_id={{ r.page|urlencode }}&amp;field=content&amp;reason={{ t('opps.why.near_page_one')|urlencode }}">{{ t('zx.kw.improve') }}</a> <a class="z-btn z-btn--ghost" href="/projects/{{ project.id }}/compare?q={{ r.query|urlencode }}">{{ t('zx.cmp.cta') }}</a>{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
 </section>
 {% if capped %}<p class="sub" style="margin-block:var(--p-space-3)">{{ t('zx.kw.cap') }}</p>{% endif %}
