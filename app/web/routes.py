@@ -991,6 +991,41 @@ def _fail_stale_run(db: Session, run) -> bool:
     return True
 
 
+def _project_page_context(db: Session, request: Request, pid: int):
+    """User + project + latest run in ONE round trip.
+
+    The project page is the heaviest screen and its database is remote, so
+    every separate SELECT costs a network round trip: this used to be three
+    (user, project, run) before any of the page's own work started. The same
+    ownership rule holds - no project unless it belongs to the signed-in
+    account - and the user row is cached on the request for the rest of it.
+    """
+    email = auth.current_user(request)
+    if not email:
+        return None, None, None
+    from sqlalchemy import func, select
+    latest = (select(CrawlRun.id)
+              .where(CrawlRun.project_id == Project.id)
+              .order_by(CrawlRun.id.desc()).limit(1)
+              .correlate(None).scalar_subquery())
+    row = (db.query(User, Project, CrawlRun)
+           .join(Project, Project.user_id == User.id)
+           .outerjoin(CrawlRun, CrawlRun.id == latest)
+           .filter(func.lower(User.email) == (email or "").strip().lower(),
+                   Project.id == pid)
+           .first())
+    if not row:
+        return None, None, None
+    user, project, run = row
+    if not getattr(user, "is_active", True):
+        return None, None, None
+    try:
+        request.state.user_obj = user
+    except Exception:  # noqa: BLE001 - a bare Request in a test has no state
+        pass
+    return user, project, run
+
+
 @router.get("/projects/{pid}", response_class=HTMLResponse)
 def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
     import logging as _log
@@ -1001,12 +1036,9 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
     if redir:
         return redir
     from app.main import templates
-    project = owned_project(db, pid, request)
+    user, project, run = _project_page_context(db, request, pid)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
-    user = auth.current_user_obj(request, db)
-    run = (db.query(CrawlRun).filter_by(project_id=pid)
-           .order_by(CrawlRun.id.desc()).first())
     _fail_stale_run(db, run)
     issues = []
     diff = {"new": [], "fixed": [], "new_neardup": 0, "fixed_neardup": 0}
