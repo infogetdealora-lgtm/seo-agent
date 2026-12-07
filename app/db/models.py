@@ -193,6 +193,23 @@ class Issue(Base):
     details = Column(JSON)
 
 
+class GscFixLog(Base):
+    """Item 11: one row per Search Console fix attempt, with what changed.
+
+    The panel has to be able to say what a fix did, so the old and the new
+    value are stored, not just the outcome.
+    """
+    __tablename__ = "gsc_fix_log"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    check = Column(String(40))          # sitemap, permission, ...
+    action = Column(String(200))        # what was attempted
+    before = Column(Text)
+    after = Column(Text)
+    status = Column(String(20))         # applied | failed | skipped
+    created_at = Column(DateTime, default=utcnow)
+
+
 class GscQuery(Base):
     __tablename__ = "gsc_queries"
     id = Column(Integer, primary_key=True)

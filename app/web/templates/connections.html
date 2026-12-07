@@ -39,6 +39,7 @@
       {% endif %}
       {% if card.sync_error %}<p class="notice-err" role="alert">{{ t('conn.gsc.sync_failed') }}: {{ card.sync_error }}</p>{% endif %}
       <div class="action-bar">
+        <a class="btn" href="/projects/{{ project.id }}/gsc/health">{{ t('conn.gsc.health') }}</a>
         <a class="btn" href="/projects/{{ project.id }}/connections/gsc/properties">{{ t('conn.gsc.change_property') }}</a>
         <a class="btn" href="/projects/{{ project.id }}/connect/google">{{ t('conn.reconnect') }}</a>
         {% if not card.can_write %}<a class="btn" href="/projects/{{ project.id }}/connect/google?write=1">{{ t('conn.gsc.grant_write') }}</a>{% endif %}
