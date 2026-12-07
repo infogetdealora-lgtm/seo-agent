@@ -124,9 +124,9 @@ def run_css_js_blocked(ctx):
              "details": {"blocked": blocked, "robots": text[:4000]}}]
 
 
-register(Check("css_js_blocked", "high", "robots.txt بيمنع CSS أو JS",
+register(Check("css_js_blocked", "high", "robots.txt يمنع CSS أو JS",
                "robots.txt blocks CSS or JS",
-               "ملف robots.txt بيمنع زواحف البحث من قراءة ملفات التنسيق أو الجافاسكريبت، فجوجل بتشوف الصفحة من غير شكلها وبتحكم عليها ناقص — وده بيأثر على الفهم والترتيب (R85).",
+               "ملف robots.txt يمنع زواحف البحث من قراءة ملفات التنسيق أو الجافاسكريبت، فترى جوجل الصفحة دون شكلها وتحكم عليها ناقصًا — وهذا يؤثر على الفهم والترتيب (R85).",
                "robots.txt stops search crawlers from reading the stylesheets or scripts, so Google sees the page without them and judges it incomplete, which affects understanding and ranking (R85).",
                "افتح مسارات CSS وJS في robots.txt (مثل /wp-content/ و/static/)، وأغلق فقط الصفحات التي لا تحتاج زحفًا.",
                "Allow the CSS and JS paths in robots.txt (such as /wp-content/ and /static/) and block only the pages that do not need crawling.", run_css_js_blocked))
@@ -168,7 +168,7 @@ register(Check("slow_page", "medium", "صفحة بطيئة", "Slow page",
 
 register(Check("param_urls", "medium", "بارامترات في الروابط تستهلك ميزانية الزحف",
                "URL parameters waste crawl budget",
-               "الزحف بيدخل نفس المحتوى بأشكال كتير (ترتيب، فلتر، جلسة، تتبع)، فميزانية الزحف بتتصرف على نسخ مكررة والصفحات المهمة بتستنى (R63).",
+               "الزحف بيدخل نفس المحتوى بأشكال كتير (ترتيب، فلتر، جلسة، تتبع)، فتُصرف ميزانية الزحف على نسخ مكررة والصفحات المهمة بتستنى (R63).",
                "The crawler meets the same content in many shapes (sorting, filters, sessions, tracking), so crawl budget goes to duplicates while the pages that matter wait (R63).",
                "وحّد الروابط على نسخة واحدة بـcanonical، وامنع البارامترات غير اللازمة في robots.txt، واستخدم أداة بارامترات URLs في Search Console.",
                "Point the links at one canonical URL, disallow the parameters you do not need in robots.txt, and use the URL Parameters tool in Search Console.", run_param_urls))

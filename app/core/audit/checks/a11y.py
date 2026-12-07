@@ -54,7 +54,7 @@ def run_heading_structure(ctx):
 
 
 register(Check("heading_level_skipped", "low",
-               "ترتيب العناوين بيقفز مستوى", "Heading levels skip a step",
+               "ترتيب العناوين يقفز مستوى", "Heading levels skip a step",
                "ترتيب العناوين يقفز من مستوى إلى مستوى أعلى منه باثنين (مثلًا h1 يليه h3)، فالبنية الواضحة للعين غير موجودة برمجيًا لقارئ الشاشة. هذه WCAG 1.3.1 (مستوى A) — R222/R223.",
                "The heading order jumps two levels at once (an h1 followed by an h3, say), so the structure the eye sees is not there programmatically for a screen reader. This is WCAG 1.3.1 (level A) — R222/R223.",
                "رتّب العناوين بالتدريج: h1 ثم h2 ثم h3، واستخدم CSS إن أردت حجم خط أصغر لا عنوانًا أعمق.",
