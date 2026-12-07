@@ -31,6 +31,11 @@ _SIZE = re.compile(r"[-_ ]?\d{2,4}(?:x\d{2,4})?$")
 
 def alt_from_src(src: str) -> str:
     """Readable words from an image file name: no path, no size suffix, no extension."""
+    # An inline image carries its bytes in the URL: there is no file name to
+    # read, only base64, and nothing on the site to write an alt onto
+    # (measured on the live changes page, 2026-12-07).
+    if (src or "").strip().lower().startswith("data:"):
+        return ""
     name = unquote(urlsplit(src or "").path.rsplit("/", 1)[-1])
     name = re.sub(r"\.[a-z0-9]{2,5}$", "", name, flags=re.I)
     name = re.sub(r"[_\-.+]+", " ", name)
@@ -68,7 +73,7 @@ def propose_for_run(db: Session, project, run_id: int) -> int:
         extras = page.extras or {}
         for item in (extras.get("images_missing_alt") or []):
             src = (item or {}).get("src") or ""
-            if not src:
+            if not src or src.strip().lower().startswith("data:"):
                 continue
             after = suggest(src, page.title, getattr(project, "default_language", "ar"))
             if not after:
