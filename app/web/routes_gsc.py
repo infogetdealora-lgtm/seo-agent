@@ -1,6 +1,8 @@
 """Phase 2 web routes: Google connect flow, sync, weekly tasks, dashboard."""
 import json
+import logging as _log
 import threading
+import time as _time
 import httpx
 from fastapi import APIRouter, Request, Depends, Form, UploadFile, File
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -247,6 +249,7 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
     if redir:
         return redir
     from app.main import templates
+    _t0 = _time.perf_counter()
     user, project, run_dash, _ = _page_context(db, request, pid,
                                               run_done_only=True)
     if not project:
@@ -256,11 +259,13 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
         return gate
     conn = _gsc_connection(db, pid)
     limits = plan_limits(user)
+    _t_ctx = _time.perf_counter()
     tasks = []
     if limits["tasks"]:
         tasks = (db.query(Task).filter_by(project_id=pid, week=iso_week())
                  .order_by(Task.impact.desc(), Task.effort).all())
     tech = _technical_summary(db, pid, lang_of(request), run=run_dash)
+    _t_tech = _time.perf_counter()
     top_queries = []
     if not tasks:
         from sqlalchemy import func
@@ -273,6 +278,7 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
                        .group_by(GscQuery.query)
                        .order_by(func.sum(GscQuery.impressions).desc())
                        .limit(limits["queries"] or 10).all())
+    _t_queries = _time.perf_counter()
     # Market volume, read from the cache only: the page never waits on Bing.
     # A term with no cached row gets «غير متاح», never a zero (2026-12-06).
     volumes = {}
@@ -283,6 +289,12 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
                   .filter(KeywordVolume.project_id == pid, KeywordVolume.term.in_(terms))
                   .order_by(KeywordVolume.week.desc()).all()):
             volumes.setdefault(v.term, v)
+    _t_vols = _time.perf_counter()
+    _log.getLogger("uvicorn.error").info(
+        "dashboard pid=%s ctx=%.0fms tech=%.0fms queries=%.0fms vols=%.0fms pre=%.0fms",
+        pid, (_t_ctx - _t0) * 1000, (_t_tech - _t_ctx) * 1000,
+        (_t_queries - _t_tech) * 1000, (_t_vols - _t_queries) * 1000,
+        (_time.perf_counter() - _t0) * 1000)
     return templates.TemplateResponse(
         request, "dashboard.html",
         ctx(request, db, project=project, connection=conn, tasks=tasks,
@@ -573,6 +585,7 @@ def overview(request: Request, pid: int, db: Session = Depends(get_db)):
     from app.main import templates
     from app.core.audit.base import REGISTRY
     from app.db.models import Opportunity
+    _t0 = _time.perf_counter()
     user, project, run, _ = _page_context(db, request, pid,
                                           run_done_only=True)
     if not project:
@@ -582,7 +595,9 @@ def overview(request: Request, pid: int, db: Session = Depends(get_db)):
         return gate
     lang = lang_of(request)
     limits = plan_limits(user)
+    _t_ctx = _time.perf_counter()
     tech = _technical_summary(db, pid, lang, run=run)
+    _t_tech = _time.perf_counter()
     next_step = None
     open_issues = 0
     band, band_class = "ok", ""
@@ -615,6 +630,7 @@ def overview(request: Request, pid: int, db: Session = Depends(get_db)):
     _rows = (db.query(Opportunity, _tasks_done, _running)
              .filter_by(project_id=pid, status="open", type="near_page_one")
              .order_by(Opportunity.score.desc()).all())
+    _t_opps = _time.perf_counter()
     opps = [r[0] for r in _rows]
     qw_rows = [{"target": o.target, "pos": (o.evidence or {}).get("avg_position", "")}
                for o in opps[:3]]
@@ -672,6 +688,12 @@ def overview(request: Request, pid: int, db: Session = Depends(get_db)):
     scan_pct = 0
     if scanning:
         scan_pct = max(3, min(100, int(round(100 * (scanning.pages_count or 0) / (cap or 1)))))
+    _t_chart = _time.perf_counter()
+    _log.getLogger("uvicorn.error").info(
+        "overview pid=%s ctx=%.0fms tech=%.0fms opps=%.0fms chart=%.0fms pre=%.0fms",
+        pid, (_t_ctx - _t0) * 1000, (_t_tech - _t_ctx) * 1000,
+        (_t_opps - _t_tech) * 1000, (_t_chart - _t_opps) * 1000,
+        (_time.perf_counter() - _t0) * 1000)
     return templates.TemplateResponse(
         request, "overview.html",
         ctx(request, db, project=project, tech=tech, next_step=next_step,
