@@ -496,6 +496,57 @@ def compare_pages(request: Request, pid: int, q: str = "", rival: str = "",
             page_title=i18n.t("zx.cmp.title", lang)))
 
 
+@router.get("/projects/{pid}/optimize", response_class=HTMLResponse)
+def optimize_page(request: Request, pid: int, url: str = "",
+                  db: Session = Depends(get_db)):
+    """Content Optimizer (item 58): every gap on one page, in one list.
+
+    It proposes only. Each row names the field the changes flow already edits
+    and links there; the copy is written by whoever approves the change, never
+    generated here.
+    """
+    redir = require_user(request)
+    if redir:
+        return redir
+    from app.main import templates
+    from app.db.models import Page
+    from app.core.optimize.gaps import page_gaps
+
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    lang = lang_of(request)
+    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+           .order_by(CrawlRun.id.desc()).first())
+    pages = []
+    gaps = []
+    chosen = None
+    if run:
+        rows = (db.query(Page).filter_by(crawl_run_id=run.id)
+                .order_by(Page.id).limit(400).all())
+        counts = dict(db.query(Issue.page_id, func.count(Issue.id))
+                      .filter(Issue.crawl_run_id == run.id)
+                      .group_by(Issue.page_id).all())
+        for row in rows:
+            pages.append({"url": row.url, "issues": counts.get(row.id, 0),
+                          "words": row.word_count or 0})
+        chosen = next((r for r in rows if r.url == url), None)
+        if chosen is None and rows:
+            chosen = max(rows, key=lambda r: counts.get(r.id, 0))
+        if chosen is not None:
+            gaps = page_gaps(title=chosen.title, meta=chosen.meta_description,
+                             h1_count=chosen.h1_count, word_count=chosen.word_count,
+                             images_without_alt=chosen.images_without_alt,
+                             schema_json=chosen.schema_json)
+    nav, nav_tabs = _zx_nav(pid)
+    return templates.TemplateResponse(
+        request, "optimize_zx.html",
+        ctx(request, db, project=project, pages=pages[:80], chosen=chosen,
+            gaps=gaps, run=run, nav=nav, nav_tabs=nav_tabs,
+            nav_current="issues",
+            page_title=i18n.t("zx.opt.title", lang)))
+
+
 def _dash_scan_at(db, pid: int, lang: str) -> str:
     r = (db.query(CrawlRun.finished_at).filter_by(project_id=pid, status="done")
          .order_by(CrawlRun.id.desc()).first())

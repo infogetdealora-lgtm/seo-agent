@@ -1,0 +1,48 @@
+{% extends "base_zx.html" %}
+{% block content %}
+<h1>{{ t('zx.opt.title') }}</h1>
+<div class="sub">{{ t('zx.opt.sub') }}</div>
+
+{% if not run %}
+<section class="card"><p class="empty-note">{{ t('zx.opt.norun') }}</p></section>
+{% else %}
+<section class="card" style="margin-block:var(--p-space-4)">
+  <form method="get" action="/projects/{{ project.id }}/optimize">
+    <label for="opt-url">{{ t('zx.opt.pick') }}</label>
+    <select id="opt-url" name="url" onchange="this.form.submit()">
+      {% for p in pages %}
+      <option value="{{ p.url }}"{% if chosen and p.url == chosen.url %} selected{% endif %}>{{ p.url }} — {{ t('zx.opt.issues') }} {{ p.issues }}</option>
+      {% endfor %}
+    </select>
+    <noscript><button type="submit" class="z-btn z-btn--secondary">{{ t('zx.opt.go') }}</button></noscript>
+  </form>
+</section>
+
+{% if chosen %}
+<section class="card">
+  <h2><bdi dir="ltr">{{ chosen.url }}</bdi></h2>
+  {% if gaps %}
+  <table class="kw-table">
+    <thead><tr>
+      <th scope="col">{{ t('zx.opt.col.gap') }}</th>
+      <th scope="col" class="num">{{ t('zx.opt.col.now') }}</th>
+      <th scope="col" class="num">{{ t('zx.opt.col.target') }}</th>
+      <th scope="col">{{ t('zx.opt.col.act') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for g in gaps %}<tr>
+      <td data-l="{{ t('zx.opt.col.gap') }}">{{ t('zx.opt.g.' ~ g.key) }}</td>
+      <td class="z-num num" data-l="{{ t('zx.opt.col.now') }}">{{ g.current }}</td>
+      <td class="z-num num" data-l="{{ t('zx.opt.col.target') }}">{{ g.target }}</td>
+      <td data-l="{{ t('zx.opt.col.act') }}"><a class="z-btn z-btn--secondary" href="/projects/{{ project.id }}/changes?entity_type=page&amp;entity_id={{ chosen.url|urlencode }}&amp;field={{ g.field }}&amp;reason={{ t('zx.opt.g.' ~ g.key)|urlencode }}">{{ t('zx.opt.propose') }}</a></td>
+    </tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="hint">{{ t('zx.opt.note') }}</p>
+  {% else %}
+  <p class="empty-note">{{ t('zx.opt.clean') }}</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}
