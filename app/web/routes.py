@@ -1163,7 +1163,7 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
         except Exception:  # noqa: BLE001 - never break the page over a token
             pass
     _marks["pre_render_ms"] = (_time.perf_counter() - _t0) * 1000
-    _log.getLogger("perf").info(
+    _log.getLogger("uvicorn.error").info(
         "project_page pid=%s run=%s diff=%.0fms issues_block=%.0fms prerender=%.0fms rows=%d groups=%d",
         pid, getattr(run, "id", None), _marks.get("diff_ms", -1),
         _marks.get("issues_ms", -1), _marks.get("pre_render_ms", -1),
