@@ -169,6 +169,10 @@ header{position:sticky;top:10px;z-index:50}
 }
 /* hero */
 .hero{padding:96px 0 64px;text-align:center;position:relative;overflow:hidden}
+/* Feature 46: the slogan Ahmed wrote (2026-12-06 06:58) sits above the H1 as a
+   small line. The H1 keeps its own words and stays the only heading. */
+.hero-slogan{margin:0 auto 10px;max-width:min(92vw,620px);font-size:.95rem;font-weight:600;
+  letter-spacing:.01em;color:var(--p-green-700);line-height:1.5;overflow-wrap:anywhere}
 /* hero background chart: fill lives on the path, opacity on the group */
 .hero-chart{position:absolute;inset-inline:0;bottom:0;width:100%;height:min(300px,36vh);
   pointer-events:none;z-index:0;fill:none;stroke:none;background:none;color:transparent}
@@ -312,6 +316,7 @@ details.faq p{padding:0 16px 16px;color:var(--mut);margin:0;font-size:.95rem}
             d="M0,258 C90,246 150,262 220,250 C300,236 340,214 420,206 C500,198 540,176 620,170 C700,164 740,140 820,132 C900,124 950,104 1030,92 C1110,80 1160,64 1200,54"/>
     </g>
   </svg>
+  {% if lang == 'ar' %}<p class="hero-slogan">ظهور موقعك في النور</p>{% endif %}
   <h1><span class="ar">موقعك موجود<br><span class="grad">اجعل جوجل يراه</span></span>
       <span class="en">Your site is live<br><span class="grad">Make sure Google sees it</span></span></h1>
   <p><span class="ar">ظهور يقرأ بيانات موقعك من Google، ويفحص صفحاتك، ويرتب مهام هذا الأسبوع بحسب الأولوية.</span>

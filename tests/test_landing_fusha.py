@@ -45,3 +45,19 @@ def test_the_two_measured_paragraphs_are_short_in_both_languages():
     for ar, en in rows:
         assert len(ar) <= 120, (len(ar), ar)
         assert len(en) <= 120, (len(en), en)
+
+
+def test_feature_46_slogan_sits_above_the_h1_without_replacing_it():
+    """Feature 46: Ahmed's slogan «ظهور موقعك في النور» belongs on the hero,
+    and the H1 keeps its own two lines."""
+    import os
+    os.environ.setdefault("DATABASE_URL", "sqlite:////tmp/plan_wa_test.db")
+    from fastapi.testclient import TestClient
+    from app.main import app
+    body = TestClient(app).get("/landing").text
+    assert body.count("ظهور موقعك في النور") == 1
+    # the slogan is not a heading, and the H1 is untouched
+    i = body.index("ظهور موقعك في النور")
+    assert "<h1" not in body[max(0, i - 200):i]
+    assert "موقعك موجود" in body and "اجعل جوجل يراه" in body
+    assert body.count("<h1") == 1
