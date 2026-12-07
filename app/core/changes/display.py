@@ -9,6 +9,7 @@ label and puts the full value in the title attribute.
 """
 from __future__ import annotations
 
+import re
 from urllib.parse import unquote, urlsplit
 
 MAX_LABEL = 42
@@ -61,9 +62,29 @@ def chip_label(entity_id: str, entity_type: str = "", lang: str = "ar") -> str:
     return f"{entity_type} #{short}" if entity_type else short
 
 
+_DATA_URI = re.compile(r"data:[^\s\"']+", re.IGNORECASE)
+
+
+def value_text(value: str, lang: str = "ar") -> str:
+    """A before/after value with any inline image swapped for words.
+
+    Some stored values carry a whole data: URI before their readable text
+    ("data:image/svg+xml;base64,… — اتصل بنا"), which is unbreakable and
+    widened the page on a phone. The readable part is kept.
+    """
+    raw = (value or "").strip()
+    if not raw or "base64" not in raw.lower() and "data:" not in raw.lower():
+        return raw
+    label = _INLINE.get(lang, _INLINE["en"])
+    cleaned = _DATA_URI.sub(label, raw)
+    cleaned = re.sub(r"\s*[—–-]\s*" + re.escape(label), label, cleaned)
+    cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
+    return cleaned or label
+
+
 def entity_title(entity_id: str) -> str:
     """What the tooltip shows: the exact id, except a data: URI, which is noise."""
     raw = (entity_id or "").strip()
-    if raw.lower().startswith("data:"):
+    if is_inline_image(raw):
         return ""
     return raw[:300]

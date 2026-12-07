@@ -308,10 +308,11 @@ templates.env.filters["pretty_json"] = lambda v, indent=2: _json.dumps(v, ensure
 # short label instead of a chip that widens the layout on a phone.
 from app.core.changes.display import (  # noqa: E402
     short_entity as _short_entity, entity_title as _entity_title,
-    chip_label as _chip_label)
+    chip_label as _chip_label, value_text as _value_text)
 templates.env.filters["short_entity"] = _short_entity
 templates.env.filters["entity_title"] = _entity_title
 templates.env.filters["chip_label"] = _chip_label
+templates.env.filters["value_text"] = _value_text
 class _CachedStatic(StaticFiles):
     """Static assets: public, 1 day (images/CSS rarely change; cuts repeat-visit weight)."""
     async def get_response(self, path, scope):

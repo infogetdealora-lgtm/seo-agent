@@ -27,3 +27,13 @@ def test_chip_says_suggested_image_in_both_languages():
 def test_ordinary_rows_keep_type_and_short_id():
     assert chip_label("https://shop.test/p/very-long-product-name-here-1234567890", "product", "ar").startswith("product #very-long")
     assert chip_label("name:product-1", "product", "en") == "product #product-1"
+
+
+def test_a_stored_value_with_an_inline_image_shows_words():
+    from app.core.changes.display import value_text
+    raw = "data:image/svg+xml;base64," + "PHN2ZyB4bWxucz0i" * 20 + " — اتصل بنا | كوبوناتكم"
+    out = value_text(raw, "ar")
+    assert "base64" not in out
+    assert "صورة مقترحة" in out
+    assert "اتصل بنا | كوبوناتكم" in out
+    assert value_text("نص عادي", "ar") == "نص عادي"
