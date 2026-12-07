@@ -90,7 +90,7 @@ def changes_page(request: Request, pid: int, db: Session = Depends(get_db)):
         task=task, task_title=task_title, task_prefill=task_prefill,
         task_change_ids=task_change_ids,
         notice=request.query_params.get("notice", ""),
-        page_title="changes.title"))
+        page_title=i18n.t("changes.title", lang)))
 
 
 def _one(db: Session, pid: int, cid: int):
