@@ -59,4 +59,4 @@ def test_unmeasured_pillars_are_named_so_the_score_does_not_overclaim():
     got = score(run_checks=ALL, failed_checks=set())
     assert got["unmeasured_pillars"] == UNMEASURED
     assert len(got["unmeasured_pillars"]) >= 5
-    assert "مش مقاسة" in got["note_ar"]
+    assert "غير مقاسة" in got["note_ar"]

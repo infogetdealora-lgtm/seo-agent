@@ -101,7 +101,7 @@ def test_english_labels():
 def test_no_pages_says_so():
     text = llms_txt.build(Proj, [], "ar")
     assert text.startswith("# متجر الاختبار")
-    assert "مفيش" in text
+    assert "لا توجد صفحات" in text
 
 
 def test_descriptions_are_one_line_and_capped():
