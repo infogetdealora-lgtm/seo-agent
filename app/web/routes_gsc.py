@@ -483,21 +483,47 @@ def issues_zx(request: Request, pid: int, db: Session = Depends(get_db)):
             page_title=i18n.t("zx.nav.issues", lang)))
 
 
-@router.get("/projects/{pid}/keywords", response_class=HTMLResponse)
-def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
-    """Quick Wins keywords tab (design section 2.3): real Search Console numbers only."""
-    redir = require_user(request)
-    if redir:
-        return redir
-    from app.main import templates
+KW_PAGE_SIZE_DEFAULT = 50
+KW_PAGE_PULL_DEFAULT = 25
+KW_PAGE_PULL_COOLDOWN = 300
+_kw_page_pulls: dict = {}
+_kw_page_lock = threading.Lock()
+
+
+def _kw_page_size(db, pid: int) -> int:
+    """Rows per page, read from the project settings.
+
+    The tab used to stop at 100 rows with no pager, so every query past the
+    hundredth was unreachable on screen even though the data was stored.
+    """
+    from app.core import projsettings
+    try:
+        n = int(projsettings.get_value(db, pid, "kw_page_size",
+                                       str(KW_PAGE_SIZE_DEFAULT)) or KW_PAGE_SIZE_DEFAULT)
+    except (TypeError, ValueError):
+        n = KW_PAGE_SIZE_DEFAULT
+    return max(10, min(200, n))
+
+
+def _kw_pull_max(db, pid: int) -> int:
+    """How many terms one page pull may ask Bing about.
+
+    A pull is one request per term and the free instance is a single process,
+    so the ceiling is a project setting, never a guess.
+    """
+    from app.core import projsettings
+    try:
+        n = int(projsettings.get_value(db, pid, "kw_volume_page_max",
+                                       str(KW_PAGE_PULL_DEFAULT)) or KW_PAGE_PULL_DEFAULT)
+    except (TypeError, ValueError):
+        n = KW_PAGE_PULL_DEFAULT
+    return max(1, min(50, n))
+
+
+def _kw_rows(db, pid: int) -> list:
+    """One row per query in the window, built from stored Search Console rows."""
     from app.db.models import GscQuery
-    from app.core.opportunities.finders import WINDOW_DAYS, _window_start
-    project = owned_project(db, pid, request)
-    if not project:
-        return RedirectResponse("/", status_code=303)
-    lang = lang_of(request)
-    user = auth.current_user_obj(request, db)
-    limits = plan_limits(user)
+    from app.core.opportunities.finders import _window_start
     since = _window_start()
     agg = (db.query(GscQuery.query, GscQuery.page,
                     func.sum(GscQuery.clicks), func.sum(GscQuery.impressions),
@@ -506,7 +532,8 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
            .group_by(GscQuery.query, GscQuery.page).all())
     by_q: dict = {}
     for q, page, c, i, pos in agg:
-        d = by_q.setdefault(q, {"query": q, "clicks": 0, "imps": 0, "pos": [], "page": None, "page_imps": -1})
+        d = by_q.setdefault(q, {"query": q, "clicks": 0, "imps": 0, "pos": [],
+                                "page": None, "page_imps": -1})
         d["clicks"] += c or 0
         d["imps"] += i or 0
         d["pos"].append(pos or 0)
@@ -518,13 +545,58 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
         rows.append({"query": d["query"], "clicks": d["clicks"], "imps": d["imps"],
                      "pos": round(pos, 1) if pos else None, "page": d["page"],
                      "near": bool(pos and 11 <= pos <= 20)})
+    return rows
+
+
+def _kw_page_rows(rows: list, flt: str, cap, page: int, page_size: int) -> dict:
+    """Filter, sort, apply the plan cap, then cut the page the user asked for.
+
+    The plan cap stays the plan's own limit; what changed is that the list is
+    no longer cut at a fixed 100, and the numbers the page prints (from/to/of)
+    are the ones it actually shows.
+    """
+    shown = [r for r in rows if r["near"]] if flt == "near" else list(rows)
+    shown.sort(key=lambda r: -r["imps"])
+    capped = bool(cap) and len(shown) > cap
+    if cap:
+        shown = shown[:cap]
+    filtered_n = len(shown)
+    pages = max(1, (filtered_n + page_size - 1) // page_size)
+    page = max(1, min(page, pages))
+    start = (page - 1) * page_size
+    chunk = shown[start:start + page_size]
+    return {"rows": chunk, "page": page, "pages": pages, "page_size": page_size,
+            "start": start, "end": start + len(chunk), "filtered_n": filtered_n,
+            "capped": capped}
+
+
+@router.get("/projects/{pid}/keywords", response_class=HTMLResponse)
+def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Quick Wins keywords tab (design section 2.3): real Search Console numbers only."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    from app.main import templates
+    from app.core.opportunities.finders import WINDOW_DAYS
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    lang = lang_of(request)
+    user = auth.current_user_obj(request, db)
+    limits = plan_limits(user)
+    rows = _kw_rows(db, pid)
     total = len(rows)
     near_n = sum(1 for r in rows if r["near"])
     flt = request.query_params.get("f", "near")
     if flt not in ("near", "all"):
         flt = "near"
-    shown = [r for r in rows if r["near"]] if flt == "near" else rows
-    shown.sort(key=lambda r: -r["imps"])
+    try:
+        page_no = int(request.query_params.get("page", "1") or 1)
+    except (TypeError, ValueError):
+        page_no = 1
+    pg = _kw_page_rows(rows, flt, limits.get("queries"), page_no, _kw_page_size(db, pid))
+    shown = pg["rows"]
+    capped = pg["capped"]
     # Keyword ideas from the same queries (item 81): the module recombines what
     # people actually typed. Nothing is stored, so the tab is a live view of the
     # data, and a project with no queries simply shows no ideas.
@@ -533,11 +605,6 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
         ideas = _expand(db, pid, max_ideas=40)
     except Exception:  # noqa: BLE001 - an idea list must never break the tab
         ideas = []
-    cap = limits.get("queries")
-    capped = bool(cap) and len(shown) > cap
-    if cap:
-        shown = shown[:cap]
-    shown = shown[:100]
     # Market volume per term, read from the cache only: the tab never waits on
     # Bing. A term with no stored row shows «غير متاح», never a zero.
     vols: dict = {}
@@ -550,11 +617,16 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
             vols.setdefault(v.term, v)
     for r in shown:
         r["vol"] = vols.get(r["query"])
+    vol_have = sum(1 for r in shown if r["vol"])
     nav, nav_tabs = _zx_nav(pid)
     return templates.TemplateResponse(
         request, "keywords_zx.html",
         ctx(request, db, project=project, rows=shown, total=total, near_n=near_n, flt=flt,
             window_days=WINDOW_DAYS, capped=capped, ideas=ideas,
+            page_no=pg["page"], page_count=pg["pages"],
+            row_from=(pg["start"] + 1) if shown else 0, row_to=pg["end"],
+            filtered_n=pg["filtered_n"], vol_have=vol_have,
+            vol_missing=len(shown) - vol_have,
             bing_connected=bool(_bing_key(db, pid)),
             connection=_gsc_connection(db, pid),
             nav=nav, nav_tabs=nav_tabs, nav_current="keywords",
@@ -1290,6 +1362,14 @@ def _bing_key(db, pid: int) -> str | None:
         return None
 
 
+def _kw_market(db, pid: int) -> str:
+    """The market to ask Bing about: the first market on the client profile."""
+    from app.db.models import ClientProfile
+    prof = db.query(ClientProfile).filter_by(project_id=pid).first()
+    markets = (prof.markets or []) if prof else []
+    return (markets[0] if markets else "eg")[:8]
+
+
 def _kw_volume_terms(db, pid: int):
     """The project's own top queries, and the market to ask Bing about.
 
@@ -1304,9 +1384,7 @@ def _kw_volume_terms(db, pid: int):
     except (TypeError, ValueError):
         limit = 10
     limit = max(1, min(50, limit))
-    prof = db.query(ClientProfile).filter_by(project_id=pid).first()
-    markets = (prof.markets or []) if prof else []
-    country = (markets[0] if markets else "eg")[:8]
+    country = _kw_market(db, pid)
     terms = [r[0] for r in (db.query(GscQuery.query)
                             .filter(GscQuery.project_id == pid)
                             .group_by(GscQuery.query)
@@ -1413,6 +1491,62 @@ def keywords_volume(request: Request, pid: int, db: Session = Depends(get_db)):
     if failed:
         loc += f"&volfail={failed}"
     return RedirectResponse(loc, status_code=303)
+
+
+@router.post("/projects/{pid}/keywords/volume/page")
+def keywords_volume_page(request: Request, pid: int, db: Session = Depends(get_db),
+                         f: str = Form("near"), page: str = Form("1")):
+    """Pull Bing volume for the terms on the page the user is looking at.
+
+    The pull above only ever asked about the project's top 10 terms, so a term
+    the user could see on screen still read «غير متاح» and the page looked
+    broken. This one asks about exactly the rows in front of them, capped by
+    `kw_volume_page_max`, and it runs off the request so a slow Bing never
+    holds the page.
+    """
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    flt = f if f in ("near", "all") else "near"
+    try:
+        page_no = int(page)
+    except (TypeError, ValueError):
+        page_no = 1
+    key = _bing_key(db, pid)
+    user = auth.current_user_obj(request, db)
+    limits = plan_limits(user)
+    pg = _kw_page_rows(_kw_rows(db, pid), flt, limits.get("queries"), page_no,
+                       _kw_page_size(db, pid))
+    loc = f"/projects/{pid}/keywords?f={flt}&page={pg['page']}"
+    if not key:
+        return RedirectResponse(loc + "&volpage=no_bing", status_code=303)
+    terms = [r["query"] for r in pg["rows"]][:_kw_pull_max(db, pid)]
+    if not terms:
+        return RedirectResponse(loc + "&volpage=empty", status_code=303)
+    with _kw_page_lock:
+        now = _time.time()
+        started = _kw_page_pulls.get(pid)
+        if started and now - started < KW_PAGE_PULL_COOLDOWN:
+            return RedirectResponse(loc + "&volpage=running", status_code=303)
+        _kw_page_pulls[pid] = now
+    country = _kw_market(db, pid)
+    language = (project.default_language or "ar")[:20]
+
+    def job():
+        session = SessionLocal()
+        try:
+            _kw_volume_sync(session, pid, key, terms, country, language)
+        except Exception:  # noqa: BLE001 - the pull must never take the app down
+            session.rollback()
+        finally:
+            session.close()
+            with _kw_page_lock:
+                _kw_page_pulls.pop(pid, None)
+
+    threading.Thread(target=job, daemon=True).start()
+    return RedirectResponse(loc + f"&volpage=queued&voln={len(terms)}", status_code=303)
 
 
 @router.post("/projects/{pid}/connections/{stype}/disconnect")

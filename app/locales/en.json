@@ -1467,5 +1467,15 @@
   "zx.kw.vol.connect": "Connect Bing",
   "zx.kw.vol.done": "Search volume pulled for {n} terms.",
   "zx.kw.vol.failed": "Search volume could not be pulled for {n} terms from Bing. They will be retried on the next pull.",
-  "zx.kw.vol.metric": "Broad impressions from Bing"
+  "zx.kw.vol.metric": "Broad impressions from Bing",
+  "zx.kw.range": "Showing {a}–{b} of {n} keywords.",
+  "zx.kw.vol.count": "{have} of {n} keywords on this page have a volume.",
+  "zx.kw.page.prev": "Previous",
+  "zx.kw.page.next": "Next",
+  "zx.kw.page.of": "Page {p} of {n}",
+  "zx.kw.page.nav": "Keyword pages",
+  "zx.kw.vol.page.pull": "Pull volume for this page",
+  "zx.kw.vol.page.note": "Pulls only the keywords shown here; the per-pull ceiling comes from the project settings.",
+  "zx.kw.vol.page.queued": "Volume pull started for {n} keywords. Reload in a moment.",
+  "zx.kw.vol.page.running": "A volume pull is already running for this project. Wait for it to finish."
 }
