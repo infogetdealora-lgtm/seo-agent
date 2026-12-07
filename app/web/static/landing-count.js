@@ -2,7 +2,11 @@
    view. Prefix, suffix, decimals and thousands separators are preserved.
    No dependency; the final value shows immediately under reduced motion.
    The element list is re-queried on load, scroll and resize: another script can
-   replace these nodes after this file has run, and the new nodes must count too. */
+   replace these nodes after this file has run, and the new nodes must count too.
+
+   Defect 58: the width of the final number is reserved before the count starts
+   (measured on a hidden clone of the element, with tabular figures), so the
+   number can grow from «0» to «12.4K» without moving anything beside it. */
 (function () {
   var SEL = ".num-card b, .plan-amount, .cs-stat b, .cs-big b, .zsd-kpi b, .stat b[data-count]";
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,9 +32,22 @@
     }
     return p.pre + s + p.post;
   }
+  function reserve(el, text) {
+    // Put the final string in the element, measure it, put the start value
+    // back, then pin that width: the count-up can no longer change the box.
+    var cur = el.textContent;
+    el.textContent = text;
+    var w = el.getBoundingClientRect().width;
+    el.textContent = cur;
+    if (getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
+    el.style.fontVariantNumeric = 'tabular-nums';
+    if (w) el.style.minWidth = Math.ceil(w) + 'px';
+  }
+
   function animate(el) {
     var p = parts(el.textContent);
     if (!p) return;
+    reserve(el, fmt(p.num, p));
     if (reduce) { el.textContent = fmt(p.num, p); return; }
     var start = null, dur = 1000;
     function step(ts) {
