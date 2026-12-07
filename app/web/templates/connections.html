@@ -84,6 +84,25 @@
         <button type="submit" class="primary">{{ t('conn.connect') }}</button>
       </form>
     {% endif %}
+  {% elif card.type == 'serpapi' %}
+    {% if card.connected %}
+      <p class="muted">{{ t('conn.serp.budget', a=card.serp_today, b=card.serp_limits.daily_cap, c=card.serp_month, d=card.serp_limits.monthly_cap) }}</p>
+      <p class="muted">{{ t('conn.serp.cache', n=card.serp_limits.ttl_days, g=card.serp_limits.min_gap_seconds) }}</p>
+      <div class="action-bar">
+        <form method="post" action="/projects/{{ project.id }}/connections/serpapi/disconnect" style="display:inline"
+              onsubmit="return confirm('{{ t('conn.disconnect_confirm') }}')">
+      {{ csrf_field(request) }}
+          <button type="submit" class="btn-danger">{{ t('conn.disconnect') }}</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="muted">{{ t('conn.serp.help') }}</p>
+      <form method="post" action="/projects/{{ project.id }}/connections/serpapi" autocomplete="off">
+      {{ csrf_field(request) }}
+        <label>{{ t('conn.serp.key') }} <input type="password" name="api_key" required dir="ltr" autocomplete="off"></label>
+        <button type="submit" class="primary">{{ t('conn.connect') }}</button>
+      </form>
+    {% endif %}
   {% elif card.type == 'yandex' %}
     <p><span class="chip">{{ t('conn.coming_soon') }}</span></p>
   {% elif card.type == 'wordpress' %}

@@ -19,6 +19,15 @@
 {% if _volpage == 'queued' %}<p class="notice-ok">{{ t('zx.kw.vol.page.queued', n=request.query_params.get('voln', '')) }}</p>
 {% elif _volpage == 'running' %}<p class="notice-ok">{{ t('zx.kw.vol.page.running') }}</p>
 {% elif _volpage == 'no_bing' %}<p class="notice-err" role="alert">{{ t('zx.kw.vol.nobing') }}</p>{% endif %}
+{% set _serp = request.query_params.get('serp') %}
+{% if _serp == 'queued' %}<p class="notice-ok">{{ t('zx.kw.serp.queued') }}</p>
+{% elif _serp == 'running' %}<p class="notice-ok">{{ t('zx.kw.serp.running') }}</p>
+{% elif _serp == 'nokey' %}<p class="notice-err" role="alert">{{ t('zx.kw.serp.nokey') }}</p>
+{% elif _serp == 'empty' %}<p class="notice-err" role="alert">{{ t('zx.kw.serp.empty') }}</p>
+{% elif _serp == 'pulled' %}<p class="notice-ok">{{ t('zx.kw.serp.pulled') }}</p>
+{% elif _serp == 'cached' %}<p class="notice-ok">{{ t('zx.kw.serp.cached') }}</p>
+{% elif _serp and _serp.startswith('blocked_') %}<p class="notice-err" role="alert">{{ t('zx.kw.serp.' ~ _serp) }}</p>
+{% elif _serp and _serp.startswith('failed_') %}<p class="notice-err" role="alert">{{ t('zx.kw.serp.' ~ _serp) }}</p>{% endif %}
 {% if not rows %}
 <section class="card"><h2>{{ t('zx.kw.empty.title') }}</h2><p class="empty-note">{{ t('zx.kw.empty.near') }}</p>
   <a class="z-btn z-btn--secondary" href="?f=all">{{ t('zx.kw.f.all') }}</a></section>
@@ -41,6 +50,15 @@
 {% else %}
 <p class="muted kw-vol-bar">{{ t('zx.kw.vol.nobing') }} <a href="/projects/{{ project.id }}/connections">{{ t('zx.kw.vol.connect') }}</a></p>
 {% endif %}
+{% if serp_connected %}
+<div class="kw-vol-wrap">
+<form method="post" action="/projects/{{ project.id }}/serp/daily" class="kw-vol-bar">
+  {{ csrf_field(request) }}
+  <button type="submit" class="z-btn z-btn--secondary">{{ t('zx.kw.serp.daily') }}</button>
+  <span class="muted">{{ t('zx.kw.serp.budget', a=serp_budget.today, b=serp_budget.daily, c=serp_budget.month, d=serp_budget.monthly) }}</span>
+</form>
+</div>
+{% elif serp_budget %}<p class="muted kw-vol-bar">{{ t('zx.kw.serp.nokey') }} <a href="/projects/{{ project.id }}/connections">{{ t('zx.kw.vol.connect') }}</a></p>{% endif %}
 <p class="sub kw-range">{{ t('zx.kw.range', a=row_from, b=row_to, n=filtered_n) }}{% if rows %} · {{ t('zx.kw.vol.count', have=vol_have, n=rows|length) }}{% endif %}</p>
 <section class="card kw-card">
 <table class="kw-table"><thead><tr><th scope="col" class="kw-col-q">{{ t('zx.kw.col.q') }}</th><th scope="col" class="num">{{ t('zx.kw.col.pos') }}</th><th scope="col" class="num">{{ t('zx.kw.col.imps') }}</th><th scope="col" class="num">{{ t('zx.kw.col.clicks') }}</th><th scope="col" class="num">{{ t('zx.kw.col.vol') }}</th><th scope="col" class="kw-col-act">{{ t('zx.kw.col.act') }}</th></tr></thead>
@@ -50,7 +68,7 @@
   <td class="z-num num" data-l="{{ t('zx.kw.col.imps') }}">{{ r.imps if r.imps else '—' }}</td>
   <td class="z-num num" data-l="{{ t('zx.kw.col.clicks') }}">{{ r.clicks if r.imps else '—' }}</td>
   <td class="z-num num" data-l="{{ t('zx.kw.col.vol') }}">{% if r.vol %}<span title="{{ t('zx.kw.vol.metric') }}">{{ r.vol.broad if r.vol.broad and r.vol.broad > 0 else r.vol.impressions }}</span><br><small class="src">{{ t('src.bing') }} · {{ r.vol.week.strftime('%d/%m/%Y') }}</small>{% else %}<span class="muted">{{ t('src.na') }}</span>{% endif %}</td>
-  <td class="kw-col-act" data-l="{{ t('zx.kw.col.act') }}">{% if r.page %}<a class="z-btn z-btn--secondary kw-act" href="/projects/{{ project.id }}/changes?entity_type=page&amp;entity_id={{ r.page|urlencode }}&amp;field=content&amp;reason={{ t('opps.why.near_page_one')|urlencode }}">{{ t('zx.kw.improve') }}</a> <a class="z-btn z-btn--ghost" href="/projects/{{ project.id }}/compare?q={{ r.query|urlencode }}">{{ t('zx.cmp.cta') }}</a>{% endif %}</td>
+  <td class="kw-col-act" data-l="{{ t('zx.kw.col.act') }}">{% if r.serp %}<small class="src">{{ t('zx.kw.serp.top') }}: <bdi dir="ltr">{{ r.serp.top_domain }}</bdi>{% if r.serp.our_position %} · {{ t('zx.kw.serp.ours', p=r.serp.our_position) }}{% else %} · {{ t('zx.kw.serp.notfound') }}{% endif %}</small><br>{% endif %}{% if serp_connected %}<form method="post" action="/projects/{{ project.id }}/serp/pull" style="display:inline">{{ csrf_field(request) }}<input type="hidden" name="kw" value="{{ r.query }}"><button type="submit" class="z-btn z-btn--ghost">{{ t('zx.kw.serp.one') }}</button></form> {% endif %}{% if r.page %}<a class="z-btn z-btn--secondary kw-act" href="/projects/{{ project.id }}/changes?entity_type=page&amp;entity_id={{ r.page|urlencode }}&amp;field=content&amp;reason={{ t('opps.why.near_page_one')|urlencode }}">{{ t('zx.kw.improve') }}</a> <a class="z-btn z-btn--ghost" href="/projects/{{ project.id }}/compare?q={{ r.query|urlencode }}">{{ t('zx.cmp.cta') }}</a>{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
 </section>
 {% if page_count > 1 %}

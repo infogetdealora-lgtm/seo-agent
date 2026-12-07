@@ -618,6 +618,23 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
     for r in shown:
         r["vol"] = vols.get(r["query"])
     vol_have = sum(1 for r in shown if r["vol"])
+    from app.core.serp import budget as _serp_budget
+    from app.db.models import SerpSnapshot
+    serp_connected = bool(_serp_key(db, pid))
+    _snaps = {}
+    if shown:
+        for _s in (db.query(SerpSnapshot)
+                   .filter(SerpSnapshot.project_id == pid,
+                           SerpSnapshot.keyword.in_([r["query"] for r in shown])).all()):
+            _snaps[_s.keyword] = _s
+    for _r in shown:
+        _r["serp"] = _snaps.get(_r["query"])
+    _serp_lim = _serp_budget.limits(db, pid)
+    serp_budget = {"today": _serp_budget.used_today(db, pid),
+                   "daily": _serp_lim["daily_cap"],
+                   "month": _serp_budget.used_month(db, pid),
+                   "monthly": _serp_lim["monthly_cap"],
+                   "ttl_days": _serp_lim["ttl_days"]}
     nav, nav_tabs = _zx_nav(pid)
     return templates.TemplateResponse(
         request, "keywords_zx.html",
@@ -628,6 +645,7 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
             filtered_n=pg["filtered_n"], vol_have=vol_have,
             vol_missing=len(shown) - vol_have,
             bing_connected=bool(_bing_key(db, pid)),
+            serp_connected=serp_connected, serp_budget=serp_budget,
             connection=_gsc_connection(db, pid),
             nav=nav, nav_tabs=nav_tabs, nav_current="keywords",
             page_title=i18n.t("zx.nav.keywords", lang)))
@@ -980,6 +998,7 @@ SERVICES = [
     {"type": "gsc", "name": "Google Search Console", "kind": "oauth"},
     {"type": "ga4", "name": "Google Analytics 4", "kind": "oauth"},
     {"type": "bing", "name": "Bing Webmaster Tools", "kind": "api_key"},
+    {"type": "serpapi", "name": "SerpApi (real SERP results)", "kind": "api_key"},
     {"type": "yandex", "name": "Yandex Webmaster", "kind": "token"},
     {"type": "wordpress", "name": "WordPress", "kind": "credentials"},
     {"type": "shopify", "name": "Shopify", "kind": "token"},
@@ -1037,6 +1056,11 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
             card["bing_rows"] = ([] if not last else
                                  db.query(BingQuery).filter_by(project_id=pid, week=last)
                                  .order_by(BingQuery.impressions.desc()).limit(20).all())
+        if s["type"] == "serpapi" and card["connected"]:
+            from app.core.serp import budget as _serp_budget
+            card["serp_limits"] = _serp_budget.limits(db, pid)
+            card["serp_today"] = _serp_budget.used_today(db, pid)
+            card["serp_month"] = _serp_budget.used_month(db, pid)
         if s["type"] == "wordpress" and card["connected"]:
             try:
                 _wp = _json.loads(decrypt_secret(c.encrypted_credentials) or "{}")
@@ -1221,7 +1245,7 @@ def save_service_key(request: Request, pid: int, stype: str,
                      db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "wordpress", "shopify", "salla", "zid"):
+    if not owned_project(db, pid, request) or stype not in ("bing", "serpapi", "yandex", "wordpress", "shopify", "salla", "zid"):
         return RedirectResponse("/", status_code=303)
     if stype == "zid":
         # Zid needs two values: the partner token (Authorization) and the
@@ -1327,7 +1351,13 @@ def save_service_key(request: Request, pid: int, stype: str,
         db.add(conn)
         db.commit()
         return RedirectResponse(f"/projects/{pid}/connections?connected=wordpress", status_code=303)
-    if stype == "bing":
+    if stype == "serpapi":
+        # Checked against the account endpoint, which spends no search: a
+        # wrong key must never cost one of the 250.
+        from app.core.serp import serpapi as _serpapi
+        ok, err = _serpapi.test_key(api_key)
+        payload = {"api_key": api_key}
+    elif stype == "bing":
         ok, err = test_bing_api_key(api_key)
         payload = {"api_key": api_key}
     else:
@@ -1554,7 +1584,7 @@ def disconnect_webmaster(request: Request, pid: int, stype: str, db: Session = D
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
     if not owned_project(db, pid, request) or stype not in (
-            "bing", "yandex", "wordpress", "shopify", "salla", "zid", "ga4"):
+            "bing", "serpapi", "yandex", "wordpress", "shopify", "salla", "zid", "ga4"):
         return RedirectResponse("/", status_code=303)
     conn = db.query(Connection).filter_by(project_id=pid, type=stype).first()
     if conn:
@@ -1728,3 +1758,101 @@ async def bing_ai_import(request: Request, pid: int, db: Session = Depends(get_d
     db.commit()
     _BING_AI_SEEN.pop(pid, None)
     return RedirectResponse(f"/projects/{pid}/bing-ai?bai={stored}", status_code=303)
+
+
+# --- SERP results on a budget (defect 82) -----------------------------------
+def _serp_key(db, pid: int) -> str | None:
+    """The project's decrypted SerpApi key, or None when it is not linked."""
+    from app.core.crypto import decrypt_secret
+    conn = db.query(Connection).filter_by(project_id=pid, type="serpapi",
+                                         status="active").first()
+    if not conn:
+        return None
+    try:
+        return (_json.loads(decrypt_secret(conn.encrypted_credentials)) or {}).get("api_key")
+    except Exception:  # noqa: BLE001 - a broken blob reads as "not linked"
+        return None
+
+
+def _serp_our_domain(db, pid: int) -> str:
+    """The project's own host, read from the pages Search Console reports."""
+    from urllib.parse import urlparse
+    from app.db.models import GscQuery
+    row = (db.query(GscQuery.page)
+           .filter(GscQuery.project_id == pid, GscQuery.page != "")
+           .order_by(GscQuery.date.desc()).first())
+    if not row or not row[0]:
+        return ""
+    host = (urlparse(row[0]).netloc or "").lower()
+    return host[4:] if host.startswith("www.") else host
+
+
+_SERP_LAST: dict[int, float] = {}
+SERP_PULL_COOLDOWN = 300  # seconds
+
+
+@router.post("/projects/{pid}/serp/daily")
+def serp_daily(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Spend today's allowance in the background: cache first, then SerpApi.
+
+    The click never waits on the network, and a second click inside the
+    cooldown does not start a second run.
+    """
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    key = _serp_key(db, pid)
+    if not key:
+        return RedirectResponse(f"/projects/{pid}/keywords?serp=nokey", status_code=303)
+    with _kw_page_lock:
+        now = _time.time()
+        started = _SERP_LAST.get(pid)
+        if started and now - started < SERP_PULL_COOLDOWN:
+            return RedirectResponse(f"/projects/{pid}/keywords?serp=running", status_code=303)
+        _SERP_LAST[pid] = now
+    country = _kw_market(db, pid)
+    language = (project.default_language or "ar")[:20]
+    our_domain = _serp_our_domain(db, pid)
+
+    def job():
+        from app.core.serp import pull as _pull
+        session = SessionLocal()
+        try:
+            _pull.pull_daily(session, pid, key, country, language,
+                             our_domain=our_domain)
+        except Exception:  # noqa: BLE001 - a pull must never take the app down
+            session.rollback()
+        finally:
+            session.close()
+            with _kw_page_lock:
+                _SERP_LAST.pop(pid, None)
+
+    threading.Thread(target=job, daemon=True).start()
+    return RedirectResponse(f"/projects/{pid}/keywords?serp=queued", status_code=303)
+
+
+@router.post("/projects/{pid}/serp/pull")
+def serp_pull_one(request: Request, pid: int, kw: str = Form(""),
+                  db: Session = Depends(get_db)):
+    """One keyword the user asked for. May spend the reserve, never the month."""
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    key = _serp_key(db, pid)
+    loc = f"/projects/{pid}/keywords"
+    if not key:
+        return RedirectResponse(loc + "?serp=nokey", status_code=303)
+    if not (kw or "").strip():
+        return RedirectResponse(loc + "?serp=empty", status_code=303)
+    from app.core.serp import pull as _pull
+    res = _pull.pull_one(db, pid, key, kw.strip(), country=_kw_market(db, pid),
+                         language=(project.default_language or "ar")[:20],
+                         our_domain=_serp_our_domain(db, pid), manual=True)
+    status = res["status"] if res["status"] != "blocked" else "blocked_" + res.get("reason", "")
+    if res["status"] == "failed":
+        status = "failed_" + res.get("reason", "other")
+    return RedirectResponse(loc + f"?serp={status}", status_code=303)

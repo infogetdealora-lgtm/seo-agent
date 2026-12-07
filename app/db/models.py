@@ -684,3 +684,42 @@ class AeoClaim(Base):
     source_url = Column(String(600), default="")
     detail = Column(String(400), default="")
     created_at = Column(DateTime, default=utcnow)
+
+class SerpSnapshot(Base):
+    """The stored Google result order for one keyword (defect 82).
+
+    One row per (project, keyword, market, language, device): a refresh
+    replaces it, so the table can never hold two versions of the same answer.
+    `our_position` is None when the domain was not in the results we fetched,
+    which is not the same as "not in Google" and must not be rendered as a
+    number. `source` is a column so no row can be shown without its source.
+    """
+    __tablename__ = "serp_snapshots"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
+    keyword = Column(String(500), nullable=False)
+    country = Column(String(8), default="")
+    language = Column(String(20), default="")
+    device = Column(String(16), default="desktop")
+    fetched_at = Column(DateTime, index=True)
+    our_domain = Column(String(255), default="")
+    our_position = Column(Integer)
+    top_domain = Column(String(255), default="")
+    top_url = Column(String(800), default="")
+    results = Column(JSON, default=list)
+    related = Column(JSON, default=list)
+    source = Column(String(40), default="SerpApi")
+
+
+class SerpPull(Base):
+    """One row per spent search, so the budget is counted, not estimated.
+
+    A failed call is kept with ok=False: it did not consume the plan, and the
+    page can say a search was attempted and failed instead of hiding it.
+    """
+    __tablename__ = "serp_pulls"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
+    keyword = Column(String(500), default="")
+    ok = Column(Boolean, default=True)
+    created_at = Column(DateTime, index=True, default=utcnow)
