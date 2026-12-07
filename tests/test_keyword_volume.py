@@ -45,7 +45,7 @@ def test_latest_volume_is_the_newest_week_and_none_when_empty():
     assert bing.latest_volume([]) is None
 
 
-def test_the_request_carries_the_documented_parameters(monkeypatch):
+def test_the_request_never_sends_a_language_parameter(monkeypatch):
     seen = {}
 
     class R:
@@ -60,11 +60,30 @@ def test_the_request_carries_the_documented_parameters(monkeypatch):
         return R()
 
     monkeypatch.setattr(bing.httpx, "get", fake_get)
-    rows = bing.fetch_keyword_stats("KEY", "dog beds", "be", "nl-BE")
+    rows = bing.fetch_keyword_stats("KEY", "dog beds", "be")
     assert seen["url"].endswith("/GetKeywordStats")
-    assert seen["params"] == {"apikey": "KEY", "q": "dog beds",
-                              "country": "be", "language": "nl-BE"}
+    # Bing answers every language value with HTTP 400 ErrorCode 8 (measured
+    # 2026-12-07), so the call must not carry one at all.
+    assert seen["params"] == {"apikey": "KEY", "q": "dog beds", "country": "be"}
+    assert "language" not in seen["params"]
     assert len(rows) == 3
+
+
+def test_the_headline_volume_is_the_broad_impressions():
+    # Arabic terms report strict 0 in every week (measured on «كود خصم», eg);
+    # the broad number is the real demand figure and is what the page shows.
+    rows = bing.parse_keyword_stats({"d": [
+        {"BroadImpressions": 40, "Date": "/Date(1796342400000)/",
+         "Impressions": 0, "Query": "\u0643\u0648\u062f \u062e\u0635\u0645"}]})
+    vol = bing.latest_volume(rows)
+    assert vol["volume"] == 40 and vol["impressions"] == 0
+
+
+def test_strict_is_the_fallback_when_broad_is_missing():
+    rows = bing.parse_keyword_stats({"d": [
+        {"BroadImpressions": 0, "Date": "/Date(1796342400000)/",
+         "Impressions": 7, "Query": "coupon"}]})
+    assert bing.latest_volume(rows)["volume"] == 7
 
 
 def test_the_volume_column_says_not_available_instead_of_zero():

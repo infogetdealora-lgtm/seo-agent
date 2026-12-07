@@ -1465,5 +1465,7 @@
   "zx.kw.vol.note": "يُسحب من Bing Keyword Research لأهم كلمات المشروع، والرقم يظهر مع مصدره وتاريخ سحبه.",
   "zx.kw.vol.nobing": "اربط Bing Webmaster Tools أولًا لسحب حجم البحث.",
   "zx.kw.vol.connect": "ربط Bing",
-  "zx.kw.vol.done": "تم سحب حجم البحث لـ {n} كلمة."
+  "zx.kw.vol.done": "تم سحب حجم البحث لـ {n} كلمة.",
+  "zx.kw.vol.failed": "تعذّر سحب حجم البحث لـ {n} كلمة من Bing. ستُعاد المحاولة في السحب القادم.",
+  "zx.kw.vol.metric": "مرات الظهور الواسعة من Bing"
 }

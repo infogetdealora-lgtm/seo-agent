@@ -1290,6 +1290,64 @@ def _bing_key(db, pid: int) -> str | None:
         return None
 
 
+def _kw_volume_terms(db, pid: int):
+    """The project's own top queries, and the market to ask Bing about.
+
+    The count comes from the project settings (`kw_volume_terms`, default 10)
+    and the market from the client profile — nothing here is hardcoded, so the
+    dashboard can change both without a deploy.
+    """
+    from app.core import projsettings
+    from app.db.models import ClientProfile, GscQuery
+    try:
+        limit = int(projsettings.get_value(db, pid, "kw_volume_terms", "10") or 10)
+    except (TypeError, ValueError):
+        limit = 10
+    limit = max(1, min(50, limit))
+    prof = db.query(ClientProfile).filter_by(project_id=pid).first()
+    markets = (prof.markets or []) if prof else []
+    country = (markets[0] if markets else "eg")[:8]
+    terms = [r[0] for r in (db.query(GscQuery.query)
+                            .filter(GscQuery.project_id == pid)
+                            .group_by(GscQuery.query)
+                            .order_by(func.sum(GscQuery.impressions).desc())
+                            .limit(limit).all())]
+    return terms, country
+
+
+def _kw_volume_sync(db, pid: int, key: str, terms: list, country: str,
+                    language: str = "ar"):
+    """Store Bing's volume for these terms; return (stored, failed).
+
+    A failure is logged and counted so the page can say it happened. It never
+    becomes a silent zero, and one bad term never stops the rest.
+    """
+    import datetime as _dt
+    from app.core.connectors import bing
+    from app.db.models import KeywordVolume
+    stored = failed = 0
+    for term in terms:
+        try:
+            vol = bing.latest_volume(bing.fetch_keyword_stats(key, term, country))
+        except Exception as exc:  # noqa: BLE001 - one bad term must not stop the rest
+            failed += 1
+            _log.getLogger("uvicorn.error").warning(
+                "kw volume failed pid=%s term=%r err=%s",
+                pid, term[:80], exc.__class__.__name__)
+            continue
+        if not vol:
+            continue  # no data is not a zero: the cell stays «غير متاح»
+        db.query(KeywordVolume).filter_by(project_id=pid, term=term, country=country,
+                                         language=language).delete()
+        db.add(KeywordVolume(project_id=pid, term=term, country=country,
+                             language=language, week=vol["week"],
+                             impressions=vol["impressions"], broad=vol["broad"],
+                             source=vol["source"], fetched_at=_dt.datetime.utcnow()))
+        stored += 1
+    db.commit()
+    return stored, failed
+
+
 @router.post("/projects/{pid}/connections/bing/sync")
 def bing_sync(request: Request, pid: int, db: Session = Depends(get_db)):
     if not auth.current_user(request):
@@ -1324,29 +1382,8 @@ def bing_sync(request: Request, pid: int, db: Session = Depends(get_db)):
     # Keyword Research for this project's own top queries, same key, cached
     # weekly. A failure here must never lose the query sync above.
     try:
-        import datetime as _dt
-        from sqlalchemy import func as _func
-        from app.db.models import GscQuery, KeywordVolume, ClientProfile
-        prof = db.query(ClientProfile).filter_by(project_id=pid).first()
-        markets = (prof.markets or []) if prof else []
-        country = (markets[0] if markets else "eg")[:8]
-        language = "ar"
-        terms = [r[0] for r in (db.query(GscQuery.query)
-                                .filter(GscQuery.project_id == pid)
-                                .group_by(GscQuery.query)
-                                .order_by(_func.sum(GscQuery.impressions).desc())
-                                .limit(10).all())]
-        for term in terms:
-            vol = bing.latest_volume(bing.fetch_keyword_stats(key, term, country, language))
-            if not vol:
-                continue
-            db.query(KeywordVolume).filter_by(project_id=pid, term=term,
-                                             country=country, language=language).delete()
-            db.add(KeywordVolume(project_id=pid, term=term, country=country,
-                                 language=language, week=vol["week"],
-                                 impressions=vol["impressions"], broad=vol["broad"],
-                                 source=vol["source"], fetched_at=_dt.datetime.utcnow()))
-        db.commit()
+        terms, country = _kw_volume_terms(db, pid)
+        _kw_volume_sync(db, pid, key, terms, country, "ar")
     except Exception:
         db.rollback()
     return RedirectResponse(f"/projects/{pid}/connections?synced=bing", status_code=303)
@@ -1369,40 +1406,13 @@ def keywords_volume(request: Request, pid: int, db: Session = Depends(get_db)):
     key = _bing_key(db, pid)
     if not key:
         return RedirectResponse(f"/projects/{pid}/keywords?vol=no_bing", status_code=303)
-    from app.core.connectors import bing
-    from app.core import projsettings
-    from app.db.models import ClientProfile, GscQuery, KeywordVolume
-    try:
-        limit = int(projsettings.get_value(db, pid, "kw_volume_terms", "10") or 10)
-    except (TypeError, ValueError):
-        limit = 10
-    limit = max(1, min(50, limit))
-    prof = db.query(ClientProfile).filter_by(project_id=pid).first()
-    markets = (prof.markets or []) if prof else []
-    country = (markets[0] if markets else "eg")[:8]
+    terms, country = _kw_volume_terms(db, pid)
     language = (project.default_language or "ar")[:20]
-    terms = [r[0] for r in (db.query(GscQuery.query)
-                            .filter(GscQuery.project_id == pid)
-                            .group_by(GscQuery.query)
-                            .order_by(func.sum(GscQuery.impressions).desc())
-                            .limit(limit).all())]
-    done = 0
-    for term in terms:
-        try:
-            vol = bing.latest_volume(bing.fetch_keyword_stats(key, term, country, language))
-        except Exception:  # noqa: BLE001 - one bad term must not stop the rest
-            continue
-        if not vol:
-            continue  # no data is not a zero: the cell stays «غير متاح»
-        db.query(KeywordVolume).filter_by(project_id=pid, term=term, country=country,
-                                         language=language).delete()
-        db.add(KeywordVolume(project_id=pid, term=term, country=country,
-                             language=language, week=vol["week"],
-                             impressions=vol["impressions"], broad=vol["broad"],
-                             source=vol["source"], fetched_at=dt.datetime.utcnow()))
-        done += 1
-    db.commit()
-    return RedirectResponse(f"/projects/{pid}/keywords?vol={done}", status_code=303)
+    stored, failed = _kw_volume_sync(db, pid, key, terms, country, language)
+    loc = f"/projects/{pid}/keywords?vol={stored}"
+    if failed:
+        loc += f"&volfail={failed}"
+    return RedirectResponse(loc, status_code=303)
 
 
 @router.post("/projects/{pid}/connections/{stype}/disconnect")

@@ -1465,5 +1465,7 @@
   "zx.kw.vol.note": "Pulled from Bing Keyword Research for this project's top queries; each number shows its source and pull date.",
   "zx.kw.vol.nobing": "Connect Bing Webmaster Tools first to pull search volume.",
   "zx.kw.vol.connect": "Connect Bing",
-  "zx.kw.vol.done": "Search volume pulled for {n} terms."
+  "zx.kw.vol.done": "Search volume pulled for {n} terms.",
+  "zx.kw.vol.failed": "Search volume could not be pulled for {n} terms from Bing. They will be retried on the next pull.",
+  "zx.kw.vol.metric": "Broad impressions from Bing"
 }
