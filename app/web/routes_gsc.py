@@ -38,7 +38,7 @@ def _gsc_connection(db: Session, pid: int):
 
 
 @router.get("/projects/{pid}/connect/google")
-def connect_google(request: Request, pid: int, db: Session = Depends(get_db)):
+def connect_google(request: Request, pid: int, write: int = 0, db: Session = Depends(get_db)):
     redir = require_user(request)
     if redir:
         return redir
@@ -48,7 +48,8 @@ def connect_google(request: Request, pid: int, db: Session = Depends(get_db)):
     if not owned_project(db, pid, request):
         return RedirectResponse("/", status_code=303)
     state = _state_signer().dumps({"pid": pid})
-    return RedirectResponse(g.auth_url(_redirect_uri(request), state), status_code=303)
+    return RedirectResponse(g.auth_url(_redirect_uri(request), state, write=bool(write)),
+                            status_code=303)
 
 
 @router.get("/oauth/google/callback")
@@ -660,9 +661,13 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
                 _creds = g.read_creds(c.encrypted_credentials)
                 card["property"] = _creds.get("property") or ""
                 card["account_email"] = _creds.get("email") or ""
+                # item 11: auto-fix needs the write scope; the card says which
+                # grant the project holds so the user can tell them apart.
+                card["can_write"] = g.has_write(_creds.get("scopes") or "")
             except Exception:  # noqa: BLE001 - never break the page over a token
                 card["property"] = ""
                 card["account_email"] = ""
+                card["can_write"] = False
         if s["type"] == "bing" and card["connected"]:
             from app.db.models import BingQuery
             last = db.query(func.max(BingQuery.week)).filter(BingQuery.project_id == pid).scalar()

@@ -13,6 +13,9 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"
 SITES_URL = "https://www.googleapis.com/webmasters/v3/sites"
 SEARCH_ANALYTICS_URL = "https://www.googleapis.com/webmasters/v3/sites/{site}/searchAnalytics/query"
 SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
+# item 11: the write scope is only asked for when the user opts in from the
+# connections page; auto-fix (sitemap submit, re-index requests) needs it.
+WRITE_SCOPE = "https://www.googleapis.com/auth/webmasters"
 # identity only, so the connections page can name the Google account the
 # sync reads from (an empty dashboard is usually the wrong account/property).
 IDENTITY_SCOPE = "openid email"
@@ -24,13 +27,18 @@ def configured() -> bool:
     return bool(s.google_client_id and s.google_client_secret)
 
 
-def auth_url(redirect_uri: str, state: str) -> str:
+def has_write(scopes: str | None) -> bool:
+    """True when the stored grant carries the Search Console write scope."""
+    return bool(scopes) and WRITE_SCOPE in str(scopes).split()
+
+
+def auth_url(redirect_uri: str, state: str, write: bool = False) -> str:
     s = get_settings()
     q = {
         "client_id": s.google_client_id,
         "redirect_uri": redirect_uri,
         "response_type": "code",
-        "scope": f"{SCOPE} {IDENTITY_SCOPE}",
+        "scope": f"{WRITE_SCOPE if write else SCOPE} {IDENTITY_SCOPE}",
         "access_type": "offline",
         "prompt": "consent",
         "state": state,
