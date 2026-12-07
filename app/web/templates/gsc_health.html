@@ -36,9 +36,29 @@
     {% else %}<span class="chip bad">{{ t('gsc.health.fail') }}</span>{% endif %}
   </div>
   <p class="muted">{{ t('gsc.check.' + c.key + '.why') }}</p>
-  {% if c.facts %}
-  <p class="muted"><bdi dir="ltr">{{ c.facts | tojson }}</bdi></p>
-  {% endif %}
+  <p class="muted">
+    {% if c.key == 'ownership' %}
+      {{ t('gsc.fact.property') }}: <bdi dir="ltr">{{ c.facts.property or '—' }}</bdi>
+      · {{ t('gsc.fact.known_properties') }}: {{ (c.facts.sites or [])|length }}
+    {% elif c.key == 'coverage' %}
+      https: {{ c.facts.probes.https.status if c.facts.probes else '—' }} ·
+      http: {{ c.facts.probes.http.status if c.facts.probes else '—' }} ·
+      www: {{ c.facts.probes.www.status if c.facts.probes else '—' }}
+    {% elif c.key == 'verification' %}
+      {{ t('gsc.fact.kind') }}: {{ t('gsc.fact.kind_' + (c.facts.kind or 'unknown')) }}
+    {% elif c.key == 'sitemap' %}
+      {{ t('gsc.fact.known_sitemaps') }}: {{ (c.facts.known or [])|length }}
+      {% if c.facts.missing %} · {{ t('gsc.fact.missing') }}: <bdi dir="ltr">{{ c.facts.missing|join(', ') }}</bdi>{% endif %}
+    {% elif c.key == 'robots' %}
+      {{ t('gsc.fact.robots_status') }}: {{ c.facts.http_status if c.facts.http_status is not none else (c.facts.status if c.facts.status is not none else '—') }}
+      {% if c.facts.sitemaps %} · Sitemap: <bdi dir="ltr">{{ c.facts.sitemaps|join(', ') }}</bdi>{% endif %}
+    {% elif c.key == 'permission' %}
+      {{ t('gsc.fact.scope') }}: {{ t('gsc.fact.scope_write') if c.facts.write else t('gsc.fact.scope_read') }}
+    {% elif c.key == 'sync' %}
+      {{ t('gsc.fact.days') }}: {{ c.facts.days if c.facts.days is not none else '—' }} ·
+      {{ t('gsc.fact.rows') }}: {{ c.facts.rows if c.facts.rows is not none else 0 }}
+    {% endif %}
+  </p>
   {% if c.fix == 'none' %}
     <p class="muted">{{ t('gsc.fix.none') }}</p>
   {% elif c.fix == 'manual' %}
