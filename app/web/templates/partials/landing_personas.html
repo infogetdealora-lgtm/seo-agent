@@ -105,10 +105,24 @@
       requestAnimationFrame(step);
     }
     function fmt(v){ return v >= 1000 ? (v/1000).toFixed(1).replace(/\.0$/,'') + 'K' : String(Math.round(v)); }
+    // The width is reserved as soon as this script runs, before the section is
+    // even on screen: the first paint and every later frame agree on the box.
+    function reserveWidth(el, to){
+      if (!el) return;
+      var start = el.textContent;
+      el.textContent = fmt(to);
+      var w = el.getBoundingClientRect().width;
+      el.textContent = start;
+      el.style.fontVariantNumeric = 'tabular-nums';
+      if (w) el.style.minWidth = Math.ceil(w) + 'px';
+    }
+    var IMP = 12400, CLK = 864;
+    reserveWidth(document.getElementById('zsd-imp'), IMP);
+    reserveWidth(document.getElementById('zsd-clk'), CLK);
     function play(){
       sec.classList.add('play');
-      count(document.getElementById('zsd-imp'), 12400);
-      count(document.getElementById('zsd-clk'), 864);
+      count(document.getElementById('zsd-imp'), IMP);
+      count(document.getElementById('zsd-clk'), CLK);
     }
     if (reduced || !('IntersectionObserver' in window)) { play(); return; }
     var io = new IntersectionObserver(function(es){

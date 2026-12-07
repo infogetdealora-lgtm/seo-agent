@@ -40,6 +40,13 @@ def test_a_zero_value_never_skips_the_reservation():
     assert "if (reduce)" in body and body.index("reserve(") < body.index("if (reduce)")
 
 
+def test_the_dashboard_mock_reserves_before_the_section_is_on_screen():
+    # Reserved at script run, not on intersection: the first paint already has
+    # the final width, so even the first reading cannot differ from the last.
+    assert "reserveWidth(document.getElementById('zsd-imp'), IMP);" in PERSONAS
+    assert PERSONAS.index("reserveWidth(document.getElementById('zsd-imp')") < PERSONAS.index("IntersectionObserver")
+
+
 def test_the_landing_dashboard_mock_reserves_its_width_too():
     body = PERSONAS[PERSONAS.index("function count(el, to, suffix)"):PERSONAS.index("function fmt(v)")]
     assert "minWidth" in body
