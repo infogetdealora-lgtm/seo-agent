@@ -81,12 +81,27 @@
         if (stopped) return;
         stopped = true;
         paint(d);
-        // one refresh so the static cards (score, issue counts, last scan)
-        // show the finished run, guarded so a stale render cannot loop
-        reloadOnce();
+        // No reload here (Fathi, 2026-12-07): a finished run that is the run
+        // this page was rendered with has nothing stale on it, and reloading
+        // made every first visit pay for the page twice - TTFB, then the
+        // status call, then TTFB again (DCL 1.9s -> 4.4s measured live).
+        // A run that changed under the page is handled above by reloadOnce.
       })
       .catch(function () { /* a failed poll must never break the page */ })
       .then(function () { if (!stopped) setTimeout(tick, 1500); });
   }
-  tick();
+  // Never on the critical path: the first poll waits until the page is idle
+  // (or loaded), so it cannot hold up readiness.
+  function start() {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(tick, {timeout: 2500});
+    } else {
+      setTimeout(tick, 800);
+    }
+  }
+  if (document.readyState === 'complete') {
+    start();
+  } else {
+    window.addEventListener('load', start);
+  }
 })();

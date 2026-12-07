@@ -167,7 +167,7 @@
      data-l-sum="{{ t('live.sum') }}" data-l-sum_time="{{ t('live.sum_time') }}" data-l-sum_visual="{{ t('live.sum_visual') }}" data-l-budget="{{ t('live.budget') }}" data-l-wait="{{ t('live.wait') }}"
      data-l-phase_crawl="{{ t('live.phase.crawl') }}"
      data-l-phase_audit="{{ t('live.phase.audit') }}"></div>
-<script src="/static/scan-live.js?v={{ asset_v }}"></script>
+<script src="/static/scan-live.js?v={{ asset_v }}" defer></script>
 
 {% if run %}<form method="post" action="/projects/{{ project.id }}/crawl" class="rescan-bar">
       {{ csrf_field(request) }}
@@ -267,7 +267,7 @@
       {% endfor %}
     </ul>
   </div>
-  <script src="/static/crawl-live.js?v={{ asset_v }}"></script>
+  <script src="/static/crawl-live.js?v={{ asset_v }}" defer></script>
   {% endif %}
   <div class="card" style="margin-top:10px">
     <div class="wtabs" id="wtabs">
@@ -279,8 +279,8 @@
   </div>
   <link rel="stylesheet" href="/static/game.css?v={{ asset_v }}">
   <link rel="stylesheet" href="/static/quiz.css?v={{ asset_v }}">
-  <script src="/static/game.js"></script>
-  <script src="/static/quiz.js"></script>
+  <script src="/static/game.js" defer></script>
+  <script src="/static/quiz.js" defer></script>
   <script>
     (function () {
       var tabs = document.getElementById('wtabs');

@@ -68,7 +68,10 @@ def test_status_reports_the_run_and_why_it_ended():
     src = inspect.getsource(routes.crawl_status)
     assert '"run_id": run.id' in src
     assert '"error": run.error' in src
-    assert "CrawlRun.error" in src
+    # The row is now loaded whole in the same round trip as the user and the
+    # project (Fathi, 2026-12-07), so the error column is read through the
+    # ORM row rather than named in a column list.
+    assert "CrawlRun" in src and "outerjoin(CrawlRun" in src
 
 
 def test_the_audit_gate_uses_the_crawl_outcome_not_the_row_status():

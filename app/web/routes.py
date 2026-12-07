@@ -1246,36 +1246,66 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
                                           plan_name=plan_name))
 
 
+_DEAD_SCAN_AT: dict = {}
+
+
 @router.get("/projects/{pid}/status")
 def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
     """Lightweight crawl-progress poll for the waiting game (replaces
     refetching the whole project page every 5s, which OOM'd small
     instances on big crawls)."""
     from fastapi.responses import JSONResponse
-    if not auth.current_user(request):
+    email = auth.current_user(request)
+    if not email:
         return JSONResponse({"detail": "auth"}, status_code=401)
-    project = owned_project(db, pid, request)
-    if not project:
+    # One round trip for user + project + the run being watched (Fathi,
+    # 2026-12-07): this endpoint is polled while a scan runs and used to spend
+    # ~800ms on its own queries. The row is the RUNNING one, not the newest id:
+    # after a deploy the resume creates a fresh row while the interrupted one
+    # still reads failed (Fathi, 2026-12-05).
+    from sqlalchemy import func as _f, select as _sel
+    _latest_any = (_sel(CrawlRun.id).where(CrawlRun.project_id == Project.id)
+                   .order_by(CrawlRun.id.desc()).limit(1)
+                   .correlate(None).scalar_subquery())
+    _latest_running = (_sel(CrawlRun.id)
+                       .where(CrawlRun.project_id == Project.id,
+                              CrawlRun.status == "running")
+                       .order_by(CrawlRun.id.desc()).limit(1)
+                       .correlate(None).scalar_subquery())
+    _row = (db.query(User, Project, CrawlRun)
+            .join(Project, Project.user_id == User.id)
+            .outerjoin(CrawlRun, CrawlRun.id == _f.coalesce(_latest_running,
+                                                            _latest_any))
+            .filter(_f.lower(User.email) == (email or "").strip().lower(),
+                    Project.id == pid)
+            .first())
+    if not _row or not getattr(_row[0], "is_active", True):
         return JSONResponse({"detail": "not_found"}, status_code=404)
+    user, project, _run_row = _row
+    try:
+        request.state.user_obj = user
+    except Exception:  # noqa: BLE001
+        pass
     # The poll is the one place a person sits and watches a scan, so it is also
     # where a run whose process died must be closed. The watchdog only ran when
     # a new scan started: a dyno killed mid-crawl left a row reading "running"
     # forever on the very screen showing it, and a hard death leaves no
     # exception for the phase to catch (Fathi, item 85, 2026-12-06).
     from app.core.crawler.crawl import close_dead_runs
-    close_dead_runs(db, pid)
+    # Throttled to once every 30s per project: the poll fires every 1.5s and
+    # this scan cannot find anything new inside half a minute (Fathi,
+    # 2026-12-07).
+    _now = time.monotonic()
+    if _now - _DEAD_SCAN_AT.get(pid, 0.0) >= 30:
+        _DEAD_SCAN_AT[pid] = _now
+        close_dead_runs(db, pid)
     # The row a person is watching is the one that is RUNNING, not the newest
     # id: after a deploy the resume creates a fresh row while the interrupted
     # one still reads failed, so /status answered "failed" while pages were
     # climbing (Fathi, 2026-12-05).
-    run = (db.query(CrawlRun.id, CrawlRun.status, CrawlRun.pages_count, CrawlRun.error)
-           .filter_by(project_id=pid, status="running")
-           .order_by(CrawlRun.id.desc()).first()
-           or db.query(CrawlRun.id, CrawlRun.status, CrawlRun.pages_count, CrawlRun.error)
-           .filter_by(project_id=pid).order_by(CrawlRun.id.desc()).first())
+    run = _run_row
     if not run:
         return JSONResponse({"status": "none", "done": 0, "cap": 0, "pct": 0})
-    user = auth.current_user_obj(request, db)
     from app.core.crawler.cap import crawl_cap as _cap_for
     cap = _cap_for(db, user, project)
     done = run.pages_count or 0
