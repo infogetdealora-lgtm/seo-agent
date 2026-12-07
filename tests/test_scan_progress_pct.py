@@ -125,7 +125,23 @@ def test_the_link_probe_moves_the_bar_and_reports_its_count(site):
     body = site.get(f"/projects/{site.pid}/status").json()
     assert body["phase"] == "links"
     assert body["links_done"] == 34 and body["links_total"] == 210
-    # 60 + 39 * 34/210 -> 66, not a bar frozen at 99
-    assert body["pct"] == 60 + round(39 * 34 / 210), body["pct"]
+    # first probe pass: 60 + 9.75 * (0 + 34/210) -> 62, not a bar frozen at 99
+    assert body["pct"] == round(60 + 9.75 * (34 / 210)), body["pct"]
     assert "34" in body["phase_text"] and "210" in body["phase_text"]
+    pg.clear(rid)
+
+
+def test_a_second_probe_pass_never_pulls_the_bar_backwards(site):
+    from app.core import progress as pg
+
+    _fresh_status_cache()
+    rid = _run(site.pid, status="running", pages_count=25)
+    pg.init_run(rid, [{"id": "c1", "ar": "فحص", "en": "check"}])
+    pg.audit_start(rid, 25)
+    pg.set_links(rid, 20, 20)
+    first = site.get(f"/projects/{site.pid}/status").json()["pct"]
+    _fresh_status_cache()
+    pg.set_links(rid, 1, 20)  # the next probe check starts its own pass
+    second = site.get(f"/projects/{site.pid}/status").json()["pct"]
+    assert second >= first, (first, second)
     pg.clear(rid)

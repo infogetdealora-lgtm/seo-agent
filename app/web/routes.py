@@ -1403,7 +1403,11 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
             _lt = max(1, int(ph.get("total") or 0))
             out.update({"phase": "links", "links_done": _ld, "links_total": _lt,
                         "phase_text": i18n.t("progress.links", lg, d=_ld, t=_lt)})
-            out["pct"] = max(out["pct"], min(99, 60 + round(39 * _ld / _lt)))
+            # 60-99 split over the probe passes: each pass owns a slice, so a
+            # pass that restarts its counter cannot pull the bar backwards.
+            _idx = int(ph.get("idx") or 0)
+            _frac = min(1.0, _ld / _lt)
+            out["pct"] = max(out["pct"], min(99, round(60 + 9.75 * (_idx + _frac))))
         elif done >= cap:
             out.update({"phase": "audit", "phase_text": i18n.t("progress.analyzing", lg)})
     _STATUS_CACHE[_ck] = (time.monotonic(), out)

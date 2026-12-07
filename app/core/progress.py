@@ -10,8 +10,17 @@ _phase: dict[int, dict] = {}
 
 
 def set_links(run_id: int, done: int, total: int) -> None:
+    """The link probe reports its own pass. Several probe checks each run their
+    own pass and each restarts the counter at 0, so the pass index is kept: the
+    bar is weighted per pass and never walks backwards (measured live
+    2026-12-07: 87% dropped to 62% when the second pass began)."""
     with _lock:
-        _phase[run_id] = {"phase": "links", "done": done, "total": total, "t": time.time()}
+        prev = _phase.get(run_id) or {}
+        idx = int(prev.get("idx") or 0)
+        if done < int(prev.get("done") or 0):
+            idx += 1
+        _phase[run_id] = {"phase": "links", "done": done, "total": total,
+                          "idx": idx, "t": time.time()}
         if len(_phase) > 200:
             for k in sorted(_phase, key=lambda k: _phase[k]["t"])[:100]:
                 _phase.pop(k, None)
