@@ -1026,6 +1026,49 @@ def _fail_stale_run(db: Session, run) -> bool:
     return True
 
 
+def _page_context_query(email: str, pid: int, run_done_only: bool = False,
+                        with_counts: bool = False):
+    """The one statement behind every project screen.
+
+    Kept separate from `_page_context` so a test can compile it and check that
+    each subquery is tied to THIS project (Fathi, 2026-12-07, N7).
+    """
+    from sqlalchemy import func, select
+    latest = select(CrawlRun.id).where(CrawlRun.project_id == Project.id)
+    if run_done_only:
+        latest = latest.where(CrawlRun.status == "done")
+    # Correlate the project, not everything: `.correlate(None)` left the
+    # subquery with its own `projects` table, so it answered "the newest done
+    # run of any project" and every project's screen showed the same crawl
+    # (Fathi, 2026-12-07: two projects, identical severity numbers).
+    latest = (latest.order_by(CrawlRun.id.desc()).limit(1)
+              .correlate(Project).scalar_subquery())
+    cols = [User, Project, CrawlRun]
+    counts_col = None
+    if with_counts:
+        # json_agg keeps the counter in the same statement; a backend without
+        # it (SQLite in tests) falls back to its own query in the route.
+        # Correlated to the run joined above, never to the whole issues table:
+        # the same `.correlate(None)` bug made this one count every issue of
+        # every run of every project.
+        inner = (select(Issue.check_id, Issue.severity,
+                        func.count(Issue.id).label("n"))
+                 .where(Issue.crawl_run_id == CrawlRun.id)
+                 .group_by(Issue.check_id, Issue.severity)
+                 .correlate(CrawlRun).subquery())
+        counts_col = (select(func.json_agg(func.json_build_object(
+                            "check_id", inner.c.check_id,
+                            "severity", inner.c.severity,
+                            "n", inner.c.n)))
+                      .select_from(inner).correlate(None).scalar_subquery())
+        cols.append(counts_col)
+    return (select(*cols)
+            .join(Project, Project.user_id == User.id)
+            .outerjoin(CrawlRun, CrawlRun.id == latest)
+            .filter(func.lower(User.email) == (email or "").strip().lower(),
+                    Project.id == pid))
+
+
 def _page_context(db: Session, request: Request, pid: int,
                   run_done_only: bool = False, with_counts: bool = False):
     """User + project + latest run (+ issue counts) in ONE round trip.
@@ -1040,34 +1083,13 @@ def _page_context(db: Session, request: Request, pid: int,
     email = auth.current_user(request)
     if not email:
         return None, None, None, None
-    from sqlalchemy import func, select
-    latest = select(CrawlRun.id).where(CrawlRun.project_id == Project.id)
-    if run_done_only:
-        latest = latest.where(CrawlRun.status == "done")
-    latest = (latest.order_by(CrawlRun.id.desc()).limit(1)
-              .correlate(None).scalar_subquery())
-    cols = [User, Project, CrawlRun]
-    counts_col = None
     _dialect = getattr(getattr(db, "bind", None), "dialect", None)
-    if with_counts and getattr(_dialect, "name", "") == "postgresql":
-        # json_agg keeps the counter in the same statement; a backend without
-        # it (SQLite in tests) falls back to its own query in the route.
-        inner = (select(Issue.check_id, Issue.severity,
-                        func.count(Issue.id).label("n"))
-                 .where(Issue.crawl_run_id == CrawlRun.id)
-                 .group_by(Issue.check_id, Issue.severity).subquery())
-        counts_col = (select(func.json_agg(func.json_build_object(
-                            "check_id", inner.c.check_id,
-                            "severity", inner.c.severity,
-                            "n", inner.c.n)))
-                      .select_from(inner).correlate(None).scalar_subquery())
-        cols.append(counts_col)
-    row = (db.query(*cols)
-           .join(Project, Project.user_id == User.id)
-           .outerjoin(CrawlRun, CrawlRun.id == latest)
-           .filter(func.lower(User.email) == (email or "").strip().lower(),
-                   Project.id == pid)
-           .first())
+    # The counter rides along only where the backend can aggregate to JSON in
+    # the same statement (Postgres in production; SQLite in tests does not).
+    ride_along = (with_counts
+                  and getattr(_dialect, "name", "") == "postgresql")
+    row = db.execute(_page_context_query(email, pid, run_done_only,
+                                         ride_along)).first()
     if not row:
         return None, None, None, None
     user, project, run = row[0], row[1], row[2]
@@ -1078,7 +1100,7 @@ def _page_context(db: Session, request: Request, pid: int,
     except Exception:  # noqa: BLE001 - a bare Request in a test has no state
         pass
     counts = None
-    if counts_col is not None:
+    if ride_along:
         raw = row[3] or []
         counts = [(c["check_id"], c["severity"], c["n"]) for c in raw]
     return user, project, run, counts
@@ -1311,14 +1333,18 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
     # after a deploy the resume creates a fresh row while the interrupted one
     # still reads failed (Fathi, 2026-12-05).
     from sqlalchemy import func as _f, select as _sel
+    # Correlated to the project in the outer query, never uncorrelated: with
+    # `.correlate(None)` both answered "the newest run of any project", so the
+    # poll showed another project's crawl while this one was running
+    # (Fathi, 2026-12-07, same cause as N7).
     _latest_any = (_sel(CrawlRun.id).where(CrawlRun.project_id == Project.id)
                    .order_by(CrawlRun.id.desc()).limit(1)
-                   .correlate(None).scalar_subquery())
+                   .correlate(Project).scalar_subquery())
     _latest_running = (_sel(CrawlRun.id)
                        .where(CrawlRun.project_id == Project.id,
                               CrawlRun.status == "running")
                        .order_by(CrawlRun.id.desc()).limit(1)
-                       .correlate(None).scalar_subquery())
+                       .correlate(Project).scalar_subquery())
     _row = (db.query(User, Project, CrawlRun)
             .join(Project, Project.user_id == User.id)
             .outerjoin(CrawlRun, CrawlRun.id == _f.coalesce(_latest_running,
