@@ -805,13 +805,14 @@ def task_done(request: Request, pid: int, tid: int, db: Session = Depends(get_db
 
 # ---- Multi-service connections screen (Ahmed, 1 Dec 23:00) ----
 from app.core.connectors.webmasters import test_bing_api_key, test_yandex_token
-from app.core.crypto import encrypt_secret
+from app.core.crypto import encrypt_secret, decrypt_secret
 import json as _json
 
 SERVICES = [
     {"type": "gsc", "name": "Google Search Console", "kind": "oauth"},
     {"type": "bing", "name": "Bing Webmaster Tools", "kind": "api_key"},
     {"type": "yandex", "name": "Yandex Webmaster", "kind": "token"},
+    {"type": "wordpress", "name": "WordPress", "kind": "credentials"},
 ]
 
 
@@ -858,6 +859,14 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
             card["bing_rows"] = ([] if not last else
                                  db.query(BingQuery).filter_by(project_id=pid, week=last)
                                  .order_by(BingQuery.impressions.desc()).limit(20).all())
+        if s["type"] == "wordpress" and card["connected"]:
+            try:
+                _wp = _json.loads(decrypt_secret(c.encrypted_credentials) or "{}")
+            except Exception:  # noqa: BLE001 - never break the page over stored creds
+                _wp = {}
+            card["wp_site"] = _wp.get("base_url", "")
+            card["wp_user"] = _wp.get("username", "")
+            card["wp_connected_as"] = _wp.get("connected_as", "")
         cards.append(card)
     return templates.TemplateResponse(request, "connections.html",
                                       ctx(request, db, project=project, cards=cards,
@@ -943,11 +952,39 @@ def disconnect_gsc(request: Request, pid: int, db: Session = Depends(get_db)):
 @router.post("/projects/{pid}/connections/{stype}")
 def save_service_key(request: Request, pid: int, stype: str,
                      api_key: str = Form(""), token: str = Form(""),
+                     base_url: str = Form(""), username: str = Form(""),
+                     app_password: str = Form(""),
                      db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not owned_project(db, pid, request) or stype not in ("bing", "yandex"):
+    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "wordpress"):
         return RedirectResponse("/", status_code=303)
+    if stype == "wordpress":
+        # An application password is the only credential we accept: it is
+        # revocable on its own and never the account's real password. We test
+        # it against /users/me before storing anything, so a typo cannot leave
+        # a connection row that silently fails on the first write.
+        from app.core.connectors.wordpress import WordPressConnector
+        site = (base_url or "").strip()
+        if site and not site.lower().startswith(("http://", "https://")):
+            site = "https://" + site
+        if not site or not username.strip() or not app_password.strip():
+            return RedirectResponse(f"/projects/{pid}/connections?err=wordpress_fields", status_code=303)
+        probe = WordPressConnector(site, username.strip(), app_password.strip()).test_connection()
+        if not probe.get("ok"):
+            code = "wordpress_auth" if probe.get("error") == "auth" else "wordpress"
+            return RedirectResponse(f"/projects/{pid}/connections?err={code}", status_code=303)
+        conn = (db.query(Connection).filter_by(project_id=pid, type="wordpress").first()
+                or Connection(project_id=pid, type="wordpress"))
+        conn.encrypted_credentials = encrypt_secret(_json.dumps(
+            {"base_url": site, "username": username.strip(),
+             "app_password": app_password.strip(),
+             "connected_as": probe.get("user") or ""}))
+        conn.status = "active"
+        conn.sync_error = None
+        db.add(conn)
+        db.commit()
+        return RedirectResponse(f"/projects/{pid}/connections?connected=wordpress", status_code=303)
     if stype == "bing":
         ok, err = test_bing_api_key(api_key)
         payload = {"api_key": api_key}
@@ -1036,7 +1073,7 @@ def bing_sync(request: Request, pid: int, db: Session = Depends(get_db)):
 def disconnect_webmaster(request: Request, pid: int, stype: str, db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not owned_project(db, pid, request) or stype not in ("bing", "yandex"):
+    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "wordpress"):
         return RedirectResponse("/", status_code=303)
     conn = db.query(Connection).filter_by(project_id=pid, type=stype).first()
     if conn:
