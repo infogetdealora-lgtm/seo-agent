@@ -2,7 +2,7 @@
    Everything motion-related is gated by html.fx (set by landing-fx.js) and
    disabled under prefers-reduced-motion. */
 
-/* 1) Section rhythm. `.wrap{padding:0 20px}` was beating `section{padding-block}`
+/* 1) Section rhythm. `.wrap{padding:0 16px}` was beating `section{padding-block}`
    (class > element), so sections had 0 vertical padding. */
 section.wrap{padding-block:clamp(44px,6vw,84px)}
 section.hero.wrap{padding-top:clamp(56px,7vw,96px);padding-bottom:clamp(28px,4vw,48px)}

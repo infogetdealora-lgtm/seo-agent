@@ -29,9 +29,9 @@
     max-inline-size:calc(100vw - 24px);
     box-shadow:0 14px 34px rgba(10,30,24,.18);
   }
-  .topbar nav.open .nav-menu a{padding:10px 14px;font-size:.95rem}
-  .topbar nav a{padding:6px 8px;font-size:.85rem;white-space:nowrap}
-  .topbar nav a.lang{padding:6px 10px;text-align:center;margin:0;white-space:nowrap}
+  .topbar nav.open .nav-menu a{padding:8px 12px;font-size:.95rem}
+  .topbar nav a{padding:4px 8px;font-size:.85rem;white-space:nowrap}
+  .topbar nav a.lang{padding:4px 8px;text-align:center;margin:0;white-space:nowrap}
 }
 
 /* ---------- buttons inside cards never overflow the card ---------- */
@@ -53,12 +53,12 @@ a,a:visited{color:var(--p-green-500)}
    The screen shows what is being checked right now, each check by name with
    its state, plus "page X of Y" — polled, never a full reload mid-scan. */
 .crawl-live{margin:.7rem 0 .3rem}
-.cl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.88rem;margin-bottom:.35rem}
+.cl-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.88rem;margin-bottom:.35rem}
 .cl-count b{font-size:1.06rem}
 .cl-phase{font-size:.82rem}
 .cl-sum{font-size:.82rem;color:var(--mut);margin:.4rem 0 .5rem}
-.cl-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px;max-height:320px;overflow:auto}
-.cl-item{display:flex;align-items:center;gap:6px;font-size:.82rem;padding:3px 6px;border-radius:8px;color:var(--mut);min-width:0}
+.cl-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;max-height:320px;overflow:auto}
+.cl-item{display:flex;align-items:center;gap:4px;font-size:.82rem;padding:4px 4px;border-radius:8px;color:var(--mut);min-width:0}
 .cl-item .cl-ic{flex:0 0 auto;line-height:1;font-size:.8rem}
 .cl-item .cl-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .cl-item .cl-n{flex:0 0 auto;font-size:.75rem;opacity:.9}
@@ -80,7 +80,7 @@ a,a:visited{color:var(--p-green-500)}
 }
 
 /* ---------- per-project crawl limits (admin) ---------- */
-.limits-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:.4rem}
+.limits-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:.4rem}
 .limits-form label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--mut);min-width:140px;flex:1 1 140px}
 .limits-form input{width:100%;box-sizing:border-box}
 .limits-form button{flex:0 0 auto}

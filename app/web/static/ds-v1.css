@@ -84,7 +84,7 @@
   #transparency .grid,#plans .plan-cards{
     display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
     scroll-snap-type:x mandatory;gap:12px;
-    scrollbar-width:none;-ms-overflow-style:none;padding-bottom:6px;
+    scrollbar-width:none;-ms-overflow-style:none;padding-bottom:4px;
     -webkit-overflow-scrolling:touch;
   }
   #services .grid::-webkit-scrollbar,#why .grid::-webkit-scrollbar,

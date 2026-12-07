@@ -13,7 +13,7 @@
   --zh-h:58px;
   --zh-h-scrolled:52px;
   --zh-max:1060px;
-  --zh-pad:18px;
+  --zh-pad:16px;
   --zh-btn:40px;
   --zh-r:var(--p-radius-card,14px);
   --zh-grad:linear-gradient(135deg,var(--p2,var(--accent)),var(--p3,var(--accent)));
@@ -26,7 +26,7 @@ header,.topbar{position:sticky;top:10px;z-index:50}
 .topbar .in,
 header .hd{
   width:100%;max-width:var(--zh-max);margin:0 auto;
-  height:var(--zh-h);min-height:var(--zh-h);padding:0 var(--zh-pad);gap:14px;
+  height:var(--zh-h);min-height:var(--zh-h);padding:0 var(--zh-pad);gap:12px;
   display:flex;align-items:center;justify-content:space-between;
   background:var(--navbg);border:1px solid var(--stroke);border-radius:var(--zh-r);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -37,7 +37,7 @@ header .hd{
 /* ---------- brand: same mark, same sizes ---------- */
 .topbar .brand,
 header .logo{
-  display:flex;align-items:center;gap:10px;
+  display:flex;align-items:center;gap:8px;
   font-weight:600;font-size:1.15rem;line-height:1;color:var(--txt);text-decoration:none;
 }
 .topbar .brand{margin-inline-end:auto}
@@ -85,7 +85,7 @@ header .acts .acct-btn svg{width:18px;height:18px}
 header .hd-burger{
   display:none;width:var(--zh-btn);height:var(--zh-btn);padding:0;flex:0 0 auto;
   border:1px solid var(--stroke);border-radius:var(--zh-r);background:var(--glass);
-  cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:4px;
 }
 .topbar .nav-burger span,
 header .hd-burger span{
@@ -101,7 +101,7 @@ header .hd-burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-
 /* ---------- the drop panel: one box on both ---------- */
 .topbar nav.open .nav-menu,
 header .hd .acts.open{
-  display:flex;flex-direction:column;align-items:stretch;gap:6px;
+  display:flex;flex-direction:column;align-items:stretch;gap:4px;
   position:absolute;top:calc(100% + 8px);inset-inline-end:0;inset-inline-start:auto;
   padding:8px;background:var(--bg2);border:1px solid var(--stroke);
   border-radius:var(--zh-r);box-shadow:0 14px 34px rgba(10,30,24,.18);z-index:80;
@@ -110,7 +110,7 @@ header .hd .acts.open{
 }
 .topbar nav.open .nav-menu a,
 header .hd .acts.open .btn{
-  width:100%;height:auto;min-height:var(--zh-btn);padding:10px 14px;justify-content:center;
+  width:100%;height:auto;min-height:var(--zh-btn);padding:8px 12px;justify-content:center;
   text-align:center;font-size:.95rem;
 }
 header .hd .acts.open .acct{width:100%;display:block}
@@ -175,7 +175,7 @@ header.zh-scrolled .hd{height:var(--zh-h-scrolled);min-height:var(--zh-h-scrolle
   header .hd .acts.open{inset-inline-end:0}
 }
 @media (max-width:640px){
-  .topbar nav a{padding:0 10px}
+  .topbar nav a{padding:0 8px}
 }
 @media (max-width:400px){
   .topbar nav a.lang{padding:0 8px;font-size:.8rem}

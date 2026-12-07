@@ -36,10 +36,10 @@ main h2{
 
 /* ---- shortcut cards: title row with a tile ---- */
 .svc-grid .svc h3{
-  display:flex;align-items:center;gap:10px;
+  display:flex;align-items:center;gap:8px;
   font-size:1.02rem;
 }
-.svc-grid .svc{gap:10px}
+.svc-grid .svc{gap:8px}
 .svc-grid .svc .btn,.svc-grid .svc button{align-self:stretch}
 
 /* ---- feature list: aligned icon rows ---- */
@@ -64,8 +64,8 @@ a:hover{color:var(--acc-hi)}
   .ic-tile.ic-lg{width:40px;height:40px}
   .ic-tile.ic-lg .zi{width:22px;height:22px}
   main h2{font-size:1.15rem}
-  .feat-list{grid-template-columns:1fr;gap:6px}
-  .health-parts .part{flex:1 1 40%;padding:10px 12px}
+  .feat-list{grid-template-columns:1fr;gap:4px}
+  .health-parts .part{flex:1 1 40%;padding:8px 12px}
 }
 
 /* ---- live QA round 4: floating tour button must not cover form bottoms on mobile ---- */

@@ -229,8 +229,8 @@ bdi { unicode-bidi: isolate; }
 .z-btn--sm { min-block-size: var(--btn-h-sm); font-size: var(--fs-14); }
 
 .z-chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 3px 10px; border-radius: var(--p-radius-chip);
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 8px; border-radius: var(--p-radius-chip);
   font-size: var(--fs-12); font-weight: var(--weight-strong); line-height: var(--lh-dense);
 }
 .z-chip--warn { background: var(--warn-tint); color: var(--warn-ink); }
