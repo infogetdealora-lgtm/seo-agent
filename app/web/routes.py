@@ -1441,6 +1441,19 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
     from app.core.crawler.cap import crawl_cap as _cap_for
     cap = _cap_for(db, user, project)
     resume_id = None
+    if request.query_params.get("fresh") == "1":
+        # «إعادة الفحص من البداية»: every saved checkpoint for the project is
+        # dropped before the new run, so the scan starts at check 1 and page 1.
+        # A plain new run still inherits audit_resume_from from the run before
+        # it (Ahmed, 2026-12-05), which made a "new" scan skip the checks that
+        # were already done and land on 100% straight away.
+        try:
+            (db.query(CrawlRun).filter_by(project_id=pid)
+             .update({"audit_resume_from": None, "frontier": None,
+                      "live_checks": None}, synchronize_session=False))
+            db.commit()
+        except Exception:  # noqa: BLE001 - never block the scan over this
+            db.rollback()
     last = (db.query(CrawlRun).filter_by(project_id=pid)
             .order_by(CrawlRun.id.desc()).first())
     if (request.query_params.get("resume") == "1" and last
