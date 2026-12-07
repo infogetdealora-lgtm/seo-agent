@@ -36,7 +36,7 @@
 :root{--line:var(--p-neutral-200);--stroke:var(--p-neutral-200);--line-strong:#6F7C75}
 
 /* ---------- hero headline: the box was 110px against 118px of text ---------- */
-.hero h1{line-height:1.45;overflow:visible;padding-block:2px}
+.hero h1{line-height:1.45;overflow:visible;padding-block:var(--p-space-1)}
 @media(max-width:899px){ .hero h1{line-height:1.38} }
 
 /* ---------- icon sizes: only 16 / 20 / 24 ---------- */
