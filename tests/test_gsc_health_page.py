@@ -5,7 +5,7 @@ a read-only grant and record what it changed when it does run.
 """
 import os
 
-os.environ["DATABASE_URL"] = "sqlite:////tmp/gsc_health_page.db"
+os.environ.setdefault("DATABASE_URL", "sqlite:////tmp/gsc_health_page.db")
 os.environ.setdefault("ENCRYPTION_KEY", "3rZ8kM0aWQ2yTn5vBc1xLp7dHs4jFg6uKe9oRi2tYq8=")
 
 import json  # noqa: E402
@@ -23,13 +23,26 @@ WRITE = "openid email https://www.googleapis.com/auth/webmasters"
 def site():
     from app.main import app
     from app.db.session import Base, engine, SessionLocal
-    Base.metadata.drop_all(engine)
+    # Never drop the shared test database: another module's tests may still be
+    # relying on their rows. Clean only this module's own account instead.
     Base.metadata.create_all(engine)
-    from app.db.models import Connection, CrawlRun, Project, User
+    from app.db.models import Connection, CrawlRun, GscFixLog, Issue, Project, User
     from app.core.crypto import encrypt_secret
     from app.web.auth import hash_password
 
     db = SessionLocal()
+    for _u in db.query(User).filter_by(email="h@example.com").all():
+        for _p in db.query(Project).filter_by(user_id=_u.id).all():
+            _rids = [r.id for r in db.query(CrawlRun).filter_by(project_id=_p.id).all()]
+            if _rids:
+                db.query(Issue).filter(Issue.crawl_run_id.in_(_rids)).delete(
+                    synchronize_session=False)
+            db.query(GscFixLog).filter_by(project_id=_p.id).delete(synchronize_session=False)
+            db.query(CrawlRun).filter_by(project_id=_p.id).delete(synchronize_session=False)
+            db.query(Connection).filter_by(project_id=_p.id).delete(synchronize_session=False)
+            db.query(Project).filter_by(id=_p.id).delete(synchronize_session=False)
+        db.query(User).filter_by(id=_u.id).delete(synchronize_session=False)
+    db.commit()
     db.add(User(email="h@example.com", password_hash=hash_password("Secret123!"),
                 is_admin=True, email_confirmed=True))
     db.commit()
