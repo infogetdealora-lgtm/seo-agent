@@ -993,6 +993,10 @@ def _fail_stale_run(db: Session, run) -> bool:
 
 @router.get("/projects/{pid}", response_class=HTMLResponse)
 def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
+    import logging as _log
+    import time as _time
+    _t0 = _time.perf_counter()
+    _marks = {}
     redir = require_user(request)
     if redir:
         return redir
@@ -1026,6 +1030,7 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
                                    if r[1] in SEVERITY_ORDER else 99))
         cap = plan_limits(user)["report_issues"]
         diff = diff_with_previous(db, run)
+        _marks["diff_ms"] = (_time.perf_counter() - _t0) * 1000
         GROUP_SHOW = 5  # rendered rows per group; the rest open on /issues
         gmap = {}
         for check_id, severity, cnt in counts:
@@ -1080,6 +1085,7 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
             gmap[check_id]["rows"].append(_mk(check_id, severity, details))
         issues = [iss for g in gmap.values() for iss in g["rows"]]
         issue_groups = [g for g in gmap.values() if g["rows"] or g["total"]]
+        _marks["issues_ms"] = (_time.perf_counter() - _t0) * 1000
     crawl_progress = None
     live = None
     from app.core.crawler.cap import crawl_cap as _cap_eff, time_budget as _budget_eff
@@ -1156,6 +1162,12 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
             gsc_state["email"] = _creds.get("email") or ""
         except Exception:  # noqa: BLE001 - never break the page over a token
             pass
+    _marks["pre_render_ms"] = (_time.perf_counter() - _t0) * 1000
+    _log.getLogger("perf").info(
+        "project_page pid=%s run=%s diff=%.0fms issues_block=%.0fms prerender=%.0fms rows=%d groups=%d",
+        pid, getattr(run, "id", None), _marks.get("diff_ms", -1),
+        _marks.get("issues_ms", -1), _marks.get("pre_render_ms", -1),
+        len(issues), len(issue_groups))
     return templates.TemplateResponse(request, "project.html",
                                       ctx(request, db, project=project, run=run, gsc=gsc_state,
                                           resumable=resumable,
