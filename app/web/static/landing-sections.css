@@ -278,8 +278,8 @@ h2::after{
 }
 
 /* 3) fixed breathing room between sections: headings no longer sit on the previous block */
-section{padding-block:72px}
-@media(max-width:640px){section{padding-block:56px}}
+section{padding-block:64px}
+@media(max-width:640px){section{padding-block:48px}}
 
 /* 6) compare table on mobile: real horizontal scroll + readable feature column.
    The fade lives on .cmp-frame (a non-scrolling wrapper) so it covers only the
@@ -328,7 +328,7 @@ section{padding-block:72px}
 }
 
 /* hero keeps side padding on every width (stat cards were touching the screen edges) */
-.hero.wrap{padding-inline:20px}
+.hero.wrap{padding-inline:16px}
 
 /* ── case-study cards (landing): one card per real scan, alternating sides ──
    .cs-card is the default (text first, chart second); .cs-card--flip mirrors

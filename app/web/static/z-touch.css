@@ -9,7 +9,7 @@
 /* 1. header logo: 91x30 at 390, 105x34 at 1280 */
 .topbar .brand,
 header .logo{
-  min-height:44px;padding-block:5px;box-sizing:border-box;
+  min-height:44px;padding-block:4px;box-sizing:border-box;
 }
 @media (max-width:1024px){
   /* the 30px dot at phone width was what made the link 30px tall */
@@ -30,7 +30,7 @@ header .acts .btn.lang{min-width:44px;min-height:44px}
 footer a,
 footer .wrap a{
   display:inline-flex;align-items:center;justify-content:center;
-  min-width:44px;min-height:44px;padding-inline:6px;box-sizing:border-box;
+  min-width:44px;min-height:44px;padding-inline:4px;box-sizing:border-box;
 }
 
 /* 8. tour launcher: 46x34 — it shrank to 34px under 720px to stay out of
@@ -42,7 +42,7 @@ footer .wrap a{
 
 /* ---------- the second shell (base_zx: .app > .top > .bar-nav) ----------
    It has its own header markup, so the four rules above never reach it. */
-.zx .top .brand{min-height:44px;padding-block:5px;box-sizing:border-box}
+.zx .top .brand{min-height:44px;padding-block:4px;box-sizing:border-box}
 .zx .bar-end .lang,
 .zx .bar-nav .brand{min-width:44px}
 .zx .bar-end .lang{display:inline-flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box}

@@ -30,7 +30,7 @@
 /* ---- section titles get a gold stem ---- */
 main h2{
   border-inline-start:4px solid var(--acc);
-  padding-inline-start:10px;
+  padding-inline-start:8px;
   border-radius:4px;
 }
 
@@ -70,7 +70,7 @@ a:hover{color:var(--acc-hi)}
 
 /* ---- live QA round 4: floating tour button must not cover form bottoms on mobile ---- */
 @media (max-width: 640px){
-  main{padding-block-end:118px}
+  main{padding-block-end:112px}
 }
 
 /* UX round 2 (2026-12-02): URL line bidi + shortcut-card button consistency */
