@@ -39,11 +39,27 @@
     }
     requestAnimationFrame(step);
   }
-  if (reduce || !('IntersectionObserver' in window)) { els.forEach(animate); return; }
+  var done = [];
+  function run(el) {
+    if (done.indexOf(el) !== -1) return;
+    done.push(el);
+    animate(el);
+  }
+  function onScreen(el) {
+    var r = el.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    return r.top < vh && r.bottom > 0;
+  }
+  if (reduce || !('IntersectionObserver' in window)) { els.forEach(run); return; }
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
-      if (e.isIntersecting) { animate(e.target); io.unobserve(e.target); }
+      if (e.isIntersecting) { run(e.target); io.unobserve(e.target); }
     });
-  }, { threshold: 0.4 });
-  els.forEach(function (el) { io.observe(el); });
+  }, { threshold: 0.2 });
+  els.forEach(function (el) {
+    io.observe(el);
+    if (onScreen(el)) run(el);   // already in view at load: count now, don't wait
+  });
+  // Safety: if the observer never fires, anything on screen still counts once.
+  setTimeout(function () { els.forEach(function (el) { if (onScreen(el)) run(el); }); }, 1500);
 })();
