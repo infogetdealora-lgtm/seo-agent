@@ -24,6 +24,7 @@
   </script>
 </div>
 {% if features_locked %}<p class="notice-ok"><i class="zi zi-clock"></i> {{ t('lock.banner') }}</p>{% endif %}
+{% if request.query_params.get('gsc') == 'connected' %}<p class="notice-ok">{{ t('conn.gsc.connected') }}</p>{% endif %}
 {% set _n = request.query_params.get('notice') %}
 {% if _n in ('url_invalid','url_unresolved','url_blocked','scan_busy') %}<p class="notice-err" role="alert">{{ t('projects.' + _n) }}</p>{% endif %}
 {% if request.query_params.get('notice') == 'upgrade_pdf' %}
