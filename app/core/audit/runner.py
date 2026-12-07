@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 
+from sqlalchemy import func
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 from app.db.models import Page, Issue, CrawlRun, Alert, PageSpeedResult
@@ -646,7 +647,8 @@ def _diff_uncached(db: Session, run: CrawlRun) -> dict:
 
     def keys(run_id):
         if _pg:
-            rows = (db.query(Issue.check_id, Issue.details["url"].astext)
+            url_col = func.json_extract_path_text(Issue.details, "url")
+            rows = (db.query(Issue.check_id, url_col)
                     .filter(Issue.crawl_run_id == run_id).distinct().all())
             return {(check_id, url or "") for check_id, url in rows}
         rows = (db.query(Issue.check_id, Issue.details)
