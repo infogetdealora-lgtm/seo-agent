@@ -56,25 +56,56 @@ def connect_google(request: Request, pid: int, write: int = 0, db: Session = Dep
                             status_code=303)
 
 
+log = _log.getLogger(__name__)
+
+
+def _pid_from_state(state: str):
+    """The project id inside a signed state value, or None when it is not ours."""
+    try:
+        return _state_signer().loads(state)["pid"]
+    except Exception:  # noqa: BLE001 - a bad state is the same as no state
+        return None
+
+
+def _fail(pid, code: str):
+    """Send the user back to the page with the button, with a named reason."""
+    target = f"/projects/{pid}/connections?err={code}" if pid else f"/?err={code}"
+    return RedirectResponse(target, status_code=303)
+
+
 @router.get("/oauth/google/callback")
 def google_callback(request: Request, code: str = "", state: str = "",
-                    error: str = "", db: Session = Depends(get_db)):
+                    error: str = "", error_description: str = "",
+                    db: Session = Depends(get_db)):
     redir = require_user(request)
     if redir:
         return redir
     if error or not code:
-        return RedirectResponse("/?gsc=denied", status_code=303)
+        # Say why. Google sends error=access_denied when the consent screen
+        # blocks the account (an app left in Testing only admits its test
+        # users), and the user has to know that, not land on a blank home page.
+        log.warning("gsc oauth denied: %s %s", error or "(no code)", error_description or "")
+        pid = _pid_from_state(state)
+        return _fail(pid, "gsc_denied")
     try:
         pid = _state_signer().loads(state)["pid"]
     except BadSignature:
-        return RedirectResponse("/?gsc=badstate", status_code=303)
+        return _fail(None, "gsc_badstate")
     if not owned_project(db, pid, request):
         return RedirectResponse("/", status_code=303)
-    tokens = g.exchange_code(code, _redirect_uri(request))
+    try:
+        tokens = g.exchange_code(code, _redirect_uri(request))
+    except Exception as exc:  # noqa: BLE001 - a failed exchange is a page error, not a 500
+        log.warning("gsc token exchange failed: %s", exc.__class__.__name__)
+        return _fail(pid, "gsc_exchange")
     tokens["email"] = g.account_email(tokens.get("access_token", ""))
-    sites = g.list_sites(tokens["access_token"])
+    try:
+        sites = g.list_sites(tokens["access_token"])
+    except Exception as exc:  # noqa: BLE001
+        log.warning("gsc sites listing failed: %s", exc.__class__.__name__)
+        return _fail(pid, "gsc_api")
     if not sites:
-        return RedirectResponse(f"/projects/{pid}?gsc=nosites", status_code=303)
+        return _fail(pid, "gsc_nosites")
     if len(sites) == 1:
         return _save_connection(db, pid, tokens, sites[0])
     # several properties: let the user pick (token kept in a short-lived signed cookie)

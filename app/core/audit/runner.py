@@ -181,6 +181,16 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     # (Ahmed, 2026-12-05).
     resume_from = getattr(run, "audit_resume_from", None)
     order = list(REGISTRY.values())
+    # The shared link-probe pass is the one check that can eat minutes (20
+    # targets with spacing). It used to sit in registry order and starve the
+    # fast checks behind it, so a 25-page scan spent its whole budget there and
+    # finished with __audit_budget__ and two checks never run (measured on
+    # project 24, 2026-12-07: 45 checks done, then 6 minutes inside
+    # arabic_link_dead). Cheap checks first, the probe last.
+    _probe = {"internal_broken_link", "arabic_link_dead",
+              "arabic_slug_mismatch", "link_unverified"}
+    order = [c for c in order if c.check_id not in _probe] + \
+            [c for c in order if c.check_id in _probe]
     if resume_from:
         idx = next((i for i, c in enumerate(order) if c.check_id == resume_from), None)
         if idx:
