@@ -5,8 +5,8 @@
 .adm-chips .stat-chip { text-decoration: none; }
 
 .adm-filters {
-  display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
-  margin: 0 0 14px; padding: 14px 16px;
+  display: flex; flex-wrap: wrap; gap: var(--p-space-2); align-items: flex-end;
+  margin: 0 0 var(--p-space-3); padding: var(--p-space-3) 16px;
   background: var(--glass); border: 1px solid var(--stroke);
   border-radius: var(--p-radius-card);
 }
@@ -20,17 +20,17 @@
              margin: 16px 0 24px; }
 .adm-pager .btn { margin: 0; }
 
-.adm-open { margin: 0; padding: 6px 14px; font-size: .88rem; }
+.adm-open { margin: 0; padding: var(--p-space-1) var(--p-space-3); font-size: .88rem; }
 
 .adm-facts {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px 18px; margin: 0 0 12px;
+  gap: 12px var(--p-space-4); margin: 0 0 12px;
 }
 .adm-facts > div { display: flex; flex-direction: column; gap: 2px; }
 .adm-facts .muted { font-size: .8rem; }
 .adm-facts b { font-size: .98rem; word-break: break-word; }
 
-.adm-inline-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+.adm-inline-form { display: flex; flex-wrap: wrap; gap: var(--p-space-2); align-items: flex-end;
                    margin: 12px 0 0; }
 .adm-inline-form label { margin: 0; flex: 0 1 220px; }
 .adm-inline-form button { margin: 0; }
@@ -47,7 +47,7 @@
   .adm-filters label, .adm-filters label.grow { flex: 1 1 100%; }
   .adm-filter-actions { width: 100%; }
   .adm-filter-actions button, .adm-filter-actions .btn { flex: 1 1 auto; }
-  .adm-chips { gap: 6px; }
+  .adm-chips { gap: var(--p-space-1); }
   .adm-facts { grid-template-columns: 1fr; }
   .adm-inline-form label { flex: 1 1 100%; }
 }

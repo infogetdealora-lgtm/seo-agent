@@ -26,12 +26,12 @@
 .zxp-slide.on{display:block;animation:zxp-slide .25s ease}
 @keyframes zxp-slide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-.zxp-art{width:100%;max-width:250px;height:auto;margin:0 auto 14px;display:block}
+.zxp-art{width:100%;max-width:250px;height:auto;margin:0 auto var(--p-space-3);display:block}
 .zxp-slide h3{margin:0 0 8px;font-size:1.18rem;font-weight:800}
 .zxp-slide p{margin:0 auto;color:var(--mut);font-size:.92rem;line-height:1.8;max-width:34ch}
 
-.zxp-nav{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;flex-wrap:wrap}
-.zxp-dots{display:flex;gap:4px;margin:0 6px}
+.zxp-nav{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:var(--p-space-4);flex-wrap:wrap}
+.zxp-dots{display:flex;gap:4px;margin:0 var(--p-space-1)}
 .zxp-dots i{width:7px;height:7px;border-radius:999px;background:var(--glass2);transition:.2s}
 .zxp-dots i.on{background:var(--acc);width:18px;border-radius:999px}
 

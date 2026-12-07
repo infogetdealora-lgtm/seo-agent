@@ -21,7 +21,7 @@ section.wrap > h2{text-align:center}
 section.wrap > .sub{text-align:center}
 
 /* ---------- 2) the walkthrough: one path, numbered nodes ---------- */
-.flow{display:flex;flex-direction:column;gap:clamp(20px,3vw,34px);max-width:1400px;margin:0 auto}
+.flow{display:flex;flex-direction:column;gap:clamp(20px,3vw,var(--p-space-6));max-width:1400px;margin:0 auto}
 .flow-row{
   position:relative;
   display:grid;
@@ -52,7 +52,7 @@ section.wrap > .sub{text-align:center}
   box-shadow:none}
 .flow-ic{display:inline-flex;align-items:center;color:var(--accent);}
 .flow-ic .zi{width:20px;height:20px;stroke-width:1.5}
-.flow-body h3{font-size:1rem;margin:0 0 6px;line-height:1.5}
+.flow-body h3{font-size:1rem;margin:0 0 var(--p-space-1);line-height:1.5}
 .flow-body p{color:var(--mut);font-size:.9rem;line-height:1.75;margin:0}
 
 /* step reveal: opacity+transform only, so nothing reflows (no CLS) */
@@ -92,7 +92,7 @@ section.wrap > .sub{text-align:center}
 
 /* ---------- 3) counter band ---------- */
 .numbers{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,22px);
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,var(--p-space-5));
   max-width:1400px;margin:clamp(24px,4vw,40px) auto 0;
 }
 .num-card{
@@ -102,7 +102,7 @@ section.wrap > .sub{text-align:center}
 .num-card b{display:block;font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1;
   background:linear-gradient(135deg,var(--p5),var(--p3));-webkit-background-clip:text;background-clip:text;color:transparent;
   font-variant-numeric:tabular-nums}
-.num-card span{display:block;color:var(--mut);font-size:.86rem;margin-top:6px;line-height:1.6}
+.num-card span{display:block;color:var(--mut);font-size:.86rem;margin-top:var(--p-space-1);line-height:1.6}
 
 /* ---------- 4) phones and tablets ---------- */
 @media (max-width:900px){

@@ -30,8 +30,8 @@
   border:1px solid var(--stroke);border-radius:16px;padding:16px 16px;
   box-shadow:none;max-width:340px;
 }
-#ztour-tip h3{font-size:1.05rem;margin-bottom:6px}
-#ztour-tip p{color:var(--mut);font-size:.92rem;line-height:1.7;margin-bottom:14px}
+#ztour-tip h3{font-size:1.05rem;margin-bottom:var(--p-space-1)}
+#ztour-tip p{color:var(--mut);font-size:.92rem;line-height:1.7;margin-bottom:var(--p-space-3)}
 .ztour-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #ztour-prog{color:var(--mut);font-size:.8rem;white-space:nowrap}
 .ztour-btns{display:flex;gap:8px}
@@ -44,7 +44,7 @@
 #ztour-next{background:linear-gradient(135deg,var(--p4),var(--p2));
   border:none;font-weight:800;color:#fff}
 .zt-xpl{
-  margin-top:10px;display:inline-block;border:1px dashed var(--stroke);
+  margin-top:var(--p-space-2);display:inline-block;border:1px dashed var(--stroke);
   background:transparent;color:var(--mut);border-radius:10px;padding:4px 12px;
   font-size:.82rem;cursor:pointer;font-family:inherit;
 }

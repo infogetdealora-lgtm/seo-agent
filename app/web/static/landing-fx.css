@@ -8,8 +8,8 @@ section.wrap{padding-block:clamp(44px,6vw,84px)}
 section.hero.wrap{padding-top:clamp(56px,7vw,96px);padding-bottom:clamp(28px,4vw,48px)}
 section#scan.wrap{padding-top:0;padding-bottom:clamp(40px,5vw,64px)}
 section.foot-cta.wrap{padding-block:clamp(48px,6vw,84px)}
-section.wrap>h2{margin-bottom:10px}
-section.wrap>.sub{margin-bottom:clamp(22px,3.5vw,38px)}
+section.wrap>h2{margin-bottom:var(--p-space-2)}
+section.wrap>.sub{margin-bottom:clamp(var(--p-space-5),3.5vw,38px)}
 
 /* 2) Text: balanced headings, no ugly orphans, Latin names isolated in RTL */
 h1,h2,h3{text-wrap:balance}
