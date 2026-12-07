@@ -887,7 +887,7 @@
   "progress.elapsed": "{m}:{s} min elapsed",
   "progress.eta": "about {m} min left",
   "progress.eta_soon": "estimating time left…",
-  "progress.links": "Checking links {d}/{t}",
+  "progress.links": "Checking external links: {d} of {t}",
   "project.aeo": "AEO/GEO readiness",
   "project.audit_partial": "{n} checks did not run in this scan — the next scan picks them up",
   "project.audit_progress": "{done} of {total} checks ran · {skipped} skipped (not judged)",
@@ -1458,5 +1458,6 @@
   "zx.rep.summary": "Executive summary",
   "zx.rep.title": "Site report",
   "scan.fresh": "Rescan from the start",
-  "scan.fresh_note": "Clears the saved checkpoints and starts from zero: every check runs again. Pages from earlier scans stay in their own reports."
+  "scan.fresh_note": "Clears the saved checkpoints and starts from zero: every check runs again. Pages from earlier scans stay in their own reports.",
+  "scan.why.budget_n": "{d} of {t} checks done — the budget stopped the last {r}"
 }

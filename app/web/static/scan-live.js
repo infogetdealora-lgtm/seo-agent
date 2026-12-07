@@ -35,12 +35,20 @@
 
   function paint(d) {
     if (pagesEl) pagesEl.textContent = d.done || 0;
-    if (barEl && d.cap) {
-      barEl.style.inlineSize = Math.min(100, Math.round((d.done || 0) * 100 / d.cap)) + '%';
+    // The server weighs the phases (crawl 0-40, audit 40-60, link probe 60-99)
+    // so the bar keeps moving while the link pass runs instead of standing on
+    // 99% for minutes. Fall back to pages/cap when an older payload arrives.
+    if (barEl) {
+      if (d.pct !== undefined && d.pct !== null) {
+        barEl.style.inlineSize = Math.min(100, Math.round(d.pct)) + '%';
+      } else if (d.cap) {
+        barEl.style.inlineSize = Math.min(100, Math.round((d.done || 0) * 100 / d.cap)) + '%';
+      }
     }
     if (phaseEl) {
-      phaseEl.textContent = d.stage === 'audit' || d.phase === 'audit'
-        ? L('phase_audit') : L('phase_crawl');
+      phaseEl.textContent = d.phase_text
+        ? d.phase_text
+        : (d.stage === 'audit' || d.phase === 'audit' ? L('phase_audit') : L('phase_crawl'));
     }
     if (sumEl) {
       if (d.checks_total) {

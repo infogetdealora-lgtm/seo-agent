@@ -194,6 +194,10 @@
         when=fmt_dt(run.last_activity_at or run.finished_at or run.started_at),
         why=(t('scan.why.restart') if run.error == '__interrupted__'
              else t('scan.why.memory') if run.error == '__audit_memory__'
+             else t('scan.why.budget_n', d=checks_done, t=checks_total,
+                    r=checks_total - checks_done)
+                  if run.error in ('__time_budget__', '__audit_budget__')
+                  and checks_total and checks_done
              else t('scan.why.budget') if run.error in ('__time_budget__', '__audit_budget__')
              else t('scan.why.failed') if run.status == 'failed'
              else t('scan.why.running') if run.status == 'running'

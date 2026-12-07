@@ -1200,8 +1200,18 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
         # still run, and the page count cannot move any further. Say which
         # phase it is in and show a moving bar instead of a frozen percentage.
         phase = "links" if _ph else ("analyzing" if cap and done >= cap else "crawl")
+        _lcd = int((live or {}).get("checks_done") or 0)
+        _lct = int((live or {}).get("checks_total") or 0)
+        _pct = min(40, round(40 * done / cap)) if cap else 0
+        if cap and done >= cap:
+            _pct = 40
+        if _lcd and _lct:
+            _pct = max(_pct, min(60, 40 + round(20 * _lcd / _lct)))
+        if _ph:
+            _pct = max(_pct, min(99, 60 + round(39 * int(_ph.get("done") or 0)
+                                                / max(1, int(_ph.get("total") or 0)))))
         crawl_progress = {"done": done, "cap": cap,
-                          "pct": min(99, round(done * 100 / cap)) if cap else 0,
+                          "pct": _pct,
                           "phase": phase,
                           "elapsed": elapsed, "eta": eta_s,
                           "eta_text": eta_text, "elapsed_text": elapsed_text}
@@ -1237,6 +1247,20 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
             gsc_state["email"] = _creds.get("email") or ""
         except Exception:  # noqa: BLE001 - never break the page over a token
             pass
+    # How many checks the run actually finished, for an honest closing line:
+    # "108 of 110 checks done - the budget stopped the last two" instead of a
+    # bare "cut off" next to a bar that says 100% (Ahmed, 2026-12-07).
+    checks_done = checks_total = 0
+    if run is not None:
+        try:
+            _blob = run.live_checks
+            if isinstance(_blob, str):
+                _blob = json.loads(_blob)
+            _cs = (_blob or {}).get("checks") or []
+            checks_total = len(_cs)
+            checks_done = sum(1 for c in _cs if c.get("state") == "done")
+        except Exception:  # noqa: BLE001 - a broken blob must not break the page
+            checks_done = checks_total = 0
     _marks["pre_render_ms"] = (_time.perf_counter() - _t0) * 1000
     _log.getLogger("uvicorn.error").info(
         "project_page pid=%s run=%s diff=%.0fms issues_block=%.0fms prerender=%.0fms rows=%d groups=%d",
@@ -1253,6 +1277,8 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
                                           countries=COUNTRIES,
                                           crawl_progress=crawl_progress,
                                           live=live,
+                                          checks_done=checks_done,
+                                          checks_total=checks_total,
                                           eff_cap=eff_cap, eff_budget=eff_budget,
                                           proj_max_pages=proj_max_pages, proj_budget=proj_budget,
                                           env_cap=env_cap, env_budget=env_budget,
@@ -1349,7 +1375,11 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
     # 99% and the screen looked stuck (Ahmed, 2026-12-07: "ظهور بطيء ومش شغال").
     # Done is 100. While the audit runs, the page counter is already maxed, so
     # the bar follows the checks instead of standing still.
-    pct = min(99, round(done * 100 / cap)) if cap else 0
+    # Weighted by what each phase actually costs (Fathi, 2026-12-07): the page
+    # crawl is the cheap part and the link probe is the expensive one. Before
+    # this, a 25-page scan read 99% after 42 seconds and then stood there for
+    # 6 minutes 45 seconds while the link pass ran.
+    pct = min(40, round(40 * done / cap)) if cap else 0
     if run.status == "done":
         pct = 100
     out = {"status": run.status, "done": done, "cap": cap, "run_id": run.id,
@@ -1362,15 +1392,18 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
         if run.status == "running" and snap.get("stage") == "audit":
             _ct = max(1, int(snap.get("checks_total") or 1))
             _cd = int(snap.get("checks_done") or 0)
-            out["pct"] = max(out["pct"], min(99, 90 + round(9 * _cd / _ct)))
+            out["pct"] = max(out["pct"], min(60, 40 + round(20 * _cd / _ct)))
         # the live checklist: every registered check by its Arabic name, its
         # state, and "page X of Y" — the same state the crawl thread writes.
         out.update(_live_payload(snap, lg))
     if run.status == "running":
         ph = _pg.get(run.id)
         if ph:
-            out.update({"phase": "links", "links_done": ph["done"], "links_total": ph["total"],
-                        "phase_text": i18n.t("progress.links", lg, d=ph["done"], t=ph["total"])})
+            _ld = int(ph.get("done") or 0)
+            _lt = max(1, int(ph.get("total") or 0))
+            out.update({"phase": "links", "links_done": _ld, "links_total": _lt,
+                        "phase_text": i18n.t("progress.links", lg, d=_ld, t=_lt)})
+            out["pct"] = max(out["pct"], min(99, 60 + round(39 * _ld / _lt)))
         elif done >= cap:
             out.update({"phase": "audit", "phase_text": i18n.t("progress.analyzing", lg)})
     _STATUS_CACHE[_ck] = (time.monotonic(), out)

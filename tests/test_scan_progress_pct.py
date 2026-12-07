@@ -53,11 +53,23 @@ def _run(pid, **kw):
     from app.db.session import SessionLocal
 
     db = SessionLocal()
+    # one live run per project: a row left "running" by an earlier test in this
+    # module is the one /status would answer for, not the row this test made
+    db.query(CrawlRun).filter(CrawlRun.project_id == pid,
+                              CrawlRun.status == "running").update(
+        {"status": "done"}, synchronize_session=False)
+    db.commit()
     run = CrawlRun(project_id=pid, **kw)
     db.add(run)
     db.commit()
     rid = run.id
     db.close()
+    # sqlite reuses row ids once the table is emptied, so a run id from an
+    # earlier test in this module can come back with that test's in-memory
+    # checklist still attached: drop it before anything reads the status.
+    from app.core import progress as pg
+    pg.clear(rid)
+    pg._runs.pop(rid, None)
     return rid
 
 
@@ -86,5 +98,34 @@ def test_the_bar_follows_the_checks_during_the_audit(site):
         pg.check_done(rid, f"c{i}", 0)
     body = site.get(f"/projects/{site.pid}/status").json()
     assert body["status"] == "running"
-    assert 90 <= body["pct"] < 100, body["pct"]
+    # audit sits between 40 and 60: the crawl is the cheap half, the link
+    # probe that follows is the expensive one (Fathi, 2026-12-07)
+    assert 40 <= body["pct"] < 60, body["pct"]
+    pg.clear(rid)
+
+
+def test_the_crawl_phase_stops_at_forty_percent(site):
+    _fresh_status_cache()
+    _run(site.pid, status="running", pages_count=10)
+    body = site.get(f"/projects/{site.pid}/status").json()
+    assert body["status"] == "running"
+    assert body["cap"] > 10
+    assert body["pct"] == min(40, round(40 * 10 / body["cap"])), body["pct"]
+
+
+def test_the_link_probe_moves_the_bar_and_reports_its_count(site):
+    from app.core import progress as pg
+
+    _fresh_status_cache()
+    rid = _run(site.pid, status="running", pages_count=25)
+    checks = [{"id": f"c{i}", "ar": f"فحص {i}", "en": f"check {i}"} for i in range(10)]
+    pg.init_run(rid, checks)
+    pg.audit_start(rid, 25)
+    pg.set_links(rid, 34, 210)
+    body = site.get(f"/projects/{site.pid}/status").json()
+    assert body["phase"] == "links"
+    assert body["links_done"] == 34 and body["links_total"] == 210
+    # 60 + 39 * 34/210 -> 66, not a bar frozen at 99
+    assert body["pct"] == 60 + round(39 * 34 / 210), body["pct"]
+    assert "34" in body["phase_text"] and "210" in body["phase_text"]
     pg.clear(rid)
