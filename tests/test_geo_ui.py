@@ -1,4 +1,4 @@
-"""The GEO card shows «مش مقاسة» where there is no measurement, not a zero.
+"""The GEO card shows «غير مقاسة» where there is no measurement, not a zero.
 
 The score itself already refused to turn a missing pillar into a zero (R139),
 but the number only existed as JSON. The dashboard now draws it, and an
@@ -93,7 +93,7 @@ def test_no_finished_crawl_is_said_in_words_not_a_zero():
     _, pid = _project(email="geo-ui-none@zuhoor.dev", with_crawl=False)
     got = _ui(pid, "ar")
     assert got["available"] is False
-    assert "مش متاحة" in got["note"] and "صفر" in got["note"]
+    assert "غير متاحة" in got["note"] and "صفر" in got["note"]
 
 
 def test_the_dashboard_draws_the_card_with_the_words_not_measured():
@@ -103,5 +103,5 @@ def test_the_dashboard_draws_the_card_with_the_words_not_measured():
     assert r.status_code == 200
     body = r.text
     assert "geo-pillars" in body
-    assert "مش مقاسة" in body
+    assert "غير مقاسة" in body
     assert "الوصولية" in body
