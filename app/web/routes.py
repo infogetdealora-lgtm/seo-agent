@@ -1345,13 +1345,24 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
     done = run.pages_count or 0
     # run_id and error are for the screen and for measuring: a failed row used
     # to say nothing at all about why it failed (Fathi, 2026-12-05)
+    # The bar used to be capped at 99% forever, so a finished scan still read
+    # 99% and the screen looked stuck (Ahmed, 2026-12-07: "ظهور بطيء ومش شغال").
+    # Done is 100. While the audit runs, the page counter is already maxed, so
+    # the bar follows the checks instead of standing still.
+    pct = min(99, round(done * 100 / cap)) if cap else 0
+    if run.status == "done":
+        pct = 100
     out = {"status": run.status, "done": done, "cap": cap, "run_id": run.id,
            "error": run.error,
-           "pct": min(99, round(done * 100 / cap)) if cap else 0}
+           "pct": pct}
     from app.core import progress as _pg
     lg = lang_of(request)
     snap = _pg.snapshot(run.id)
     if snap:
+        if run.status == "running" and snap.get("stage") == "audit":
+            _ct = max(1, int(snap.get("checks_total") or 1))
+            _cd = int(snap.get("checks_done") or 0)
+            out["pct"] = max(out["pct"], min(99, 90 + round(9 * _cd / _ct)))
         # the live checklist: every registered check by its Arabic name, its
         # state, and "page X of Y" — the same state the crawl thread writes.
         out.update(_live_payload(snap, lg))
