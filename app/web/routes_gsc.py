@@ -1633,3 +1633,98 @@ def genai_page(request: Request, pid: int, db: Session = Depends(get_db)):
         total_clicks=sum(r.clicks or 0 for r in rows),
         total_impressions=sum(r.impressions or 0 for r in rows),
         page_title=i18n.t("genai.title", lang_of(request))))
+
+
+# ---- Bing AI Performance: manual export import (Microsoft ships no API) ----
+BING_AI_MAX_BYTES = 2_000_000
+# The headers of the last refused file, per project, so the page can print what
+# it actually saw. A page message, not data: it is never stored or exported.
+_BING_AI_SEEN: dict = {}
+_BING_AI_DATE_FORMATS = ("%Y-%m-%d", "%Y/%m/%d", "%d/%m/%Y", "%m/%d/%Y",
+                         "%d-%m-%Y", "%Y-%m-%dT%H:%M:%S")
+
+
+def _bing_ai_date(cell: str):
+    for fmt in _BING_AI_DATE_FORMATS:
+        try:
+            return dt.datetime.strptime(cell[:19], fmt)
+        except ValueError:
+            continue
+    return None
+
+
+@router.get("/projects/{pid}/bing-ai", response_class=HTMLResponse)
+def bing_ai_page(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Bing AI Performance (citations and grounding queries) for this project."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    from app.main import templates
+    from app.db.models import BingAiDaily
+    rows = (db.query(BingAiDaily).filter_by(project_id=project.id)
+            .order_by(BingAiDaily.date.desc(), BingAiDaily.citations.desc())
+            .limit(100).all())
+    seen = _BING_AI_SEEN.get(pid) or {}
+    return templates.TemplateResponse(request, "bing_ai.html", ctx(
+        request, db, project=project, rows=rows,
+        total_citations=sum(r.citations or 0 for r in rows),
+        queries_n=len({r.query for r in rows if r.query}),
+        seen_headers=seen.get("headers") or [],
+        seen_at=seen.get("at"),
+        page_title=i18n.t("bai.title", lang_of(request))))
+
+
+@router.post("/projects/{pid}/bing-ai/import")
+async def bing_ai_import(request: Request, pid: int, db: Session = Depends(get_db),
+                         file: UploadFile = File(None)):
+    """Store a Bing AI Performance export, or refuse it and say what it saw.
+
+    The refusal is the point: the export's headers are undocumented, so a file
+    that does not match is answered with the headers it carried instead of a
+    silent zero or a guessed mapping."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    if file is None:
+        return RedirectResponse(f"/projects/{pid}/bing-ai?bai=nofile", status_code=303)
+    raw = await file.read(BING_AI_MAX_BYTES + 1)
+    if len(raw) > BING_AI_MAX_BYTES:
+        return RedirectResponse(f"/projects/{pid}/bing-ai?bai=too_big", status_code=303)
+    from app.core.imports import bing_ai_csv
+    from app.db.models import BingAiDaily
+    try:
+        parsed = bing_ai_csv.parse(raw)
+    except bing_ai_csv.Unsupported as e:
+        _BING_AI_SEEN[pid] = {"headers": (e.headers or [])[:40],
+                              "at": dt.datetime.utcnow()}
+        return RedirectResponse(f"/projects/{pid}/bing-ai?bai=headers", status_code=303)
+    if not parsed.rows:
+        return RedirectResponse(f"/projects/{pid}/bing-ai?bai=empty", status_code=303)
+    stored = 0
+    touched = set()
+    for r in parsed.rows:
+        d = _bing_ai_date(r.get("date", ""))
+        if not d:
+            continue
+        if d not in touched:
+            db.query(BingAiDaily).filter(BingAiDaily.project_id == project.id,
+                                         BingAiDaily.date == d).delete()
+            touched.add(d)
+        db.add(BingAiDaily(project_id=project.id, date=d,
+                           query=(r.get("query") or "")[:300],
+                           citations=int(r.get("citations") or 0),
+                           cited_pages=int(r.get("cited_pages") or 0)))
+        stored += 1
+    if not stored:
+        db.rollback()
+        _BING_AI_SEEN[pid] = {"headers": parsed.headers[:40], "at": dt.datetime.utcnow()}
+        return RedirectResponse(f"/projects/{pid}/bing-ai?bai=headers", status_code=303)
+    db.commit()
+    _BING_AI_SEEN.pop(pid, None)
+    return RedirectResponse(f"/projects/{pid}/bing-ai?bai={stored}", status_code=303)
