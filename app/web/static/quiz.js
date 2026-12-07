@@ -37,7 +37,7 @@
       e: { ar: 'بتقيس سرعة الاستجابة والاستقرار البصري وسرعة ظهور أكبر عنصر.', en: 'They measure responsiveness, visual stability, and how fast the main element appears.' } },
     { l: 2, q: { ar: 'أقوى لينك خارجي يأتي من أين؟', en: 'Which backlink carries the most weight?' },
       a: [{ ar: 'موقع موثوق وموضوعه قريب من موضوعك', en: 'A trusted site whose topic is close to yours' }, { ar: 'أي موقع يقبل روابط مدفوعة', en: 'Any site that sells paid links' }, { ar: 'مزرعة روابط', en: 'A link farm' }, { ar: 'تعليق سبام', en: 'A spam comment' }], c: 0,
-      e: { ar: 'الصلة والثقة هما ما يمنح الوزن. اللينكات المدفوعة والسبام تضر.', en: 'Relevance and trust carry the weight. Paid links and spam hurt.' } },
+      e: { ar: 'الصلة والثقة هما ما يمنح الوزن. الروابط المدفوعة والسبام تضر.', en: 'Relevance and trust carry the weight. Paid links and spam hurt.' } },
     { l: 2, q: { ar: 'صفحة انتقلت إلى عنوان جديد — ما الصحيح؟', en: 'A page moved to a new URL — what is right?' },
       a: [{ ar: 'تحويل 301 من القديم للجديد', en: 'A 301 redirect from the old URL to the new one' }, { ar: 'صفحة 404', en: 'A 404 page' }, { ar: 'تسيب الاتنين شغالين بنفس المحتوى', en: 'Leave both live with the same content' }, { ar: 'تحذف القديم بدون تحويل', en: 'Delete the old one with no redirect' }], c: 0,
       e: { ar: 'الـ301 ينقل قوة الصفحة القديمة إلى الجديدة، والـ404 يضيّعها.', en: 'A 301 passes the old page strength to the new one. A 404 throws it away.' } },
@@ -53,7 +53,7 @@
       e: { ar: 'LCP = Largest Contentful Paint، وهو ما يحس به المستخدم كـ«الصفحة فتحت».', en: 'LCP is Largest Contentful Paint: the moment the page feels loaded to a user.' } },
     { l: 3, q: { ar: 'الصور من غير alt بتضيّع إيه؟', en: 'What do images without alt text lose?' },
       a: [{ ar: 'فرصة ظهور في بحث الصور وسياق للصفحة', en: 'A shot at image search and context for the page' }, { ar: 'سرعة الموقع', en: 'Site speed' }, { ar: 'الأمان', en: 'Security' }, { ar: 'لا خسارة', en: 'Nothing at all' }], c: 0,
-      e: { ar: 'الـalt بيوصف الصورة لمحرك البحث ولقارئ الشاشة، فيخدم الاثنين.', en: 'Alt describes the image to search engines and to screen readers, serving both.' } },
+      e: { ar: 'الـalt يصف الصورة لمحرك البحث ولقارئ الشاشة، فيخدم الاثنين.', en: 'Alt describes the image to search engines and to screen readers, serving both.' } },
     { l: 3, q: { ar: 'ماذا يمنحك Google Search Console ولا يوجد في Analytics؟', en: 'What does Search Console give you that Analytics does not?' },
       a: [{ ar: 'الكلمات التي ظهرت بها فعليًا مع نسبة الظهور والضغط', en: 'The queries you actually appeared for, with impressions and clicks' }, { ar: 'عدد الزوار الجدد', en: 'New visitor counts' }, { ar: 'مصادر الترافيك المدفوع', en: 'Paid traffic sources' }, { ar: 'مدة الجلسة', en: 'Session duration' }], c: 0,
       e: { ar: 'Search Console يحمل بيانات جوجل الحقيقية عن الظهور والنقرات لكل كلمة — Analytics لا يراها.', en: 'Search Console holds Google’s own impression and click data per query, which Analytics cannot see.' } }
