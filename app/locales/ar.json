@@ -1339,5 +1339,8 @@
   "zx.opt.g.thin_content": "المحتوى أقل من 300 كلمة",
   "zx.opt.g.images_no_alt": "صور بدون alt",
   "zx.opt.g.schema_missing": "لا يوجد Schema منظم",
-  "issues.group.more_btn": "المزيد ({n})"
+  "issues.group.more_btn": "المزيد ({n})",
+  "plan.cta.wa": "اشترك عبر واتساب",
+  "plan.cta.wa_aria": "اشترك في باقة {name} عبر واتساب",
+  "signup.wa_line": "لديك سؤال عن الباقات أو الدفع؟ تواصل معنا عبر واتساب"
 }

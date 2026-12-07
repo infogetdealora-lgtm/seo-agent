@@ -326,10 +326,33 @@ def _sales_email() -> str:
 
 
 def _sales_whatsapp() -> str:
-    """The one place the sales number lives: the SALES_WHATSAPP environment
-    variable (Render dashboard). Empty = the plan buttons are not rendered."""
+    """The one place the sales number lives: the WHATSAPP_NUMBER environment
+    variable (Render dashboard), digits only in international form. Empty means
+    the plan buttons keep the email path they have today, never a dead button.
+    SALES_WHATSAPP is the older name and is still read (spec س-62)."""
     import os
-    return os.environ.get("SALES_WHATSAPP", "")
+    return (os.environ.get("WHATSAPP_NUMBER", "")
+            or os.environ.get("SALES_WHATSAPP", "")).strip()
+
+
+def _whatsapp_display() -> str:
+    """The same number formatted for a person to read (WHATSAPP_DISPLAY)."""
+    import os
+    return os.environ.get("WHATSAPP_DISPLAY", "").strip()
+
+
+def _wa_general(lang: str, plan_name: str = "") -> str:
+    """wa.me link for a general question; empty when no number is configured."""
+    num = _sales_whatsapp()
+    if not num:
+        return ""
+    if lang == "ar":
+        text = (f"مرحبًا، لدي سؤال عن باقة {plan_name} في ظهور." if plan_name
+                else "مرحبًا، لدي سؤال عن باقات ظهور والدفع.")
+    else:
+        text = (f"Hi, I have a question about the {plan_name} plan on Zuhoor." if plan_name
+                else "Hi, I have a question about Zuhoor plans and payment.")
+    return plan_store.whatsapp_link(num, text)
 
 
 @router.get("/landing", response_class=HTMLResponse)
@@ -341,6 +364,10 @@ def landing_page(request: Request):
         ctx(request, plans=plans, feature_defs=plan_store.FEATURE_DEFS,
             wa_links=plan_store.plan_whatsapp_links(
                 plans, lang_of(request), _sales_whatsapp()),
+            wa_ready=bool(_sales_whatsapp()),
+            wa_number=_whatsapp_display() or _sales_whatsapp(),
+            wa_general=_wa_general(lang_of(request)),
+            sales_email=_sales_email(),
             # the plan buttons ask by email now; landing.html still links to
             # /signup until its owner swaps the href (2026-12-06)
             mail_links=plan_store.plan_mailto_links(
@@ -407,6 +434,10 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
             ctx(request, plans=plans, feature_defs=plan_store.FEATURE_DEFS,
                 wa_links=plan_store.plan_whatsapp_links(
                     plans, lang_of(request), _sales_whatsapp()),
+                wa_ready=bool(_sales_whatsapp()),
+                wa_number=_whatsapp_display() or _sales_whatsapp(),
+                wa_general=_wa_general(lang_of(request)),
+                sales_email=_sales_email(),
                 scan_notice=request.query_params.get("scan_notice")))
     projects = (db.query(Project).filter_by(user_id=user.id)
                 .order_by(Project.id.desc()).all())
@@ -476,6 +507,10 @@ def signup_page(request: Request, db: Session = Depends(get_db)):
     return templates.TemplateResponse(
         request, "signup.html",
         ctx(request, chosen_plan=chosen, chosen_mail=chosen_mail,
+            wa_general=_wa_general(
+                lang, ((chosen.get("name_ar") if lang == "ar" else chosen.get("name_en"))
+                       if chosen else "")),
+            wa_number=_whatsapp_display() or _sales_whatsapp(),
             page_title=i18n.t("signup.title", lang), page_desc=i18n.t("signup.desc", lang)))
 
 

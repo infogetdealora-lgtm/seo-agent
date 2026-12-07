@@ -497,8 +497,9 @@ details.faq p{padding:0 16px 16px;color:var(--mut);margin:0;font-size:.95rem}
         <li><span class="plan-row-label">{{ t('feat.api') }}</span><span class="plan-row-value"><span class="soon-tag">{{ t('feat.soon') }}</span></span></li>
         {% endif %}
       </ul>
-      {% if p['key'] == 'agency' and wa_links.get(p['key']) %}
-      <a class="btn plan-cta" href="{{ wa_links[p['key']] }}" target="_blank" rel="noopener">{{ t('plan.cta.contact') }}</a>
+      {% set wa = wa_links.get(p['key']) if wa_links else '' %}
+      {% if wa %}
+      <a class="btn{% if p['key'] == 'start' or p['order'] == 1 %} primary{% endif %} plan-cta" href="{{ wa }}" target="_blank" rel="noopener noreferrer" aria-label="{{ t('plan.cta.wa_aria', name=(p['name_ar'] if lang == 'ar' else p['name_en'])) }}">{{ t('plan.cta.wa') }}</a>
       {% elif p['is_active'] and p['price_cents'] %}
       {% set mail = mail_links.get(p['key']) if mail_links else '' %}
       {% if mail %}
@@ -517,13 +518,19 @@ details.faq p{padding:0 16px 16px;color:var(--mut);margin:0;font-size:.95rem}
     </div>
     {% endfor %}
   </div>
-  <p class="sub"><span class="ar">للاشتراك اضغط زر الباقة وراسلنا على واتساب. يُفعَّل الاشتراك بعد وصول التحويل.</span><span class="en">To subscribe, press the plan button and message us on WhatsApp. The plan is activated once the transfer arrives.</span></p>
+  <p class="sub">
+    {% if wa_ready %}
+    <span class="ar">للاشتراك اضغط زر الباقة وراسلنا على واتساب{% if wa_number %} (<bdi dir="ltr">{{ wa_number }}</bdi>){% endif %}. يُفعَّل الاشتراك بعد وصول التحويل.</span><span class="en">To subscribe, press the plan button and message us on WhatsApp{% if wa_number %} (<bdi dir="ltr">{{ wa_number }}</bdi>){% endif %}. The plan is activated once the transfer arrives.</span>
+    {% else %}
+    <span class="ar">للاشتراك اضغط زر الباقة وابعتلنا على <bdi dir="ltr">{{ sales_email }}</bdi>. يُفعَّل الاشتراك بعد وصول التحويل.</span><span class="en">To subscribe, press the plan button and email us at <bdi dir="ltr">{{ sales_email }}</bdi>. The plan is activated once the transfer arrives.</span>
+    {% endif %}
+  </p>
 </section>
 
 {% include "partials/landing_final_cta.html" %}
 
 <footer>
-  <div class="wrap"><span class="ar">ظهور</span><span class="en">Zuhoor</span> © 2026 · <span class="ar">مساعد السيو الذكي</span><span class="en">Your smart SEO assistant</span> · <a href="/privacy" style="color:var(--mut)"><span class="ar">سياسة الخصوصية</span><span class="en">Privacy Policy</span></a></div>
+  <div class="wrap"><span class="ar">ظهور</span><span class="en">Zuhoor</span> © 2026 · <span class="ar">مساعد السيو الذكي</span><span class="en">Your smart SEO assistant</span>{% if wa_general %} · <a href="{{ wa_general }}" target="_blank" rel="noopener noreferrer" style="color:var(--mut)"><span class="ar">واتساب{% if wa_number %} <bdi dir="ltr">{{ wa_number }}</bdi>{% endif %}</span><span class="en">WhatsApp{% if wa_number %} <bdi dir="ltr">{{ wa_number }}</bdi>{% endif %}</span></a>{% endif %} · <a href="/privacy" style="color:var(--mut)"><span class="ar">سياسة الخصوصية</span><span class="en">Privacy Policy</span></a></div>
 </footer>
 
 <script>
