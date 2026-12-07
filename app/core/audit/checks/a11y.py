@@ -28,8 +28,8 @@ def run_bypass_blocks(ctx):
 
 
 register(Check("skip_link_missing", "medium",
-               "مفيش طريقة لتخطي القائمة المتكررة", "No way past the repeated navigation",
-               "الصفحة فيها قائمة روابط طويلة ومفيش رابط «تخطي» ولا معلم main، فمستخدم الكيبورد أو قارئ الشاشة لازم يعدّي على نفس القائمة في كل صفحة قبل ما يوصل للمحتوى. دي WCAG 2.4.1 (مستوى A) — R220/R221.",
+               "لا توجد طريقة لتخطي القائمة المتكررة", "No way past the repeated navigation",
+               "الصفحة تحتوي قائمة روابط طويلة ولا يوجد رابط «تخطي» ولا معلم main، فمستخدم الكيبورد أو قارئ الشاشة يمر على نفس القائمة في كل صفحة قبل أن يصل إلى المحتوى. هذه WCAG 2.4.1 (مستوى A) — R220/R221.",
                "The page carries a long navigation and has neither a skip link nor a main landmark, so a keyboard or screen-reader user crosses the same menu on every page before reaching the content. This is WCAG 2.4.1 (level A) — R220/R221.",
                "أضف رابط «تخطي إلى المحتوى» أول الصفحة يشير لـ#main، وغلّف المحتوى في <main>.",
                "Add a \"skip to content\" link as the first thing on the page pointing at #main, and wrap the content in <main>.",
@@ -55,7 +55,7 @@ def run_heading_structure(ctx):
 
 register(Check("heading_level_skipped", "low",
                "ترتيب العناوين بيقفز مستوى", "Heading levels skip a step",
-               "ترتيب العناوين بينط من مستوى لمستوى أعلى منه باتنين (مثلاً h1 بعده h3)، فالبنية اللي شكلها واضح للعين مش موجودة برمجيًا لقارئ الشاشة. دي WCAG 1.3.1 (مستوى A) — R222/R223.",
+               "ترتيب العناوين يقفز من مستوى إلى مستوى أعلى منه باثنين (مثلًا h1 يليه h3)، فالبنية الواضحة للعين غير موجودة برمجيًا لقارئ الشاشة. هذه WCAG 1.3.1 (مستوى A) — R222/R223.",
                "The heading order jumps two levels at once (an h1 followed by an h3, say), so the structure the eye sees is not there programmatically for a screen reader. This is WCAG 1.3.1 (level A) — R222/R223.",
-               "رتّب العناوين بالتدريج: h1 ثم h2 ثم h3، واستخدم CSS لو عايز حجم خط أصغر مش عنوان أعمق.",
+               "رتّب العناوين بالتدريج: h1 ثم h2 ثم h3، واستخدم CSS إن أردت حجم خط أصغر لا عنوانًا أعمق.",
                "Keep the heading order sequential: h1, then h2, then h3. Use CSS for a smaller size, not a deeper heading.", run_heading_structure))

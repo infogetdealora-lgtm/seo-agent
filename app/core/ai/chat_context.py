@@ -65,7 +65,7 @@ def local_answer(db, project, lang: str) -> str:
             if ar else
             "The model did not answer in time, so here is a quick answer from your own scan:")
     if not run:
-        body = ("لسه مفيش فحص كامل على المشروع. ابدأ بفحص الموقع، وبعدها هقولك أهم المشاكل بالأرقام."
+        body = ("لا يوجد فحص كامل على المشروع بعد. ابدأ بفحص الموقع، ثم سأخبرك بأهم المشاكل بالأرقام."
                 if ar else
                 "There is no finished scan on this project yet. Run a scan and I will give you the top issues with numbers.")
         return head + "\n" + body
@@ -83,5 +83,5 @@ def local_answer(db, project, lang: str) -> str:
         else:
             lines.append(f"{i}. {title} — {n} pages. {fix}")
     if not lines:
-        lines = ["مفيش مشاكل مسجّلة في آخر فحص." if ar else "No issues recorded in the last scan."]
+        lines = ["لا توجد مشاكل مسجّلة في آخر فحص." if ar else "No issues recorded in the last scan."]
     return head + "\n" + "\n".join(lines)

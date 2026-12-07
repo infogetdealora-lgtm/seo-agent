@@ -75,7 +75,7 @@ def build_prompt(question: str, lang: str = "ar") -> str:
     """A neutral, non-leading question. The brand is never suggested."""
     if lang == "ar":
         return ("أجب عن السؤال التالي كمساعد بحث. اذكر أسماء المواقع أو الشركات "
-                "التي تعرفها بصراحة، ولو مش متأكد قول إنك مش متأكد.\n\nالسؤال: "
+                "التي تعرفها بصراحة، وإن لم تكن متأكدًا فقل إنك غير متأكد.\n\nالسؤال: "
                 + question.strip())
     return ("Answer the following as a search assistant. Name the sites or "
             "companies you know plainly, and say when you are unsure.\n\n"

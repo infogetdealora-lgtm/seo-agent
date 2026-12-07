@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if page_title %}{{ page_title }} · {% endif %}{{ t('app.name') }}</title>
-{% set _desc = page_desc or ('ظهور: مساعد سيو ذكي يقرأ بيانات جوجل الحقيقية لموقعك ويقولك تعمل إيه الأسبوع ده.' if lang == 'ar' else 'Zuhoor: a smart SEO assistant that reads your real Google data and tells you what to do this week.') %}
+{% set _desc = page_desc or ('ظهور: مساعد سيو ذكي يقرأ بيانات جوجل الحقيقية لموقعك ويخبرك بما تفعله هذا الأسبوع.' if lang == 'ar' else 'Zuhoor: a smart SEO assistant that reads your real Google data and tells you what to do this week.') %}
 <meta name="description" content="{{ _desc }}">
 <meta property="og:title" content="{% if page_title %}{{ page_title }} · {% endif %}{{ t('app.name') }}">
 <meta property="og:description" content="{{ _desc }}">

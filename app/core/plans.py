@@ -368,7 +368,7 @@ def plan_whatsapp_link(plan: dict, lang: str = "ar", number: str = "") -> str:
     else:
         price_txt = "السعر: يُعلن قريبًا" if lang == "ar" else "Price: to be announced"
     if lang == "ar":
-        text = f"مرحبًا، عايز أشترك في باقة {name} من ظهور. {price_txt}."
+        text = f"مرحبًا، أرغب في الاشتراك في باقة {name} من ظهور. {price_txt}."
     else:
         text = f"Hello, I'd like to subscribe to the {name} plan on Zuhoor. {price_txt}."
     return f"https://wa.me/{digits}?text={quote(text)}"
@@ -398,7 +398,7 @@ def plan_mailto_link(plan: dict, lang: str = "ar", address: str = "") -> str:
     name = plan.get("name_ar") if lang == "ar" else plan.get("name_en")
     if lang == "ar":
         subject = f"اشتراك في باقة {name} — ظهور"
-        body = f"مرحبًا، عايز أشترك في باقة {name} من ظهور."
+        body = f"مرحبًا، أرغب في الاشتراك في باقة {name} من ظهور."
     else:
         subject = f"Subscription to the {name} plan — Zuhoor"
         body = f"Hello, I'd like to subscribe to the {name} plan on Zuhoor."

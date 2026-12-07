@@ -71,10 +71,10 @@ def run_unknown(ctx):
 
 
 register(Check("js_content_only", "high",
-               "محتوى الصفحة بيتبني بالجافاسكريبت بس",
+               "محتوى الصفحة يُبنى بالجافاسكريبت فقط",
                "The page content only exists after JavaScript runs",
-               "الـHTML اللي السيرفر بيرجّعه شبه فاضي، والمحتوى كله بيظهر بعد تشغيل الجافاسكريبت. "
-               "جوجل بيشغّل الجافاسكريبت بس مش كل الزواحف والمتصفحات بتعمل كده، والمحتوى اللي مش في HTML بيتأخر في الفهرسة وبيضيع على أدوات كتير.",
+               "الـHTML الذي يُرجعه السيرفر شبه فارغ، والمحتوى كله يظهر بعد تشغيل الجافاسكريبت. "
+               "جوجل تشغّل الجافاسكريبت لكن ليس كل الزواحف والمتصفحات تفعل ذلك، والمحتوى غير الموجود في HTML يتأخر في الفهرسة ويضيع على أدوات كثيرة.",
                "The HTML the server returns is nearly empty and the content appears only after JavaScript runs. "
                "Google does render JavaScript, but not every crawler or tool does, so content missing from the HTML is indexed late or missed.",
                "اعرض المحتوى الأساسي في HTML من السيرفر (SSR أو pre-render) وسيب الجافاسكريبت للتفاعل.",
@@ -82,10 +82,10 @@ register(Check("js_content_only", "high",
                run_content))
 
 register(Check("js_render_unknown", "info",
-               "مش قادرين نحدد إذا كان المحتوى بيتبني بالجافاسكريبت",
+               "لا يمكن تحديد إن كان المحتوى يُبنى بالجافاسكريبت",
                "Cannot tell whether the content needs JavaScript",
-               "الـHTML اللي رجع شبه فاضي، والرندر الكامل ما اتنفذش (المتصفح مش متاح أو ميزانية الوقت خلصت)، "
-               "فمش قادرين نقول إذا المحتوى ناقص فعلاً ولا هو بس مش ظاهر للزاحف. الحالة دي «مش قادر أحدد»، مش خطأ.",
+               "الـHTML الذي رجع شبه فارغ، والرندر الكامل لم يُنفَّذ (المتصفح غير متاح أو ميزانية الوقت انتهت)، "
+               "فلا يمكن القول إن المحتوى ناقص فعلًا أو أنه فقط غير ظاهر للزاحف. الحالة هذه «لا يمكن التحديد»، وليست خطأ.",
                "The served HTML was nearly empty and full rendering did not run (no browser available, or the time budget ran out), "
                "so we cannot say whether the content is really missing or just invisible to the crawler. This is \"cannot tell\", not a fault.",
                "أعد الفحص مع تفعيل الرندر الكامل وبميزانية وقت أكبر، أو راجع الصفحة بنفسك.",

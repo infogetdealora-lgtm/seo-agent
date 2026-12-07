@@ -80,5 +80,5 @@ def summarise(pages) -> dict:
                         "text": claim.get("text")})
     return {"claims": out, "pages_measured": measured,
             "pages_unmeasured": unmeasured,
-            "note_ar": ("دي قائمة للمراجعة البشرية: الأداة بتجمع الجمل اللي فيها ادعاء قابل للتحقق "
+            "note_ar": ("هذه قائمة للمراجعة البشرية: تجمع الأداة الجمل التي فيها ادعاء قابل للتحقق "
                         "ومش بتحكم إذا كان الادعاء صح أو غلط.")}

@@ -79,7 +79,7 @@ export class UIController {
         $('best-score-final').textContent = bestScore;
         $('game-over-title').textContent = window.__ZR_LANG==='ar' ? (isNewBest ? 'رقم قياسي جديد! 🏆' : 'برافو عليك!') : (isNewBest ? 'New Best Score! 🏆' : "You're Awesome!");
         $('game-over-message').textContent = window.__ZR_LANG==='ar'
-            ? (isNewBest ? 'جري جامد! 💜' : 'محاولة حلوة — جرّب تاني! ⭐')
+            ? (isNewBest ? 'أداء رائع! 💜' : 'محاولة جيدة — حاول مرة أخرى! ⭐')
             : (isNewBest ? 'Amazing work, bestie! 💖'
             : GAME_OVER_MESSAGES[Math.floor(Math.random() * GAME_OVER_MESSAGES.length)]);
         $('celebration').style.display = isNewBest ? 'block' : 'none'; // confetti only for a new best

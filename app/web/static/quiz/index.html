@@ -203,7 +203,7 @@ h2{font-size:21px;font-weight:600;line-height:1.45;margin-top:14px}
     var note = document.getElementById('shortNote');
     if (session.length < SIZE) {
       note.textContent = (lang === 'ar'
-        ? 'الجلسة ' + session.length + ' سؤالًا — ده المتاح من غير تكرار نص السؤال.'
+        ? 'الجلسة ' + session.length + ' سؤالًا — هذا المتاح دون تكرار نص السؤال.'
         : 'This session runs ' + session.length + ' questions — the most the bank has without repeating a question.');
       note.hidden = false;
     } else { note.hidden = true; }

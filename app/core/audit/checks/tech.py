@@ -176,12 +176,12 @@ register(Check("param_urls", "medium", "بارامترات في الروابط �
 register(Check("meta_unsupported", "low", "وسوم ميتا جوجل بتتجاهلها", "Meta tags Google ignores",
                "الصفحة تحتوي وسوم ميتا غير مدعومة (مثل keywords وrevisit-after)، وجوجل تتجاهلها — فوجودها لا يساعد ولا يضر، لكنه يوهم بوجود إعداد شغال (R131).",
                "The page carries meta tags Google does not support (such as keywords and revisit-after). Google ignores them, so they neither help nor hurt, but they suggest a setting that is doing something (R131).",
-               "اشيل الوسوم دي، وخلّي الوسوم المدعومة بس: description وrobots وgooglebot وviewport.",
+               "أزل هذه الوسوم، واترك الوسوم المدعومة فقط: description وrobots وgooglebot وviewport.",
                "Remove those tags and keep only the supported ones: description, robots, googlebot and viewport.", run_meta_unsupported))
 
 register(Check("robots_meta_conflict", "medium", "تعارض بين robots وgooglebot",
                "robots and googlebot meta disagree",
-               "الصفحة تقول لمحركات البحث شيئًا ولجوجل شيئًا آخر. وسم robots يسري على كل المحركات، وgooglebot لجوجل فقط، وجوجل تتبع وسم googlebot — فالتعارض بيخلي النتيجة عكس اللي صاحب الموقع فاكره (R132).",
+               "الصفحة تقول لمحركات البحث شيئًا ولجوجل شيئًا آخر. وسم robots يسري على كل المحركات، وgooglebot لجوجل فقط، وجوجل تتبع وسم googlebot — فالتعارض يجعل النتيجة عكس ما يتوقعه صاحب الموقع (R132).",
                "The page tells search engines one thing and Google another. robots applies to every engine and googlebot to Google only, and Google follows the googlebot tag, so the conflict leaves the page in the state the owner did not intend (R132).",
                "خلّي الوسمين متفقين، أو استخدم robots لوحدها لو القرار لكل المحركات.",
                "Make the two tags agree, or use robots alone when the decision is for every engine.", run_robots_conflict))

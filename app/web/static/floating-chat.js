@@ -67,7 +67,7 @@
       var p = document.createElement('p');
       p.className = 'zchat-empty';
       p.textContent = lang === 'en' ? 'Ask about your project: issues, what to fix first, what to do this week.'
-                                    : 'اسأل عن مشروعك: المشاكل، تبدأ بإيه، وتعمل إيه الأسبوع ده.';
+                                    : 'اسأل عن مشروعك: المشاكل، من أين تبدأ، وما تفعله هذا الأسبوع.';
       log.appendChild(p);
     } else {
       history.forEach(function (m) {
@@ -112,7 +112,7 @@
           render();
         } else {
           store = base + 'none';
-          proj.textContent = lang === 'en' ? 'No project yet' : 'لسه مفيش مشروع';
+          proj.textContent = lang === 'en' ? 'No project yet' : 'لا يوجد مشروع بعد';
           history = [];
           render();
           if (j.message) add('err', T.bot, j.message);

@@ -27,7 +27,7 @@ TEMPLATES = {
         "alternatives": "إيه البدائل لـ{comp}؟",
         "vs": "{brand} ولا {comp}؟",
         "price": "إيه أرخص {cat}؟",
-        "howto": "إزاي أختار {cat} المناسب لمتجري؟",
+        "howto": "كيف أختار {cat} المناسب لمتجري؟",
         "persona": "أفضل {cat} لمتجر صغير",
         "persona2": "أفضل {cat} لوكالة تسويق",
         "free": "{cat} مجانية فيه منها إيه؟",

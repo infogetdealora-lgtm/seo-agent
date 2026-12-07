@@ -110,7 +110,7 @@ def score(run_checks, failed_checks) -> dict:
         return {"score": None, "band": None, "coverage": 0.0,
                 "pillars": pillars, "unmeasured_pillars": UNMEASURED,
                 "unmeasured_keys": UNMEASURED_KEYS,
-                "note_ar": "مفيش فحص واحد اتنفذ، فالدرجة مش متاحة — مش صفر."}
+                "note_ar": "لم يُنفَّذ أي فحص، فالدرجة غير متاحة — وليست صفرًا."}
     value = round(weighted / total_weight, 1)
     measured = [p for p in pillars if p["measured"]]
     return {
@@ -120,6 +120,6 @@ def score(run_checks, failed_checks) -> dict:
         "pillars": pillars,
         "unmeasured_pillars": UNMEASURED,
         "unmeasured_keys": UNMEASURED_KEYS,
-        "note_ar": ("الدرجة محسوبة على الركائز المقاسة بس (وزن كل ركيزة معاد توزيعه)، "
-                    "والركائز اللي مفيش لها فحص بتتسجل «مش مقاسة» مش صفر."),
+        "note_ar": ("الدرجة محسوبة على الركائز المقاسة فقط (وزن كل ركيزة معاد توزيعه)، "
+                    "والركائز التي لا فحص لها تُسجَّل «غير مقاسة» وليست صفرًا."),
     }

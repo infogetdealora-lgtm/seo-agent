@@ -38,7 +38,7 @@ register(Check("title_duplicate", "high", "عنوان مكرر", "Duplicate titl
 register(Check("title_too_long", "medium", "عنوان أطول من اللازم", "Title too long",
                "جوجل بتقطع العنوان في نتائج البحث حسب عرض الجهاز، فمفيش حد رسمي لعدد الحروف.",
                "Google truncates the title link to fit the device width; there is no official character limit.",
-               "قصّره لحوالي 50-60 حرف كإرشاد عملي (مش حد رسمي من جوجل) عشان يبان كامل على الموبايل.",
+               "قصّره لحوالي 50-60 حرف كإرشاد عملي (ليس حدًا رسميًا من جوجل) ليظهر كاملًا على الموبايل.",
                "Shorten it to about 50-60 characters as a practical guideline, not a Google limit, so it shows whole on mobile.", run))
 register(Check("title_too_short", "low", "عنوان قصير جدًا", "Title too short",
                "عنوان قصير جدًا لا يستغل مساحة النتائج.", "Very short titles waste snippet space.",

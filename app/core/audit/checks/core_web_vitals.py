@@ -108,22 +108,22 @@ def run(ctx):
 
 
 register(Check("cwv_lcp_slow", "medium", "LCP أبطأ من الحد", "LCP above the threshold",
-               "أكبر عنصر في الصفحة بيتأخر أكتر من 2.5 ثانية، وده من مؤشرات تجربة الصفحة اللي جوجل بتقيسها.",
+               "أكبر عنصر في الصفحة يتأخر أكثر من 2.5 ثانية، وهذا من مؤشرات تجربة الصفحة التي تقيسها جوجل.",
                "The largest element takes longer than 2.5s, one of the page-experience signals Google measures.",
                "اضغط الصورة/الفيديو الأساسي، وقلل الجافاسكريبت في أول الصفحة، وحسّن الاستضافة.",
                "Compress the hero image/video, cut blocking JavaScript, improve hosting.", run))
 register(Check("cwv_cls_high", "medium", "CLS أعلى من الحد", "CLS above the threshold",
-               "عناصر الصفحة بتتحرك أثناء التحميل بأكتر من 0.1، فالمستخدم بيضغط على حاجة غير اللي شافها.",
+               "عناصر الصفحة تتحرك أثناء التحميل بأكثر من 0.1، فيضغط المستخدم على شيء غير الذي رآه.",
                "Elements shift during load by more than 0.1, so people tap the wrong thing.",
                "حدد أبعاد الصور والإعلانات، واحجز مساحة الخطوط قبل تحميلها.",
                "Set image and ad dimensions, reserve space for fonts before they load.", run))
 register(Check("cwv_inp_slow", "medium", "INP أبطأ من الحد", "INP above the threshold",
                "استجابة الصفحة للضغط والكتابة أبطأ من 200 مللي ثانية حسب بيانات المستخدمين الحقيقيين.",
                "The page answers taps and typing slower than 200ms in real-user data.",
-               "قلل الجافاسكريبت الطويل، وافصل المهام الثقيلة، وأجّل السكربتات اللي مش ضرورية.",
+               "قلل الجافاسكريبت الطويل، وافصل المهام الثقيلة، وأجّل السكربتات غير الضرورية.",
                "Break up long JavaScript tasks and defer non-critical scripts.", run))
-register(Check("cwv_not_measured", "info", "Core Web Vitals مش مقاسة", "Core Web Vitals not measured",
-               "مفيش نتيجة PageSpeed مخزّنة للمشروع، فالفحص مش بيقدر يحكم على LCP وCLS وINP.",
+register(Check("cwv_not_measured", "info", "Core Web Vitals غير مقاسة", "Core Web Vitals not measured",
+               "لا توجد نتيجة PageSpeed مخزّنة للمشروع، فالفحص لا يستطيع الحكم على LCP وCLS وINP.",
                "No PageSpeed result is stored for this project, so LCP, CLS and INP cannot be judged.",
-               "شغّل قياس PageSpeed من صفحة المشروع، والفحص هيكمل تلقائيًا في المسح اللي بعده.",
+               "شغّل قياس PageSpeed من صفحة المشروع، وسيكمل الفحص تلقائيًا في المسح الذي يليه.",
                "Run the PageSpeed measurement from the project page; the next scan picks it up.", run))

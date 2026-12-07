@@ -27,7 +27,7 @@
       e: { ar: 'بعد ~60 حرف العنوان بيتقطع في نتايج البحث، فالأهم يبقى في الأول.', en: 'Past roughly 60 characters the title gets cut in results, so lead with what matters.' } },
 
     { l: 2, q: { ar: 'الوصف (meta description) بيأثر على الترتيب؟', en: 'Does the meta description affect ranking?' },
-      a: [{ ar: 'لأ، بس بيأثر على نسبة الضغط', en: 'No, but it affects click-through rate' }, { ar: 'أيوه، عامل ترتيب أساسي', en: 'Yes, it is a core ranking factor' }, { ar: 'أيوه في الموبايل بس', en: 'Yes, on mobile only' }, { ar: 'لأ ومالوش أي فايدة', en: 'No, and it is useless' }], c: 0,
+      a: [{ ar: 'لا، لكنه يؤثر على نسبة الضغط', en: 'No, but it affects click-through rate' }, { ar: 'نعم، عامل ترتيب أساسي', en: 'Yes, it is a core ranking factor' }, { ar: 'أيوه في الموبايل بس', en: 'Yes, on mobile only' }, { ar: 'لأ ومالوش أي فايدة', en: 'No, and it is useless' }], c: 0,
       e: { ar: 'جوجل لا يستخدمه كعامل ترتيب مباشر، لكنه يحدد إن كان الناس سينقرون عليه.', en: 'Google does not use it as a direct ranking factor, but it decides whether people click.' } },
     { l: 2, q: { ar: 'كام عنوان H1 المفروض يكون في الصفحة؟', en: 'How many H1 headings should a page have?' },
       a: [{ ar: 'واحد', en: 'One' }, { ar: 'خمسة', en: 'Five' }, { ar: 'على الأقل عشرة', en: 'At least ten' }, { ar: 'لا يوجد H1 إطلاقًا', en: 'None at all' }], c: 0,

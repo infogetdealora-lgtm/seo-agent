@@ -80,7 +80,7 @@ def _suggestions(db, project, lang, issues, run):
     if run:
         if ar:
             out.append({"label": "ابدأ بإيه الأسبوع ده؟",
-                        "prompt": "إيه أهم 3 حاجات أصلّحها الأسبوع ده على موقعي؟"})
+                        "prompt": "ما أهم 3 أمور أصلحها هذا الأسبوع على موقعي؟"})
             out.append({"label": f"خطة للـ{run.pages_count} صفحة",
                         "prompt": f"اعمللي خطة أسبوع لموقعي ({project.base_url}) على {run.pages_count} صفحة."})
         else:
@@ -90,7 +90,7 @@ def _suggestions(db, project, lang, issues, run):
                         "prompt": f"Give me a one-week plan for my site ({project.base_url}) across {run.pages_count} pages."})
     else:
         if ar:
-            out.append({"label": "أبدأ منين؟", "prompt": "أبدأ منين في موقعي؟ إيه أول حاجة أعملها؟"})
+            out.append({"label": "من أين أبدأ؟", "prompt": "من أين أبدأ في موقعي؟ ما أول خطوة أعملها؟"})
         else:
             out.append({"label": "Where do I start?",
                         "prompt": "Where do I start on my site? What is the first thing to do?"})
