@@ -30,7 +30,6 @@
       <p class="field-err" id="signup-email-err" role="alert" hidden>{{ t('form.err.email') }}</p>
       <p class="hint">{{ t('signup.code_hint') }}</p>
       <button type="submit" class="primary">{{ t('signup.submit') }}</button>
-      {% if wa_general %}<p class="hint"><a href="{{ wa_general }}" target="_blank" rel="noopener noreferrer">{{ t('signup.wa_line') }}{% if wa_number %} <bdi dir="ltr">{{ wa_number }}</bdi>{% endif %}</a></p>{% endif %}
       <p class="terms-line">{{ t('signup.terms_prefix') }}
         <a href="/privacy" target="_blank" rel="noopener">{{ t('signup.privacy') }}</a></p>
     </form>

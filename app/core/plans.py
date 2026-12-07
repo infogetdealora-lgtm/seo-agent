@@ -342,37 +342,36 @@ def coerce_value(kind: str, raw):
 
 
 def plan_whatsapp_link(plan: dict, lang: str = "ar", number: str = "") -> str:
-    """wa.me link with the plan name and price pre-filled, or "" when the sales
-    number is not configured. No payment details go in the message: those are
-    agreed by hand on WhatsApp (spec س-62, 2026-12-07)."""
+    """wa.me link with the plan name and price pre-filled, or "" when the
+    sales number is not configured. No payment details go in the message:
+    those are sent by hand on WhatsApp."""
     digits = "".join(ch for ch in (number or "") if ch.isdigit())
     if not digits:
         return ""
     from urllib.parse import quote
-    name = (plan.get("name_ar") if lang == "ar" else plan.get("name_en")) or plan.get("key") or ""
+    name = plan.get("name_ar") if lang == "ar" else plan.get("name_en")
     price = plan.get("price_cents") or 0
-    currency = plan.get("currency") or "EGP"
+    feats = plan.get("features") or {}
     if price:
-        amount = f"{price / 100:g}"
+        amount = f"{price / 100:g} {plan.get('currency') or 'EGP'}"
+        sar = feats.get("price_sar_cents") or 0
+        if sar:
+            amount += f" / {sar / 100:g} SAR"
         if lang == "ar":
-            text = f"مرحبًا، أرغب في الاشتراك في باقة {name} من ظهور — {amount} {currency} شهريًا."
+            price_txt = f"السعر: {amount}"
+            if feats.get("annual_bonus"):
+                price_txt += " (الاشتراك السنوي: ادفع 10 واحصل على 12)"
         else:
-            text = (f"Hi, I'd like to subscribe to the {name} plan on Zuhoor "
-                    f"— {amount} {currency}/month.")
-    elif lang == "ar":
-        text = f"مرحبًا، أرغب في معرفة المزيد عن باقة {name} في ظهور."
+            price_txt = f"Price: {amount}"
+            if feats.get("annual_bonus"):
+                price_txt += " (yearly: pay 10, get 12)"
     else:
-        text = f"Hi, I'd like to know more about the {name} plan on Zuhoor."
+        price_txt = "السعر: يُعلن قريبًا" if lang == "ar" else "Price: to be announced"
+    if lang == "ar":
+        text = f"مرحبًا، أرغب في الاشتراك في باقة {name} من ظهور. {price_txt}."
+    else:
+        text = f"Hello, I'd like to subscribe to the {name} plan on Zuhoor. {price_txt}."
     return f"https://wa.me/{digits}?text={quote(text)}"
-
-
-def whatsapp_link(number: str, text: str) -> str:
-    """A plain wa.me link for a general question (signup, footer)."""
-    digits = "".join(ch for ch in (number or "") if ch.isdigit())
-    if not digits:
-        return ""
-    from urllib.parse import quote
-    return f"https://wa.me/{digits}?text={quote(text or '')}"
 
 
 def plan_whatsapp_links(plans, lang: str = "ar", number: str = "") -> dict:
