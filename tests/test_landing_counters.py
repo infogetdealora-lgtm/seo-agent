@@ -12,6 +12,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = (ROOT / "app" / "web" / "static" / "landing-count.js").read_text(encoding="utf-8")
+# The dashboard mock on the landing page carries its own count() in the template;
+# that is the counter that was measured jumping 52.2px -> 66.6px on live.
+PERSONAS = (ROOT / "app" / "web" / "templates" / "partials" / "landing_personas.html").read_text(encoding="utf-8")
 CSS = (ROOT / "app" / "web" / "static" / "landing-sections.css").read_text(encoding="utf-8")
 
 
@@ -35,3 +38,11 @@ def test_a_zero_value_never_skips_the_reservation():
     body = JS[JS.index("function animate(el)"):JS.index("function onScreen(el)")]
     assert "reserve(el, fmt(p.num, p));" in body
     assert "if (reduce)" in body and body.index("reserve(") < body.index("if (reduce)")
+
+
+def test_the_landing_dashboard_mock_reserves_its_width_too():
+    body = PERSONAS[PERSONAS.index("function count(el, to, suffix)"):PERSONAS.index("function fmt(v)")]
+    assert "minWidth" in body
+    assert "getBoundingClientRect().width" in body
+    # the reservation has to happen before the animation starts
+    assert body.index("minWidth") < body.index("var t0 = null")

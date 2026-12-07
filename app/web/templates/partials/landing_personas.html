@@ -84,7 +84,16 @@
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function count(el, to, suffix){
       if (!el) return;
-      if (reduced) { el.textContent = fmt(to) + (suffix||''); return; }
+      // Defect 58: hold the width of the final number before counting, so the
+      // box never grows from «0» to «12.4K» and nothing beside it moves.
+      var finalText = fmt(to) + (suffix||'');
+      var startText = el.textContent;
+      el.textContent = finalText;
+      var w = el.getBoundingClientRect().width;
+      el.textContent = startText;
+      el.style.fontVariantNumeric = 'tabular-nums';
+      if (w) el.style.minWidth = Math.ceil(w) + 'px';
+      if (reduced) { el.textContent = finalText; return; }
       var t0 = null, dur = 1400;
       function fmt(v){ return v >= 1000 ? (v/1000).toFixed(1).replace(/\.0$/,'') + 'K' : String(Math.round(v)); }
       function step(ts){
