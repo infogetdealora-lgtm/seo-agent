@@ -78,10 +78,21 @@ def current_user_obj(request: Request, db: Session) -> User | None:
     # The cookie carries the row's own address, so an exact match is the
     # deterministic one; the case-insensitive lookup is only the fallback for a
     # cookie written before addresses were normalised.
+    # One request reads the same row through this function several times
+    # (require_user -> owned_project -> the route itself). Each miss is a
+    # network round trip to the database, so the row is kept on the request
+    # and reused inside that request only.
+    cached = getattr(request.state, "user_obj", None)
+    if cached is not None and getattr(cached, "email", None) == email:
+        return cached
     user = (db.query(User).filter_by(email=email).first()
             or find_by_email(db, email))
     if not user or not user.is_active:
         return None
+    try:
+        request.state.user_obj = user
+    except Exception:  # noqa: BLE001 - a bare Request in a test has no state
+        pass
     return user
 
 
