@@ -805,13 +805,16 @@ def task_done(request: Request, pid: int, tid: int, db: Session = Depends(get_db
 
 # ---- Multi-service connections screen (Ahmed, 1 Dec 23:00) ----
 from app.core.connectors.webmasters import test_bing_api_key, test_yandex_token
-from app.core.crypto import encrypt_secret
+from app.core.crypto import encrypt_secret, decrypt_secret
 import json as _json
 
 SERVICES = [
     {"type": "gsc", "name": "Google Search Console", "kind": "oauth"},
     {"type": "bing", "name": "Bing Webmaster Tools", "kind": "api_key"},
     {"type": "yandex", "name": "Yandex Webmaster", "kind": "token"},
+    {"type": "shopify", "name": "Shopify", "kind": "token"},
+    {"type": "salla", "name": "Salla", "kind": "token"},
+    {"type": "zid", "name": "Zid", "kind": "token"},
 ]
 
 
@@ -858,12 +861,96 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
             card["bing_rows"] = ([] if not last else
                                  db.query(BingQuery).filter_by(project_id=pid, week=last)
                                  .order_by(BingQuery.impressions.desc()).limit(20).all())
+        if s["type"] == "shopify" and card["connected"]:
+            try:
+                _sp = _json.loads(decrypt_secret(c.encrypted_credentials) or "{}")
+            except Exception:  # noqa: BLE001 - never break the page over stored creds
+                _sp = {}
+            card["sp_domain"] = _sp.get("shop_domain", "")
+            card["sp_name"] = _sp.get("shop_name", "")
         cards.append(card)
     return templates.TemplateResponse(request, "connections.html",
                                       ctx(request, db, project=project, cards=cards,
                                           page_title=i18n.t("project.connections",
                                                             lang_of(request)),
                                           error=request.query_params.get("err")))
+
+
+@router.get("/projects/{pid}/gsc/health", response_class=HTMLResponse)
+def gsc_health(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Item 11: the seven Search Console checks, and what can be fixed from here."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    from app.main import templates
+    from app.core.gsc import health as health_mod
+    from app.db.models import GscFixLog
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    conn = db.query(Connection).filter_by(project_id=pid, type="gsc",
+                                          status="active").first()
+    report = {"property": "", "checks": [], "summary": {"total": 0, "ok": 0, "warn": 0,
+                                                       "fail": 0, "auto_fixable": []}}
+    if conn:
+        token = None
+        try:
+            token = g.valid_access_token(conn)
+            db.commit()   # a refreshed token has to survive the request
+        except Exception:  # noqa: BLE001 - an expired grant must not blank the page
+            token = None
+        try:
+            report = health_mod.collect(conn, access_token=token)
+        except Exception:  # noqa: BLE001 - never break the page over a probe
+            _log.warning("gsc health collection failed for project %s", pid)
+    logs = (db.query(GscFixLog).filter_by(project_id=pid)
+            .order_by(GscFixLog.id.desc()).limit(20).all())
+    return templates.TemplateResponse(request, "gsc_health.html",
+                                      ctx(request, db, project=project, report=report,
+                                          conn=conn, logs=logs,
+                                          page_title=i18n.t("gsc.health.title", lang_of(request)),
+                                          error=request.query_params.get("err"),
+                                          applied=request.query_params.get("applied")))
+
+
+@router.post("/projects/{pid}/gsc/health/sitemap")
+def gsc_health_submit_sitemap(request: Request, pid: int, sitemap_url: str = Form(""),
+                              db: Session = Depends(get_db)):
+    """The one Search Console write this app can make on its own."""
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    from app.core.gsc import google as _g
+    from app.db.models import GscFixLog
+    conn = db.query(Connection).filter_by(project_id=pid, type="gsc",
+                                          status="active").first()
+    url = (sitemap_url or "").strip()
+    if not conn or not url:
+        return RedirectResponse(f"/projects/{pid}/gsc/health?err=sitemap_missing", status_code=303)
+    creds = _g.read_creds(conn.encrypted_credentials)
+    if not _g.has_write(creds.get("scopes")):
+        return RedirectResponse(f"/projects/{pid}/gsc/health?err=sitemap_scope", status_code=303)
+    before = ""
+    try:
+        before = ",".join(s.get("path", "") for s in
+                          _g.list_sitemaps(_g.valid_access_token(conn), creds.get("property") or ""))
+    except Exception:  # noqa: BLE001 - the log still records what we tried
+        before = ""
+    try:
+        res = _g.submit_sitemap(_g.valid_access_token(conn), creds.get("property") or "", url)
+        after = ",".join(s.get("path", "") for s in
+                         _g.list_sitemaps(_g.valid_access_token(conn), creds.get("property") or ""))
+        db.add(GscFixLog(project_id=pid, check="sitemap", action=f"submit {url}",
+                         before=before, after=after, status="applied"))
+        db.commit()
+        return RedirectResponse(f"/projects/{pid}/gsc/health?applied=sitemap", status_code=303)
+    except Exception:  # noqa: BLE001 - Google's refusal is the outcome to show
+        db.add(GscFixLog(project_id=pid, check="sitemap", action=f"submit {url}",
+                         before=before, after="", status="failed"))
+        db.commit()
+        return RedirectResponse(f"/projects/{pid}/gsc/health?err=sitemap_failed", status_code=303)
 
 
 @router.get("/projects/{pid}/connections/gsc/properties", response_class=HTMLResponse)
@@ -943,11 +1030,86 @@ def disconnect_gsc(request: Request, pid: int, db: Session = Depends(get_db)):
 @router.post("/projects/{pid}/connections/{stype}")
 def save_service_key(request: Request, pid: int, stype: str,
                      api_key: str = Form(""), token: str = Form(""),
+                     shop_domain: str = Form(""), access_token: str = Form(""),
+                     zid_partner_token: str = Form(""), zid_manager_token: str = Form(""),
                      db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not owned_project(db, pid, request) or stype not in ("bing", "yandex"):
+    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "shopify", "salla", "zid"):
         return RedirectResponse("/", status_code=303)
+    if stype == "zid":
+        # Zid needs two values: the partner token (Authorization) and the
+        # store's manager token (X-Manager-Token). Both are proven with a read
+        # of /managers/account/me before anything is stored.
+        from app.core.connectors.zid import ZidConnector
+        partner, manager = zid_partner_token.strip(), zid_manager_token.strip()
+        if not partner or not manager:
+            return RedirectResponse(f"/projects/{pid}/connections?err=zid_fields", status_code=303)
+        try:
+            probe = ZidConnector(partner, manager).test_connection()
+        except Exception:  # noqa: BLE001 - a dead API is a form error, not a 500
+            return RedirectResponse(f"/projects/{pid}/connections?err=zid", status_code=303)
+        if not probe.get("ok"):
+            code = "zid_auth" if probe.get("error") == "auth" else "zid"
+            return RedirectResponse(f"/projects/{pid}/connections?err={code}", status_code=303)
+        conn = (db.query(Connection).filter_by(project_id=pid, type="zid").first()
+                or Connection(project_id=pid, type="zid"))
+        conn.encrypted_credentials = encrypt_secret(_json.dumps(
+            {"partner_token": partner, "manager_token": manager,
+             "account": probe.get("account") or ""}))
+        conn.status = "active"
+        conn.sync_error = None
+        db.add(conn)
+        db.commit()
+        return RedirectResponse(f"/projects/{pid}/connections?connected=zid", status_code=303)
+    if stype == "salla":
+        # Salla's access token is an OAuth 2.0 bearer token with a two-week
+        # life. It is proven with a read of /products before it is stored.
+        from app.core.connectors.salla import SallaConnector
+        if not token.strip():
+            return RedirectResponse(f"/projects/{pid}/connections?err=salla_fields", status_code=303)
+        try:
+            probe = SallaConnector(token.strip()).test_connection()
+        except Exception:  # noqa: BLE001 - a dead API is a form error, not a 500
+            return RedirectResponse(f"/projects/{pid}/connections?err=salla", status_code=303)
+        if not probe.get("ok"):
+            code = "salla_auth" if probe.get("error") == "auth" else "salla"
+            return RedirectResponse(f"/projects/{pid}/connections?err={code}", status_code=303)
+        conn = (db.query(Connection).filter_by(project_id=pid, type="salla").first()
+                or Connection(project_id=pid, type="salla"))
+        conn.encrypted_credentials = encrypt_secret(_json.dumps(
+            {"access_token": token.strip(), "products": probe.get("products")}))
+        conn.status = "active"
+        conn.sync_error = None
+        db.add(conn)
+        db.commit()
+        return RedirectResponse(f"/projects/{pid}/connections?connected=salla", status_code=303)
+    if stype == "shopify":
+        # A custom-app Admin API token, proven with a read of the shop before
+        # anything is stored. The free path to a test shop is a Partners
+        # development store; nothing here creates one.
+        from app.core.connectors.shopify import ShopifyConnector, normalise_domain
+        shop = normalise_domain(shop_domain)
+        if not shop or not access_token.strip():
+            return RedirectResponse(f"/projects/{pid}/connections?err=shopify_fields", status_code=303)
+        try:
+            probe = ShopifyConnector(shop, access_token.strip()).test_connection()
+        except Exception:  # noqa: BLE001 - a dead shop is a form error, not a 500
+            return RedirectResponse(f"/projects/{pid}/connections?err=shopify", status_code=303)
+        if not probe.get("ok"):
+            code = {"auth": "shopify_auth", "shop": "shopify_shop"}.get(
+                probe.get("error"), "shopify")
+            return RedirectResponse(f"/projects/{pid}/connections?err={code}", status_code=303)
+        conn = (db.query(Connection).filter_by(project_id=pid, type="shopify").first()
+                or Connection(project_id=pid, type="shopify"))
+        conn.encrypted_credentials = encrypt_secret(_json.dumps(
+            {"shop_domain": shop, "access_token": access_token.strip(),
+             "shop_name": probe.get("shop") or ""}))
+        conn.status = "active"
+        conn.sync_error = None
+        db.add(conn)
+        db.commit()
+        return RedirectResponse(f"/projects/{pid}/connections?connected=shopify", status_code=303)
     if stype == "bing":
         ok, err = test_bing_api_key(api_key)
         payload = {"api_key": api_key}
@@ -1036,7 +1198,7 @@ def bing_sync(request: Request, pid: int, db: Session = Depends(get_db)):
 def disconnect_webmaster(request: Request, pid: int, stype: str, db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not owned_project(db, pid, request) or stype not in ("bing", "yandex"):
+    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "shopify", "salla", "zid"):
         return RedirectResponse("/", status_code=303)
     conn = db.query(Connection).filter_by(project_id=pid, type=stype).first()
     if conn:

@@ -39,6 +39,7 @@
       {% endif %}
       {% if card.sync_error %}<p class="notice-err" role="alert">{{ t('conn.gsc.sync_failed') }}: {{ card.sync_error }}</p>{% endif %}
       <div class="action-bar">
+        <a class="btn" href="/projects/{{ project.id }}/gsc/health">{{ t('conn.gsc.health') }}</a>
         <a class="btn" href="/projects/{{ project.id }}/connections/gsc/properties">{{ t('conn.gsc.change_property') }}</a>
         <a class="btn" href="/projects/{{ project.id }}/connect/google">{{ t('conn.reconnect') }}</a>
         {% if not card.can_write %}<a class="btn" href="/projects/{{ project.id }}/connect/google?write=1">{{ t('conn.gsc.grant_write') }}</a>{% endif %}
@@ -85,9 +86,70 @@
     {% endif %}
   {% elif card.type == 'yandex' %}
     <p><span class="chip">{{ t('conn.coming_soon') }}</span></p>
+  {% elif card.type == 'zid' %}
+    {% if card.connected %}
+      <p class="muted">{{ t('conn.zid.connected_help') }}</p>
+      <div class="action-bar">
+        <form method="post" action="/projects/{{ project.id }}/connections/zid/disconnect" style="display:inline"
+              onsubmit="return confirm('{{ t('conn.zid.disconnect_confirm') }}')">
+          {{ csrf_field(request) }}
+          <button type="submit">{{ t('conn.disconnect') }}</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="muted">{{ t('conn.zid.help') }}</p>
+      <form method="post" action="/projects/{{ project.id }}/connections/zid" autocomplete="off">
+      {{ csrf_field(request) }}
+        <label>{{ t('conn.zid.partner') }} <input type="password" name="zid_partner_token" required dir="ltr" autocomplete="off"></label>
+        <label>{{ t('conn.zid.manager') }} <input type="password" name="zid_manager_token" required dir="ltr" autocomplete="off"></label>
+        <button type="submit" class="primary">{{ t('conn.connect') }}</button>
+      </form>
+    {% endif %}
+  {% elif card.type == 'salla' %}
+    {% if card.connected %}
+      <p class="muted">{{ t('conn.sa.connected_help') }}</p>
+      <div class="action-bar">
+        <form method="post" action="/projects/{{ project.id }}/connections/salla/disconnect" style="display:inline"
+              onsubmit="return confirm('{{ t('conn.sa.disconnect_confirm') }}')">
+          {{ csrf_field(request) }}
+          <button type="submit">{{ t('conn.disconnect') }}</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="muted">{{ t('conn.sa.help') }}</p>
+      <form method="post" action="/projects/{{ project.id }}/connections/salla" autocomplete="off">
+      {{ csrf_field(request) }}
+        <label>{{ t('conn.sa.token') }} <input type="password" name="token" required dir="ltr" autocomplete="off"></label>
+        <button type="submit" class="primary">{{ t('conn.connect') }}</button>
+      </form>
+    {% endif %}
+  {% elif card.type == 'shopify' %}
+    {% if card.connected %}
+      <p class="muted">{{ t('conn.sp.name') }}: <bdi dir="ltr">{{ card.sp_domain }}</bdi>{% if card.sp_name %} — <bdi>{{ card.sp_name }}</bdi>{% endif %}</p>
+      <p class="muted">{{ t('conn.sp.connected_help') }}</p>
+      <div class="action-bar">
+        <form method="post" action="/projects/{{ project.id }}/connections/shopify/disconnect" style="display:inline"
+              onsubmit="return confirm('{{ t('conn.sp.disconnect_confirm') }}')">
+          {{ csrf_field(request) }}
+          <button type="submit">{{ t('conn.disconnect') }}</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="muted">{{ t('conn.sp.help') }}</p>
+      <form method="post" action="/projects/{{ project.id }}/connections/shopify" autocomplete="off">
+      {{ csrf_field(request) }}
+        <label>{{ t('conn.sp.domain') }} <input type="text" name="shop_domain" required dir="ltr"
+               placeholder="your-shop.myshopify.com"></label>
+        <label>{{ t('conn.sp.token') }} <input type="password" name="access_token" required dir="ltr" autocomplete="off"></label>
+        <button type="submit" class="primary">{{ t('conn.connect') }}</button>
+      </form>
+    {% endif %}
   {% endif %}
 </div>
 {% endfor %}
 <p class="hint">{{ t('conn.sync_note') }}</p>
+{% if request.query_params.get('connected') == 'zid' %}<p class="notice-ok">{{ t('conn.zid.connected') }}</p>{% endif %}
+{% if request.query_params.get('connected') == 'salla' %}<p class="notice-ok">{{ t('conn.sa.connected') }}</p>{% endif %}
+{% if request.query_params.get('connected') == 'shopify' %}<p class="notice-ok">{{ t('conn.sp.connected') }}</p>{% endif %}
 {% if request.query_params.get('disconnected') %}<p class="notice-ok">{{ t('conn.disconnected') }}</p>{% endif %}
 {% endblock %}

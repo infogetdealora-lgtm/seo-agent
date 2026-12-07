@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1><bdi>{{ project.name }}</bdi> — {{ t('gsc.health.title') }}</h1>
+  <p class="sub">{{ t('gsc.health.subtitle') }}</p>
+</div>
+
+{% if not conn %}
+<p class="notice-err">{{ t('gsc.health.no_conn') }}</p>
+{% else %}
+
+{% if report.property %}<p class="muted">{{ t('gsc.health.property') }}: <bdi dir="ltr">{{ report.property }}</bdi></p>{% endif %}
+
+<div class="card">
+  <div class="title-row">
+    <h3>{{ t('gsc.health.summary') }}</h3>
+    <span class="chip on">{{ report.summary.ok }} / {{ report.summary.total }}</span>
+  </div>
+  <p class="muted">
+    {{ t('gsc.health.counts') }}:
+    <b>{{ report.summary.ok }}</b> {{ t('gsc.health.ok') }} ·
+    <b>{{ report.summary.warn }}</b> {{ t('gsc.health.warn') }} ·
+    <b>{{ report.summary.fail }}</b> {{ t('gsc.health.fail') }}
+  </p>
+  {% if report.summary.auto_fixable %}
+  <p class="muted">{{ t('gsc.health.auto_note') }}: {{ report.summary.auto_fixable|join(', ') }}</p>
+  {% endif %}
+</div>
+
+{% for c in report.checks %}
+<div class="card">
+  <div class="title-row">
+    <h3>{{ t('gsc.check.' + c.key) }}</h3>
+    {% if c.status == 'ok' %}<span class="chip on">{{ t('gsc.health.ok') }}</span>
+    {% elif c.status == 'warn' %}<span class="chip">{{ t('gsc.health.warn') }}</span>
+    {% else %}<span class="chip bad">{{ t('gsc.health.fail') }}</span>{% endif %}
+  </div>
+  <p class="muted">{{ t('gsc.check.' + c.key + '.why') }}</p>
+  <p class="muted">
+    {% if c.key == 'ownership' %}
+      {{ t('gsc.fact.property') }}: <bdi dir="ltr">{{ c.facts.property or '—' }}</bdi>
+      · {{ t('gsc.fact.known_properties') }}: {{ (c.facts.sites or [])|length }}
+    {% elif c.key == 'coverage' %}
+      https: {{ c.facts.probes.https.status if c.facts.probes else '—' }} ·
+      http: {{ c.facts.probes.http.status if c.facts.probes else '—' }} ·
+      www: {{ c.facts.probes.www.status if c.facts.probes else '—' }}
+    {% elif c.key == 'verification' %}
+      {{ t('gsc.fact.kind') }}: {{ t('gsc.fact.kind_' + (c.facts.kind or 'unknown')) }}
+    {% elif c.key == 'sitemap' %}
+      {{ t('gsc.fact.known_sitemaps') }}: {{ (c.facts.known or [])|length }}
+      {% if c.facts.missing %} · {{ t('gsc.fact.missing') }}: <bdi dir="ltr">{{ c.facts.missing|join(', ') }}</bdi>{% endif %}
+    {% elif c.key == 'robots' %}
+      {{ t('gsc.fact.robots_status') }}: {{ c.facts.http_status if c.facts.http_status is not none else (c.facts.status if c.facts.status is not none else '—') }}
+      {% if c.facts.sitemaps %} · Sitemap: <bdi dir="ltr">{{ c.facts.sitemaps|join(', ') }}</bdi>{% endif %}
+    {% elif c.key == 'permission' %}
+      {{ t('gsc.fact.scope') }}: {{ t('gsc.fact.scope_write') if c.facts.write else t('gsc.fact.scope_read') }}
+    {% elif c.key == 'sync' %}
+      {{ t('gsc.fact.days') }}: {{ c.facts.days if c.facts.days is not none else '—' }} ·
+      {{ t('gsc.fact.rows') }}: {{ c.facts.rows if c.facts.rows is not none else 0 }}
+    {% endif %}
+  </p>
+  {% if c.fix == 'none' %}
+    <p class="muted">{{ t('gsc.fix.none') }}</p>
+  {% elif c.fix == 'manual' %}
+    <p class="muted">{{ t('gsc.fix.manual.' + c.key) }}</p>
+  {% else %}
+    {% if c.key == 'sitemap' %}
+      <p class="muted">{{ t('gsc.fix.auto.sitemap') }}</p>
+      <form method="post" action="/projects/{{ project.id }}/gsc/health/sitemap" autocomplete="off">
+      {{ csrf_field(request) }}
+        <label>{{ t('gsc.health.sitemap_url') }}
+          <input type="url" name="sitemap_url" dir="ltr" required
+                 value="{{ (c.facts.missing or [''])[0] }}"></label>
+        <button type="submit" class="primary">{{ t('gsc.health.apply') }}</button>
+      </form>
+    {% else %}
+      <p class="muted">{{ t('gsc.fix.auto.' + c.key) }}</p>
+      <div class="action-bar">
+        <a class="btn" href="/projects/{{ project.id }}/connect/google?write=1">{{ t('gsc.health.grant_write') }}</a>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endfor %}
+
+<div class="card">
+  <h3>{{ t('gsc.health.log') }}</h3>
+  {% if logs %}
+  <table>
+    <thead><tr><th>{{ t('gsc.health.log_when') }}</th><th>{{ t('gsc.health.log_check') }}</th>
+      <th>{{ t('gsc.health.log_action') }}</th><th>{{ t('gsc.health.log_before') }}</th>
+      <th>{{ t('gsc.health.log_after') }}</th><th>{{ t('gsc.health.log_status') }}</th></tr></thead>
+    <tbody>
+    {% for l in logs %}
+      <tr>
+        <td>{{ l.created_at.strftime('%Y-%m-%d %H:%M') if l.created_at else '' }}</td>
+        <td>{{ l.check }}</td>
+        <td><bdi dir="ltr">{{ l.action }}</bdi></td>
+        <td><bdi dir="ltr">{{ l.before }}</bdi></td>
+        <td><bdi dir="ltr">{{ l.after }}</bdi></td>
+        <td>{{ l.status }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">{{ t('gsc.health.log_empty') }}</p>
+  {% endif %}
+</div>
+
+{% if applied %}<p class="notice-ok">{{ t('gsc.health.applied.' + applied) }}</p>{% endif %}
+{% if error %}<p class="notice-err">{{ t('gsc.health.err.' + error) }}</p>{% endif %}
+{% endif %}
+{% endblock %}
