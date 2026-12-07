@@ -110,6 +110,21 @@
         <button type="submit" class="primary">{{ t('conn.connect') }}</button>
       </form>
     {% endif %}
+  {% elif card.type == 'ga4' %}
+    {% if card.connected %}
+      <p class="muted">{{ t('conn.ga4.account') }}: <bdi dir="ltr">{{ card.ga4_account }}</bdi></p>
+      <p class="muted">{{ t('conn.ga4.connected_help') }}</p>
+      <div class="action-bar">
+        <form method="post" action="/projects/{{ project.id }}/connections/ga4/disconnect" style="display:inline"
+              onsubmit="return confirm('{{ t('conn.ga4.disconnect_confirm') }}')">
+          {{ csrf_field(request) }}
+          <button type="submit">{{ t('conn.disconnect') }}</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="muted">{{ t('conn.ga4.help') }}</p>
+      <a class="btn primary" href="/projects/{{ project.id }}/connect/ga4">{{ t('conn.connect') }}</a>
+    {% endif %}
   {% elif card.type == 'zid' %}
     {% if card.connected %}
       <p class="muted">{{ t('conn.zid.connected_help') }}</p>
@@ -176,5 +191,6 @@
 {% if request.query_params.get('connected') == 'salla' %}<p class="notice-ok">{{ t('conn.sa.connected') }}</p>{% endif %}
 {% if request.query_params.get('connected') == 'shopify' %}<p class="notice-ok">{{ t('conn.sp.connected') }}</p>{% endif %}
 {% if request.query_params.get('connected') == 'wordpress' %}<p class="notice-ok">{{ t('conn.wp.connected') }}</p>{% endif %}
+{% if request.query_params.get('ga4') == 'connected' %}<p class="notice-ok">{{ t('conn.ga4.connected') }}</p>{% endif %}
 {% if request.query_params.get('disconnected') %}<p class="notice-ok">{{ t('conn.disconnected') }}</p>{% endif %}
 {% endblock %}

@@ -13,6 +13,7 @@ from app.db.session import get_db, SessionLocal
 from app.db.models import Project, Connection, Task, CrawlRun, Issue
 from app.config import get_settings
 from app.core.gsc import google as g
+from app.core.ga4 import google as ga4
 from app.core.crypto import encrypt_secret
 from app.core.gsc.sync import attempt_sync, sync_project
 from app.core.opportunities.finders import collect as collect_opportunities
@@ -147,6 +148,56 @@ def save_property(request: Request, pid: int, site: str = Form(...),
     resp = _save_connection(db, pid, pending["tokens"], site)
     resp.delete_cookie("gsc_pending")
     return resp
+
+
+@router.get("/projects/{pid}/connect/ga4")
+def connect_ga4(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Google Analytics 4, read-only. Connect only: no reports read yet."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    if not ga4.configured():
+        return HTMLResponse("Google OAuth is not configured (GOOGLE_CLIENT_ID/SECRET).",
+                            status_code=500)
+    if not owned_project(db, pid, request):
+        return RedirectResponse("/", status_code=303)
+    state = _state_signer().dumps({"pid": pid, "svc": "ga4"})
+    return RedirectResponse(ga4.auth_url(_redirect_uri(request).replace(
+        "/oauth/google/callback", "/oauth/google/ga4/callback"), state), status_code=303)
+
+
+@router.get("/oauth/google/ga4/callback")
+def ga4_callback(request: Request, code: str = "", state: str = "",
+                 error: str = "", error_description: str = "",
+                 db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    if error or not code:
+        log.warning("ga4 oauth denied: %s %s", error or "(no code)", error_description or "")
+        return _fail(_pid_from_state(state), "ga4_denied")
+    try:
+        pid = _state_signer().loads(state)["pid"]
+    except BadSignature:
+        return _fail(None, "ga4_badstate")
+    if not owned_project(db, pid, request):
+        return RedirectResponse("/", status_code=303)
+    try:
+        tokens = ga4.exchange_code(code, _redirect_uri(request).replace(
+            "/oauth/google/callback", "/oauth/google/ga4/callback"))
+    except Exception as exc:  # noqa: BLE001 - a failed exchange is a page error
+        log.warning("ga4 token exchange failed: %s", exc.__class__.__name__)
+        return _fail(pid, "ga4_exchange")
+    tokens["email"] = ga4.account_email(tokens.get("access_token", ""))
+    conn = (db.query(Connection).filter_by(project_id=pid, type="ga4").first()
+            or Connection(project_id=pid, type="ga4"))
+    conn.encrypted_credentials = ga4.creds_to_encrypted(tokens)
+    conn.scopes = tokens.get("scope", ga4.SCOPE)
+    conn.status = "active"
+    conn.sync_error = None
+    db.add(conn)
+    db.commit()
+    return RedirectResponse(f"/projects/{pid}/connections?ga4=connected", status_code=303)
 
 
 def _read_pending(request: Request):
@@ -841,6 +892,7 @@ import json as _json
 
 SERVICES = [
     {"type": "gsc", "name": "Google Search Console", "kind": "oauth"},
+    {"type": "ga4", "name": "Google Analytics 4", "kind": "oauth"},
     {"type": "bing", "name": "Bing Webmaster Tools", "kind": "api_key"},
     {"type": "yandex", "name": "Yandex Webmaster", "kind": "token"},
     {"type": "wordpress", "name": "WordPress", "kind": "credentials"},
@@ -886,6 +938,12 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
                 card["property"] = ""
                 card["account_email"] = ""
                 card["can_write"] = False
+        if s["type"] == "ga4" and card["connected"]:
+            try:
+                _ga = ga4.read_creds(c.encrypted_credentials)
+            except Exception:  # noqa: BLE001 - never break the page over stored creds
+                _ga = {}
+            card["ga4_account"] = _ga.get("email", "")
         if s["type"] == "bing" and card["connected"]:
             from app.db.models import BingQuery
             last = db.query(func.max(BingQuery.week)).filter(BingQuery.project_id == pid).scalar()
@@ -1272,7 +1330,7 @@ def disconnect_webmaster(request: Request, pid: int, stype: str, db: Session = D
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
     if not owned_project(db, pid, request) or stype not in (
-            "bing", "yandex", "wordpress", "shopify", "salla", "zid"):
+            "bing", "yandex", "wordpress", "shopify", "salla", "zid", "ga4"):
         return RedirectResponse("/", status_code=303)
     conn = db.query(Connection).filter_by(project_id=pid, type=stype).first()
     if conn:
