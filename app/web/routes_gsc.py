@@ -970,7 +970,12 @@ def save_service_key(request: Request, pid: int, stype: str,
             site = "https://" + site
         if not site or not username.strip() or not app_password.strip():
             return RedirectResponse(f"/projects/{pid}/connections?err=wordpress_fields", status_code=303)
-        probe = WordPressConnector(site, username.strip(), app_password.strip()).test_connection()
+        try:
+            probe = WordPressConnector(site, username.strip(), app_password.strip()).test_connection()
+        except Exception:  # noqa: BLE001 - an unreachable site is a form error, not a 500
+            # The message of an httpx failure can carry the request URL; the
+            # credentials themselves are never logged, and nothing is stored.
+            return RedirectResponse(f"/projects/{pid}/connections?err=wordpress", status_code=303)
         if not probe.get("ok"):
             code = "wordpress_auth" if probe.get("error") == "auth" else "wordpress"
             return RedirectResponse(f"/projects/{pid}/connections?err={code}", status_code=303)
