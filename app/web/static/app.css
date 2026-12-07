@@ -334,7 +334,7 @@ details summary { cursor: pointer; }
 }
 
 /* services & shortcuts grid (project page) */
-.svc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.svc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--p-space-3); margin-bottom: var(--p-space-5); }
 .svc-grid .svc { display: flex; flex-direction: column; gap: 8px; }
 .svc-grid .svc h3 { margin: 0; }
 .svc-grid .svc p { margin: 0; flex: 1; }
