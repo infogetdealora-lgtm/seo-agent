@@ -28,7 +28,7 @@
 <section class="card">
   <h2>{{ q }}</h2>
   <p class="muted cmp-urls"><bdi dir="ltr">{{ mine.url }}</bdi> · <bdi dir="ltr">{{ theirs.url }}</bdi></p>
-  <table class="kw-table">
+  <div class="table-wrap"><table class="kw-table">
     <thead><tr>
       <th scope="col">{{ t('zx.cmp.col.field') }}</th>
       <th scope="col" class="num">{{ t('zx.cmp.col.mine') }}</th>
@@ -43,7 +43,7 @@
       <td class="z-num num" data-l="{{ t('zx.cmp.col.short') }}">{% if r.short %}−{{ r.short }}{% else %}—{% endif %}</td>
     </tr>{% endfor %}
     </tbody>
-  </table>
+  </table></div>
   <p class="hint">{{ t('zx.cmp.schema') }}: {{ mine.schema_types|join(', ') or '—' }} / {{ theirs.schema_types|join(', ') or '—' }}</p>
 </section>
 {% endif %}

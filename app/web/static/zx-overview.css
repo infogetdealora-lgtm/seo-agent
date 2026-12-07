@@ -311,3 +311,12 @@
   .zx .chipbar{flex-wrap:wrap;overflow-x:visible;max-width:100%;row-gap:var(--p-space-2)}
   .zx .chipbar>*{max-width:100%}
 }
+
+/* The compare form had no rules of its own: a <select> whose options carry a
+   query, a position and impressions is wider than a phone, and it widened the
+   whole page to 402px on a 360px screen (measured live, 2026-12-07). Controls
+   fill the column and may shrink; the table scrolls inside its own card. */
+.cmp-form{display:grid;grid-template-columns:1fr;gap:var(--p-space-2);max-width:100%;min-width:0}
+.cmp-form label{min-width:0}
+.cmp-form select,.cmp-form input{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.cmp-form button{justify-self:start}
