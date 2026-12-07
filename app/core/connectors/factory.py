@@ -60,4 +60,15 @@ def connector_for(db, project) -> object:
             from .salla import SallaConnector
             return SallaConnector(creds["access_token"],
                                   allow_advanced=get_flag(db, project.id, FLAG_KEY))
+    conn = (db.query(Connection)
+            .filter_by(project_id=project.id, type="zid", status="active")
+            .order_by(Connection.id.desc()).first())
+    if conn:
+        creds = _credentials(conn)
+        if creds.get("partner_token") and creds.get("manager_token"):
+            from app.core.changes.fields import FLAG_KEY
+            from app.core.projsettings import get_flag
+            from .zid import ZidConnector
+            return ZidConnector(creds["partner_token"], creds["manager_token"],
+                                allow_advanced=get_flag(db, project.id, FLAG_KEY))
     return ManualConnector(getattr(project, "base_url", "") or "")

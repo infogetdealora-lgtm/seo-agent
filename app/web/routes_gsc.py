@@ -814,6 +814,7 @@ SERVICES = [
     {"type": "yandex", "name": "Yandex Webmaster", "kind": "token"},
     {"type": "shopify", "name": "Shopify", "kind": "token"},
     {"type": "salla", "name": "Salla", "kind": "token"},
+    {"type": "zid", "name": "Zid", "kind": "token"},
 ]
 
 
@@ -953,11 +954,37 @@ def disconnect_gsc(request: Request, pid: int, db: Session = Depends(get_db)):
 def save_service_key(request: Request, pid: int, stype: str,
                      api_key: str = Form(""), token: str = Form(""),
                      shop_domain: str = Form(""), access_token: str = Form(""),
+                     zid_partner_token: str = Form(""), zid_manager_token: str = Form(""),
                      db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "shopify", "salla"):
+    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "shopify", "salla", "zid"):
         return RedirectResponse("/", status_code=303)
+    if stype == "zid":
+        # Zid needs two values: the partner token (Authorization) and the
+        # store's manager token (X-Manager-Token). Both are proven with a read
+        # of /managers/account/me before anything is stored.
+        from app.core.connectors.zid import ZidConnector
+        partner, manager = zid_partner_token.strip(), zid_manager_token.strip()
+        if not partner or not manager:
+            return RedirectResponse(f"/projects/{pid}/connections?err=zid_fields", status_code=303)
+        try:
+            probe = ZidConnector(partner, manager).test_connection()
+        except Exception:  # noqa: BLE001 - a dead API is a form error, not a 500
+            return RedirectResponse(f"/projects/{pid}/connections?err=zid", status_code=303)
+        if not probe.get("ok"):
+            code = "zid_auth" if probe.get("error") == "auth" else "zid"
+            return RedirectResponse(f"/projects/{pid}/connections?err={code}", status_code=303)
+        conn = (db.query(Connection).filter_by(project_id=pid, type="zid").first()
+                or Connection(project_id=pid, type="zid"))
+        conn.encrypted_credentials = encrypt_secret(_json.dumps(
+            {"partner_token": partner, "manager_token": manager,
+             "account": probe.get("account") or ""}))
+        conn.status = "active"
+        conn.sync_error = None
+        db.add(conn)
+        db.commit()
+        return RedirectResponse(f"/projects/{pid}/connections?connected=zid", status_code=303)
     if stype == "salla":
         # Salla's access token is an OAuth 2.0 bearer token with a two-week
         # life. It is proven with a read of /products before it is stored.
@@ -1094,7 +1121,7 @@ def bing_sync(request: Request, pid: int, db: Session = Depends(get_db)):
 def disconnect_webmaster(request: Request, pid: int, stype: str, db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "shopify", "salla"):
+    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "shopify", "salla", "zid"):
         return RedirectResponse("/", status_code=303)
     conn = db.query(Connection).filter_by(project_id=pid, type=stype).first()
     if conn:

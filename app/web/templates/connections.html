@@ -85,6 +85,25 @@
     {% endif %}
   {% elif card.type == 'yandex' %}
     <p><span class="chip">{{ t('conn.coming_soon') }}</span></p>
+  {% elif card.type == 'zid' %}
+    {% if card.connected %}
+      <p class="muted">{{ t('conn.zid.connected_help') }}</p>
+      <div class="action-bar">
+        <form method="post" action="/projects/{{ project.id }}/connections/zid/disconnect" style="display:inline"
+              onsubmit="return confirm('{{ t('conn.zid.disconnect_confirm') }}')">
+          {{ csrf_field(request) }}
+          <button type="submit">{{ t('conn.disconnect') }}</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="muted">{{ t('conn.zid.help') }}</p>
+      <form method="post" action="/projects/{{ project.id }}/connections/zid" autocomplete="off">
+      {{ csrf_field(request) }}
+        <label>{{ t('conn.zid.partner') }} <input type="password" name="zid_partner_token" required dir="ltr" autocomplete="off"></label>
+        <label>{{ t('conn.zid.manager') }} <input type="password" name="zid_manager_token" required dir="ltr" autocomplete="off"></label>
+        <button type="submit" class="primary">{{ t('conn.connect') }}</button>
+      </form>
+    {% endif %}
   {% elif card.type == 'salla' %}
     {% if card.connected %}
       <p class="muted">{{ t('conn.sa.connected_help') }}</p>
@@ -128,6 +147,7 @@
 </div>
 {% endfor %}
 <p class="hint">{{ t('conn.sync_note') }}</p>
+{% if request.query_params.get('connected') == 'zid' %}<p class="notice-ok">{{ t('conn.zid.connected') }}</p>{% endif %}
 {% if request.query_params.get('connected') == 'salla' %}<p class="notice-ok">{{ t('conn.sa.connected') }}</p>{% endif %}
 {% if request.query_params.get('connected') == 'shopify' %}<p class="notice-ok">{{ t('conn.sp.connected') }}</p>{% endif %}
 {% if request.query_params.get('disconnected') %}<p class="notice-ok">{{ t('conn.disconnected') }}</p>{% endif %}
