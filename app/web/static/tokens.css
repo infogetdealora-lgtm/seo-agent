@@ -48,6 +48,9 @@
   --p-info:    #215FA3;  --p-info-tint:    #E7F0F8;  --p-info-ink:    #123C69;
 
   /* spacing */
+  /* The one spacing scale (defect 19): 4 / 8 / 12 / 16 / 24 / 48.
+     Every padding and gap on the landing page comes from these; no raw px,
+     no rem, no vw. Add a step only by changing this line and the landing CSS. */
   --p-space-1: 4px;  --p-space-2: 8px;  --p-space-3: 12px; --p-space-4: 16px;
   --p-space-5: 24px; --p-space-6: 32px; --p-space-7: 48px; --p-space-8: 64px;
 

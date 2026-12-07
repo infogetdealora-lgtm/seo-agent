@@ -9,7 +9,11 @@ header > .wrap,
 footer .wrap{
   max-width:none;
   width:100%;
-  padding-inline:clamp(16px,4vw,72px);
+  padding-inline:var(--p-space-4);
+}
+/* The gutter steps up with the viewport, but only between two scale values. */
+@media(min-width:1024px){
+  body > .wrap, section.wrap, header > .wrap, footer .wrap{padding-inline:var(--p-space-7)}
 }
 section.wrap > h2,
 section.wrap > .sub,
@@ -21,12 +25,12 @@ section.wrap > h2{text-align:center}
 section.wrap > .sub{text-align:center}
 
 /* ---------- 2) the walkthrough: one path, numbered nodes ---------- */
-.flow{display:flex;flex-direction:column;gap:clamp(20px,3vw,var(--p-space-6));max-width:1400px;margin:0 auto}
+.flow{display:flex;flex-direction:column;gap:var(--p-space-4);max-width:1400px;margin:0 auto}
 .flow-row{
   position:relative;
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:clamp(16px,2vw,28px);
+  gap:var(--p-space-5);
 }
 .flow-row::before{
   content:"";position:absolute;top:26px;inset-inline:16.6%;height:0;
@@ -35,7 +39,7 @@ section.wrap > .sub{text-align:center}
 
 .flow-step{
   position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
-  gap:8px;padding:0 4px;min-width:0;
+  gap:var(--p-space-2);padding:0 var(--p-space-1);min-width:0;
 }
 .flow-num{
   position:relative;z-index:1;width:52px;height:52px;border-radius:999px;display:grid;place-items:center;
@@ -45,7 +49,7 @@ section.wrap > .sub{text-align:center}
 }
 .flow-body{
   background:var(--glass);border:1px solid var(--stroke);border-radius:var(--p-radius-card);
-  padding:16px 16px 16px;width:100%;
+  padding:var(--p-space-4) var(--p-space-4) var(--p-space-4);width:100%;
   transition:transform .3s,border-color .3s,box-shadow .3s;
 }
 .flow-step:hover .flow-body{transform:translateY(-4px);border-color:rgba(62,146,115,.45);
@@ -92,12 +96,12 @@ section.wrap > .sub{text-align:center}
 
 /* ---------- 3) counter band ---------- */
 .numbers{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,var(--p-space-5));
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--p-space-3);
   max-width:1400px;margin:clamp(24px,4vw,40px) auto 0;
 }
 .num-card{
   background:linear-gradient(180deg,rgba(20,80,60,.10),rgba(20,32,27,.03));
-  border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:16px 12px;text-align:center;
+  border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:var(--p-space-4) var(--p-space-3);text-align:center;
 }
 .num-card b{display:block;font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1;
   background:linear-gradient(135deg,var(--p5),var(--p3));-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -109,10 +113,10 @@ section.wrap > .sub{text-align:center}
   .numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:760px){
-  .flow-row{grid-template-columns:1fr;gap:16px}
+  .flow-row{grid-template-columns:1fr;gap:var(--p-space-4)}
   .flow-row::before{display:none}
   .flow-row:last-child::after{display:none}
-  .flow-step{flex-direction:row;align-items:flex-start;text-align:start;gap:12px;position:relative}
+  .flow-step{flex-direction:row;align-items:flex-start;text-align:start;gap:var(--p-space-3);position:relative}
   .flow-step::before{
     content:"";position:absolute;inset-inline-start:25px;top:52px;bottom:-16px;width:0;
     border-inline-start:2px dashed rgba(20,80,60,.35);
