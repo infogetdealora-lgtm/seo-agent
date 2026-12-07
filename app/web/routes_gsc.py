@@ -5,7 +5,7 @@ import httpx
 from fastapi import APIRouter, Request, Depends, Form, UploadFile, File
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import func, select
 from itsdangerous import URLSafeSerializer, BadSignature
 from app.db.session import get_db, SessionLocal
 from app.db.models import Project, Connection, Task, CrawlRun, Issue
@@ -222,6 +222,7 @@ def _technical_summary(db: Session, pid: int, lang: str, run=None):
                 .filter(CrawlRun.id < run.id).order_by(CrawlRun.id.desc()).first())
     prev_score = _run_score(db, prev_run, tech_score) if prev_run else None
     return {"score": score, "by_sev": by_sev, "top": top,
+            "groups": list(groups.keys()),
             "run_id": run.id, "pages": run.pages_count or 0,
             "delta": delta_of(score, prev_score) if prev_score is not None else None}
 
@@ -591,20 +592,35 @@ def overview(request: Request, pid: int, db: Session = Depends(get_db)):
         band = "good" if score >= 90 else "ok" if score >= 70 else "bad"
         band_class = {"good": "good", "ok": "", "bad": "bad"}[band]
         if tech["top"]:
-            # top[0] is the most severe group; its check carries the explanation
-            first = sorted(((cid, sev) for (cid, sev) in
-                            [(r[0], r[1]) for r in db.query(Issue.check_id, Issue.severity)
-                             .filter(Issue.crawl_run_id == run.id).distinct().all()]),
+            # top[0] is the most severe group; its check carries the explanation.
+            # The (check_id, severity) pairs come from the counts the summary
+            # already read - the separate DISTINCT query was one more round
+            # trip to a remote database for data we were holding (Fathi,
+            # 2026-12-07).
+            first = sorted(((cid, sev) for (cid, sev) in tech["groups"]),
                            key=lambda x: (["critical", "high", "medium", "low"].index(x[1])
                                           if x[1] in ("critical", "high", "medium", "low") else 9))[0]
             chk = REGISTRY.get(first[0])
             next_step = {"label": tech["top"][0]["label"], "id": tech["top"][0]["id"],
                          "explain": ((chk.explain_ar if lang == "ar" else chk.explain_en) if chk else "")}
-    opps = (db.query(Opportunity).filter_by(project_id=pid, status="open", type="near_page_one")
-            .order_by(Opportunity.score.desc()).all())
+    # One statement for the opportunities and the two counters the page needs,
+    # instead of three trips (Fathi, 2026-12-07).
+    _tasks_done = (select(func.count(Task.id))
+                   .where(Task.project_id == pid, Task.status == "done")
+                   .correlate(None).scalar_subquery())
+    _running = (select(CrawlRun.id)
+                .where(CrawlRun.project_id == pid, CrawlRun.status == "running")
+                .order_by(CrawlRun.id.desc()).limit(1)
+                .correlate(None).scalar_subquery())
+    _rows = (db.query(Opportunity, _tasks_done, _running)
+             .filter_by(project_id=pid, status="open", type="near_page_one")
+             .order_by(Opportunity.score.desc()).all())
+    opps = [r[0] for r in _rows]
     qw_rows = [{"target": o.target, "pos": (o.evidence or {}).get("avg_position", "")}
                for o in opps[:3]]
-    fixes_done = db.query(func.count(Task.id)).filter_by(project_id=pid, status="done").scalar() or 0
+    fixes_done = (_rows[0][1] if _rows else
+                  db.query(func.count(Task.id)).filter_by(project_id=pid, status="done").scalar() or 0) or 0
+    _running_id = _rows[0][2] if _rows else None
     from app.core.crawler.cap import crawl_cap as _cap_eff
     cap = _cap_eff(db, user, project)
     nav, nav_tabs = _zx_nav(pid)
@@ -646,9 +662,13 @@ def overview(request: Request, pid: int, db: Session = Depends(get_db)):
             tasks.append({"id": tsk.id,
                           "title": (tsk.title_ar if lang == "ar" else tsk.title_en) or tsk.title_en or tsk.title_ar,
                           "tier": "high" if i < 2 else "mid" if i < 4 else "low"})
-    latest = (db.query(CrawlRun).filter_by(project_id=pid).order_by(CrawlRun.id.desc()).first())
-    scanning = latest if latest and latest.status == "running" else None
-    failed = latest if latest and latest.status == "failed" else None
+    scanning = None
+    if _running_id:
+        scanning = db.query(CrawlRun).filter_by(id=_running_id).first()
+    # the failed-run card reads the newest run, which is the one already in
+    # hand when it is not running (Fathi, 2026-12-07: no extra query)
+    failed = (scanning if scanning and scanning.status == "failed"
+              else (run if run and run.status == "failed" else None))
     scan_pct = 0
     if scanning:
         scan_pct = max(3, min(100, int(round(100 * (scanning.pages_count or 0) / (cap or 1)))))
