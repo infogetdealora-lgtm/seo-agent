@@ -32,3 +32,14 @@ def test_h1_counts_both_ways():
     assert page_gaps(**{**GOOD, "h1_count": 0})[0]["key"] == "h1_missing"
     rows = page_gaps(**{**GOOD, "h1_count": 3})
     assert any(r["key"] == "h1_many" and r["gap"] == 2 for r in rows)
+
+
+def test_schema_missing_reads_crawler_shape():
+    from app.core.optimize.gaps import page_gaps
+    base = dict(title="x" * 40, meta="y" * 130, h1_count=1, word_count=500,
+                images_without_alt=0)
+    empty = page_gaps(schema_json={"items": [], "valid": False}, **base)
+    assert any(r["key"] == "schema_missing" for r in empty)
+    filled = page_gaps(schema_json={"items": [{"@type": "FAQPage"}], "valid": True},
+                       **base)
+    assert not any(r["key"] == "schema_missing" for r in filled)

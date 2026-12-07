@@ -12,6 +12,23 @@ META_RANGE = (120, 160)
 MIN_WORDS = 300
 
 
+def schema_missing(schema_json) -> bool:
+    """True when the page carries no structured data at all.
+
+    The crawler stores ``{"items": [...], "valid": bool}``, so a plain truthiness
+    check would never fire: an empty items list is what "no schema" looks like.
+    """
+    if not schema_json:
+        return True
+    if isinstance(schema_json, dict):
+        if "items" in schema_json:
+            return not schema_json.get("items")
+        return not schema_json
+    if isinstance(schema_json, (list, tuple)):
+        return not schema_json
+    return False
+
+
 def page_gaps(*, title: str | None, meta: str | None, h1_count: int | None,
               word_count: int | None, images_without_alt: int | None,
               schema_json=None) -> list[dict]:
@@ -62,7 +79,7 @@ def page_gaps(*, title: str | None, meta: str | None, h1_count: int | None,
         rows.append({"key": "images_no_alt", "field": "alt", "current": noalt,
                      "target": 0, "gap": noalt})
 
-    if not schema_json:
+    if schema_missing(schema_json):
         rows.append({"key": "schema_missing", "field": "content", "current": 0,
                      "target": 1, "gap": 1})
 
