@@ -467,7 +467,7 @@
   "conn.sp.name": "Shop",
   "conn.sp.token": "Admin API access token",
   "conn.subtitle": "Connect your webmaster tools accounts so the app can pull search data for each project.",
-  "conn.sync_note": "Google sync is live; Bing and Yandex sync will be added in the next phase.",
+  "conn.sync_note": "Google and Bing sync are live for this project; Yandex sync will be added in the next phase.",
   "conn.title": "Search engine connections",
   "conn.wp.app_password": "Application password",
   "conn.wp.connected": "WordPress connected.",
@@ -1459,5 +1459,11 @@
   "zx.rep.title": "Site report",
   "scan.fresh": "Rescan from the start",
   "scan.fresh_note": "Clears the saved checkpoints and starts from zero: every check runs again. Pages from earlier scans stay in their own reports.",
-  "scan.why.budget_n": "{d} of {t} checks done — the budget stopped the last {r}"
+  "scan.why.budget_n": "{d} of {t} checks done — the budget stopped the last {r}",
+  "zx.kw.col.vol": "Search volume",
+  "zx.kw.vol.pull": "Pull search volume from Bing",
+  "zx.kw.vol.note": "Pulled from Bing Keyword Research for this project's top queries; each number shows its source and pull date.",
+  "zx.kw.vol.nobing": "Connect Bing Webmaster Tools first to pull search volume.",
+  "zx.kw.vol.connect": "Connect Bing",
+  "zx.kw.vol.done": "Search volume pulled for {n} terms."
 }

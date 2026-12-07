@@ -14,13 +14,26 @@
 <section class="card"><h2>{{ t('zx.kw.empty.title') }}</h2><p class="empty-note">{{ t('zx.kw.empty.near') }}</p>
   <a class="z-btn z-btn--secondary" href="?f=all">{{ t('zx.kw.f.all') }}</a></section>
 {% else %}
+{% if bing_connected %}
+<form method="post" action="/projects/{{ project.id }}/keywords/volume" class="kw-vol-bar">
+  {{ csrf_field(request) }}
+  <button type="submit" class="z-btn z-btn--secondary">{{ t('zx.kw.vol.pull') }}</button>
+  <span class="muted">{{ t('zx.kw.vol.note') }}</span>
+</form>
+{% else %}
+<p class="muted kw-vol-bar">{{ t('zx.kw.vol.nobing') }} <a href="/projects/{{ project.id }}/connections">{{ t('zx.kw.vol.connect') }}</a></p>
+{% endif %}
+{% set _vol = request.query_params.get('vol') %}
+{% if _vol and _vol.isdigit() %}<p class="notice-ok">{{ t('zx.kw.vol.done', n=_vol) }}</p>
+{% elif _vol == 'no_bing' %}<p class="notice-err" role="alert">{{ t('zx.kw.vol.nobing') }}</p>{% endif %}
 <section class="card kw-card">
-<table class="kw-table"><thead><tr><th scope="col" class="kw-col-q">{{ t('zx.kw.col.q') }}</th><th scope="col" class="num">{{ t('zx.kw.col.pos') }}</th><th scope="col" class="num">{{ t('zx.kw.col.imps') }}</th><th scope="col" class="num">{{ t('zx.kw.col.clicks') }}</th><th scope="col" class="kw-col-act">{{ t('zx.kw.col.act') }}</th></tr></thead>
+<table class="kw-table"><thead><tr><th scope="col" class="kw-col-q">{{ t('zx.kw.col.q') }}</th><th scope="col" class="num">{{ t('zx.kw.col.pos') }}</th><th scope="col" class="num">{{ t('zx.kw.col.imps') }}</th><th scope="col" class="num">{{ t('zx.kw.col.clicks') }}</th><th scope="col" class="num">{{ t('zx.kw.col.vol') }}</th><th scope="col" class="kw-col-act">{{ t('zx.kw.col.act') }}</th></tr></thead>
 <tbody>{% for r in rows %}<tr>
   <td class="kw-col-q" data-l="{{ t('zx.kw.col.q') }}"><bdi class="kw-q">{{ r.query }}</bdi>{% if r.near %} <span class="chip m">{{ t('zx.kw.badge') }}</span>{% endif %}</td>
   <td class="z-num num" data-l="{{ t('zx.kw.col.pos') }}">{{ r.pos if r.pos else '—' }}</td>
   <td class="z-num num" data-l="{{ t('zx.kw.col.imps') }}">{{ r.imps if r.imps else '—' }}</td>
   <td class="z-num num" data-l="{{ t('zx.kw.col.clicks') }}">{{ r.clicks if r.imps else '—' }}</td>
+  <td class="z-num num" data-l="{{ t('zx.kw.col.vol') }}">{% if r.vol %}{{ r.vol.impressions }}<br><small class="src">{{ t('src.bing') }} · {{ r.vol.week.strftime('%d/%m/%Y') }}</small>{% else %}<span class="muted">{{ t('src.na') }}</span>{% endif %}</td>
   <td class="kw-col-act" data-l="{{ t('zx.kw.col.act') }}">{% if r.page %}<a class="z-btn z-btn--secondary kw-act" href="/projects/{{ project.id }}/changes?entity_type=page&amp;entity_id={{ r.page|urlencode }}&amp;field=content&amp;reason={{ t('opps.why.near_page_one')|urlencode }}">{{ t('zx.kw.improve') }}</a> <a class="z-btn z-btn--ghost" href="/projects/{{ project.id }}/compare?q={{ r.query|urlencode }}">{{ t('zx.cmp.cta') }}</a>{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
 </section>

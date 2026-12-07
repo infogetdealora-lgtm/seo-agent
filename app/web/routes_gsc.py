@@ -1,4 +1,5 @@
 """Phase 2 web routes: Google connect flow, sync, weekly tasks, dashboard."""
+import datetime as dt
 import json
 import logging as _log
 import threading
@@ -537,11 +538,24 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
     if cap:
         shown = shown[:cap]
     shown = shown[:100]
+    # Market volume per term, read from the cache only: the tab never waits on
+    # Bing. A term with no stored row shows «غير متاح», never a zero.
+    vols: dict = {}
+    if shown:
+        from app.db.models import KeywordVolume
+        for v in (db.query(KeywordVolume)
+                  .filter(KeywordVolume.project_id == pid,
+                          KeywordVolume.term.in_([r["query"] for r in shown]))
+                  .order_by(KeywordVolume.week.desc()).all()):
+            vols.setdefault(v.term, v)
+    for r in shown:
+        r["vol"] = vols.get(r["query"])
     nav, nav_tabs = _zx_nav(pid)
     return templates.TemplateResponse(
         request, "keywords_zx.html",
         ctx(request, db, project=project, rows=shown, total=total, near_n=near_n, flt=flt,
             window_days=WINDOW_DAYS, capped=capped, ideas=ideas,
+            bing_connected=bool(_bing_key(db, pid)),
             connection=_gsc_connection(db, pid),
             nav=nav, nav_tabs=nav_tabs, nav_current="keywords",
             page_title=i18n.t("zx.nav.keywords", lang)))
@@ -1263,6 +1277,19 @@ BING_SYNC_COOLDOWN = 600  # seconds
 
 
 # ---- Bing Webmaster: sync + disconnect (per-account: owned_project only) ----
+def _bing_key(db, pid: int) -> str | None:
+    """The project's decrypted Bing API key, or None when Bing is not linked."""
+    from app.core.crypto import decrypt_secret
+    conn = db.query(Connection).filter_by(project_id=pid, type="bing",
+                                         status="active").first()
+    if not conn:
+        return None
+    try:
+        return (_json.loads(decrypt_secret(conn.encrypted_credentials)) or {}).get("api_key")
+    except Exception:  # noqa: BLE001 - a broken blob reads as "not linked"
+        return None
+
+
 @router.post("/projects/{pid}/connections/bing/sync")
 def bing_sync(request: Request, pid: int, db: Session = Depends(get_db)):
     if not auth.current_user(request):
@@ -1323,6 +1350,59 @@ def bing_sync(request: Request, pid: int, db: Session = Depends(get_db)):
     except Exception:
         db.rollback()
     return RedirectResponse(f"/projects/{pid}/connections?synced=bing", status_code=303)
+
+
+@router.post("/projects/{pid}/keywords/volume")
+def keywords_volume(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Bing Keyword Research for this project's own queries (item 82).
+
+    Terms come from the project's stored Search Console queries, the count from
+    the project settings (`kw_volume_terms`, default 10), never a hardcoded
+    list. Every stored row keeps its source and its fetch time, so the page can
+    say where the number came from and when it was pulled.
+    """
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    key = _bing_key(db, pid)
+    if not key:
+        return RedirectResponse(f"/projects/{pid}/keywords?vol=no_bing", status_code=303)
+    from app.core.connectors import bing
+    from app.core import projsettings
+    from app.db.models import ClientProfile, GscQuery, KeywordVolume
+    try:
+        limit = int(projsettings.get_value(db, pid, "kw_volume_terms", "10") or 10)
+    except (TypeError, ValueError):
+        limit = 10
+    limit = max(1, min(50, limit))
+    prof = db.query(ClientProfile).filter_by(project_id=pid).first()
+    markets = (prof.markets or []) if prof else []
+    country = (markets[0] if markets else "eg")[:8]
+    language = (project.default_language or "ar")[:20]
+    terms = [r[0] for r in (db.query(GscQuery.query)
+                            .filter(GscQuery.project_id == pid)
+                            .group_by(GscQuery.query)
+                            .order_by(func.sum(GscQuery.impressions).desc())
+                            .limit(limit).all())]
+    done = 0
+    for term in terms:
+        try:
+            vol = bing.latest_volume(bing.fetch_keyword_stats(key, term, country, language))
+        except Exception:  # noqa: BLE001 - one bad term must not stop the rest
+            continue
+        if not vol:
+            continue  # no data is not a zero: the cell stays «غير متاح»
+        db.query(KeywordVolume).filter_by(project_id=pid, term=term, country=country,
+                                         language=language).delete()
+        db.add(KeywordVolume(project_id=pid, term=term, country=country,
+                             language=language, week=vol["week"],
+                             impressions=vol["impressions"], broad=vol["broad"],
+                             source=vol["source"], fetched_at=dt.datetime.utcnow()))
+        done += 1
+    db.commit()
+    return RedirectResponse(f"/projects/{pid}/keywords?vol={done}", status_code=303)
 
 
 @router.post("/projects/{pid}/connections/{stype}/disconnect")
