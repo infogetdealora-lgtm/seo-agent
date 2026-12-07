@@ -1240,7 +1240,8 @@ def bing_sync(request: Request, pid: int, db: Session = Depends(get_db)):
 def disconnect_webmaster(request: Request, pid: int, stype: str, db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "shopify", "salla", "zid"):
+    if not owned_project(db, pid, request) or stype not in (
+            "bing", "yandex", "wordpress", "shopify", "salla", "zid"):
         return RedirectResponse("/", status_code=303)
     conn = db.query(Connection).filter_by(project_id=pid, type=stype).first()
     if conn:
