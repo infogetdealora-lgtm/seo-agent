@@ -564,7 +564,7 @@ CHECKS = [
 
     # 6. accessibility (WCAG 2.2 A/AA -- R257, R258, R259)
     Check("vis_focus_missing", "medium", "لا يوجد مؤشر تركيز ظاهر", "No visible focus indicator",
-          "عنصر قابل للتركيز (رابط أو زر أو حقل) ما بيتغيرش شكله لما يوصل له التركيز بالكيبورد، "
+          "عنصر قابل للتركيز (رابط أو زر أو حقل) لا يتغير شكله لما يوصل له التركيز بالكيبورد، "
           "فمستخدم الكيبورد لا يعرف موضعه. وهذا WCAG 2.4.7 (مستوى AA) ويجعل الموقع غير قابل للاستخدام بالكيبورد.",
           "A focusable element (link, button or field) looks identical once keyboard focus lands on it, so a keyboard user cannot tell where they are. "
           "This is WCAG 2.4.7 (level AA) and makes the site unusable without a mouse.",

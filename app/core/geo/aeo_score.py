@@ -238,7 +238,7 @@ def score(access: dict, page: dict) -> dict:
     if access.get("robots", {}).get("blanket_block"):
         access_score = 0
         issue("aeo_robots_blanket", "high",
-              "robots.txt بيقفل الموقع على كل الزواحف",
+              "robots.txt يغلق الموقع أمام كل الزواحف",
               "شيل «User-agent: * / Disallow: /» أو استثني زواحف الإجابات صراحة.",
               "access")
     elif blocked_cite:
@@ -298,7 +298,7 @@ def score(access: dict, page: dict) -> dict:
         access_score = min(access_score, 20)
         issue("aeo_home_status", "high",
               "الصفحة الرئيسية لا تُرجع 200",
-              "اتأكد إن الموقع بيفتح من غير تسجيل دخول أو حماية.",
+              "تأكد أن الموقع يفتح دون تسجيل دخول أو حماية.",
               "access")
 
     # 2) the map an assistant reads first
@@ -429,7 +429,7 @@ def score(access: dict, page: dict) -> dict:
         trust += 20
     else:
         issue("aeo_no_external_links", "low", "لا توجد مصادر خارجية",
-              "اذكر مصدر أو اتنين موثوقين — الاقتباس بيتبع المصادر.", "trust")
+              "اذكر مصدرًا أو مصدرين موثوقين — الاقتباس يتبع المصادر.", "trust")
     low = (page["title"] + " " + page["meta_description"]).lower()
     if any(w in low for w in ("اتصل", "من نحن", "contact", "about", "سياسة")):
         trust += 15
