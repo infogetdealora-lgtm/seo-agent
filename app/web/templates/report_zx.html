@@ -57,7 +57,7 @@
       <div class="health">
         <div class="ring rep-ring {{ 'good' if score and score >= 90 else 'bad' if score and score < 70 else '' }}" style="--v:{{ score or 0 }}" role="img" aria-label="{{ t('zx.ov.score_label', n=score or 0) }}"><b>{{ score if score is not none else t('zx.ov.stat.none') }}</b></div>
         <div>
-          <div class="chips">{% for sev, cls in (('critical','h'),('high','h'),('medium','m'),('low','l')) %}{% if by_sev.get(sev) %}<span class="chip {{ cls }}">{{ t('issues.severity.' + sev) }} <span class="z-num">{{ by_sev.get(sev) }}</span></span>{% endif %}{% endfor %}</div>
+          <div class="chips">{% for sev, cls in (('high','h'),('medium','m'),('low','l')) %}{% if bands.get(sev) %}<span class="chip {{ cls }}">{{ t('issues.severity.' + sev) }} <span class="z-num">{{ bands.get(sev) }}</span></span>{% endif %}{% endfor %}</div>
           <p class="rep-line">{{ t('zx.rep.line1', pages=pages_phrase, issues=issues_phrase, cats=cats_phrase, top=(groups[0].label if groups else t('zx.ov.clean.title')), topn=top_pages_phrase) }}</p>
           <p class="rep-line">{% if has_kw %}{{ t('zx.rep.line2a', score=score or 0, qw=qw_phrase) }}{% else %}{{ t('zx.rep.line2b', score=score or 0) }}{% endif %}</p>
         </div>

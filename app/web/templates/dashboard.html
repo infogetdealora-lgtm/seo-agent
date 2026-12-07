@@ -31,9 +31,11 @@
   {{ dm.badge(tech.delta) }}
   <div class="muted">{{ t('dash.tech') }} · {{ tech.pages }} {{ t('dash.pages_scanned_one') if tech.pages == 1 else t('dash.pages_scanned') }}{% if tech_scan_at %} · {{ t('zx.nav.last_scan', d=tech_scan_at) }}{% endif %}</div>
   <div class="health-parts">
-    {% for sev in ['critical', 'high', 'medium', 'low'] %}
-    {% if tech.by_sev.get(sev) %}
-    <span class="part sev-{{ sev }}">{{ t('issues.severity.' + sev) }}: <b>{{ tech.by_sev.get(sev) }}</b></span>
+    {# the same three bands the issues page counts, so the two screens add up
+       (critical+high, medium, low+info) — N5, 2026-12-07 #}
+    {% for sev in ['high', 'medium', 'low'] %}
+    {% if tech.bands.get(sev) %}
+    <span class="part sev-{{ sev }}">{{ t('issues.severity.' + sev) }}: <b>{{ tech.bands.get(sev) }}</b></span>
     {% endif %}
     {% endfor %}
   </div>

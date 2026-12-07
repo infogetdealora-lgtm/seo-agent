@@ -146,3 +146,27 @@ def test_status_poll_watches_this_projects_run():
     out = client.get(f"/projects/{watching}/status").json()
     assert out["run_id"] == watching_run, out
     assert out["status"] == "running", out
+
+
+def test_dashboard_card_counts_the_same_bands_as_the_issues_page():
+    """N5: rows stored as "info" belong in «منخفضة» on the card too.
+
+    The issues page bands severity as high=critical+high, medium, low=low+info;
+    the card printed only the raw severities, so 120 info rows went missing and
+    the two screens disagreed (10058 against 10178).
+    """
+    import re
+
+    uid = _user("scope4@zuhoor.dev")
+    pid, rid = _project(uid, "scopeproj-bands", {"high": 2, "low": 3, "info": 4})
+    _login("scope4@zuhoor.dev")
+
+    body = client.get(f"/projects/{pid}/dashboard").text
+    card = {m.group(1): int(m.group(2)) for m in
+            re.finditer(r'class="part sev-(critical|high|medium|low)">[^<]*<b>(\d+)</b>', body)}
+    assert card == {"high": 2, "low": 7}, card
+
+    issues = client.get(f"/projects/{pid}/issues").text
+    totals = {m.group(1): int(m.group(2)) for m in
+              re.finditer(r'>(الكل|عالية|متوسطة|منخفضة)\s*<[^>]*>?\s*(\d+)<', issues)}
+    assert totals.get("منخفضة") == 7, (totals, issues[:400])

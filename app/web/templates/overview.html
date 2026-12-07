@@ -60,7 +60,7 @@
   <div class="card"><div class="health">
     <div class="ring {{ band_class }}" style="--v:{{ tech.score }}" role="img" aria-label="{{ t('zx.ov.score_label', n=tech.score) }}"><b>{{ tech.score }}</b></div>
     <div>{% if failed %}<div class="sub ov-prev-tag">{{ t('zx.ov.prev_label') }}</div>{% endif %}<h2 style="margin:0 0 6px">{{ t('zx.ov.band.' + band) }}</h2>
-      <div class="chips">{% for sev, cls in (('critical','h'),('high','h'),('medium','m'),('low','l')) %}{% if tech.by_sev.get(sev) %}<span class="chip {{ cls }}">{{ t('issues.severity.' + sev) }} <span class="z-num">{{ tech.by_sev.get(sev) }}</span></span>{% endif %}{% endfor %}</div>
+      <div class="chips">{% for sev, cls in (('high','h'),('medium','m'),('low','l')) %}{% if tech.bands.get(sev) %}<span class="chip {{ cls }}">{{ t('issues.severity.' + sev) }} <span class="z-num">{{ tech.bands.get(sev) }}</span></span>{% endif %}{% endfor %}</div>
       <div class="sub" style="margin-block-start:8px">{{ t('zx.ov.scope', n=tech.pages, cap=crawl_cap) }}</div></div>
   </div></div>
   {% if next_step %}<div class="next"><div class="tag">{{ t('zx.ov.next') }}</div>

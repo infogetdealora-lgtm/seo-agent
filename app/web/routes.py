@@ -1707,10 +1707,15 @@ def report_page(request: Request, pid: int, db: Session = Depends(get_db)):
             for i, c in enumerate(categories)]
         keywords, opps = [], []
     _slow_report(request, "report_page")
+    # the report chips speak the issues page's bands too: «عالية» = critical+high,
+    # «منخفضة» = low+info (N5, 2026-12-07)
+    bands = {"high": by_sev.get("critical", 0) + by_sev.get("high", 0),
+             "medium": by_sev.get("medium", 0),
+             "low": by_sev.get("low", 0) + by_sev.get("info", 0)}
     return templates.TemplateResponse(request, "report_zx.html", ctx(
         request, db, project=project, run=run, tech=tech, groups=ordered,
         locked=locked, has_kw=has_kw, lock_kw=lock_kw, lock_opp=lock_opp,
-        categories=categories, by_sev=by_sev,
+        categories=categories, by_sev=by_sev, bands=bands,
         nav=nav, nav_tabs=nav_tabs, nav_current="report",
         pages_phrase=pages_phrase, top_pages_phrase=top_pages_phrase, issues_phrase=issues_phrase,
         cats_phrase=cats_phrase, qw_phrase=qw_phrase,

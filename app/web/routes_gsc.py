@@ -235,7 +235,14 @@ def _technical_summary(db: Session, pid: int, lang: str, run=None):
     prev_run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
                 .filter(CrawlRun.id < run.id).order_by(CrawlRun.id.desc()).first())
     prev_score = _run_score(db, prev_run, tech_score) if prev_run else None
-    out = {"score": score, "by_sev": by_sev, "top": top,
+    # The card speaks the same three words the issues page uses: «عالية» is
+    # critical+high, «منخفضة» is low+info. Before this, 120 rows stored as
+    # "info" were counted by the issues page and invisible on the card
+    # (Fathi, 2026-12-07, N5: 10058 against 10178).
+    bands = {"high": by_sev.get("critical", 0) + by_sev.get("high", 0),
+             "medium": by_sev.get("medium", 0),
+             "low": by_sev.get("low", 0) + by_sev.get("info", 0)}
+    out = {"score": score, "by_sev": by_sev, "bands": bands, "top": top,
            "groups": list(groups.keys()),
            "run_id": run.id, "pages": run.pages_count or 0,
            "delta": delta_of(score, prev_score) if prev_score is not None else None}
