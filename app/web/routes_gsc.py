@@ -813,6 +813,7 @@ SERVICES = [
     {"type": "bing", "name": "Bing Webmaster Tools", "kind": "api_key"},
     {"type": "yandex", "name": "Yandex Webmaster", "kind": "token"},
     {"type": "shopify", "name": "Shopify", "kind": "token"},
+    {"type": "salla", "name": "Salla", "kind": "token"},
 ]
 
 
@@ -955,8 +956,30 @@ def save_service_key(request: Request, pid: int, stype: str,
                      db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "shopify"):
+    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "shopify", "salla"):
         return RedirectResponse("/", status_code=303)
+    if stype == "salla":
+        # Salla's access token is an OAuth 2.0 bearer token with a two-week
+        # life. It is proven with a read of /products before it is stored.
+        from app.core.connectors.salla import SallaConnector
+        if not token.strip():
+            return RedirectResponse(f"/projects/{pid}/connections?err=salla_fields", status_code=303)
+        try:
+            probe = SallaConnector(token.strip()).test_connection()
+        except Exception:  # noqa: BLE001 - a dead API is a form error, not a 500
+            return RedirectResponse(f"/projects/{pid}/connections?err=salla", status_code=303)
+        if not probe.get("ok"):
+            code = "salla_auth" if probe.get("error") == "auth" else "salla"
+            return RedirectResponse(f"/projects/{pid}/connections?err={code}", status_code=303)
+        conn = (db.query(Connection).filter_by(project_id=pid, type="salla").first()
+                or Connection(project_id=pid, type="salla"))
+        conn.encrypted_credentials = encrypt_secret(_json.dumps(
+            {"access_token": token.strip(), "products": probe.get("products")}))
+        conn.status = "active"
+        conn.sync_error = None
+        db.add(conn)
+        db.commit()
+        return RedirectResponse(f"/projects/{pid}/connections?connected=salla", status_code=303)
     if stype == "shopify":
         # A custom-app Admin API token, proven with a read of the shop before
         # anything is stored. The free path to a test shop is a Partners
@@ -1071,7 +1094,7 @@ def bing_sync(request: Request, pid: int, db: Session = Depends(get_db)):
 def disconnect_webmaster(request: Request, pid: int, stype: str, db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "shopify"):
+    if not owned_project(db, pid, request) or stype not in ("bing", "yandex", "shopify", "salla"):
         return RedirectResponse("/", status_code=303)
     conn = db.query(Connection).filter_by(project_id=pid, type=stype).first()
     if conn:
