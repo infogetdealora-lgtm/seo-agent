@@ -101,22 +101,36 @@ def parse_keyword_stats(payload: dict) -> list[dict]:
     return rows[:KEYWORD_WEEKS]
 
 
-def fetch_keyword_stats(api_key: str, term: str, country: str, language: str) -> list[dict]:
+def fetch_keyword_stats(api_key: str, term: str, country: str) -> list[dict]:
+    """Weekly stats for one term in one market.
+
+    No language parameter: Bing answers every value we tried (en, en-US, ar,
+    ar-SA, 1033) with HTTP 400 ErrorCode 8, "argument out of range (Parameter
+    'language')" — measured 2026-12-07. `q` alone and `q` + `country` both
+    answer 200, and country really does filter the market (dog beds us: 1208
+    broad, q alone; 616 with country=us), so only those two are sent.
+    """
     r = httpx.get(f"{BASE}/GetKeywordStats",
-                  params={"apikey": api_key, "q": term,
-                          "country": country, "language": language}, timeout=20)
+                  params={"apikey": api_key, "q": term, "country": country}, timeout=20)
     r.raise_for_status()
     return parse_keyword_stats(r.json())
 
 
 def latest_volume(rows: list[dict]) -> dict | None:
-    """The newest week's strict impressions, or None when Bing has no data.
+    """The newest week's volume, or None when Bing has no data.
 
-    None is the honest answer here: the UI writes «غير متاح» rather than a
-    zero or an estimate (parent rule, 2026-12-06).
+    The headline number is the broad impressions. Bing's strict impressions are
+    0 for Arabic terms in every week (measured 2026-12-07: «كود خصم» eg — strict
+    0, broad 61/78/40), so strict would print a true but useless zero; broad is
+    the real demand figure Bing reports. Strict is still returned and is the
+    fallback when broad is missing.
+
+    None is the honest answer for a term Bing knows nothing about: the UI writes
+    «غير متاح» rather than a zero or an estimate (parent rule, 2026-12-06).
     """
     if not rows:
         return None
     top = max(rows, key=lambda r: r["week"])
+    volume = top["broad"] if top["broad"] > 0 else top["impressions"]
     return {"week": top["week"], "impressions": top["impressions"],
-            "broad": top["broad"], "source": "Bing"}
+            "broad": top["broad"], "volume": volume, "source": "Bing"}

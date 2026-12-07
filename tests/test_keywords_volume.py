@@ -58,7 +58,7 @@ def test_pull_stores_volume_with_its_source_and_date(monkeypatch):
     from app.db.session import SessionLocal
 
     monkeypatch.setattr(bing, "fetch_keyword_stats",
-                        lambda key, term, country, language: [
+                        lambda key, term, country: [
                             {"week": WEEK, "query": term,
                              "impressions": 120, "broad": 300}])
     pid = _setup("kw1@zuhoor.dev")
@@ -73,7 +73,8 @@ def test_pull_stores_volume_with_its_source_and_date(monkeypatch):
     assert all(x.week == WEEK for x in rows)
     db.close()
     html = client.get(f"/projects/{pid}/keywords?f=all").text
-    assert "120" in html
+    # The number on screen is the broad impressions (300), not the strict 120.
+    assert "300" in html
     assert "Bing" in html and "04/12/2026" in html
 
 
@@ -81,7 +82,7 @@ def test_a_term_without_bing_data_reads_not_available(monkeypatch):
     from app.core.connectors import bing
 
     monkeypatch.setattr(bing, "fetch_keyword_stats",
-                        lambda key, term, country, language: [])
+                        lambda key, term, country: [])
     pid = _setup("kw2@zuhoor.dev")
     client.request("POST", f"/projects/{pid}/keywords/volume",
                    data={"csrf_token": _token()}, follow_redirects=False)
@@ -97,3 +98,22 @@ def test_without_a_bing_connection_the_pull_is_refused():
     assert "vol=no_bing" in r.headers["location"]
     html = client.get(f"/projects/{pid}/keywords?f=all").text
     assert "Bing Webmaster Tools" in html  # the hint points at the connection
+
+
+def test_a_failed_term_is_counted_and_shown_never_a_silent_zero(monkeypatch):
+    from app.core.connectors import bing
+
+    def boom(key, term, country):
+        raise RuntimeError("Bing said no")
+
+    monkeypatch.setattr(bing, "fetch_keyword_stats", boom)
+    pid = _setup("kw4@zuhoor.dev")
+    r = client.request("POST", f"/projects/{pid}/keywords/volume",
+                       data={"csrf_token": _token()}, follow_redirects=False)
+    assert r.status_code == 303
+    assert "vol=0" in r.headers["location"] and "volfail=2" in r.headers["location"]
+    # The notice shows on whatever filter the tab lands on; the row list needs
+    # the "all" filter to include these queries.
+    assert "تعذّر سحب حجم البحث" in client.get(r.headers["location"]).text
+    html = client.get(r.headers["location"] + "&f=all").text
+    assert "غير متاح" in html
