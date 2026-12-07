@@ -991,39 +991,62 @@ def _fail_stale_run(db: Session, run) -> bool:
     return True
 
 
-def _project_page_context(db: Session, request: Request, pid: int):
-    """User + project + latest run in ONE round trip.
+def _page_context(db: Session, request: Request, pid: int,
+                  run_done_only: bool = False, with_counts: bool = False):
+    """User + project + latest run (+ issue counts) in ONE round trip.
 
-    The project page is the heaviest screen and its database is remote, so
-    every separate SELECT costs a network round trip: this used to be three
-    (user, project, run) before any of the page's own work started. The same
-    ownership rule holds - no project unless it belongs to the signed-in
-    account - and the user row is cached on the request for the rest of it.
+    The project screens are the heaviest in the app and the database is
+    remote, so every separate SELECT is a network round trip: this used to be
+    three (user, project, run) before the page did any of its own work, and
+    the issue counter was a fourth. Ownership is unchanged - no project
+    unless it belongs to the signed-in account - and the user row is kept on
+    the request for the rest of it.
     """
     email = auth.current_user(request)
     if not email:
-        return None, None, None
+        return None, None, None, None
     from sqlalchemy import func, select
-    latest = (select(CrawlRun.id)
-              .where(CrawlRun.project_id == Project.id)
-              .order_by(CrawlRun.id.desc()).limit(1)
+    latest = select(CrawlRun.id).where(CrawlRun.project_id == Project.id)
+    if run_done_only:
+        latest = latest.where(CrawlRun.status == "done")
+    latest = (latest.order_by(CrawlRun.id.desc()).limit(1)
               .correlate(None).scalar_subquery())
-    row = (db.query(User, Project, CrawlRun)
+    cols = [User, Project, CrawlRun]
+    counts_col = None
+    _dialect = getattr(getattr(db, "bind", None), "dialect", None)
+    if with_counts and getattr(_dialect, "name", "") == "postgresql":
+        # json_agg keeps the counter in the same statement; a backend without
+        # it (SQLite in tests) falls back to its own query in the route.
+        inner = (select(Issue.check_id, Issue.severity,
+                        func.count(Issue.id).label("n"))
+                 .where(Issue.crawl_run_id == CrawlRun.id)
+                 .group_by(Issue.check_id, Issue.severity).subquery())
+        counts_col = (select(func.json_agg(func.json_build_object(
+                            "check_id", inner.c.check_id,
+                            "severity", inner.c.severity,
+                            "n", inner.c.n)))
+                      .select_from(inner).correlate(None).scalar_subquery())
+        cols.append(counts_col)
+    row = (db.query(*cols)
            .join(Project, Project.user_id == User.id)
            .outerjoin(CrawlRun, CrawlRun.id == latest)
            .filter(func.lower(User.email) == (email or "").strip().lower(),
                    Project.id == pid)
            .first())
     if not row:
-        return None, None, None
-    user, project, run = row
+        return None, None, None, None
+    user, project, run = row[0], row[1], row[2]
     if not getattr(user, "is_active", True):
-        return None, None, None
+        return None, None, None, None
     try:
         request.state.user_obj = user
     except Exception:  # noqa: BLE001 - a bare Request in a test has no state
         pass
-    return user, project, run
+    counts = None
+    if counts_col is not None:
+        raw = row[3] or []
+        counts = [(c["check_id"], c["severity"], c["n"]) for c in raw]
+    return user, project, run, counts
 
 
 @router.get("/projects/{pid}", response_class=HTMLResponse)
@@ -1036,7 +1059,8 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
     if redir:
         return redir
     from app.main import templates
-    user, project, run = _project_page_context(db, request, pid)
+    user, project, run, counts = _page_context(db, request, pid,
+                                               with_counts=True)
     if not project:
         return RedirectResponse("/?notice=not_found", status_code=303)
     _fail_stale_run(db, run)
@@ -1054,10 +1078,11 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
         from sqlalchemy import func
         issues_total = (db.query(func.count(Issue.id))
                         .filter(Issue.crawl_run_id == run.id).scalar()) or 0
-        counts = (db.query(Issue.check_id, Issue.severity,
-                           func.count(Issue.id))
-                  .filter(Issue.crawl_run_id == run.id)
-                  .group_by(Issue.check_id, Issue.severity).all())
+        if counts is None:
+            counts = (db.query(Issue.check_id, Issue.severity,
+                               func.count(Issue.id))
+                      .filter(Issue.crawl_run_id == run.id)
+                      .group_by(Issue.check_id, Issue.severity).all())
         counts.sort(key=lambda r: (SEVERITY_ORDER.index(r[1])
                                    if r[1] in SEVERITY_ORDER else 99))
         cap = plan_limits(user)["report_issues"]

@@ -19,6 +19,7 @@ from app.core.planner.dashboard import health_score, daily_series, delta_of
 from . import auth
 from app import i18n
 from .routes import (ctx, require_user, owned_project, plan_limits, service_gate,
+                     _page_context,
                      is_free_user, lang_of)
 
 router = APIRouter()
@@ -184,7 +185,7 @@ def _cached(key, fn, ttl: float = _DASH_TTL):
     return val
 
 
-def _technical_summary(db: Session, pid: int, lang: str):
+def _technical_summary(db: Session, pid: int, lang: str, run=None):
     """Last finished crawl -> technical health score + top issue groups.
 
     Runs without any Google connection: the technical audit is the part of the
@@ -192,8 +193,9 @@ def _technical_summary(db: Session, pid: int, lang: str):
     when Search Console is not connected yet (Kareem round 5)."""
     from app.core.reports.report import health_score as tech_score, SEVERITY_ORDER
     from app.core.audit.base import REGISTRY
-    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
-           .order_by(CrawlRun.id.desc()).first())
+    if run is None:
+        run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+               .order_by(CrawlRun.id.desc()).first())
     if not run:
         return None
     rows = (db.query(Issue.check_id, Issue.severity, func.count(Issue.id))
@@ -244,21 +246,20 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
     if redir:
         return redir
     from app.main import templates
-    project = owned_project(db, pid, request)
+    user, project, run_dash, _ = _page_context(db, request, pid,
+                                              run_done_only=True)
     if not project:
         return RedirectResponse("/", status_code=303)
     gate = service_gate(request, db, "svc_gsc")
     if gate:
         return gate
     conn = _gsc_connection(db, pid)
-    from .routes import auth as _a
-    user = _a.current_user_obj(request, db)
     limits = plan_limits(user)
     tasks = []
     if limits["tasks"]:
         tasks = (db.query(Task).filter_by(project_id=pid, week=iso_week())
                  .order_by(Task.impact.desc(), Task.effort).all())
-    tech = _technical_summary(db, pid, lang_of(request))
+    tech = _technical_summary(db, pid, lang_of(request), run=run_dash)
     top_queries = []
     if not tasks:
         from sqlalchemy import func
@@ -571,18 +572,16 @@ def overview(request: Request, pid: int, db: Session = Depends(get_db)):
     from app.main import templates
     from app.core.audit.base import REGISTRY
     from app.db.models import Opportunity
-    project = owned_project(db, pid, request)
+    user, project, run, _ = _page_context(db, request, pid,
+                                          run_done_only=True)
     if not project:
         return RedirectResponse("/", status_code=303)
     gate = service_gate(request, db, "svc_analytics")
     if gate:
         return gate
     lang = lang_of(request)
-    user = auth.current_user_obj(request, db)
     limits = plan_limits(user)
-    tech = _technical_summary(db, pid, lang)
-    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
-           .order_by(CrawlRun.id.desc()).first())
+    tech = _technical_summary(db, pid, lang, run=run)
     next_step = None
     open_issues = 0
     band, band_class = "ok", ""
