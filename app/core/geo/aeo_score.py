@@ -246,7 +246,7 @@ def score(access: dict, page: dict) -> dict:
         names = "، ".join(b["agent"] for b in blocked_cite)
         issue("aeo_bots_blocked", "high",
               f"زواحف إجابات مقفولة في robots.txt: {names}",
-              f"افتح {names} في robots.txt — دول اللي بيقتبسوا الموقع في إجابات AI.",
+              f"افتح {names} في robots.txt — هذه هي التي تقتبس الموقع في إجابات AI.",
               "access")
     if partial_cite:
         access_score = max(0, access_score - 4 * len(partial_cite))
@@ -260,7 +260,7 @@ def score(access: dict, page: dict) -> dict:
         access_score = max(0, access_score - 3 * len(blocked_train))
         issue("aeo_training_bots_blocked", "low",
               "زواحف تدريب مقفولة: " + "، ".join(b["agent"] for b in blocked_train),
-              "قفلها مش بيضر الاقتباس، لكن بيمنع النماذج تعرف البراند. راجعها لو مش مقصودة.",
+              "إغلاقها لا يضر الاقتباس، لكنه يمنع النماذج من معرفة البراند. راجعها إن لم تكن مقصودة.",
               "access")
     if not access.get("robots", {}).get("blanket_block"):
         # The search crawler first: if Googlebot cannot read the page, every
@@ -272,32 +272,32 @@ def score(access: dict, page: dict) -> dict:
             access_score = 0
             issue("aeo_googlebot_blocked", "high",
                   "Googlebot مقفول في robots.txt",
-                  "افتح Googlebot فورًا: من غيره الموقع مش بيظهر في بحث جوجل أصلًا، "
-                  "وكل درجة على الشاشة دي بتبقى بلا معنى.",
+                  "افتح Googlebot فورًا: بدونه لا يظهر الموقع في بحث جوجل أصلًا، "
+                  "وكل درجة على هذه الشاشة تصبح بلا معنى.",
                   "access")
         elif partial_search:
             access_score = max(0, access_score - 20)
             names = "، ".join(b["agent"] for b in partial_search)
             issue("aeo_googlebot_partial", "high",
                   f"Googlebot مقفول جزئيًا: {names}",
-                  "راجع المسارات المقفولة على Googlebot — صفحة محتوى مقفولة مش هتتفهرس.",
+                  "راجع المسارات المقفولة على Googlebot — صفحة محتوى مقفولة لن تُفهرس.",
                   "access")
     if access.get("home_noindex"):
         access_score = 0
         issue("aeo_home_noindex", "high",
-              "الصفحة الرئيسية عليها noindex",
-              "شيل noindex من الميتا تاج — من غيرها مفيش فهرسة أصلًا.",
+              "الصفحة الرئيسية تحمل noindex",
+              "أزل noindex من الميتا تاج — فبدونها لا توجد فهرسة أصلًا.",
               "access")
     if not access.get("robots", {}).get("sitemaps"):
         access_score = max(0, access_score - 15)
         issue("aeo_no_sitemap", "mid",
-              "مفيش خريطة موقع معلنة",
+              "لا توجد خريطة موقع معلنة",
               "أضف «Sitemap: https://الموقع/sitemap.xml» في robots.txt.",
               "access")
     if access.get("home", {}).get("status") not in (200, 301, 302):
         access_score = min(access_score, 20)
         issue("aeo_home_status", "high",
-              "الصفحة الرئيسية مش بترد 200",
+              "الصفحة الرئيسية لا تُرجع 200",
               "اتأكد إن الموقع بيفتح من غير تسجيل دخول أو حماية.",
               "access")
 
@@ -321,7 +321,7 @@ def score(access: dict, page: dict) -> dict:
                   "llms")
         if (llms.get("links") or 0) < 5:
             issue("aeo_llms_few_links", "mid",
-                  "llms.txt فيه أقل من 5 روابط",
+                  "llms.txt يحتوي أقل من 5 روابط",
                   "زوّد صفحات المحتوى المهمة بوصف سطر لكل واحدة.",
                   "llms")
         if (llms.get("bytes") or 0) > 50_000:
@@ -332,9 +332,9 @@ def score(access: dict, page: dict) -> dict:
                   "llms")
     else:
         issue("aeo_llms_missing", "mid",
-              "مفيش llms.txt على الموقع (اختياري وتجريبي)",
-              "ظهور بيولّد الملف من الفحص لو عايز تجربه. جوجل مش بتطلبه للظهور في "
-              "AI Overviews، فهو إضافة استباقية مش شرط ترتيب.",
+              "لا يوجد llms.txt على الموقع (اختياري وتجريبي)",
+              "ظهور يولّد الملف من الفحص إن أردت تجربته. جوجل لا تطلبه للظهور في "
+              "AI Overviews، فهو إضافة استباقية وليس شرط ترتيب.",
               "llms")
 
     # 3) is the page shaped like an answer
@@ -346,33 +346,33 @@ def score(access: dict, page: dict) -> dict:
               "خلّي H1 واحد يعبّر عن الموضوع، والباقي H2.", "structure")
     else:
         issue("aeo_no_h1", "mid", "الصفحة من غير H1",
-              "أضف H1 واضح فيه الموضوع الأساسي.", "structure")
+              "أضف H1 واضحًا يتضمن الموضوع الأساسي.", "structure")
     answer = _answer_paragraph(page["paragraphs"])
     if answer:
         structure += 25
     else:
         issue("aeo_no_answer_paragraph", "high",
-              "مفيش فقرة إجابة مباشرة في أول الصفحة",
+              "لا توجد فقرة إجابة مباشرة في أول الصفحة",
               "اكتب فقرة 40-60 كلمة تجاوب سؤال الصفحة في أول 150 كلمة.",
               "structure")
     if page["question_headings"]:
         structure += 20
     else:
         issue("aeo_no_question_headings", "mid",
-              "مفيش عناوين على شكل سؤال",
+              "لا توجد عناوين على شكل سؤال",
               "حوّل بعض العناوين لأسئلة يفهمها المستخدم ويسألها للـAI.",
               "structure")
     structure += _pct(min(page["words"], 600), 600) * 20 // 100
     if page["words"] < 300:
         issue("aeo_thin_content", "high",
               "محتوى الصفحة قليل (أقل من 300 كلمة)",
-              "الصفحة اللي مش فيها محتوى كافي مش بتتقتبس. وسّعها أو اجمعها مع صفحة أم.",
+              "الصفحة التي لا تحتوي محتوى كافيًا لا تُقتبس. وسّعها أو اجمعها مع صفحة أم.",
               "structure")
     title = page["title"] or ""
     structure += 10 if 20 <= len(title) <= 70 else 0
     if not title:
         issue("aeo_no_title", "high", "الصفحة من غير title",
-              "أضف title فيه الموضوع + اسم المتجر.", "structure")
+              "أضف title يتضمن الموضوع + اسم المتجر.", "structure")
     desc = page["meta_description"] or ""
     structure += 5 if 60 <= len(desc) <= 170 else 0
     if not desc:
@@ -386,24 +386,24 @@ def score(access: dict, page: dict) -> dict:
     if page["jsonld_blocks"]:
         schema = 25
     else:
-        issue("aeo_no_jsonld", "high", "مفيش JSON-LD في الصفحة",
+        issue("aeo_no_jsonld", "high", "لا يوجد JSON-LD في الصفحة",
               "أضف Organization + WebSite على الرئيسية، والنوع المناسب لكل صفحة.",
               "schema")
     if any(t in types for t in ("Organization", "LocalBusiness", "Store", "OnlineStore")):
         schema += 25
     else:
-        issue("aeo_no_org_schema", "mid", "مفيش سكيما Organization/Store",
+        issue("aeo_no_org_schema", "mid", "لا توجد سكيما Organization/Store",
               "عرّف الكيان: الاسم، اللوجو، روابط التواصل في sameAs.", "schema")
     if "BreadcrumbList" in types:
         schema += 15
     else:
-        issue("aeo_no_breadcrumb", "low", "مفيش BreadcrumbList",
+        issue("aeo_no_breadcrumb", "low", "لا يوجد BreadcrumbList",
               "أضف سكيما المسار — بتوضّح للـAI مكان الصفحة في الموقع.", "schema")
     if any(t in types for t in ("FAQPage", "QAPage", "HowTo")):
         schema += 20
     else:
-        issue("aeo_no_faq_schema", "mid", "مفيش سكيما FAQ/Q&A",
-              "حوّل الأسئلة الشائعة لسكيما FAQPage — دي أكتر حاجة بتتقتبس.",
+        issue("aeo_no_faq_schema", "mid", "لا توجد سكيما FAQ/Q&A",
+              "حوّل الأسئلة الشائعة إلى سكيما FAQPage — وهي أكثر ما يُقتبس.",
               "schema")
     if any(t in types for t in ("Product", "Offer", "AggregateRating", "Service")):
         schema += 15
@@ -414,12 +414,12 @@ def score(access: dict, page: dict) -> dict:
     if page["same_as"]:
         trust += 25
     else:
-        issue("aeo_no_sameas", "low", "مفيش sameAs في السكيما",
+        issue("aeo_no_sameas", "low", "لا يوجد sameAs في السكيما",
               "اربط حسابات المتجر الرسمية في sameAs.", "trust")
     if page["dates"] or page["time_datetimes"]:
         trust += 20
     else:
-        issue("aeo_no_dates", "mid", "مفيش تاريخ تحديث ظاهر",
+        issue("aeo_no_dates", "mid", "لا يوجد تاريخ تحديث ظاهر",
               "أضف dateModified في السكيما وتاريخ ظاهر للمقال.", "trust")
     host = access.get("host") or ""
     external = [h for h, rel in page["links"]
@@ -428,7 +428,7 @@ def score(access: dict, page: dict) -> dict:
     if external:
         trust += 20
     else:
-        issue("aeo_no_external_links", "low", "مفيش مصادر خارجية",
+        issue("aeo_no_external_links", "low", "لا توجد مصادر خارجية",
               "اذكر مصدر أو اتنين موثوقين — الاقتباس بيتبع المصادر.", "trust")
     low = (page["title"] + " " + page["meta_description"]).lower()
     if any(w in low for w in ("اتصل", "من نحن", "contact", "about", "سياسة")):

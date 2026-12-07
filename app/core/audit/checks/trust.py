@@ -6,7 +6,7 @@ behind it, how to reach it, who wrote a page, and when it was published or
 updated.
 
 Two outcomes are kept apart on purpose. «ناقص» means the crawl saw enough of the
-site to know the thing is absent. «مش قادر أحدد» means the crawl cannot answer
+site to know the thing is absent. «لا يمكن التحديد» means the crawl cannot answer
 the question, and it is reported as its own check id instead of being folded
 into a missing signal: a five-page crawl that finds no About page has not proved
 there is none, and a page that is not an article is not expected to carry a
@@ -237,59 +237,59 @@ def run(ctx):
             + _page_issues(ctx, home))
 
 
-register(Check("trust_about_missing", "high", "مفيش صفحة «من نحن»",
+register(Check("trust_about_missing", "high", "لا توجد صفحة «من نحن»",
                "No About page",
-               "الموقع مش فيه صفحة تعرّف مين وراه؛ ده أول ما بيبص عليه أي تقييم للثقة (E-E-A-T).",
+               "الموقع لا يحتوي صفحة تعرّف بمن يقف خلفه؛ وهي أول ما ينظر إليه أي تقييم للثقة (E-E-A-T).",
                "The site has no page that says who is behind it, the first thing a trust assessment looks for.",
-               "أنشئ صفحة «من نحن» فيها الاسم والجهة والخبرة، واربطها من القائمة الرئيسية.",
+               "أنشئ صفحة «من نحن» تتضمن الاسم والجهة والخبرة، واربطها من القائمة الرئيسية.",
                "Add an About page with who you are and your credentials, linked from the main menu.", run))
 
-register(Check("trust_about_unlinked", "medium", "صفحة «من نحن» مش مربوطة",
+register(Check("trust_about_unlinked", "medium", "صفحة «من نحن» غير مربوطة",
                "About page is not linked",
-               "الصفحة موجودة لكن مفيش رابط ليها من الصفحة الرئيسية، فالمستخدم (والزاحف) مش هيوصلها.",
+               "الصفحة موجودة لكن لا يوجد رابط لها من الصفحة الرئيسية، فلا يصل إليها المستخدم (ولا الزاحف).",
                "The About page exists but nothing on the home page links to it.",
                "ضيف رابط «من نحن» في القائمة أو الفوتر.",
                "Link the About page from the menu or the footer.", run))
 
-register(Check("trust_about_unknown", "info", "مش قادرين نحدد صفحة «من نحن»",
+register(Check("trust_about_unknown", "info", "لا يمكن تحديد صفحة «من نحن»",
                "Cannot determine the About page",
-               "الزحف صغير جدًا (أقل من 5 صفحات) فمش بنقدر نحكم إن الصفحة موجودة ولا لأ. مش بنخمّن.",
+               "الزحف صغير جدًا (أقل من 5 صفحات)، فلا يمكن الحكم على وجود الصفحة من عدمه. ولا نخمّن.",
                "The crawl is too small to say whether an About page exists. This is not counted as missing.",
                "اعمل فحص كامل للموقع، أو أضف الصفحة يدويًا لو موجودة.",
                "Run a fuller crawl, or add the page if it exists.", run))
 
-register(Check("trust_contact_missing", "high", "مفيش صفحة تواصل",
+register(Check("trust_contact_missing", "high", "لا توجد صفحة تواصل",
                "No Contact page",
-               "مفيش صفحة تواصل: العميل مش عارف يوصلك إزاي، وده من أضعف إشارات الثقة.",
+               "لا توجد صفحة تواصل: العميل لا يعرف كيف يصل إليك، وهذا من أضعف إشارات الثقة.",
                "There is no Contact page, so nobody can tell how to reach you.",
-               "أنشئ صفحة تواصل فيها إيميل أو تليفون أو فورم، واربطها من كل صفحة.",
+               "أنشئ صفحة تواصل تتضمن بريدًا أو هاتفًا أو نموذجًا، واربطها من كل صفحة.",
                "Add a Contact page with an email, phone or form, linked from every page.", run))
 
 register(Check("trust_contact_no_method", "high", "صفحة التواصل بلا وسيلة تواصل",
                "Contact page has no way to get in touch",
-               "صفحة التواصل موجودة لكن مفيش عليها إيميل ولا تليفون ولا فورم، فمش بتأدي الغرض.",
+               "صفحة التواصل موجودة لكن لا يوجد عليها بريد ولا هاتف ولا نموذج، فلا تؤدي الغرض.",
                "The Contact page exists but carries no email, phone or form.",
                "ضيف إيميل أو رقم تليفون أو فورم على الصفحة.",
                "Add an email, a phone number or a form to the page.", run))
 
-register(Check("trust_contact_unknown", "info", "مش قادرين نحدد صفحة التواصل",
+register(Check("trust_contact_unknown", "info", "لا يمكن تحديد صفحة التواصل",
                "Cannot determine the Contact page",
-               "الزحف صغير جدًا فمش بنقدر نحكم إن صفحة التواصل موجودة ولا لأ.",
+               "الزحف صغير جدًا، فلا يمكن الحكم على وجود صفحة التواصل من عدمه.",
                "The crawl is too small to say whether a Contact page exists.",
                "اعمل فحص كامل للموقع.", "Run a fuller crawl.", run))
 
 register(Check("trust_author_missing", "medium", "مقال بلا اسم كاتب",
                "Article without an author",
-               "صفحة مقالية بلا اسم كاتب؛ الخبرة مش بتتقرأ من غير اسم وبروفايل.",
+               "صفحة مقالية بلا اسم كاتب؛ لا تُقرأ الخبرة دون اسم وبروفايل.",
                "An article-shaped page names no author, so its expertise cannot be read.",
-               "أضف اسم الكاتب في الماركب وفي الصفحة، واربطه ببروفايل فيه خبرته.",
+               "أضف اسم الكاتب في الماركب وفي الصفحة، واربطه ببروفايل يوضح خبرته.",
                "Name the author in the markup and on the page, linked to a profile with their credentials.", run))
 
-register(Check("trust_author_unknown", "info", "مش قادرين نحدد الكاتب",
+register(Check("trust_author_unknown", "info", "لا يمكن تحديد الكاتب",
                "Cannot determine the author",
-               "الزحف مش فيه صفحات مقالية، فمفيش صفحة كان المفروض يكون عليها اسم كاتب.",
+               "الزحف لا يحتوي صفحات مقالية، فلا توجد صفحة كان يُفترض أن تحمل اسم كاتب.",
                "The crawl found no article-shaped pages, so no page was expected to carry a byline.",
-               "لو الموقع فيه مقالات، اتأكد إن الزحف وصلها.", "If the site has articles, check the crawl reached them.", run))
+               "إذا كان الموقع يحتوي مقالات، فتحقق من وصول الزحف إليها.", "If the site has articles, check the crawl reached them.", run))
 
 register(Check("trust_date_missing", "medium", "تاريخ نشر أو تحديث غير ظاهر",
                "No visible publish or update date",
@@ -298,18 +298,18 @@ register(Check("trust_date_missing", "medium", "تاريخ نشر أو تحدي�
                "أضف تاريخ النشر والتحديث في الماركب وفي الصفحة.",
                "Add published and updated dates in the markup and on the page.", run))
 
-register(Check("trust_date_unknown", "info", "مش قادرين نحدد التاريخ",
+register(Check("trust_date_unknown", "info", "لا يمكن تحديد التاريخ",
                "Cannot determine the date",
-               "مفيش صفحات مقالية في الزحف، فمفيش تاريخ كان متوقعًا.",
+               "لا توجد صفحات مقالية في الزحف، فلا يوجد تاريخ كان متوقعًا.",
                "The crawl found no article-shaped pages, so no date was expected.",
-               "لو الموقع فيه مقالات، اتأكد إن الزحف وصلها.", "If the site has articles, check the crawl reached them.", run))
+               "إذا كان الموقع يحتوي مقالات، فتحقق من وصول الزحف إليها.", "If the site has articles, check the crawl reached them.", run))
 
-register(Check("trust_entity_missing", "high", "مفيش بيانات كيان للموقع",
+register(Check("trust_entity_missing", "high", "لا توجد بيانات كيان للموقع",
                "No entity markup",
-               "مفيش Organization ولا LocalBusiness ولا WebSite في أي صفحة، فجوجل ومحركات الإجابة "
-               "مش عارفين مين صاحب الموقع. ده أساس الثقة التقنية في طبقة الكيان.",
+               "لا يوجد Organization ولا LocalBusiness ولا WebSite في أي صفحة، فجوجل ومحركات الإجابة "
+               "لا تعرف من صاحب الموقع. وهذا أساس الثقة التقنية في طبقة الكيان.",
                "No Organization, LocalBusiness or WebSite markup anywhere, so Google and answer engines cannot tell who runs the site.",
-               "أضف Organization (أو LocalBusiness لو فيه مكان فعلي) في JSON-LD على الصفحة الرئيسية.",
+               "أضف Organization (أو LocalBusiness إذا كان هناك مكان فعلي) في JSON-LD على الصفحة الرئيسية.",
                "Add Organization (or LocalBusiness with a physical location) as JSON-LD on the home page.", run))
 
 register(Check("trust_entity_incomplete", "medium", "بيانات الكيان ناقصة",
@@ -320,23 +320,23 @@ register(Check("trust_entity_incomplete", "medium", "بيانات الكيان �
                "كمّل الخصائص المطلوبة في الماركب: name وurl، وللنشاط المحلي address وtelephone.",
                "Complete the required properties: name and url, plus address and telephone for a local business.", run))
 
-register(Check("trust_entity_off_home", "medium", "بيانات الكيان مش على الصفحة الرئيسية",
+register(Check("trust_entity_off_home", "medium", "بيانات الكيان غير موجودة على الصفحة الرئيسية",
                "Entity markup is not on the home page",
-               "الكيان متعرّف في صفحة تانية، لكن الرئيسية هي اللي جوجل بيقرأها لتحديد صاحب الموقع واسمه.",
+               "الكيان معرّف في صفحة أخرى، لكن الرئيسية هي التي يقرأها جوجل لتحديد صاحب الموقع واسمه.",
                "The entity is declared somewhere else, but the home page is where Google looks for the site's owner and name.",
                "انقل الماركب أو كرّره على الصفحة الرئيسية.",
                "Move or repeat the markup on the home page.", run))
 
-register(Check("trust_entity_thin", "low", "بيانات الكيان مفيش فيها لوجو ولا حسابات رسمية",
+register(Check("trust_entity_thin", "low", "بيانات الكيان لا تتضمن شعارًا ولا حسابات رسمية",
                "Entity markup has no logo or sameAs",
                "الكيان متعرّف بالاسم والرابط بس، من غير لوجو ولا روابط لحساباته الرسمية، "
-               "وده اللي بيربط الموقع بالكيان في نتائج البحث واللوحة المعرفية.",
+               "وهذا ما يربط الموقع بالكيان في نتائج البحث واللوحة المعرفية.",
                "The entity has a name and a url but no logo and no sameAs links, which is what ties the site to the entity in Search.",
                "أضف logo وsameAs (حسابات الموقع الرسمية) في ماركب Organization.",
                "Add logo and sameAs (the site's official profiles) to the Organization markup.", run))
-register(Check("trust_entity_unknown", "info", "مش قادرين نحدد بيانات الكيان",
+register(Check("trust_entity_unknown", "info", "لا يمكن تحديد بيانات الكيان",
                "Cannot determine the entity markup",
-               "الزحف صغير جدًا فمش بنقدر نحكم إن الموقع فيه ماركب كيان ولا لأ.",
+               "الزحف صغير جدًا، فلا يمكن الحكم على وجود ماركب كيان في الموقع من عدمه.",
                "The crawl is too small to say whether the site carries entity markup.",
                "اعمل فحص كامل للموقع.", "Run a fuller crawl.", run))
 
@@ -381,11 +381,11 @@ def run_reputation_unknown(ctx):
 
 
 register(Check("trust_reputation_missing", "medium",
-               "مفيش دليل سمعة على الموقع",
+               "لا يوجد دليل سمعة على الموقع",
                "No reputation evidence on the site",
-               "الصفحة مش مربوطة بأي صفحة آراء أو شهادات أو صحافة أو جوائز، ومفيش ماركب تقييمات. "
-               "طبقة الثقة مش بس «مين إنت» و«إزاي أتواصل معاك»، فيها كمان «مين تاني بيثق فيك» — "
-               "وده اللي بيفرق في الموضوعات الحساسة (YMYL).",
+               "الصفحة غير مربوطة بأي صفحة آراء أو شهادات أو صحافة أو جوائز، ولا يوجد ماركب تقييمات. "
+               "طبقة الثقة ليست فقط «من أنت» و«كيف أتواصل معك»، بل تشمل أيضًا «من يثق بك غيرك» — "
+               "وهذا ما يفرق في الموضوعات الحساسة (YMYL).",
                "The page links to no reviews, testimonials, press or awards page, and there is no review markup. "
                "The trust layer is not only who you are and how to reach you, it is also who else vouches for you, which is what moves YMYL topics.",
                "أضف صفحة آراء عملاء حقيقية أو شهادات أو تغطية صحافة أو جوائز، واربطها من الموقع، وأضف ماركب تقييمات لو عنده تقييمات فعلية.",
@@ -393,10 +393,10 @@ register(Check("trust_reputation_missing", "medium",
                run_reputation))
 
 register(Check("trust_reputation_unknown", "info",
-               "مش قادرين نحدد وجود دليل سمعة",
+               "لا يمكن تحديد وجود دليل سمعة",
                "Cannot tell whether reputation evidence exists",
-               "الزحف صغير (أقل من 5 صفحات)، فمش قادرين نقول إذا فيه صفحة آراء أو جوائز في مكان تاني في الموقع. "
-               "الحالة دي «مش قادر أحدد»، مش ناقص.",
+               "الزحف صغير (أقل من 5 صفحات)، فلا يمكن القول بوجود صفحة آراء أو جوائز في مكان آخر في الموقع. "
+               "الحالة هذه «لا يمكن التحديد»، وليست نقصًا.",
                "The crawl covered fewer than five pages, so we cannot say whether a reviews or awards page exists elsewhere on the site. "
                "This is \"cannot tell\", not a missing item.",
                "وسّع عدد صفحات الزحف أو أضف صفحة السمعة واربطها من القائمة الرئيسية.",
