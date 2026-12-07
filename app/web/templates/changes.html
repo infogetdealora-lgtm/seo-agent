@@ -93,7 +93,7 @@
 {% for c in rows %}
 <div class="card chg{% if c.id in task_change_ids %} hl{% endif %}" id="change-{{ c.id }}">
   <div class="chg-head">
-    <bdi class="chip chip-path" title="{{ c.entity_id|entity_title }}">{{ c.entity_type }} #{{ c.entity_id|short_entity(lang) }}</bdi>
+    <bdi class="chip chip-path" title="{{ c.entity_id|entity_title }}">{{ c.entity_id|chip_label(c.entity_type, lang) }}</bdi>
     <span class="chip">{{ c.field }}</span>
     <span class="chip on">{{ t(status_key.get(c.status, 'changes.status.proposed')) }}</span>
     {% if c.approved_by %}<span class="muted small">{{ t('changes.by') }} {{ c.approved_by }}</span>{% endif %}

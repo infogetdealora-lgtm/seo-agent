@@ -309,7 +309,11 @@ details summary { cursor: pointer; }
 /* A chip that carries an address (a page URL, a file name, an inline image)
    must break instead of widening the page: one base64 chip took the changes
    page to 809px on a 390px phone (live measurement, 2026-12-07). */
-.chip-path { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+.chip-path { display: inline-block; max-width: 100%; min-width: 0;
+             overflow-wrap: anywhere; word-break: break-word; white-space: normal; }
+/* the head row must be able to shrink around the chip, whatever it holds */
+.chg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.chg-head > * { min-width: 0; max-width: 100%; }
 .cmp-urls bdi { overflow-wrap: anywhere; word-break: break-word; }
 
 /* ---------- responsive ---------- */

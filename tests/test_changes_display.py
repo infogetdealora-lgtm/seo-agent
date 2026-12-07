@@ -3,8 +3,8 @@
 
 def test_inline_image_shows_a_label_not_base64():
     from app.core.changes.display import short_entity
-    assert short_entity("data:image/svg+xml;base64,PHN2ZyB4bWxucz0i", "ar") == "صورة مدمجة"
-    assert short_entity("data:image/gif;base64,R0lGODlhAQABAIAAAP", "en") == "inline image"
+    assert short_entity("data:image/svg+xml;base64,PHN2ZyB4bWxucz0i", "ar") == "صورة مقترحة"
+    assert short_entity("data:image/gif;base64,R0lGODlhAQABAIAAAP", "en") == "Suggested image"
 
 
 def test_file_name_and_url_show_the_file_not_the_path():

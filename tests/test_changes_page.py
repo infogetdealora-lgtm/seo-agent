@@ -146,4 +146,4 @@ def test_inline_image_change_shows_a_label_not_the_base64_id():
     client.post("/login", data={"email": email, "password": "Passw0rd-chg"})
     body = client.get(f"/projects/{pid}/changes").text
     assert "base64" not in body
-    assert "صورة مدمجة" in body
+    assert "صورة مقترحة" in body

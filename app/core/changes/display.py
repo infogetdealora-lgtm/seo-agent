@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 
 MAX_LABEL = 42
 
-_INLINE = {"ar": "صورة مدمجة", "en": "inline image"}
+_INLINE = {"ar": "صورة مقترحة", "en": "Suggested image"}
 
 
 def short_entity(entity_id: str, lang: str = "ar") -> str:
@@ -21,9 +21,11 @@ def short_entity(entity_id: str, lang: str = "ar") -> str:
     raw = (entity_id or "").strip()
     if not raw:
         return ""
-    low = raw.lower()
-    if low.startswith("data:"):
+    if is_inline_image(raw):
+        # a data: URI, or the "name:<mime>;base64,…" form the connector stores
+        # when an inline image had no address
         return _INLINE.get(lang, _INLINE["en"])
+    low = raw.lower()
     if low.startswith("name:"):
         raw = raw[5:]
     elif "://" in raw:
@@ -34,6 +36,29 @@ def short_entity(entity_id: str, lang: str = "ar") -> str:
     if len(raw) <= MAX_LABEL:
         return raw
     return raw[: MAX_LABEL - 1] + "…"
+
+
+def is_inline_image(entity_id: str) -> bool:
+    """True for the rows whose id is an inline image rather than a URL.
+
+    The connector stores them as "name:<mime>;base64,…" when the file had no
+    address, so the id itself is hundreds of characters of base64.
+    """
+    low = (entity_id or "").strip().lower()
+    if low.startswith("data:"):
+        return True
+    if low.startswith("name:"):
+        rest = low[5:]
+        return "base64" in rest or rest.startswith("image/") or ";base64" in rest
+    return False
+
+
+def chip_label(entity_id: str, entity_type: str = "", lang: str = "ar") -> str:
+    """The whole chip text: «صورة مقترحة» for an inline image, else type + short id."""
+    if is_inline_image(entity_id):
+        return _INLINE.get(lang, _INLINE["en"])
+    short = short_entity(entity_id, lang)
+    return f"{entity_type} #{short}" if entity_type else short
 
 
 def entity_title(entity_id: str) -> str:
