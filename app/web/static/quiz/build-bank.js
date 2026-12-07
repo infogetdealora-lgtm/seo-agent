@@ -45,7 +45,7 @@ function buildFacts() {
 const TPL = {
   ar: [
     { id: 'pick', text: q => q, negative: false },
-    { id: 'not',  text: q => `${q} — أي إجابة من دول غير صحيحة؟`, negative: true }
+    { id: 'not',  text: q => `${q} — أي إجابة من هذه غير صحيحة؟`, negative: true }
   ],
   en: [
     { id: 'pick', text: q => q, negative: false },
