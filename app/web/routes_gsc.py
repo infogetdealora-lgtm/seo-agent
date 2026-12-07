@@ -187,6 +187,10 @@ def _cached(key, fn, ttl: float = _DASH_TTL):
     return val
 
 
+# (project, crawl run, language) -> summary. A done run is immutable.
+_TECH_CACHE: dict = {}
+
+
 def _technical_summary(db: Session, pid: int, lang: str, run=None):
     """Last finished crawl -> technical health score + top issue groups.
 
@@ -200,6 +204,14 @@ def _technical_summary(db: Session, pid: int, lang: str, run=None):
                .order_by(CrawlRun.id.desc()).first())
     if not run:
         return None
+    # A finished run never changes, so its summary never changes: the same
+    # crawl id always yields the same score, groups and delta. Keeping it in
+    # process takes three round trips off every overview and dashboard view
+    # (Fathi, 2026-12-07: measured 333-418ms per page view).
+    _ck = (pid, run.id, lang)
+    _hit = _TECH_CACHE.get(_ck)
+    if _hit is not None:
+        return _hit
     rows = (db.query(Issue.check_id, Issue.severity, func.count(Issue.id))
             .filter(Issue.crawl_run_id == run.id)
             .group_by(Issue.check_id, Issue.severity).all())
@@ -223,10 +235,14 @@ def _technical_summary(db: Session, pid: int, lang: str, run=None):
     prev_run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
                 .filter(CrawlRun.id < run.id).order_by(CrawlRun.id.desc()).first())
     prev_score = _run_score(db, prev_run, tech_score) if prev_run else None
-    return {"score": score, "by_sev": by_sev, "top": top,
-            "groups": list(groups.keys()),
-            "run_id": run.id, "pages": run.pages_count or 0,
-            "delta": delta_of(score, prev_score) if prev_score is not None else None}
+    out = {"score": score, "by_sev": by_sev, "top": top,
+           "groups": list(groups.keys()),
+           "run_id": run.id, "pages": run.pages_count or 0,
+           "delta": delta_of(score, prev_score) if prev_score is not None else None}
+    if len(_TECH_CACHE) > 256:
+        _TECH_CACHE.clear()
+    _TECH_CACHE[_ck] = out
+    return out
 
 
 def _run_score(db: Session, run, tech_score):
