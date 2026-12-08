@@ -1431,6 +1431,7 @@
   "zx.kw.vol.gsc": "Your impressions · Search Console · {d} days",
   "zx.kw.vol.sig": "Google suggestions: {n}",
   "zx.kw.vol.terms": "Terms per pull (up to {max})",
+  "zx.kw.vol.throttled": "Bing is throttling this key — what was pulled is saved; pull again in a little while.",
   "zx.kw.vol.total": "{have} of {n} keywords in this project have a real Bing volume.",
   "zx.kw.vol.queued": "A volume pull for {n} keywords started in the background. Reload in a few minutes.",
   "zx.kw.vol.metric": "Broad impressions from Bing",

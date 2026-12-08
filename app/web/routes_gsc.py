@@ -699,6 +699,7 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
             filtered_n=pg["filtered_n"], vol_have=vol_have,
             vol_missing=len(shown) - vol_have,
             vol_total_have=vol_total_have, vol_total=total,
+            vol_throttled=kw_throttle_age(db, pid),
             vol_terms=min(_kw_terms_limit(db, pid), _kw_terms_max(db, pid)),
             vol_terms_max=_kw_terms_max(db, pid),
             bing_connected=bool(_bing_key(db, pid)),
@@ -1519,6 +1520,21 @@ def _kw_volume_terms(db, pid: int, limit=None):
     return terms, country
 
 
+# Bing's own throttle answer, per project, so the page can say why it stopped.
+_kw_throttled: dict = {}
+
+
+def _kw_is_throttle(exc) -> bool:
+    text = str(exc)
+    return "ThrottleUser" in text or '"ErrorCode":4' in text
+
+
+def kw_throttle_age(db, pid: int):
+    """Seconds since Bing last throttled this project's pull, or None."""
+    started = _kw_throttled.get(pid)
+    return None if not started else int(_time.time() - started)
+
+
 def _kw_volume_sync(db, pid: int, key: str, terms: list, country: str,
                     language: str = "ar"):
     """Store Bing's volume for these terms; return (stored, failed).
@@ -1538,6 +1554,13 @@ def _kw_volume_sync(db, pid: int, key: str, terms: list, country: str,
             _log.getLogger("uvicorn.error").warning(
                 "kw volume failed pid=%s term=%r err=%s msg=%s",
                 pid, term[:80], exc.__class__.__name__, str(exc)[:220])
+            if _kw_is_throttle(exc):
+                # Bing answers 400 ErrorCode 4 "ThrottleUser" once the key has
+                # had enough calls (measured 2026-12-08 after ~12 terms). Keep
+                # what we have and stop: hammering it only wastes the window.
+                _kw_throttled[pid] = _time.time()
+                db.commit()
+                break
             continue
         if not vol:
             continue  # no data is not a zero: the cell stays «غير متاح»
@@ -1571,6 +1594,10 @@ def _kw_volume_one(bing, key: str, term: str, country: str):
             return bing.latest_volume(bing.fetch_keyword_stats(key, term, country))
         except Exception as exc:  # noqa: BLE001
             last = exc
+            # A throttle is not transient within seconds: retrying it only
+            # spends the window, so the batch stops instead.
+            if _kw_is_throttle(exc):
+                raise
             if attempt == 0:
                 _time.sleep(KW_VOLUME_RETRY_PAUSE_S)
     raise last
@@ -1668,6 +1695,13 @@ def keywords_volume(request: Request, pid: int, db: Session = Depends(get_db),
     if (terms or "").strip().isdigit():
         wanted = int(terms.strip())
     terms, country = _kw_volume_terms(db, pid, limit=wanted)
+    # Never spend the throttled window on a term that already has its number:
+    # a batch that stops on ThrottleUser must make progress on the next click.
+    if terms:
+        from app.db.models import KeywordVolume as _KV2
+        have = {t for (t,) in db.query(_KV2.term).filter(
+            _KV2.project_id == pid, _KV2.term.in_(terms)).all()}
+        terms = [t for t in terms if t not in have]
     language = (project.default_language or "ar")[:20]
     if len(terms) > KW_VOLUME_INLINE_MAX:
         # One Bing request per term: hundreds of terms would hold the request

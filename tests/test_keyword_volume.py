@@ -49,6 +49,8 @@ def test_the_request_never_sends_a_language_parameter(monkeypatch):
     seen = {}
 
     class R:
+        status_code = 200
+
         def raise_for_status(self):
             pass
 

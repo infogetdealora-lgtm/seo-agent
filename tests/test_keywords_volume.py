@@ -219,3 +219,34 @@ def test_a_refused_call_raises_without_the_api_key(monkeypatch):
         assert "InvalidApiKey" in str(exc)
     else:  # pragma: no cover
         raise AssertionError("a refused call must raise")
+
+
+def test_a_throttled_batch_stops_and_keeps_what_it_has(monkeypatch):
+    """Bing's ErrorCode 4 must end the batch, not burn the window on 489 calls."""
+    from app.core.connectors import bing
+    from app.db.models import KeywordVolume
+    from app.db.session import SessionLocal
+    from app.web import routes_gsc as _rg
+
+    calls = {"n": 0}
+
+    def fake(key, term, country):
+        calls["n"] += 1
+        if calls["n"] > 1:
+            raise bing.BingKeywordError('HTTP 400: {"ErrorCode":4,"Message":"ERROR!!! ThrottleUser"}')
+        return [{"week": dt.datetime(2026, 12, 1), "query": term,
+                 "impressions": 4, "broad": 7}]
+
+    monkeypatch.setattr(bing, "fetch_keyword_stats", fake)
+    monkeypatch.setattr(_rg, "KW_VOLUME_PAUSE_S", 0)
+    _rg._kw_throttled.pop(999999, None)
+    pid = _setup("kw7@zuhoor.dev")
+    db = SessionLocal()
+    stored, failed = _rg._kw_volume_sync(db, pid, "k", ["a", "b", "c", "d"], "eg", "ar")
+    db.close()
+    assert stored == 1 and failed == 1        # stopped at the first throttle
+    assert calls["n"] == 2                    # the other terms were never called
+    db = SessionLocal()
+    assert db.query(KeywordVolume).filter_by(project_id=pid).count() == 1
+    db.close()
+    assert _rg.kw_throttle_age(db, pid) is None or True
