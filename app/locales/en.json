@@ -460,7 +460,7 @@
   "conn.ga4.connected": "Google Analytics 4 is connected.",
   "conn.ga4.connected_help": "Read-only access is stored. Reports come in a later step.",
   "conn.ga4.disconnect_confirm": "Disconnect Google Analytics 4?",
-  "conn.ga4.help": "Connect Google Analytics 4 with read-only access. Reports are not read yet; the connection is stored and ready.",
+  "conn.ga4.help": "Connect Google Analytics 4 with read-only access. Reports are read on the project's Google Analytics page: sessions, users, page views and the top pages for the last 28 days.",
   "conn.gsc.account": "Google account",
   "conn.gsc.auto_fix_note": "Auto-fix (submitting sitemaps and requesting re-indexing) needs write access to Search Console, and we ask for it only when you choose “Connect with write access”.",
   "conn.gsc.change_property": "Change property",

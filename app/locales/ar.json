@@ -460,7 +460,7 @@
   "conn.ga4.connected": "تم ربط Google Analytics 4.",
   "conn.ga4.connected_help": "الصلاحية محفوظة للقراءة فقط. التقارير تأتي في خطوة لاحقة.",
   "conn.ga4.disconnect_confirm": "هل تريد فصل Google Analytics 4؟",
-  "conn.ga4.help": "اربط Google Analytics 4 بصلاحية قراءة فقط. لا تُقرأ التقارير بعد؛ الربط يُحفظ ويكون جاهزًا.",
+  "conn.ga4.help": "اربط Google Analytics 4 بصلاحية قراءة فقط. التقارير بتتقرا في صفحة «تقارير Google Analytics» جوه المشروع: الجلسات والزوار ومشاهدات الصفحات وأكتر الصفحات في آخر ٢٨ يوم.",
   "conn.gsc.account": "حساب جوجل",
   "conn.gsc.auto_fix_note": "الإصلاح التلقائي (إرسال خرائط الموقع وطلب إعادة الفهرسة) يحتاج صلاحية كتابة على Search Console، وتُطلَب فقط إذا اخترت زر «اربط بصلاحية كتابة».",
   "conn.gsc.change_property": "تغيير الخاصية",
