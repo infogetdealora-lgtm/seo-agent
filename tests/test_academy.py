@@ -38,10 +38,12 @@ def test_the_page_renders_every_lesson_and_item():
         assert lesson["source"] in html
 
 
-def test_the_gold_sheet_is_still_last_on_this_page():
+def test_the_academy_keeps_the_site_stylesheet_order():
     html = client.get("/academy").text
-    last = [l for l in html.splitlines() if "stylesheet" in l][-1]
-    assert "gold-accent.css" in last
+    names = [l.split("/static/")[1].split("?")[0]
+             for l in html.splitlines() if "stylesheet" in l]
+    assert names.index("gold-accent.css") > names.index("z-icons.css")
+    assert names[-1] == "z-touch.css"
 
 
 def test_the_page_carries_the_language_toggle():
