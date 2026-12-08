@@ -103,7 +103,22 @@ class CrawlRun(Base):
     # target; fail_stalled_runs kills runs whose heartbeat goes quiet.
     last_activity_at = Column(DateTime, default=utcnow)
     finished_at = Column(DateTime)
-    status = Column(String(20), default="running")  # running|done|failed
+    # queued|claimed|running|done|failed. 'queued' and 'claimed' belong to the
+    # worker queue (app/core/crawler/queue.py): the row is written by the API
+    # and claimed by a separate process, so the status is what tells the two
+    # apart. The thread runner never uses the first two.
+    status = Column(String(20), default="running")
+    # The page cap the API decided at click time, kept on the row so the
+    # worker runs the same allowance the user's plan gave him.
+    queue_cap = Column(Integer, default=0)
+    queued_at = Column(DateTime)
+    # Lease: who holds the row and until when. A row whose lease ran out is
+    # given back to the queue by the reaper, so a dead worker cannot pin a
+    # scan "running" forever.
+    claimed_by = Column(String(80))
+    claimed_at = Column(DateTime)
+    lease_expires_at = Column(DateTime, index=True)
+    attempts = Column(Integer, default=0)
     pages_count = Column(Integer, default=0)
     error = Column(Text)
     # How many times startup auto-resume relaunched this run (deploy safety:

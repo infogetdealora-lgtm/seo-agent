@@ -9,6 +9,167 @@ _lock = threading.Lock()
 _phase: dict[int, dict] = {}
 
 
+# ------------------------------------------------------------ persistence
+# The scan may run in a different process from the one that answers the screen
+# (the worker service). The store stays in memory for the 1.5s poll, and every
+# change is also written to the run row, throttled, on its own session: the
+# crawl's own session is mid-transaction and must not be touched from here.
+_PERSIST_EVERY_S = 2.0
+_last_write: dict[int, float] = {}
+_LOADING: set[int] = set()
+
+
+def _mem_snapshot(run_id):
+    """The live state, memory only. Never reads the database."""
+    if run_id is None:
+        return None
+    with _runs_lock:
+        st = _runs.get(run_id)
+        if not st:
+            return None
+        checks = [dict(c) for c in st["checks"]]
+        return {"stage": st["stage"], "page_done": st["page_done"],
+                "page_total": st["page_total"], "checks": checks,
+                "checks_done": sum(1 for c in checks if c["state"] == DONE),
+                "checks_failed": sum(1 for c in checks if c["state"] == FAILED),
+                "checks_skipped": sum(1 for c in checks if c["state"] == SKIPPED),
+                "checks_skipped_time": sum(1 for c in checks
+                                           if c["state"] == SKIPPED_TIME),
+                "checks_waiting": sum(1 for c in checks if c["state"] == WAITING),
+                "checks_skipped_visual": sum(1 for c in checks
+                                             if c["state"] == SKIPPED_VISUAL),
+                "budget_s": st.get("budget_s", 0),
+                "checks_total": len(checks)}
+
+
+_PENDING: "queue.Queue[int]" = None  # type: ignore[assignment]
+_WRITER = {"thread": None}
+
+
+def _writer_loop(q) -> None:
+    """One connection, one thread, writes the latest state per run id.
+
+    The write must not happen on the scan's own thread: that thread is inside a
+    transaction that already holds this row (the heartbeat updates it), so a
+    second connection asking for the same row blocks until the scan commits —
+    and the scan is waiting for the write. That is a deadlock, and it is how
+    the first local run of this feature hung: the crawl stopped at page 0 with
+    the run still reading "running".
+    """
+    while True:
+        run_id = q.get()
+        if run_id is None:
+            return
+        try:
+            snap = _mem_snapshot(run_id)
+            if snap is None:
+                continue
+            phase = get(run_id)
+            if phase:
+                snap["links"] = phase
+            from app.db.session import SessionLocal
+            from app.db.models import CrawlRun
+            s = SessionLocal()
+            try:
+                (s.query(CrawlRun).filter(CrawlRun.id == run_id)
+                 .update({"live_checks": json.dumps(snap, ensure_ascii=False)},
+                         synchronize_session=False))
+                s.commit()
+            finally:
+                s.close()
+            _last_write[run_id] = time.time()
+        except Exception:  # noqa: BLE001 - progress must never break a scan
+            pass
+        finally:
+            q.task_done()
+
+
+def _persist(run_id, force: bool = False) -> None:
+    """Hand the current state to the writer thread. Never touches the database."""
+    global _PENDING
+    if run_id is None:
+        return
+    now = time.time()
+    if not force and now - _last_write.get(run_id, 0) < _PERSIST_EVERY_S:
+        return
+    if _PENDING is None:
+        import queue as _q
+        _PENDING = _q.Queue()
+    th = _WRITER.get("thread")
+    if th is None or not th.is_alive():
+        import threading as _th
+        th = _th.Thread(target=_writer_loop, args=(_PENDING,), daemon=True,
+                        name="progress-writer")
+        _WRITER["thread"] = th
+        th.start()
+    _last_write[run_id] = now
+    _PENDING.put(run_id)
+
+
+def flush(timeout_s: float = 5.0) -> bool:
+    """Wait for the writer to drain. For tests and for a clean shutdown."""
+    if _PENDING is None:
+        return True
+    done = threading.Event()
+
+    def _wait():
+        _PENDING.join()
+        done.set()
+
+    threading.Thread(target=_wait, daemon=True).start()
+    return done.wait(timeout_s)
+
+
+def _shared() -> bool:
+    """Is the scan running in another process? Then the row is the source.
+
+    With the thread runner the store is this process's memory and the row is
+    only a restart checkpoint, so reading it back here would answer for a run
+    this process never saw (two runs can share an id across databases).
+    """
+    try:
+        from app.config import get_settings
+        return (getattr(get_settings(), "crawl_runner", "thread") or "thread"
+                ).strip().lower() == "worker"
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def load(run_id) -> bool:
+    """Fill memory from the run row. True when something was there."""
+    if run_id is None or run_id in _LOADING or not _shared():
+        return False
+    try:
+        from app.db.session import SessionLocal
+        from app.db.models import CrawlRun
+        s = SessionLocal()
+        try:
+            row = s.get(CrawlRun, run_id)
+            blob = getattr(row, "live_checks", None) if row is not None else None
+        finally:
+            s.close()
+    except Exception:  # noqa: BLE001
+        return False
+    if not blob:
+        return False
+    try:
+        data = json.loads(blob) if isinstance(blob, str) else blob
+    except (TypeError, ValueError):
+        return False
+    if not isinstance(data, dict):
+        return False
+    _LOADING.add(run_id)
+    try:
+        restore(run_id, data)
+        links = data.get("links")
+        if isinstance(links, dict):
+            with _lock:
+                _phase[run_id] = links
+    finally:
+        _LOADING.discard(run_id)
+    return True
+
+
 def set_links(run_id: int, done: int, total: int) -> None:
     """The link probe reports its own pass. Several probe checks each run their
     own pass and each restarts the counter at 0, so the pass index is kept: the
@@ -24,6 +185,9 @@ def set_links(run_id: int, done: int, total: int) -> None:
         if len(_phase) > 200:
             for k in sorted(_phase, key=lambda k: _phase[k]["t"])[:100]:
                 _phase.pop(k, None)
+    # The link pass reports per target (tens of calls, not thousands), so this
+    # one is written straight through: it is the phase the screen shows 99% on.
+    _persist(run_id, force=True)
 
 
 def get(run_id: int) -> dict | None:
@@ -31,6 +195,11 @@ def get(run_id: int) -> dict | None:
         p = _phase.get(run_id)
     if p and time.time() - p["t"] < 600:
         return dict(p)
+    if load(run_id):
+        with _lock:
+            p = _phase.get(run_id)
+        if p and time.time() - p["t"] < 600:
+            return dict(p)
     return None
 
 
@@ -89,6 +258,7 @@ def init_run(run_id, checks) -> None:
             "t": time.time(),
         }
         _trim_runs()
+    _persist(run_id, force=True)
 
 
 def crawl(run_id, done: int, total: int) -> None:
@@ -102,6 +272,7 @@ def crawl(run_id, done: int, total: int) -> None:
         st["page_done"] = int(done)
         st["page_total"] = int(total)
         st["t"] = time.time()
+    _persist(run_id)
 
 
 def audit_start(run_id, pages: int) -> None:
@@ -115,6 +286,7 @@ def audit_start(run_id, pages: int) -> None:
         st["page_done"] = int(pages)
         st["page_total"] = int(pages)
         st["t"] = time.time()
+    _persist(run_id, force=True)
 
 
 def _set(run_id, check_id, **kw) -> None:
@@ -134,6 +306,10 @@ def _set(run_id, check_id, **kw) -> None:
                 c.update(kw)
                 break
         st["t"] = time.time()
+    # A check changing state is the thing the screen reads, so it is written
+    # now, not on the next throttle window: a throttled state change is how the
+    # bar showed 0 done over a scan that had already finished 35 checks.
+    _persist(run_id, force=True)
 
 
 def check_start(run_id, check_id) -> None:
@@ -179,6 +355,7 @@ def budget(run_id, seconds) -> None:
         if st:
             st["budget_s"] = int(float(seconds or 0))
             st["t"] = time.time()
+    _persist(run_id)
 
 
 def check_waiting(run_id, check_id, note: str = "") -> None:
@@ -194,29 +371,22 @@ def finish(run_id) -> None:
         if st:
             st["stage"] = "done"
             st["t"] = time.time()
+    _persist(run_id, force=True)
 
 
 def snapshot(run_id):
-    """Copy of the live state, or None when this run never reported."""
+    """Copy of the live state, or None when this run never reported.
+
+    Memory first (the process running the scan), then the run row: with the
+    scan in a separate worker process the API process has nothing in memory,
+    and a blank screen over a running scan is the bug this replaces.
+    """
     if run_id is None:
         return None
-    with _runs_lock:
-        st = _runs.get(run_id)
-        if not st:
-            return None
-        checks = [dict(c) for c in st["checks"]]
-        return {"stage": st["stage"], "page_done": st["page_done"],
-                "page_total": st["page_total"], "checks": checks,
-                "checks_done": sum(1 for c in checks if c["state"] == DONE),
-                "checks_failed": sum(1 for c in checks if c["state"] == FAILED),
-                "checks_skipped": sum(1 for c in checks if c["state"] == SKIPPED),
-                "checks_skipped_time": sum(1 for c in checks
-                                           if c["state"] == SKIPPED_TIME),
-                "checks_waiting": sum(1 for c in checks if c["state"] == WAITING),
-                "checks_skipped_visual": sum(1 for c in checks
-                                             if c["state"] == SKIPPED_VISUAL),
-                "budget_s": st.get("budget_s", 0),
-                "checks_total": len(checks)}
+    snap = _mem_snapshot(run_id)
+    if snap is None and load(run_id):
+        snap = _mem_snapshot(run_id)
+    return snap
 
 
 def saved_from(row) -> dict | None:

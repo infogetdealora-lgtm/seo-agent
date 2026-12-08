@@ -42,8 +42,9 @@
     {% else %}
     <form method="post" action="/projects/{{ project.id }}/crawl{% if resumable %}?resume=1{% endif %}">
       {{ csrf_field(request) }}
-      <button type="submit" class="primary" {% if run and run.status == 'running' %}disabled{% endif %}>
-        {% if run and run.status == 'running' %}{{ t('project.crawl_running') }}
+      <button type="submit" class="primary" {% if run and run.status in ('running', 'queued') %}disabled{% endif %}>
+        {% if run and run.status == 'queued' %}{{ t('project.crawl_queued') }}
+        {% elif run and run.status == 'running' %}{{ t('project.crawl_running') }}
         {% elif resumable %}{{ t('project.crawl_resume', n=run.pages_count) }}
         {% else %}{{ t('project.crawl') }}{% endif %}</button>
     </form>
@@ -207,6 +208,7 @@
                   and checks_total and checks_done
              else t('scan.why.budget') if run.error in ('__time_budget__', '__audit_budget__')
              else t('scan.why.failed') if run.status == 'failed'
+             else t('scan.why.queued') if run.status == 'queued'
              else t('scan.why.running') if run.status == 'running'
              else t('scan.why.done'))) }}
 </p>
@@ -238,7 +240,7 @@
 {% set _st = 'incomplete' if _cut else run.status %}
 <div class="card">
   <div class="title-row">
-    <span class="ic">{% if _cut %}⚠️{% elif run.status == 'done' %}✅{% elif run.status == 'running' %}⏳{% else %}⚠️{% endif %}</span>
+    <span class="ic">{% if _cut %}⚠️{% elif run.status == 'done' %}✅{% elif run.status in ('running', 'queued') %}⏳{% else %}⚠️{% endif %}</span>
     <div>
       <h3>{{ t('project.last_crawl') }}</h3>
       <div class="muted">{{ fmt_dt(run.started_at) }} — {{ t('project.status.' + _st) }} — {{ run.pages_count }} {{ t('project.pages_one') if run.pages_count == 1 else t('project.pages') }}</div>

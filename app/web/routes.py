@@ -307,6 +307,35 @@ def version():
     return {"commit": (os.environ.get("RENDER_GIT_COMMIT") or "unknown")[:8]}
 
 
+@router.get("/health-detail")
+def health_detail():
+    """Queue and job health, for a monitor or for us (not the public health).
+
+    /health stays a bare liveness answer that touches nothing: a monitor that
+    times out reads as an outage. This one may query the database, so it is a
+    separate endpoint that says what the queue is doing: how many scans are
+    waiting, how many are running, how many failed in the last day, how long
+    the last one took, and when a worker last touched a row.
+    """
+    from fastapi.responses import JSONResponse
+    from app.core.crawler import queue as _cq
+    from app.db.session import SessionLocal
+    db = SessionLocal()
+    try:
+        data = _cq.stats(db)
+    except Exception as e:  # noqa: BLE001 - a health page must still answer
+        return JSONResponse({"ok": False, "error": safe_error(e, "health-detail")},
+                            status_code=500)
+    finally:
+        db.close()
+    s = get_settings()
+    data.update({"ok": True,
+                 "runner": (getattr(s, "crawl_runner", "thread") or "thread"),
+                 "worker_url_set": bool(getattr(s, "worker_url", "")),
+                 "commit": (os.environ.get("RENDER_GIT_COMMIT") or "unknown")[:8]})
+    return JSONResponse(data)
+
+
 @router.get("/health")
 def health():
     """Liveness for external monitors: 200 + the running commit. No DB call,
@@ -1540,6 +1569,24 @@ def start_crawl(request: Request, pid: int, db: Session = Depends(get_db)):
             and last.status in ("failed", "done")
             and (last.pages_count or 0) > 0):
         resume_id = last.id
+
+    # Which runner: the original in-process thread, or the separate worker
+    # service that claims rows from crawl_runs. The default is the thread, so a
+    # deploy changes nothing until CRAWL_RUNNER=worker is set, and going back
+    # is that one env var (no deploy, no migration).
+    _s = get_settings()
+    if (getattr(_s, "crawl_runner", "thread") or "thread").strip().lower() == "worker":
+        from app.core.crawler import queue as _cq
+        if _cq.queued_for(db, pid) is not None:
+            sep = "&" if "?" in dest else "?"
+            return RedirectResponse(dest + sep + "notice=scan_busy", status_code=303)
+        row = _cq.enqueue(db, pid, cap, resume_id=resume_id)
+        # Off the request path on purpose: a sleeping free worker service takes
+        # about a minute to answer, and the person who clicked must not wait
+        # for that. A failed wake leaves the row queued, never an error.
+        _cq.wake_async(getattr(_s, "worker_url", "") or "",
+                       getattr(_s, "worker_secret", "") or "")
+        return RedirectResponse(dest, status_code=303)
 
     from app.core.crawler.job import launch_crawl_thread
     launch_crawl_thread(pid, cap, resume_id)

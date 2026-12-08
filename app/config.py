@@ -60,6 +60,20 @@ class Settings(BaseSettings):
     crawl_gate_wait_s: int = 30
     crawl_queue_wait_s: int = 1800  # a queued scan waits for the slot, never fails
     crawl_max_html_bytes: int = 2_000_000
+    # Who runs a scan: "thread" (the original in-process thread) or "worker"
+    # (the separate worker service claims rows from crawl_runs). The default is
+    # the old behaviour on purpose: flipping the env var back is the whole
+    # rollback, with no deploy.
+    crawl_runner: str = "thread"
+    # The worker service. A free web service sleeps when nothing calls it, so
+    # the enqueue pings it; the secret is what stops anyone else starting it.
+    worker_url: str = ""
+    worker_secret: str = ""
+    worker_poll_s: int = 5
+    worker_lease_s: int = 90
+    # With an empty queue for this long the worker loop ends and lets the
+    # service go back to sleep instead of billing minutes for nothing.
+    worker_idle_exit_s: int = 120
     audit_budget_s: int = 240
     # A manual scan is the one a person is watching. The text checks that came
     # before the link pass used the whole 300s on a 1000-page project, and the

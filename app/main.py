@@ -71,6 +71,19 @@ def _migrate_accounts():
     if "visual_viewports" not in crcols:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN visual_viewports VARCHAR(60)"))
+    # The worker queue (app/core/crawler/queue.py): additive columns on the
+    # run row. Same shape as the rest of this function so an old database and a
+    # fresh one end up identical.
+    for _col, _ddl in (
+            ("queue_cap", "INTEGER DEFAULT 0"),
+            ("queued_at", "TIMESTAMP"),
+            ("claimed_by", "VARCHAR(80)"),
+            ("claimed_at", "TIMESTAMP"),
+            ("lease_expires_at", "TIMESTAMP"),
+            ("attempts", "INTEGER DEFAULT 0")):
+        if _col not in crcols:
+            with engine.begin() as conn:
+                conn.execute(text(f"ALTER TABLE crawl_runs ADD COLUMN {_col} {_ddl}"))
     if "robots_text" not in crcols:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN robots_text TEXT"))

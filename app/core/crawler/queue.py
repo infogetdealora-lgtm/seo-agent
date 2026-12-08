@@ -1,0 +1,241 @@
+"""The crawl queue: one row per scan, claimed atomically by exactly one worker.
+
+Why this exists: the crawl and the audit used to run in a thread inside the
+web process, so a heavy scan and the API shared one 512MB instance (see the
+architecture note). Here the API only writes a row and returns; a separate
+worker process claims rows from the database and runs the same
+`run_crawl_job` the thread used to run.
+
+Two rules the whole file is built around:
+- a claim is one conditional UPDATE, so two workers can never run the same row;
+- a claim is a lease with a deadline, so a worker that dies mid-scan gives the
+  row back instead of pinning it "running" forever.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import logging
+import os
+import threading
+
+from sqlalchemy import and_, or_
+
+log = logging.getLogger(__name__)
+
+QUEUED = "queued"
+CLAIMED = "claimed"
+RUNNING = "running"
+DONE = "done"
+FAILED = "failed"
+# The error value a reaped row carries when its worker never came back.
+WORKER_LOST = "__worker_lost__"
+
+DEFAULT_LEASE_S = 90
+DEFAULT_MAX_ATTEMPTS = 3
+
+
+def worker_id() -> str:
+    """Stable enough to tell two workers apart in the row and the log."""
+    return f"{os.environ.get('RENDER_INSTANCE_ID') or 'worker'}-{os.getpid()}"
+
+
+def enqueue(db, project_id: int, cap: int, resume_id: int | None = None,
+            max_attempts: int = DEFAULT_MAX_ATTEMPTS):
+    """Put one scan in the queue. Returns the row the worker will pick up.
+
+    A resume reuses the old row instead of adding a second one: the frontier
+    and the audit checkpoint already live there, and the run id is what the
+    report and the screen point at.
+    """
+    from app.db.models import CrawlRun
+    now = dt.datetime.utcnow()
+    if resume_id:
+        row = db.get(CrawlRun, resume_id)
+        if row is not None:
+            row.status = QUEUED
+            row.error = None
+            row.finished_at = None
+            row.claimed_by = None
+            row.claimed_at = None
+            row.lease_expires_at = None
+            row.queue_cap = int(cap or 0)
+            row.queued_at = now
+            row.last_activity_at = now
+            db.commit()
+            return row
+    row = CrawlRun(project_id=project_id, status=QUEUED,
+                   queue_cap=int(cap or 0), queued_at=now,
+                   last_activity_at=now, attempts=0)
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
+
+
+def queued_for(db, project_id: int):
+    """The project's waiting row, if it already has one.
+
+    A second click must not queue a second scan: the thread runner refuses a
+    live run, and the queue needs the same guard or two rows would crawl the
+    same site one after the other for no reason.
+    """
+    from app.db.models import CrawlRun
+    return (db.query(CrawlRun)
+            .filter(CrawlRun.project_id == project_id,
+                    CrawlRun.status.in_((QUEUED, CLAIMED)))
+            .order_by(CrawlRun.id).first())
+
+
+def claim(db, owner: str | None = None, lease_s: int = DEFAULT_LEASE_S):
+    """Take the oldest queued row. None when the queue is empty.
+
+    The claim is a conditional UPDATE on `status='queued'`: the database
+    decides the winner, not the order two processes happened to read the table
+    in. A row another worker grabbed between our SELECT and our UPDATE simply
+    matches zero rows and we walk on.
+    """
+    from app.db.models import CrawlRun
+    owner = owner or worker_id()
+    now = dt.datetime.utcnow()
+    for _ in range(5):  # a lost race is normal, not an error
+        row = (db.query(CrawlRun)
+               .filter(CrawlRun.status == QUEUED)
+               .order_by(CrawlRun.id).first())
+        if row is None:
+            return None
+        took = (db.query(CrawlRun)
+                .filter(CrawlRun.id == row.id, CrawlRun.status == QUEUED)
+                .update({"status": CLAIMED, "claimed_by": owner,
+                         "claimed_at": now,
+                         "lease_expires_at": now + dt.timedelta(seconds=lease_s),
+                         "attempts": (row.attempts or 0) + 1,
+                         "last_activity_at": now},
+                        synchronize_session=False))
+        db.commit()
+        if took:
+            db.refresh(row)
+            return row
+    return None
+
+
+def renew(db, run_id: int, owner: str, lease_s: int = DEFAULT_LEASE_S) -> bool:
+    """Push the lease deadline forward while the job is alive."""
+    from app.db.models import CrawlRun
+    now = dt.datetime.utcnow()
+    n = (db.query(CrawlRun)
+         .filter(CrawlRun.id == run_id,
+                 CrawlRun.claimed_by == owner,
+                 CrawlRun.status.in_((CLAIMED, RUNNING)))
+         .update({"lease_expires_at": now + dt.timedelta(seconds=lease_s),
+                  "last_activity_at": now},
+                 synchronize_session=False))
+    db.commit()
+    return bool(n)
+
+
+def release(db, run_id: int, owner: str) -> None:
+    """Drop the lease at the end of a job. Status is left as the job set it."""
+    from app.db.models import CrawlRun
+    (db.query(CrawlRun)
+     .filter(CrawlRun.id == run_id, CrawlRun.claimed_by == owner)
+     .update({"claimed_by": None, "claimed_at": None, "lease_expires_at": None},
+             synchronize_session=False))
+    db.commit()
+
+
+def reap(db, max_attempts: int = DEFAULT_MAX_ATTEMPTS) -> int:
+    """Give dead workers' rows back to the queue, or fail them for good.
+
+    A row whose lease ran out has no live owner: either the worker died or the
+    whole process went away. Under the attempt cap it goes back to `queued` so
+    the next worker continues it from its frontier; at the cap it becomes a
+    real failure with a reason the screen can print, so a crash loop cannot
+    keep a scan in the queue forever.
+    """
+    from app.db.models import CrawlRun
+    now = dt.datetime.utcnow()
+    expired = (db.query(CrawlRun)
+               .filter(CrawlRun.status.in_((CLAIMED, RUNNING)),
+                       CrawlRun.lease_expires_at.isnot(None),
+                       CrawlRun.lease_expires_at < now)
+               .all())
+    requeued = 0
+    for row in expired:
+        if (row.attempts or 0) < max_attempts:
+            row.status = QUEUED
+            row.claimed_by = None
+            row.claimed_at = None
+            row.lease_expires_at = None
+            requeued += 1
+        else:
+            row.status = FAILED
+            row.error = WORKER_LOST
+            row.finished_at = now
+            row.claimed_by = None
+            row.lease_expires_at = None
+    if expired:
+        db.commit()
+    return requeued
+
+
+def stats(db) -> dict:
+    """The numbers /health-detail shows. One query per fact, no joins."""
+    from app.db.models import CrawlRun
+    now = dt.datetime.utcnow()
+    day_ago = now - dt.timedelta(hours=24)
+    depth = db.query(CrawlRun).filter(CrawlRun.status == QUEUED).count()
+    claimed = (db.query(CrawlRun)
+               .filter(CrawlRun.status.in_((CLAIMED, RUNNING))).count())
+    expired = (db.query(CrawlRun)
+               .filter(CrawlRun.status.in_((CLAIMED, RUNNING)),
+                       CrawlRun.lease_expires_at.isnot(None),
+                       CrawlRun.lease_expires_at < now).count())
+    failed_24h = (db.query(CrawlRun)
+                  .filter(CrawlRun.status == FAILED,
+                          CrawlRun.finished_at.isnot(None),
+                          CrawlRun.finished_at >= day_ago).count())
+    last = (db.query(CrawlRun)
+            .filter(CrawlRun.finished_at.isnot(None))
+            .order_by(CrawlRun.finished_at.desc()).first())
+    last_s = None
+    if last is not None and last.started_at and last.finished_at:
+        last_s = int((last.finished_at - last.started_at).total_seconds())
+    seen = (db.query(CrawlRun)
+            .filter(CrawlRun.claimed_by.isnot(None))
+            .order_by(CrawlRun.last_activity_at.desc()).first())
+    return {"queue_depth": depth, "in_flight": claimed,
+            "expired_leases": expired, "failed_24h": failed_24h,
+            "last_job_seconds": last_s,
+            "last_job_id": getattr(last, "id", None),
+            "worker_last_seen": (seen.last_activity_at.isoformat()
+                                 if seen is not None and seen.last_activity_at
+                                 else None)}
+
+
+def wake(worker_url: str, secret: str, timeout_s: float = 5.0) -> bool:
+    """Ask the worker service to look at the queue. Never raises.
+
+    A free web service sleeps when nothing calls it, so the enqueue has to be
+    the thing that calls it. This runs off the request path: a failed wake
+    leaves the row queued (the next enqueue or the poll picks it up) and the
+    person who clicked never sees an error for it.
+    """
+    if not worker_url:
+        return False
+    try:
+        import httpx
+        headers = {"x-worker-secret": secret} if secret else {}
+        with httpx.Client(timeout=timeout_s) as client:
+            r = client.post(worker_url.rstrip("/") + "/wake", headers=headers)
+        return r.status_code < 400
+    except Exception as e:  # noqa: BLE001 - a wake must never break a scan
+        log.info("wake failed: %s", e)
+        return False
+
+
+def wake_async(worker_url: str, secret: str) -> threading.Thread:
+    """Fire the wake without holding the request."""
+    th = threading.Thread(target=wake, args=(worker_url, secret), daemon=True,
+                          name="crawl-wake")
+    th.start()
+    return th
