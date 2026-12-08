@@ -501,3 +501,10 @@ section{padding-block:var(--p-space-7)}
 .cs-grid .cs-active{box-shadow:0 0 0 2px var(--p4) inset}
 @media(max-width:640px){.cs-switch .cs-nav{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){.cs-grid.cs-flip{animation:none}}
+
+/* Phone: card titles were breaking into two ugly lines in a two-up grid.
+   One card per row below 430px keeps every title on its own line. */
+@media (max-width:430px){
+  #why .grid,#services .grid,#transparency .grid,#api-mcp .grid,#personas .grid{grid-template-columns:1fr}
+  .card h3{font-size:1.05rem;text-wrap:balance}
+}
