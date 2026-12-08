@@ -9,7 +9,7 @@
 {% if ok == 'weak' %}<p class="err-note">Password must be 8+ chars with a digit / الباسورد ٨ حروف على الأقل وفيه رقم</p>{% endif %}
 {% if ok == 'bad_project' %}<p class="err-note">Project name and a full URL are required / اسم المشروع ورابط كامل مطلوبين</p>{% endif %}
 <form method="post" action="/admin/test-client" class="card" style="max-width:560px">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {{ csrf_field(request) }}
   <label>Email / الإيميل<input type="email" name="email" required></label>
   <label>Password / الباسورد<input type="password" name="password" required minlength="8"></label>
   <label>Project name / اسم المشروع<input type="text" name="project_name" required></label>
