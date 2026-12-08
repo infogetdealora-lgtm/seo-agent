@@ -130,9 +130,14 @@
   .zx .kw-card{overflow-x:visible;padding:var(--p-space-4)}
   .zx .kw-table thead{display:none}
   .zx .kw-table,.zx .kw-table tbody{display:block}
-  .zx .kw-table tr{display:grid;grid-template-columns:repeat(3,1fr);gap:0 var(--p-space-2);padding-block:var(--p-space-3);border-block-end:1px solid var(--line-soft)}
+  .zx .kw-table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--p-space-2);padding-block:var(--p-space-3);border-block-end:1px solid var(--line-soft)}
   .zx .kw-table tr:last-child{border-block-end:0}
-  .zx .kw-table td{border:0;padding:0;inline-size:auto;text-align:start;display:block}
+  .zx .kw-table td{border:0;padding:0;inline-size:auto;min-inline-size:0;overflow-wrap:anywhere;text-align:start;display:block}
+  /* A track with minmax(0,1fr) can shrink, but the nowrap numbers and the
+     source line would still push it open: on a card they wrap instead
+     (parent, 2026-12-08: the 390px table overflowed by 68px). */
+  .zx .kw-table .num{white-space:normal}
+  .zx .kw-table small.src{white-space:normal}
   .zx .kw-table td[data-l]::before{content:attr(data-l);display:block;color:var(--text-hint);font-size:var(--fs-12);line-height:1.7}
   .zx .kw-table .kw-col-q{grid-column:1/-1;inline-size:auto;margin-block-end:8px}
   .zx .kw-table td.kw-col-q .kw-q{display:block}
