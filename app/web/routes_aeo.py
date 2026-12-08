@@ -15,9 +15,10 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
+from app.core.aeo import accuracy as accuracy_mod
 from app.core.aeo import score as vis_score
 from app.core.geo import aeo_score, crawlers, score as geo_score
-from app.db.models import (AeoAnswer, AeoQuestion, AeoScore, CrawlRun,
+from app.db.models import (AeoAnswer, AeoClaim, AeoQuestion, AeoScore, CrawlRun,
                            Issue, Page, Project)
 from app.db.session import get_db
 from .routes import lang_of, owned_project, require_user
@@ -49,6 +50,12 @@ COPY = {
         "vis_of": "من",
         "vis_fixes": "إصلاحات من الإجابات",
         "vis_evidence": "الدليل",
+        "acc": "دقة كلام الذكاء الاصطناعي عننا",
+        "acc_lead": "كل رقم أو سعر أو «مجاني» قالته الإجابات عننا، مقارن بنص موقعنا الحقيقي.",
+        "acc_none": "لسه ما اتقاسش — محتاج جولة إجابات الأول.",
+        "acc_ratio": "الادعاءات المطابقة للموقع",
+        "acc_unmatched": "ادعاءات مش موجودة على الموقع",
+        "acc_missing": "مش موجودة في نص الموقع — تصحيحها مطلوب.",
         "vis_no_pos": "غير ظاهرين",
         "fix_not_mentioned": "الإجابة لم تذكر اسمنا: المحتوى الذي يجيب على هذا السؤال ناقص أو غير مقروء.",
         "fix_not_cited": "ذُكرنا دون رابط: نحتاج صفحة مرجعية تُقتبس.",
@@ -78,6 +85,12 @@ COPY = {
         "vis_of": "of",
         "vis_fixes": "Fixes from the answers",
         "vis_evidence": "Evidence",
+        "acc": "How accurate the AI is about us",
+        "acc_lead": "Every price, number or \"free\" an answer said about us, checked against our own site text.",
+        "acc_none": "Not measured yet — it needs one answers run first.",
+        "acc_ratio": "Claims that match the site",
+        "acc_unmatched": "Claims the site does not carry",
+        "acc_missing": "Not found in the site text — this one needs fixing.",
         "vis_no_pos": "not named",
         "fix_not_mentioned": "The answer never named us: the content answering this question is missing or unreadable.",
         "fix_not_cited": "Named but not linked: it needs a reference page an engine can cite.",
@@ -277,6 +290,25 @@ def visibility_for_ui(db: Session, pid: int) -> dict:
     }
 
 
+def accuracy_for_ui(db: Session, pid: int) -> dict:
+    """Do the answers' claims about us match our own site? (OpenAEO step 4)
+
+    Reads the stored AeoClaim rows: the ratio is matched ÷ claims made, and the
+    unmatched claims are listed with the answer they came from so the fix has a
+    target. No rows means "not measured", never a clean 100%.
+    """
+    rows = (db.query(AeoClaim).filter_by(project_id=pid)
+            .order_by(AeoClaim.id.desc()).limit(200).all())
+    if not rows:
+        return {"available": False}
+    agg = accuracy_mod.summary(rows)
+    unmatched = [{"claim": r.claim, "answer_id": r.answer_id}
+                 for r in rows if not r.matched][:10]
+    return {"available": True, "run_id": rows[0].run_id or "",
+            "claims": agg["claims"], "matched": agg["matched"],
+            "accuracy": agg["accuracy"], "unmatched": unmatched}
+
+
 @router.get("/projects/{pid}/visibility.json")
 def visibility_json(request: Request, pid: int, db: Session = Depends(get_db)):
     """The AI-visibility numbers, each with its denominator (phase 2, item F)."""
@@ -346,6 +378,7 @@ def aeo_page(request: Request, pid: int, db: Session = Depends(get_db)):
     lang = lang_of(request) if lang_of(request) in COPY else "ar"
     data = audit(db, project)
     data["visibility"] = visibility_for_ui(db, pid)
+    data["accuracy"] = accuracy_for_ui(db, pid)
     return HTMLResponse(_html(data, COPY[lang], lang))
 
 
@@ -391,6 +424,21 @@ def _html(data: dict, c: dict, lang: str) -> str:
         ev_html = (f'<h2>{c["vis_evidence"]}</h2><ul>{ev}</ul>' if ev else "")
         vis_html = (f'<h2>{c["vis"]}</h2><p>{c["vis_lead"]}</p>'
                     f'<div class="grid">{cards}</div>{fixes_html}{ev_html}')
+    acc = data.get("accuracy") or {"available": False}
+    if not acc.get("available"):
+        acc_html = f'<h2>{c["acc"]}</h2><p>{c["acc_none"]}</p>'
+    else:
+        pct = "—" if acc["accuracy"] is None else f'{round(acc["accuracy"] * 100)}%'
+        items = "".join(
+            f'<li class="s-high"><b>«{u["claim"]}»</b><br>'
+            f'<span>{c["acc_missing"]}</span></li>'
+            for u in acc["unmatched"])
+        acc_html = (f'<h2>{c["acc"]}</h2><p>{c["acc_lead"]}</p>'
+                    f'<div class="grid"><div class="card"><b>{pct}</b>'
+                    f'<span>{c["acc_ratio"]}</span>'
+                    f'<em>{acc["matched"]} {c["vis_of"]} {acc["claims"]}</em></div></div>'
+                    + (f'<h2>{c["acc_unmatched"]} ({len(acc["unmatched"])})</h2>'
+                       f'<ul>{items}</ul>' if acc["unmatched"] else ""))
     return f"""<!doctype html><html lang="{lang}" dir="{dir_attr}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{c["title"]} — {data["project"]["name"]}</title>
@@ -420,5 +468,6 @@ def _html(data: dict, c: dict, lang: str) -> str:
 <h2>{c["cats"]}</h2><table>{"".join(f"<tr><td>{x['label']}</td><td>{x['score']}</td><td>{x['weight']}%</td></tr>" for x in r["categories"])}</table>
 <h2>{c["issues"]} ({len(r["issues"])})</h2><ul>{issues}</ul>
 {vis_html}
+{acc_html}
 <p><a style="color:#f5c451" href="?">{c["rerun"]}</a></p>
 </div></body></html>"""
