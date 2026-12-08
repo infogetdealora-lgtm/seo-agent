@@ -51,7 +51,7 @@
 <link rel="stylesheet" href="/static/tokens.css?v={{ asset_v }}">
 <style>
 :root{
-  --p1:var(--accent); --p2:var(--accent); --p3:var(--p-green-500); --p4:var(--p-green-300); --p5:var(--accent-tint);
+  --p1:var(--accent); --p2:var(--accent); --p3:var(--brand-500); --p4:var(--brand-300); --p5:var(--accent-tint);
   --bg:var(--page); --bg2:var(--surface-2);
   --glass:var(--surface); --glass2:var(--surface-2);
   --stroke:var(--line); --txt:var(--text); --mut:var(--text-muted);
@@ -170,7 +170,7 @@ header{position:sticky;top:10px;z-index:50}
 /* hero */
 /* Item 46: the brand line Dr Ahmed wrote himself, back in the hero. Arabic in
    both languages on purpose: the slogan is his wording, not a translated one. */
-.hero-slogan{font-size:1.05rem;color:var(--p-green-800);opacity:.85;margin:var(--p-space-2) 0 var(--p-space-3);letter-spacing:.2px}
+.hero-slogan{font-size:1.05rem;color:var(--brand-800);opacity:.85;margin:var(--p-space-2) 0 var(--p-space-3);letter-spacing:.2px}
 @media(max-width:390px){.hero-slogan{font-size:1rem}}
 
 .hero{padding:var(--p-space-7) 0 var(--p-space-7);text-align:center;position:relative;overflow:hidden}
@@ -178,8 +178,8 @@ header{position:sticky;top:10px;z-index:50}
 .hero-chart{position:absolute;inset-inline:0;bottom:0;width:100%;height:min(300px,36vh);
   pointer-events:none;z-index:0;fill:none;stroke:none;background:none;color:transparent}
 .hero-chart .hc-g{opacity:.15}
-.hero-chart .hc-area{fill:var(--p-green-700);stroke:none}
-.hero-chart .hc-line{fill:none;stroke:var(--p-green-700);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
+.hero-chart .hc-area{fill:var(--brand-700);stroke:none}
+.hero-chart .hc-line{fill:none;stroke:var(--brand-700);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
   stroke-dasharray:2400;stroke-dashoffset:2400;animation:hc-draw 2.4s cubic-bezier(.2,.8,.2,1) forwards}
 .hero-chart .hc-line{animation-name:hc-draw}
 .hero>*:not(.hero-chart){position:relative;z-index:1}
@@ -209,7 +209,7 @@ h2{font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:600;text-align:center;margin
 .card{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:var(--p-space-5);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:.25s;position:relative;overflow:hidden}
 .card:hover{transform:translateY(-4px);background:var(--glass2);border-color:rgba(62,146,115,.4)}
-.card .ic{width:48px;height:48px;border-radius:var(--p-radius-card);background:linear-gradient(135deg,rgba(20,80,60,.5),rgba(20,80,60,.35));
+.card .ic{width:48px;height:48px;border-radius:var(--p-radius-card);background:linear-gradient(135deg,rgba(91,33,182,.5),rgba(91,33,182,.35));
   display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:16px;
   border:1px solid var(--stroke)}
 .card h3{font-size:1.12rem;margin-bottom:8px}
@@ -254,7 +254,7 @@ footer{border-top:1px solid var(--stroke);padding:var(--p-space-5) 0;text-align:
 .cmp td:not(:first-child),.cmp th:not(:first-child){text-align:center}
 .cmp .yes{color:#0F6B45;font-weight:600}
 .cmp .no{color:var(--p-danger)}
-.cmp .part{color:var(--p-green-600)}
+.cmp .part{color:var(--brand-600)}
 .cmp .us{background:rgba(33,121,90,.10)}
 details.faq{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:0;margin-bottom:12px;backdrop-filter:blur(10px)}
 details.faq summary{cursor:pointer;padding:var(--p-space-4) var(--p-space-4);font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
@@ -263,9 +263,9 @@ details.faq[open] summary::after{content:"\2212"}
 details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margin:0;font-size:.95rem}
 .persona b{color:var(--p3)}  /* was --p4 #74AF96 = 2.53:1 on white */
 .plan-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--p-space-4);margin:1.2rem 0}
-.plan-card{background:rgba(20,32,27,.06);border:1px solid rgba(169,207,190,.35);border-radius:var(--p-radius-card);padding:var(--p-space-4) var(--p-space-5);backdrop-filter:blur(10px)}
-.plan-card.hl{border-color:var(--p-green-800);box-shadow:none}
-.plan-card h3{margin:.2rem 0 .6rem;color:var(--p-green-800)}
+.plan-card{background:rgba(27,22,38,.06);border:1px solid rgba(169,207,190,.35);border-radius:var(--p-radius-card);padding:var(--p-space-4) var(--p-space-5);backdrop-filter:blur(10px)}
+.plan-card.hl{border-color:var(--brand-800);box-shadow:none}
+.plan-card h3{margin:.2rem 0 .6rem;color:var(--brand-800)}
 .plan-card ul{margin:0;padding-inline-start:var(--p-space-4);line-height:1.9;font-size:.95rem}
 .hero-scan{scroll-margin-top:90px}
 </style>
@@ -310,9 +310,9 @@ details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margi
 <section class="hero wrap">
   <svg class="hero-chart" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <g class="hc-g">
-      <path class="hc-area" fill="var(--p-green-700)" stroke="none"
+      <path class="hc-area" fill="var(--brand-700)" stroke="none"
             d="M0,300 L0,258 C90,246 150,262 220,250 C300,236 340,214 420,206 C500,198 540,176 620,170 C700,164 740,140 820,132 C900,124 950,104 1030,92 C1110,80 1160,64 1200,54 L1200,300 Z"/>
-      <path class="hc-line" fill="none" stroke="var(--p-green-700)" stroke-width="3"
+      <path class="hc-line" fill="none" stroke="var(--brand-700)" stroke-width="3"
             stroke-linecap="round" stroke-linejoin="round"
             d="M0,258 C90,246 150,262 220,250 C300,236 340,214 420,206 C500,198 540,176 620,170 C700,164 740,140 820,132 C900,124 950,104 1030,92 C1110,80 1160,64 1200,54"/>
     </g>
@@ -328,7 +328,7 @@ details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margi
     <button class="btn primary" type="submit"><span class="ar">افحص موقعك مجانًا</span><span class="en">Scan your site free</span></button>
   </form>
     {% if scan_notice == 'limit' %}
-    <p style="margin:0 auto 12px;max-width:600px;text-align:center;color:var(--p-green-100)"><span class="ar">وصلت للحد اليومي للفحص المجاني (3 فحوص). أنشئ حسابًا مجانيًا لفحص كامل بلا حدود يومية.</span><span class="en">You hit the daily free-scan limit (3 scans). Create a free account for a full scan without daily limits.</span></p>
+    <p style="margin:0 auto 12px;max-width:600px;text-align:center;color:var(--brand-100)"><span class="ar">وصلت للحد اليومي للفحص المجاني (3 فحوص). أنشئ حسابًا مجانيًا لفحص كامل بلا حدود يومية.</span><span class="en">You hit the daily free-scan limit (3 scans). Create a free account for a full scan without daily limits.</span></p>
     {% elif scan_notice == 'invalid' %}
     <p style="margin:0 auto 12px;max-width:600px;text-align:center;color:var(--p-danger-tint)"><span class="ar">الرابط غير صالح أو لا يمكن الوصول إليه. تأكد من كتابة رابط موقعك العام.</span><span class="en">That URL is invalid or unreachable. Please enter your site's public URL.</span></p>
     {% endif %}

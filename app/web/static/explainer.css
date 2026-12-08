@@ -2,7 +2,7 @@
 
 #zxp{position:fixed;inset:0;z-index:1100}
 #zxp[hidden]{display:none}
-.zxp-back{position:absolute;inset:0;background:rgba(20,32,27,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.zxp-back{position:absolute;inset:0;background:rgba(27,22,38,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 
 .zxp-card{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);

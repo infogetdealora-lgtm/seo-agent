@@ -23,7 +23,7 @@ bdi{unicode-bidi:isolate}
   box-shadow:none;
   transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s,background .35s}
 .card::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;opacity:0;transition:opacity .35s;
-  background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(20,80,60,.28),transparent 60%)}
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(91,33,182,.28),transparent 60%)}
 .card:hover::before{opacity:1}
 .card:hover{box-shadow:none}
 .card .ic{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
@@ -44,7 +44,7 @@ bdi{unicode-bidi:isolate}
 /* floating glow orbs behind the hero */
 .hero{position:relative}
 .hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:999px;filter:blur(70px);pointer-events:none}
-.hero::before{width:340px;height:340px;top:-40px;inset-inline-end:2%;background:rgba(20,80,60,.28)}
+.hero::before{width:340px;height:340px;top:-40px;inset-inline-end:2%;background:rgba(91,33,182,.28)}
 .hero::after{width:260px;height:260px;bottom:-30px;inset-inline-start:4%;background:rgba(33,95,163,.16)}
 #scan .card,#scan form{transition:box-shadow .3s}
 

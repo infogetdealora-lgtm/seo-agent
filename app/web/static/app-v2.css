@@ -43,11 +43,11 @@
 
 /* ---------- contrast: --p4 (#74AF96) is a fill colour, never ink ----------
    Measured 2.53:1 on white. #21795A is 5.36:1. */
-a,a:visited{color:var(--p-green-500)}
-.tech-top li b,.terms-line a,.score-num{color:var(--p-green-500)}
+a,a:visited{color:var(--brand-500)}
+.tech-top li b,.terms-line a,.score-num{color:var(--brand-500)}
 /* the dark delta badge in the dashboard sim: its own text is light, but the
    .ar/.en spans inside it inherited the muted ink (1.55:1 on #0F3B2C) */
-.zsd-up,.zsd-up .ar,.zsd-up .en{color:var(--p-green-50)}
+.zsd-up,.zsd-up .ar,.zsd-up .en{color:var(--brand-50)}
 
 /* ---------- live crawl checklist (Ahmed, 2026-12-05) ----------
    The screen shows what is being checked right now, each check by name with

@@ -12,14 +12,14 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("z-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <style>
 :root{
-  --p2:var(--p-green-700); --p3:var(--p-green-500); --p4:var(--p-green-400); --p5:var(--p-green-100);
+  --p2:var(--brand-700); --p3:var(--brand-500); --p4:var(--brand-400); --p5:var(--brand-100);
   --bg:var(--p-neutral-25); --bg2:var(--p-neutral-50);
   --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.10);
   --stroke:rgba(255,255,255,.16); --txt:var(--p-neutral-900); --mut:var(--p-neutral-600);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font-body,'IBM Plex Sans Arabic',system-ui,sans-serif);
-  background:radial-gradient(1100px 600px at 85% -10%,rgba(20,80,60,.35),transparent 60%),
+  background:radial-gradient(1100px 600px at 85% -10%,rgba(91,33,182,.35),transparent 60%),
              linear-gradient(180deg,var(--bg),var(--bg2));
   color:var(--txt);min-height:100vh;line-height:1.7}
 .en{display:none}
@@ -52,9 +52,9 @@ h2{font-size:1.15rem;margin-bottom:6px}
 ul.urls{margin:.5rem 0;padding-inline-start:1.1rem;font-size:.88rem}
 ul.urls li{word-break:break-all;color:var(--mut)}
 .fix{background:rgba(52,211,153,.12);border-inline-start:4px solid #34d399;padding:.5rem 1rem;border-radius:8px;margin-top:.5rem;font-size:.92rem}
-.pfix{background:rgba(20,80,60,.10);border-inline-start-color:var(--p-green-500)}
-.cta-box{text-align:center;padding:34px 20px;background:linear-gradient(135deg,rgba(20,80,60,.25),rgba(20,80,60,.12));
-  border:1px solid var(--p-green-500);border-radius:20px;margin-top:26px}
+.pfix{background:rgba(91,33,182,.10);border-inline-start-color:var(--brand-500)}
+.cta-box{text-align:center;padding:34px 20px;background:linear-gradient(135deg,rgba(91,33,182,.25),rgba(91,33,182,.12));
+  border:1px solid var(--brand-500);border-radius:20px;margin-top:26px}
 .spin{display:inline-block;width:38px;height:38px;border:4px solid var(--glass2);border-top-color:var(--p3);
   border-radius:50%;animation:sp 1s linear infinite;margin:20px 0}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -63,7 +63,7 @@ table.pgs td,table.pgs th{padding:6px 8px;border-bottom:1px solid var(--stroke);
 table.pgs td{color:var(--mut)}
 table.pgs td:first-child{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .theme-toggle{width:38px;height:38px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
-[data-theme="light"]{--bg:var(--p-neutral-50);--bg2:var(--p-neutral-100);--glass:rgba(20,32,27,.05);--glass2:rgba(20,32,27,.09);--stroke:rgba(20,32,27,.16);--txt:var(--p-neutral-900);--mut:var(--p-neutral-600)}
+[data-theme="light"]{--bg:var(--p-neutral-50);--bg2:var(--p-neutral-100);--glass:rgba(27,22,38,.05);--glass2:rgba(27,22,38,.09);--stroke:rgba(27,22,38,.16);--txt:var(--p-neutral-900);--mut:var(--p-neutral-600)}
 </style>
 <link rel="stylesheet" href="/static/fonts.css?v={{ asset_v }}">
 </head>

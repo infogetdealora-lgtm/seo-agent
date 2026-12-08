@@ -38,7 +38,7 @@ body.zx:has(#zchatFab) .app{padding-block-end:calc(var(--tabbar-h) + 104px + env
   block-size:min(560px, calc(100dvh - 150px));
   display:flex; flex-direction:column;
   background:var(--bg2, #fff); color:var(--txt, var(--p-neutral-900));
-  border:1px solid var(--stroke, rgba(20,32,27,.14));
+  border:1px solid var(--stroke, rgba(27,22,38,.14));
   border-radius:4px;
   box-shadow:0 18px 48px rgba(10,30,24,.28);
   z-index:202; overflow:hidden;
@@ -47,14 +47,14 @@ body.zx:has(#zchatFab) .app{padding-block-end:calc(var(--tabbar-h) + 104px + env
 body.zx .zchat-panel{inset-block-end:calc(var(--tabbar-h) + 14px + 56px + 16px + env(safe-area-inset-bottom))}
 
 .zchat-head{display:flex;align-items:center;gap:var(--p-space-2);padding:12px var(--p-space-3);
-  border-block-end:1px solid var(--stroke, rgba(20,32,27,.1));background:var(--glass, rgba(240,247,244,.9))}
+  border-block-end:1px solid var(--stroke, rgba(27,22,38,.1));background:var(--glass, rgba(240,247,244,.9))}
 .zchat-mark{inline-size:32px;block-size:32px;border-radius:4px;display:grid;place-items:center;
   background:linear-gradient(135deg,#1c7a5b,#0f5138);color:#fff;font-weight:700;flex:0 0 auto}
 .zchat-id{display:flex;flex-direction:column;min-inline-size:0;flex:1}
 .zchat-id b{font-size:.95rem;line-height:1.3}
 .zchat-id small{color:var(--mut, #5b6b64);font-size:.75rem;line-height:1.4;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.zchat-x{inline-size:40px;block-size:40px;display:grid;place-items:center;border:1px solid var(--stroke, rgba(20,32,27,.12));
+.zchat-x{inline-size:40px;block-size:40px;display:grid;place-items:center;border:1px solid var(--stroke, rgba(27,22,38,.12));
   background:transparent;color:inherit;border-radius:4px;cursor:pointer;flex:0 0 auto}
 .zchat-x i{inline-size:18px;block-size:18px;background:currentColor}
 .zchat-x:focus-visible{outline:2px solid #1c7a5b;outline-offset:2px}
@@ -63,7 +63,7 @@ body.zx .zchat-panel{inset-block-end:calc(var(--tabbar-h) + 14px + 56px + 16px +
   overscroll-behavior:contain}
 .zchat-msg{max-inline-size:88%;padding:var(--p-space-2) var(--p-space-3);border-radius:4px;line-height:1.7;
   white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem;
-  border:1px solid var(--stroke, rgba(20,32,27,.1));background:var(--glass, rgba(240,247,244,.75))}
+  border:1px solid var(--stroke, rgba(27,22,38,.1));background:var(--glass, rgba(240,247,244,.75))}
 .zchat-msg.me{align-self:flex-start;background:linear-gradient(135deg,rgba(28,122,91,.16),rgba(28,122,91,.09))}
 .zchat-msg.bot{align-self:flex-end}
 .zchat-msg.err{border-color:rgba(200,60,60,.4);color:#a3262b;background:rgba(253,235,235,.7)}
@@ -75,13 +75,13 @@ body.zx .zchat-panel{inset-block-end:calc(var(--tabbar-h) + 14px + 56px + 16px +
 .zchat-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 var(--p-space-3) var(--p-space-2)}
 .zchat-chips[hidden]{display:none}
 .zchat-chip{max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  border:1px solid var(--stroke, rgba(20,32,27,.16));background:transparent;color:inherit;
+  border:1px solid var(--stroke, rgba(27,22,38,.16));background:transparent;color:inherit;
   border-radius:999px;padding:8px var(--p-space-3);font:inherit;font-size:.8rem;cursor:pointer;min-block-size:36px}
 .zchat-chip:hover{background:rgba(28,122,91,.1)}
 
 .zchat-form{display:flex;gap:8px;align-items:flex-end;padding:0 12px var(--p-space-2);margin:0}
 .zchat-form textarea{flex:1;inline-size:auto;min-inline-size:0;min-block-size:44px;max-block-size:120px;resize:none;border-radius:4px;
-  border:1px solid var(--stroke, rgba(20,32,27,.18));background:var(--bg, #fff);color:inherit;
+  border:1px solid var(--stroke, rgba(27,22,38,.18));background:var(--bg, #fff);color:inherit;
   font:inherit;font-size:.9rem;padding:var(--p-space-2) 12px;line-height:1.6}
 .zchat-form textarea:focus-visible{outline:2px solid #1c7a5b;outline-offset:1px}
 .zchat-send{flex:0 0 auto;inline-size:auto;min-inline-size:64px;min-block-size:44px;border:0;border-radius:4px;

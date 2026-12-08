@@ -21,6 +21,29 @@
   --p-green-100: #D6E7DF;
   --p-green-50:  #EEF5F1;
 
+  /* أساسي — بنفسجي ظهور (10 درجات). 8 ديسمبر 2026: الهوية رجعت للبنفسجي
+     كأساس والذهبي كلحمة تكسر، بناءً على أمر إدارة المشروع. الباليت الأخضر
+     اللي كان معتمد 5 ديسمبر مسجّل هنا تحت --p-green-* ولسه متعرّف عليه،
+     فالتغيير رجوع بحت وممكن يترجع بكوميت واحد. */
+  --p-violet-900: #2E1065;
+  --p-violet-800: #4C1D95;
+  --p-violet-700: #5B21B6;   /* الأساسي */
+  --p-violet-600: #6D28D9;
+  --p-violet-500: #7C3AED;
+  --p-violet-400: #A78BFA;
+  --p-violet-300: #C4B5FD;
+  --p-violet-200: #DDD6FE;
+  --p-violet-100: #EDE9FE;
+  --p-violet-50:  #F5F3FF;
+
+  /* brand aliases: every component reads --brand-*, so the palette moves in
+     one place and no component names a colour family. */
+  --brand-900: var(--p-violet-900); --brand-800: var(--p-violet-800);
+  --brand-700: var(--p-violet-700); --brand-600: var(--p-violet-600);
+  --brand-500: var(--p-violet-500); --brand-400: var(--p-violet-400);
+  --brand-300: var(--p-violet-300); --brand-200: var(--p-violet-200);
+  --brand-100: var(--p-violet-100); --brand-50:  var(--p-violet-50);
+
   /* ثانوي — أزرق النيل (6 درجات، للتمييز بس: علامة «قريبًا»، رابط ثانوي، رسم بياني تاني) */
   --p-nile-700: #123C69;
   --p-nile-600: #1A4E85;
@@ -30,15 +53,15 @@
   --p-nile-50:  #EFF5FA;
 
   /* محايد مائل للأخضر (مش رمادي صافي) */
-  --p-neutral-900: #14201B;
-  --p-neutral-700: #2C3A33;
-  --p-neutral-600: #46534C;
-  --p-neutral-500: #5F6B64;
-  --p-neutral-300: #B9C4BD;
-  --p-neutral-200: #8A968F;  /* 3.07:1 on white (was #D7DED8 = 1.37:1) */
-  --p-neutral-100: #E7ECE8;
-  --p-neutral-50:  #F3F6F3;
-  --p-neutral-25:  #F7F9F7;
+  --p-neutral-900: #1B1626;
+  --p-neutral-700: #2F2A3A;
+  --p-neutral-600: #4A4458;
+  --p-neutral-500: #635C73;
+  --p-neutral-300: #BDB7C9;
+  --p-neutral-200: #8E869E;  /* 3.21:1 on white (borders need 3:1) */
+  --p-neutral-100: #E9E6F0;
+  --p-neutral-50:  #F4F2F8;
+  --p-neutral-25:  #FAF9FC;
   --p-neutral-0:   #FFFFFF;
 
   /* حالات (نص + لون، مش لون بس) */
@@ -86,12 +109,12 @@
   --text-hint: var(--p-neutral-500);
 
   /* brand */
-  --accent: var(--p-green-700);
-  --accent-hover: var(--p-green-800);
-  --accent-active: var(--p-green-900);
-  --accent-tint: var(--p-green-50);
-  --accent-ink: var(--p-green-800);
-  --accent-border: var(--p-green-200);
+  --accent: var(--brand-700);
+  --accent-hover: var(--brand-800);
+  --accent-active: var(--brand-900);
+  --accent-tint: var(--brand-50);
+  --accent-ink: var(--brand-800);
+  --accent-border: var(--brand-200);
   --on-accent: var(--p-neutral-0);
 
   /* secondary — distinction only, never a second primary */
@@ -107,7 +130,7 @@
   --info: var(--p-info);       --info-tint: var(--p-info-tint);     --info-ink: var(--p-info-ink);
 
   /* focus: 2px حلقة + 2px فاصل — على كل عنصر تفاعلي */
-  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--p-green-500);
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand-500);
 
   /* elevation: ممنوع */
   --shadow-1: none;
@@ -121,7 +144,7 @@
   --r-sm: 2px;
   --r-pill: 999px;
   /* ظل واحد فقط، للعنصر العائم المساعد */
-  --shadow-pop: 6px 22px 0 rgba(20, 32, 27, .12);
+  --shadow-pop: 6px 22px 0 rgba(27, 22, 38, .12);
   /* حالات الخطورة — نمط فاتح واحد + حبر داكن */
   --sev-high-bg: var(--p-danger-tint); --sev-high-ink: var(--p-danger-ink);
   --sev-med-bg:  var(--p-warning-tint); --sev-med-ink:  #8A5306;
@@ -192,7 +215,7 @@ bdi { unicode-bidi: isolate; }
    بيلغي الحلقة: في اللاندنج 6 من أول 8 وقفات تاب ملهاش أي علامة (Fathi,
    2026-12-05). الحلقة بقت outline حقيقي، فمفيش box-shadow ينافسها. */
 :focus-visible {
-  outline: 2px solid var(--p-green-500) !important;
+  outline: 2px solid var(--brand-500) !important;
   outline-offset: 2px;
 }
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {

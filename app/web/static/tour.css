@@ -13,11 +13,11 @@
 #ztour-overlay[hidden]{display:none}
 
 /* dim layer (only when no spotlight is shown) */
-#ztour-overlay::before{content:"";position:fixed;inset:0;background:rgba(20,32,27,.55)}
+#ztour-overlay::before{content:"";position:fixed;inset:0;background:rgba(27,22,38,.55)}
 
 #ztour-spot{
   position:fixed;z-index:1001;border-radius:12px;pointer-events:none;
-  box-shadow:0 0 0 9999px rgba(20,32,27,.55);
+  box-shadow:0 0 0 9999px rgba(27,22,38,.55);
   border:2px solid var(--p3);transition:all .25s ease;
   background:transparent;
 }

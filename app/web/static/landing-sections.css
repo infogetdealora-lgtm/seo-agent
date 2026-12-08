@@ -31,8 +31,8 @@
 .zs-method{text-align:center;color:var(--mut);font-size:.85rem;max-width:640px;margin:var(--p-space-5) auto 0}
 
 /* roadmap chip inside card headings */
-.zs-chip{display:inline-block;vertical-align:middle;font-size:.75rem;font-weight:600;color:var(--p-green-800);
-  background:rgba(20,80,60,.12);border:1px solid rgba(20,80,60,.35);border-radius:var(--p-radius-card);
+.zs-chip{display:inline-block;vertical-align:middle;font-size:.75rem;font-weight:600;color:var(--brand-800);
+  background:rgba(91,33,182,.12);border:1px solid rgba(91,33,182,.35);border-radius:var(--p-radius-card);
   padding:var(--p-space-1) var(--p-space-2);margin-inline-start:8px}
 
 @media(max-width:640px){
@@ -42,8 +42,8 @@
 
 /* ============ design refresh: gold accent + custom icons ============ */
 :root{
-  --acc:var(--p-green-700);--acc-hi:var(--p-green-500);--acc-lo:var(--p-green-800);--acc-ink:var(--p-neutral-0);
-  --acc-glow:rgba(20,80,60,.35);
+  --acc:var(--brand-700);--acc-hi:var(--brand-500);--acc-lo:var(--brand-800);--acc-ink:var(--p-neutral-0);
+  --acc-glow:rgba(91,33,182,.35);
 }
 
 /* section titles get a small gold marker */
@@ -105,7 +105,7 @@ h2::after{
 .zsd-tabs{display:flex;gap:var(--p-space-2);flex-wrap:wrap}
 .zsd-tab{
   font-size:.8rem;font-weight:600;color:var(--mut);border:1px solid var(--stroke);
-  border-radius:var(--p-radius-card);padding:var(--p-space-1) var(--p-space-3);background:rgba(20,32,27,.03);
+  border-radius:var(--p-radius-card);padding:var(--p-space-1) var(--p-space-3);background:rgba(27,22,38,.03);
 }
 .zsd-tab.on{
   color:var(--acc-ink);background:linear-gradient(135deg,var(--acc-hi),var(--acc-lo));
@@ -113,7 +113,7 @@ h2::after{
 }
 .zsd-range{font-size:.75rem;color:var(--mut)}
 .zsd-chart{width:100%;height:auto;display:block}
-.zsd-grid line{stroke:rgba(20,32,27,.07);stroke-width:1}
+.zsd-grid line{stroke:rgba(27,22,38,.07);stroke-width:1}
 .zsd-bars rect{fill:url(#zsdg-bar);transform:scaleY(0);transform-origin:center 220px;transform-box:fill-box;transform-origin:50% 100%}
 .zsd-area{fill:url(#zsdg-area);opacity:0}
 .zsd-line{
@@ -149,7 +149,7 @@ h2::after{
 }
 .zsd-kpis{display:flex;gap:var(--p-space-3);justify-content:center;flex-wrap:wrap;margin-top:var(--p-space-4)}
 .zsd-kpi{
-  min-width:130px;text-align:center;background:rgba(20,32,27,.04);
+  min-width:130px;text-align:center;background:rgba(27,22,38,.04);
   border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:var(--p-space-3) var(--p-space-4);position:relative;
 }
 .zsd-kpi b{
@@ -208,7 +208,7 @@ h2::after{
 /* hero badge picks up the gold accent (was purple-only) */
 .hero .badge{
   display:inline-flex;align-items:center;gap:var(--p-space-2);
-  border:1.5px solid rgba(20,80,60,.7);
+  border:1.5px solid rgba(91,33,182,.7);
   box-shadow:none;
 }
 .hero .badge::before{
@@ -475,7 +475,7 @@ section{padding-block:var(--p-space-7)}
   width:26px;height:26px;border-radius:var(--r-pill);background:var(--accent);
   color:var(--p-neutral-0);font-size:13px;font-weight:600;line-height:1}
 .ig-ic{display:inline-flex;align-items:center;justify-content:center;
-  width:44px;height:44px;border-radius:var(--r-sm);background:var(--p-green-50);
+  width:44px;height:44px;border-radius:var(--r-sm);background:var(--brand-50);
   color:var(--accent)}
 .ig-ic .zi{width:22px;height:22px}
 .ig-step b{font-size:15px;font-weight:600;color:var(--text);line-height:1.55;
@@ -491,7 +491,7 @@ section{padding-block:var(--p-space-7)}
    column, brings the chosen card into view. */
 .cs-switch{display:flex;align-items:center;gap:var(--p-space-2);margin:var(--p-space-3) 0 var(--p-space-4)}
 .cs-switch .cs-nav{width:40px;height:40px;border-radius:999px;border:1px solid var(--stroke);
-  background:var(--glass);color:var(--p-green-800);font-size:1.5rem;line-height:1;cursor:pointer;
+  background:var(--glass);color:var(--brand-800);font-size:1.5rem;line-height:1;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;padding:0}
 .cs-switch .cs-nav:hover{border-color:var(--p4);color:var(--p4)}
 .cs-switch .cs-nav:focus-visible{outline:2px solid var(--p4);outline-offset:2px}

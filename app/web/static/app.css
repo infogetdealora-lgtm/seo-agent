@@ -172,8 +172,8 @@ input, select, textarea {
 textarea { resize: vertical; line-height: 1.6; }
 input::placeholder, textarea::placeholder { color: var(--p-neutral-500); }
 input:focus, select:focus, textarea:focus {
-  outline: none; border-color: var(--p-green-500);
-  box-shadow: 0 0 0 2px var(--p-neutral-0), 0 0 0 4px var(--p-green-500);
+  outline: none; border-color: var(--brand-500);
+  box-shadow: 0 0 0 2px var(--p-neutral-0), 0 0 0 4px var(--brand-500);
 }
 select option { background: var(--bg2); color: var(--txt); }
 input[type="radio"], input[type="checkbox"] { display: inline-block; width: auto;
@@ -232,7 +232,7 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 12px 16px; text-align: start; font-size: .92rem;
          border-bottom: 1px solid var(--stroke-soft); }
 th { color: var(--mut); font-weight: 600; font-size: .85rem;
-     background: rgba(20,32,27,.04); }
+     background: rgba(27,22,38,.04); }
 tr:last-child td { border-bottom: none; }
 .url-cell bdi { word-break: break-all; }
 
@@ -369,7 +369,7 @@ details summary { cursor: pointer; }
 .zsel-btn {
   display: flex; align-items: center; gap: 8px; width: 100%; margin: 0;
   padding: 8px 12px; border-radius:var(--p-radius-card); text-align: start;
-  background: rgba(20,32,27,.06); border: 1px solid var(--stroke);
+  background: rgba(27,22,38,.06); border: 1px solid var(--stroke);
 }
 .zsel-btn:hover { transform: none; border-color: var(--p3); }
 .zsel-btn:focus { outline: none; border-color: var(--p3);
@@ -515,7 +515,7 @@ a.btn.plan-cta.primary:hover { background: var(--accent-hover); color: var(--p-n
   .muted, .hint, small { font-size: 13px; }
 }
 /* dropdown icon tiles: no purple anywhere in the app */
-.zsel-ico { background: var(--p-green-700); color: var(--p-neutral-0); }
+.zsel-ico { background: var(--brand-700); color: var(--p-neutral-0); }
 .primary:disabled, .btn.primary:disabled { background: var(--p-neutral-100); color: var(--p-neutral-500); border-color: var(--p-neutral-100); }
 
 /* dropdown tiles: white SVG glyph on the brand green (no text symbols) */
@@ -545,15 +545,15 @@ html[lang="en"] .ar{display:none}
 .badge-soon{max-width:100%;white-space:normal}
 
 /* ---------- crawl progress bar ---------- */
-.crawl-bar{height:10px;border-radius:999px;background:rgba(20,32,27,.10);overflow:hidden;position:relative}
-.crawl-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--p-green-700),var(--p-green-500));transition:width .6s}
+.crawl-bar{height:10px;border-radius:999px;background:rgba(27,22,38,.10);overflow:hidden;position:relative}
+.crawl-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brand-700),var(--brand-500));transition:width .6s}
 /* after the pages are in, the bar sweeps instead of sitting at 99% */
 .crawl-bar-busy .crawl-bar-fill{width:35% !important;animation:crawlSweep 1.6s ease-in-out infinite}
 @keyframes crawlSweep{0%{margin-inline-start:-35%}100%{margin-inline-start:100%}}
 
 
 /* ---------- design system v1.0: interaction states ---------- */
-:root { --ds-focus: 0 0 0 2px var(--surface), 0 0 0 4px var(--p-green-500); }
+:root { --ds-focus: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand-500); }
 a, button, .btn, input, select, textarea, [tabindex] { transition: color var(--t-fast) var(--t-ease), background-color var(--t-fast) var(--t-ease), border-color var(--t-fast) var(--t-ease); }
 a:focus-visible, button:focus-visible, .btn:focus-visible,
 input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {

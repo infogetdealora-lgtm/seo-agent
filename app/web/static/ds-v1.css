@@ -61,7 +61,7 @@
   border:2px solid rgba(255,255,255,.45);border-top-color:var(--p-neutral-0);
   animation:ds-spin .7s linear infinite;
 }
-.btn:not(.primary).is-loading::after{border-color:rgba(20,80,60,.25);border-top-color:var(--p-green-700)}
+.btn:not(.primary).is-loading::after{border-color:rgba(91,33,182,.25);border-top-color:var(--brand-700)}
 @keyframes ds-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){ .btn.is-loading::after{animation-duration:2s} }
 
