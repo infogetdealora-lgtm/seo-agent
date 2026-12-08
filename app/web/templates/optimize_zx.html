@@ -18,9 +18,32 @@
   </form>
 </section>
 
+{% if notice == 'saved' %}<p class="notice-ok" role="status">{{ t('zx.opt.edit.saved', n=saved_n) }}{% if locked_n %} {{ t('zx.opt.edit.locked', n=locked_n) }}{% endif %}</p>{% elif notice == 'no_page' %}<p class="notice-err" role="alert">{{ t('zx.opt.edit.no_page') }}</p>{% endif %}
+
 {% if chosen %}
 <section class="card">
   <h2 style="overflow-wrap:anywhere"><bdi dir="ltr">{{ chosen.url }}</bdi></h2>
+  <h3>{{ t('zx.opt.edit.title') }}</h3>
+  <p class="hint">{{ t('zx.opt.edit.hint') }}</p>
+  <form method="post" action="/projects/{{ project.id }}/optimize" style="margin-top:var(--p-space-3)">
+    {{ csrf_field(request) }}
+    <input type="hidden" name="url" value="{{ chosen.url }}">
+    <label for="opt-t" style="display:block;margin-top:var(--p-space-3)">{{ t('zx.opt.edit.f.title') }}</label>
+    <input id="opt-t" name="title" value="{{ chosen.title or '' }}" maxlength="120" style="width:100%;max-width:100%">
+    <p class="hint">{{ t('zx.opt.edit.len', n=(chosen.title or '')|length, a=30, b=60) }}</p>
+    <label for="opt-d" style="display:block;margin-top:var(--p-space-3)">{{ t('zx.opt.edit.f.desc') }}</label>
+    <textarea id="opt-d" name="description" rows="3" style="width:100%;max-width:100%">{{ chosen.meta_description or '' }}</textarea>
+    <p class="hint">{{ t('zx.opt.edit.len', n=(chosen.meta_description or '')|length, a=120, b=160) }}</p>
+    <label for="opt-h" style="display:block;margin-top:var(--p-space-3)">{{ t('zx.opt.edit.f.h1') }}</label>
+    <input id="opt-h" name="h1" value="{{ chosen.h1 or '' }}" maxlength="120" style="width:100%;max-width:100%">
+    {% if advanced %}
+    <label for="opt-c" style="display:block;margin-top:var(--p-space-3)">{{ t('zx.opt.edit.f.content') }}</label>
+    <textarea id="opt-c" name="content" rows="8" style="width:100%;max-width:100%"></textarea>
+    {% else %}
+    <p class="hint">{{ t('zx.opt.edit.content_locked') }}</p>
+    {% endif %}
+    <button type="submit" class="z-btn z-btn--primary">{{ t('zx.opt.edit.save') }}</button>
+  </form>
   {% if gaps %}
   <table class="kw-table">
     <thead><tr>

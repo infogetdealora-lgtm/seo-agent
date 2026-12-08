@@ -1049,13 +1049,81 @@ def optimize_page(request: Request, pid: int, url: str = "",
                              h1_count=chosen.h1_count, word_count=chosen.word_count,
                              images_without_alt=chosen.images_without_alt,
                              schema_json=chosen.schema_json)
+    from app.core.changes.fields import FLAG_KEY as _AF_KEY
+    from app.core.projsettings import get_flag as _get_flag
     nav, nav_tabs = _zx_nav(pid)
+    notice = request.query_params.get("notice") or ""
+    try:
+        saved_n = int(request.query_params.get("n") or 0)
+    except ValueError:
+        saved_n = 0
+    try:
+        locked_n = int(request.query_params.get("locked") or 0)
+    except ValueError:
+        locked_n = 0
     return templates.TemplateResponse(
         request, "optimize_zx.html",
         ctx(request, db, project=project, pages=pages[:80], chosen=chosen,
             gaps=gaps, run=run, nav=nav, nav_tabs=nav_tabs,
+            advanced=bool(_get_flag(db, pid, _AF_KEY)),
+            notice=notice, saved_n=saved_n, locked_n=locked_n,
             nav_current="issues",
             page_title=i18n.t("zx.opt.title", lang)))
+
+
+@router.post("/projects/{pid}/optimize")
+def optimize_save(request: Request, pid: int, url: str = Form(""),
+                  title: str = Form(""), description: str = Form(""),
+                  h1: str = Form(""), content: str = Form(""),
+                  db: Session = Depends(get_db)):
+    """Content Optimizer editor (item 58): save the owner's own copy as proposals.
+
+    The editor writes nothing to the site. Every field the owner changed becomes
+    a proposed change in the same flow that already approves, applies, verifies
+    and rolls back, so the write path and its guards stay in one place. The copy
+    is the owner's: the form starts from the page's current values and nothing
+    is generated here.
+    """
+    redir = require_user(request)
+    if redir:
+        return redir
+    from urllib.parse import quote
+    from app.db.models import Page
+    from app.core.changes import engine
+    from app.core.changes.fields import FLAG_KEY as _AF_KEY, is_advanced
+    from app.core.projsettings import get_flag as _get_flag
+
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    run = (db.query(CrawlRun).filter_by(project_id=pid, status="done")
+           .order_by(CrawlRun.id.desc()).first())
+    page = None
+    if run and url:
+        page = (db.query(Page).filter_by(crawl_run_id=run.id, url=url).first())
+    if page is None:
+        return RedirectResponse(f"/projects/{pid}/optimize?notice=no_page",
+                                status_code=303)
+    locked = not _get_flag(db, pid, _AF_KEY)
+    saved = skipped = 0
+    for field, new, before in (("title", title, page.title),
+                               ("description", description, page.meta_description),
+                               ("h1", h1, page.h1),
+                               ("content", content, "")):
+        new = (new or "").strip()
+        if not new or new == (before or "").strip():
+            continue
+        if is_advanced(field) and locked:
+            skipped += 1
+            continue
+        row = engine.propose(db, pid, "page", page.url, field, before or "", new,
+                             i18n.t("zx.opt.edit.reason", lang_of(request)))
+        if row:
+            saved += 1
+    loc = (f"/projects/{pid}/optimize?url={quote(url)}&notice=saved&n={saved}")
+    if skipped:
+        loc += f"&locked={skipped}"
+    return RedirectResponse(loc, status_code=303)
 
 
 def _dash_scan_at(db, pid: int, lang: str) -> str:

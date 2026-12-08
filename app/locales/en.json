@@ -1605,5 +1605,18 @@
   "img.err.limit": "This month's limit is used up. It renews next month.",
   "img.err.big": "The file is larger than 8 MB.",
   "img.err.bad": "That file is not an image we can read.",
-  "img.err.nofile": "Choose an image first."
+  "img.err.nofile": "Choose an image first.",
+  "zx.opt.edit.title": "Content editor — you write the fix",
+  "zx.opt.edit.hint": "The form starts from the page\\u2019s current values. Edit what you need and save: every changed field becomes a proposal on the changes page for approval before anything runs. Nothing is generated here.",
+  "zx.opt.edit.f.title": "Page title",
+  "zx.opt.edit.f.desc": "Meta description",
+  "zx.opt.edit.f.h1": "Main heading (H1)",
+  "zx.opt.edit.f.content": "Page content",
+  "zx.opt.edit.content_locked": "Editing the content is locked for this project. Unlock the advanced fields on the changes page first: a content change replaces everything the page says.",
+  "zx.opt.edit.save": "Save as proposals",
+  "zx.opt.edit.len": "Current length: {n} characters (target range {a}-{b}).",
+  "zx.opt.edit.reason": "From the Content Optimizer",
+  "zx.opt.edit.saved": "{n} proposals saved on the changes page; each needs approval before it runs.",
+  "zx.opt.edit.locked": "{n} content field(s) skipped because the advanced fields are locked.",
+  "zx.opt.edit.no_page": "That page is not in the latest crawl. Pick one from the list."
 }
