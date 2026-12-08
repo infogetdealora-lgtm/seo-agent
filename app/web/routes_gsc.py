@@ -349,6 +349,22 @@ def _geo_card(db, pid: int, lang: str):
     return geo_for_ui(db, pid, lang)
 
 
+def _crawl_partial(db, user, project, run) -> tuple:
+    """(cap, partial) for the dashboard: a scan that stopped at the cap is partial.
+
+    A crawl that reached the project's page cap did not see the whole site, and
+    the dashboard used to print its page count as if it had. The note says so
+    in words, next to the count it belongs to (parent, 8 December).
+    """
+    try:
+        from app.core.crawler.cap import crawl_cap as _cap_eff
+        cap = _cap_eff(db, user, project) if run is not None else 0
+    except Exception:  # noqa: BLE001 - a missing cap must not break the dashboard
+        cap = 0
+    pages = (run.pages_count or 0) if run is not None else 0
+    return cap, bool(cap and pages >= cap)
+
+
 @router.get("/projects/{pid}/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
     redir = require_user(request)
@@ -401,9 +417,11 @@ def dashboard(request: Request, pid: int, db: Session = Depends(get_db)):
         pid, (_t_ctx - _t0) * 1000, (_t_tech - _t_ctx) * 1000,
         (_t_queries - _t_tech) * 1000, (_t_vols - _t_queries) * 1000,
         (_time.perf_counter() - _t0) * 1000)
+    _dash_cap, crawl_partial = _crawl_partial(db, user, project, run_dash)
     return templates.TemplateResponse(
         request, "dashboard.html",
         ctx(request, db, project=project, connection=conn, tasks=tasks,
+            crawl_cap=_dash_cap, crawl_partial=crawl_partial,
             top_queries=top_queries, volumes=volumes,
             locked_tasks=not limits["tasks"], tech=tech,
             tech_scan_at=_dash_scan_at(db, pid, lang_of(request)),
