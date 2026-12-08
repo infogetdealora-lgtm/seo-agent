@@ -77,7 +77,7 @@ def test_the_monthly_cap_is_the_free_plans_twenty():
 
 def test_status_reports_used_and_limit():
     _login("img3@zuhoor.dev")
-    body = client.get("/tools/compress").json()
+    body = client.get("/tools/compress/status").json()
     assert body["limit"] == 20 and body["used"] == 0 and body["left"] == 20
 
 
@@ -88,3 +88,14 @@ def test_a_broken_file_is_refused_not_a_crash():
                     data={"csrf_token": _token()}, follow_redirects=False)
     assert r.status_code == 303
     assert "r=bad" in r.headers["location"]
+
+
+def test_the_page_shows_the_monthly_limit_in_words():
+    _login("img5@zuhoor.dev")
+    r = client.get("/tools/compress")
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
+    body = r.text
+    assert "ضغط الصور" in body          # the tool has a real page
+    assert "20" in body                 # the free monthly limit is printed
+    assert "من 500" not in body and "of 500" not in body  # never the paid cap

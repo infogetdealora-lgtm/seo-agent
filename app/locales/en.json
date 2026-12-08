@@ -1579,5 +1579,14 @@
   "zx.rep.scan_date": "Scan date",
   "zx.rep.share": "Share",
   "zx.rep.summary": "Executive summary",
-  "zx.rep.title": "Site report"
+  "zx.rep.title": "Site report",
+  "img.title": "Image compression",
+  "img.lead": "A free tool: {n} images a month per account.",
+  "img.used": "You used {u} of {l} this month.",
+  "img.submit": "Compress the image",
+  "img.note": "Compression runs on our own server, one image at a time; the original file is never changed or stored.",
+  "img.err.limit": "This month's limit is used up. It renews next month.",
+  "img.err.big": "The file is larger than 8 MB.",
+  "img.err.bad": "That file is not an image we can read.",
+  "img.err.nofile": "Choose an image first."
 }

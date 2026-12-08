@@ -7,7 +7,7 @@ file: the original is read, compressed in memory, and handed straight back.
 import datetime as dt
 
 from fastapi import APIRouter, Depends, File, Request, UploadFile
-from fastapi.responses import JSONResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -37,9 +37,25 @@ def _limit(user):
     return None if value is None else int(value)
 
 
-@router.get("/tools/compress")
+@router.get("/tools/compress", response_class=HTMLResponse)
+def compress_page(request: Request, db: Session = Depends(get_db)):
+    """The free image tool: how many are left this month, and the form."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    from app.main import templates
+    from .routes import ctx
+    user = auth.current_user_obj(request, db)
+    return templates.TemplateResponse(
+        request, "tools_compress.html",
+        ctx(request, db, used=_used(db, user.id, _month()), limit=_limit(user),
+            result=request.query_params.get("r", ""),
+            page_title="ضغط الصور"))
+
+
+@router.get("/tools/compress/status")
 def compress_status(request: Request, db: Session = Depends(get_db)):
-    """How many compressions are left this month for the signed-in account."""
+    """The same numbers as JSON, for tests and for a future client."""
     redir = require_user(request)
     if redir:
         return redir

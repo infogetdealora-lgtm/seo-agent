@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>{{ t('img.title') }}</h1>
+  <p class="sub">{{ t('img.lead', n=limit if limit is not none else '—') }}</p>
+  <p class="sub">{{ t('img.used', u=used, l=limit if limit is not none else '—') }}</p>
+  {% if result == 'limit' %}<p class="notice-err" role="alert">{{ t('img.err.limit') }}</p>
+  {% elif result == 'too_big' %}<p class="notice-err" role="alert">{{ t('img.err.big') }}</p>
+  {% elif result == 'bad' %}<p class="notice-err" role="alert">{{ t('img.err.bad') }}</p>
+  {% elif result == 'nofile' %}<p class="notice-err" role="alert">{{ t('img.err.nofile') }}</p>{% endif %}
+  <form method="post" action="/tools/compress" enctype="multipart/form-data" class="kw-vol-bar">
+    {{ csrf_field(request) }}
+    <input type="file" name="file" accept="image/*" required>
+    <button type="submit" class="z-btn z-btn--secondary">{{ t('img.submit') }}</button>
+  </form>
+  <p class="sub">{{ t('img.note') }}</p>
+</section>
+{% endblock %}
