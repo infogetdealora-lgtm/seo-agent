@@ -382,6 +382,26 @@ def onboarding_steps(db, user, projects):
             "pct": int(100 * n_done / len(steps))}
 
 
+@router.get("/academy", response_class=HTMLResponse)
+def academy_page(request: Request):
+    """Item 60: one lesson per official SEO book, built only from the Arabic
+    deep summaries in the Drive folder. Every lesson names its source."""
+    from app.main import templates
+    import pathlib
+    data = json.loads((pathlib.Path(__file__).resolve().parents[1] / "data" /
+                       "academy_lessons.json").read_text(encoding="utf-8"))
+    total = sum(len(x["items"]) for x in data)
+    return templates.TemplateResponse(
+        request, "academy.html",
+        ctx(request, lessons=data, total_items=total))
+
+
+@router.get("/en/academy", response_class=HTMLResponse)
+def academy_page_en(request: Request):
+    request.state.force_lang = "en"
+    return academy_page(request)
+
+
 @router.get("/en", response_class=HTMLResponse)
 def landing_en(request: Request, db: Session = Depends(get_db)):
     """Indexable English landing (the language is in the URL, not only the

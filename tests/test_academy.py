@@ -1,0 +1,37 @@
+"""Item 60: the academy is built only from the seven book summaries."""
+import html as htmllib
+import json
+import os
+import pathlib
+
+os.environ.setdefault("DATABASE_URL", "sqlite:////tmp/academy.db")
+os.environ.setdefault("ENCRYPTION_KEY", "3rZ8kM0aWQ2yTn5vBc1xLp7dHs4jFg6uKe9oRi2tYq8=")
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.main import app  # noqa: E402
+
+client = TestClient(app)
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+DATA = json.loads((ROOT / "app/data/academy_lessons.json").read_text(encoding="utf-8"))
+
+
+def test_seven_books_with_a_source_on_each():
+    assert len(DATA) == 7
+    for lesson in DATA:
+        assert lesson["source"], lesson["key"]
+        assert len(lesson["items"]) >= 10, lesson["key"]
+
+
+def test_the_page_renders_every_lesson_and_item():
+    page = client.get("/academy").text
+    html = htmllib.unescape(page)
+    assert page.count('class="ac-lesson"') == 7
+    assert page.count('class="zi zi-check"') == sum(len(x["items"]) for x in DATA)
+    for lesson in DATA:
+        assert lesson["source"] in html
+
+
+def test_the_gold_sheet_is_still_last_on_this_page():
+    html = client.get("/academy").text
+    last = [l for l in html.splitlines() if "stylesheet" in l][-1]
+    assert "gold-accent.css" in last

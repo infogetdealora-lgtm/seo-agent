@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أكاديمية ظهور — Zuhoor Academy</title>
+<link rel="stylesheet" href="/static/fonts.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/tokens.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/landing-sections.css?v=ds2">
+<link rel="stylesheet" href="/static/ds-v1.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/z-icons.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/landing-fx.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/landing-v2.css?v=flow5">
+<link rel="stylesheet" href="/static/z-header.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/z-touch.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/gold-accent.css?v=gold4">
+<style>
+.ac-wrap{max-width:1080px;margin:0 auto;padding:var(--p-space-7) var(--p-space-4) var(--p-space-8)}
+.ac-head h1{font-size:clamp(1.6rem,3.4vw,2.4rem);margin:0 0 var(--p-space-3)}
+.ac-head p{color:var(--mut);max-width:64ch;margin:0 auto var(--p-space-4)}
+.ac-head{text-align:center}
+.ac-meta{display:inline-flex;gap:var(--p-space-3);flex-wrap:wrap;justify-content:center;margin-bottom:var(--p-space-5)}
+.ac-pill{border:1px solid var(--gold-500);color:var(--gold-700);border-radius:999px;padding:4px 14px;font-size:.9rem}
+.ac-lesson{background:#fff;border:1px solid var(--p-neutral-200);border-radius:var(--p-radius-card);padding:var(--p-space-5);margin-bottom:var(--p-space-4)}
+.ac-lesson h2{font-size:1.2rem;margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ac-num{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(135deg,var(--gold-300),var(--gold-500));color:#fff;font-size:.95rem;font-weight:700}
+.ac-src{font-size:.86rem;color:var(--mut);margin:0 0 var(--p-space-3)}
+.ac-note{font-size:.92rem;color:var(--gold-700);background:var(--gold-100);border-radius:10px;padding:10px 12px;margin:0 0 var(--p-space-3)}
+.ac-items{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ac-items li{display:flex;gap:10px;font-size:.96rem;line-height:1.7}
+.ac-items .zi{width:17px;height:17px;background:var(--gold-600);margin-top:6px}
+@media (max-width:430px){
+  .ac-wrap{padding:var(--p-space-5) var(--p-space-3) var(--p-space-7)}
+  .ac-lesson{padding:var(--p-space-4)}
+  .ac-items li{font-size:.94rem}
+}
+</style>
+</head>
+<body>
+<main class="ac-wrap">
+  <div class="ac-head">
+    <h1><span class="ar">أكاديمية ظهور</span><span class="en">Zuhoor Academy</span></h1>
+    <p><span class="ar">سبعة كتب سيو رسمية، درس لكل كتاب، وكل بند عملي جوه الأداة. المصدر مكتوب جنب كل درس.</span>
+       <span class="en">Seven official SEO books, one lesson per book, every item applied inside the tool. The source is named on each lesson.</span></p>
+    <div class="ac-meta">
+      <span class="ac-pill"><span class="ar">{{ lessons|length }} كتب</span><span class="en">{{ lessons|length }} books</span></span>
+      <span class="ac-pill"><span class="ar">{{ total_items }} بند عملي</span><span class="en">{{ total_items }} practical items</span></span>
+    </div>
+  </div>
+
+  {% for l in lessons %}
+  <section class="ac-lesson" id="lesson-{{ l.key }}">
+    <h2><span class="ac-num">{{ l.key }}</span><span>{{ l.title }}</span></h2>
+    <p class="ac-src"><span class="ar">المصدر:</span><span class="en">Source:</span> {{ l.source }}</p>
+    {% if l.note %}<p class="ac-note">{{ l.note }}</p>{% endif %}
+    <ul class="ac-items">
+      {% for item in l['items'] %}
+      <li><i class="zi zi-check" aria-hidden="true"></i><span>{{ item }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</main>
+</body>
+</html>
