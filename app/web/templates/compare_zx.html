@@ -18,6 +18,8 @@
   </form>
   <p class="hint">{{ t('zx.cmp.note') }}</p>
   {% if not cands %}<p class="empty-note">{{ t('zx.cmp.empty') }}</p>{% endif %}
+  {% if picked %}<p class="hint">{{ t('zx.cmp.outside', pos=picked.pos) }}</p>{% endif %}
+  {% if missing_page %}<p class="empty-note">{{ t('zx.cmp.nopage') }}</p>{% endif %}
 </section>
 
 {% if error %}

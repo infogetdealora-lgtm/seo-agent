@@ -688,6 +688,33 @@ def compare_pages(request: Request, pid: int, q: str = "", rival: str = "",
     cands.sort(key=lambda r: -r["imps"])
     cands = cands[:60]
 
+    # The keywords list averages a query's position across its pages, while the
+    # candidates here are per page and capped at 11-100. A query the list calls
+    # near-page-one can therefore be missing here, and the "compare with the
+    # leader" link landed on an empty select. When the query is named, its best
+    # page is added even outside the range: the position is Search Console's.
+    picked = None
+    missing_page = False
+    if q and not any(c["query"] == q for c in cands):
+        own = (db.query(GscQuery.query, GscQuery.page,
+                        func.sum(GscQuery.impressions), func.avg(GscQuery.position))
+               .filter(GscQuery.project_id == pid, GscQuery.date >= since,
+                       GscQuery.query == q)
+               .group_by(GscQuery.query, GscQuery.page).all())
+        for _q, page, imps, pos in own:
+            if not page:
+                continue
+            cand = {"query": _q, "page": page, "imps": imps or 0,
+                    "pos": round(pos or 0, 1), "outside": True}
+            if picked is None or cand["pos"] < picked["pos"]:
+                picked = cand
+        if picked:
+            cands.insert(0, picked)
+        elif own:
+            # Search Console stored the query without a page, so there is no
+            # page of ours to measure. Say so instead of an empty select.
+            missing_page = True
+
     mine = theirs = rows = None
     error = ""
     if q and rival:
@@ -713,6 +740,7 @@ def compare_pages(request: Request, pid: int, q: str = "", rival: str = "",
     return templates.TemplateResponse(
         request, "compare_zx.html",
         ctx(request, db, project=project, cands=cands, q=q, rival=rival,
+            picked=picked, missing_page=missing_page,
             mine=mine, theirs=theirs, rows=rows, error=error,
             window_days=WINDOW_DAYS, connection=_gsc_connection(db, pid),
             nav=nav, nav_tabs=nav_tabs, nav_current="keywords",
