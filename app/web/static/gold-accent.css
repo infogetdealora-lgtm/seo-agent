@@ -1,0 +1,11 @@
+/* Gold accent layer (8 Dec): violet carries structure, gold carries the
+   accent. Loaded by both the public landing and the app shell so the accent
+   reads the same everywhere. */
+.ic-tile{background:linear-gradient(135deg,var(--gold-300),var(--gold-500))}
+.zi.zi-feat,.feat-list .zi.zi-feat{background:var(--gold-600)}
+.btn:not(.primary):not(.plan-cta):not(.hd-burger){border:1px solid var(--gold-500);color:var(--gold-700)}
+.btn:not(.primary):not(.plan-cta):not(.hd-burger):hover{background:var(--gold-100)}
+.z-btn--ghost{border-color:var(--gold-500);color:var(--gold-700)}
+.z-btn--ghost:hover{background:var(--gold-100)}
+hr{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-500),transparent)}
+.hero-slogan{color:var(--gold-700)}
