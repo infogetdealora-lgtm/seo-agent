@@ -83,6 +83,12 @@ def fetch(client: httpx.Client, url: str, rps: float = 2.0,
                         "load_ms": 0, "redirect_chain": chain,
                         "error": "unsafe_url"}
             _throttle(rps)
+            # The clock starts after the rate gate: load_ms is how long the
+            # server took, not how long the crawler waited its turn. A paced
+            # scan (one request every 15 s) reported 15 s of "server time" on
+            # every page, and the slow_ttfb check flagged the whole site
+            # (measured on a real scan, 2026-12-08).
+            start = time.monotonic()
             _kw = {"follow_redirects": False,
                    "headers": {"User-Agent": USER_AGENT}}
             if timeout is not None:

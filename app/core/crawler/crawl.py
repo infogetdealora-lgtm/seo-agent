@@ -272,6 +272,36 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
         sem.release()
 
 
+def apply_pace(max_pages: int, time_budget_s: int, rps: float,
+               workers: int) -> tuple[float, int]:
+    """The project's own limits are a promise to the site, not a suggestion.
+
+    Project 20 runs 40 pages / 600 s — one request every 15 s — and Dr Ahmed's
+    instruction (parent, 2026-12-08) is that the crawler never outruns the
+    project's declared pace and that the pace is not raised: couponatkom's WAF
+    blocks anything that looks like a non-browser burst and answers 403, which
+    would kill the crawl itself. At a pace that slow there is nothing to
+    parallelise, so the crawl runs on one worker.
+    """
+    if max_pages and time_budget_s:
+        pace = float(max_pages) / float(time_budget_s)
+        if pace > 0 and pace < rps:
+            rps = pace
+    if rps > 0 and (1.0 / rps) >= 5.0:
+        workers = 1
+    return rps, workers
+
+
+def refused_by_site(result: dict) -> bool:
+    """403/429 from the site itself: stop the whole crawl, do not walk on.
+
+    A 403 or 429 is the site saying "not you, not now". Continuing pages the
+    run with more of the same and risks a real block, so the crawl stops and
+    the run carries one clear issue instead (parent, 2026-12-08).
+    """
+    return (not result.get("error")) and result.get("status") in (403, 429)
+
+
 def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                      use_js: bool = True, time_budget_s: int = 480,
                      resume_run: CrawlRun | None = None, finalize: bool = True,
@@ -279,6 +309,7 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
     """Concurrent crawl (threads share one httpx.Client; a global locked
     throttle keeps total request rate at rps). With resume_run, continues a
     failed/partial run: pages already stored are kept and skipped."""
+    rps, workers = apply_pace(max_pages, time_budget_s, rps, workers)
     if resume_run is not None:
         run = resume_run
         run.status = "running"
@@ -467,7 +498,11 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                     continue
                 results = ([crawl_one(u) for u in batch] if workers <= 1
                            else list(pool.map(crawl_one, batch)))
+                refused = None
                 for url, result in results:
+                    if refused_by_site(result):
+                        refused = (url, result.get("status"))
+                        break
                     if result.get("error") == "time_budget":
                         # never fetched: the budget ran out first. Keep the URL
                         # for the resume and record no fetch error (item 68).
@@ -511,6 +546,17 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                     # outlived their use (measured 2026-12-06).
                     result["html"] = ""
                     result["rendered_words"] = result.get("rendered_words")
+                if refused:
+                    # One clear issue instead of a page-by-page pile of 403s,
+                    # and the run stops here: the site said no (parent,
+                    # 2026-12-08).
+                    db.add(Issue(crawl_run_id=run.id, check_id="crawl_refused",
+                                 severity="critical",
+                                 details={"url": refused[0],
+                                          "status": refused[1]}))
+                    outcome_err = "__site_refused__"
+                    db.commit()
+                    break
                 # per-batch watchdog heartbeat + progress commit (the old
                 # %10 conditional could skip every commit on small crawls)
                 run.last_activity_at = dt.datetime.utcnow()

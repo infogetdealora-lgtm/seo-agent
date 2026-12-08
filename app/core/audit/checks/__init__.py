@@ -3,4 +3,4 @@ from . import (titles, meta, headings, canonical, indexation, duplicates,  # noq
                images, structured_data, hreflang, security, tech, content,
                crawl_issues, citability, arabic_links, visibility, html_validity,
                depth, core_web_vitals, trust, schema_match, render,
-               affiliate, experience, a11y, speed)
+               affiliate, experience, a11y, speed, crawl_health)
