@@ -50,3 +50,10 @@ def test_the_page_carries_the_language_toggle():
     assert '.en{display:none}' in page
     assert 'html[lang="en"] .en{display:inline}' in page
     assert 'html[lang="en"] .ar{display:none}' in page
+
+
+def test_no_landing_stem_leaks_into_the_lesson_titles():
+    """landing-sections.css puts an h2::after stem on every h2; in the academy
+    flex title it rendered as a stray violet dash."""
+    page = client.get("/academy").text
+    assert ".ac-lesson h2::after{content:none}" in page
