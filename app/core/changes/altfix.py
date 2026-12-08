@@ -47,6 +47,35 @@ def alt_from_src(src: str) -> str:
     return " ".join(words).strip()
 
 
+def _clean(text, limit: int = 140) -> str:
+    t = " ".join((text or "").split())
+    if len(t) > limit:
+        t = t[:limit].rsplit(" ", 1)[0].rstrip("،,.;:")
+    return t
+
+
+def suggest_from_item(item: dict, page_title: str, lang: str = "ar"):
+    """(alt, source) for one image, from the page itself first.
+
+    Order: the caption the page prints under the image, the image's own title
+    attribute, the text of the link it sits in, then the words in its file name,
+    then the nearest block of text. A picture with none of these keeps no alt:
+    an invented description is worse than a missing one (د. أحمد, 8 December).
+    """
+    item = item or {}
+    for key, source in (("caption", "caption"), ("title", "title"), ("link", "link")):
+        val = _clean(item.get(key))
+        if len(val) >= 3:
+            return val, source
+    base = alt_from_src(item.get("src") or "")
+    if base:
+        return suggest(item.get("src") or "", page_title, lang), "filename"
+    near = _clean(item.get("near"))
+    if len(near) >= 3:
+        return near, "near"
+    return "", "none"
+
+
 def suggest(src: str, page_title: str, lang: str = "ar") -> str:
     """A short, honest alt: what the file name says, anchored to the page."""
     base = alt_from_src(src)
@@ -60,29 +89,40 @@ def suggest(src: str, page_title: str, lang: str = "ar") -> str:
     return base[:120]
 
 
-def propose_for_run(db: Session, project, run_id: int) -> int:
+def propose_for_run(db: Session, project, run_id: int, report: dict = None) -> int:
     """Create (or refresh) one proposed alt change per image without alt.
 
     Returns the number of changes proposed. Re-running on a newer crawl of the
     same project updates the existing proposal instead of piling up duplicates.
+    When `report` is a dict it is filled with how many images got a suggestion,
+    how many were left alone, and where each suggestion came from.
     """
     pages = (db.query(Page).filter(Page.crawl_run_id == run_id)
              .filter(Page.extras.isnot(None)).all())
     made = 0
+    left = 0
+    by_source: dict = {}
     for page in pages:
         extras = page.extras or {}
         for item in (extras.get("images_missing_alt") or []):
-            src = (item or {}).get("src") or ""
+            item = item or {}
+            src = item.get("src") or ""
             if not src or src.strip().lower().startswith("data:"):
                 continue
-            after = suggest(src, page.title, getattr(project, "default_language", "ar"))
+            after, source = suggest_from_item(
+                item, page.title, getattr(project, "default_language", "ar"))
             if not after:
+                left += 1
+                by_source["none"] = by_source.get("none", 0) + 1
                 continue
+            by_source[source] = by_source.get(source, 0) + 1
             row = engine.propose(
                 db, project.id, "image", image_key(src), "alt", "", after,
                 reason_ar=f"هذه الصورة في {page.url} بلا نص بديل (alt).")
             if row:
                 made += 1
+    if report is not None:
+        report.update({"written": made, "left": left, "by_source": by_source})
     return made
 
 
