@@ -91,7 +91,7 @@
 (function(){var i=document.getElementById('proj-url'),m=document.getElementById('proj-url-msg');if(!i||!m)return;
 function ok(v){try{var u=new URL(v);return /^https?:$/.test(u.protocol)&&/^[^.\s]+(\.[^.\s]+)+$/.test(u.hostname)}catch(e){return false}}
 function chk(){var v=i.value.trim();if(!v){m.textContent=m.dataset.hint;m.style.color='';i.setCustomValidity('');return}
-var g=ok(v);m.textContent=g?m.dataset.ok:m.dataset.bad;m.style.color=g?'#34d399':'#fb7185';i.setCustomValidity(g?'':m.dataset.bad)}
+var g=ok(v);m.textContent=g?m.dataset.ok:m.dataset.bad;m.style.color=g?'var(--p-green-500)':'var(--danger)';i.setCustomValidity(g?'':m.dataset.bad)}
 i.addEventListener('input',chk);i.addEventListener('blur',chk)})();
 </script>
 {% elif not needs_confirm and not one_company %}
@@ -103,7 +103,7 @@ i.addEventListener('input',chk);i.addEventListener('blur',chk)})();
 <div id="zdel" hidden>
   <div class="zdel-back" data-zdel-close></div>
   <div class="zdel-card" role="dialog" aria-modal="true" aria-labelledby="zdel-title">
-    <h3 id="zdel-title"><i class="zi zi-warn" style="color:#fb7185"></i> {{ t('project.delete_modal_title') }}</h3>
+    <h3 id="zdel-title"><i class="zi zi-warn" style="color:var(--danger)"></i> {{ t('project.delete_modal_title') }}</h3>
     <p class="zdel-name"><bdi id="zdel-name"></bdi></p>
     <p>{{ t('project.delete_modal_body') }}</p>
     <p class="muted">{{ t('project.delete_modal_warn') }}</p>
