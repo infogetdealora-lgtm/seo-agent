@@ -1405,6 +1405,7 @@
   "zx.kw.trend.total": "Trends index: {have} of {n}",
   "zx.kw.trend.queued": "Pulling the Trends index for {n} keywords — reload in a moment.",
   "zx.kw.trend.running": "A Trends pull is already running.",
+  "zx.kw.trend.paused": "Trends index is paused: Google Trends refuses server-side calls (HTTP 429), so there is no pull button until a source that accepts them is in place. The layer stays in the code, switched off.",
   "zx.kw.ideas.title": "Keyword ideas",
   "zx.kw.ideas.expand": "Expand — add the ideas as tracked keywords",
   "zx.kw.ideas.expand.note": "The ideas are built from queries people actually typed; duplicates are skipped.",

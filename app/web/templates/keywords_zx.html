@@ -66,13 +66,7 @@
 </div>
 {% elif serp_budget %}<p class="muted kw-vol-bar">{{ t('zx.kw.serp.nokey') }} <a href="/projects/{{ project.id }}/connections">{{ t('zx.kw.vol.connect') }}</a></p>{% endif %}
 <div class="kw-vol-wrap">
-<form method="post" action="/projects/{{ project.id }}/keywords/trends" class="kw-vol-bar">
-  {{ csrf_field(request) }}
-  <input type="hidden" name="f" value="{{ flt }}">
-  <input type="hidden" name="page" value="{{ page_no }}">
-  <button type="submit" class="z-btn z-btn--ghost">{{ t('zx.kw.trend.pull') }}</button>
-  <span class="muted">{{ t('zx.kw.trend.note') }}</span>
-</form>
+<p class="muted kw-vol-bar">{{ t('zx.kw.trend.paused') }}</p>
 </div>
 <p class="muted kw-vol-bar"><a class="z-btn z-btn--ghost" href="/projects/{{ project.id }}/inspector">{{ t('zx.insp.link') }}</a></p>
 <p class="sub kw-range">{{ t('zx.kw.range', a=row_from, b=row_to, n=filtered_n) }}{% if vol_throttled is not none and vol_throttled < 3600 %} · <b>{{ t('zx.kw.vol.throttled') }}</b>{% endif %}{% if rows %} · {{ t('zx.kw.vol.count', have=vol_have, n=rows|length) }}{% endif %}{% if vol_total %} · {{ t('zx.kw.vol.total', have=vol_total_have, n=vol_total) }}{% endif %}{% if trend_total_have %} · {{ t('zx.kw.trend.total', have=trend_total_have, n=vol_total) }}{% endif %}{% if tracked %} · <a href="#kw-ideas">{{ t('zx.kw.tracked.link', n=tracked|length) }}</a>{% endif %}</p>
