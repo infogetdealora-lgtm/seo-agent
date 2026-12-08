@@ -14,7 +14,10 @@ def test_the_hero_carries_the_slogan_once_per_language_block():
     html = client.get("/landing").text
     hero = html.split('<h1>', 1)[1].split('</h1>', 1)[1].split('</p>', 1)[0]
     assert 'class="hero-slogan"' in hero
-    assert hero.count("ظهور موقعك في النور") == 2  # the AR span and the EN span
+    # Arabic keeps Dr Ahmed's own wording; English carries the line he picked.
+    assert hero.count("ظهور موقعك في النور") == 1
+    assert "Zuhoor — bring your site into the light" in hero
+    assert 'dir="rtl" lang="ar">ظهور موقعك في النور' not in hero.split('class="en"', 1)[1][:120]
 
 
 def test_the_slogan_style_exists():

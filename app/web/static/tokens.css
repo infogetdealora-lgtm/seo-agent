@@ -291,3 +291,17 @@ bdi { unicode-bidi: isolate; }
    4. أي استخدام لـ--p-violet-* أو --accent بقيمة بنفسجية — يتشال.
    5. أي box-shadow غير حلقة التركيز — يتشال.
 ----------------------------------------------------------------- */
+
+/* Gold accent scale. The design language is "one identity + a gold touch":
+   violet carries structure, gold carries the accent (tiles, stems, dividers,
+   secondary buttons). Kept separate from --brand-* so the identity can move
+   without dragging the accent with it. */
+:root{
+  --gold-100:#FBF4DF;
+  --gold-300:#EBD9A6;
+  --gold-500:#C9A227;
+  --gold-600:#B08A16;
+  --gold-700:#8A6A0B;
+  --accent-gold:var(--gold-500);
+  --accent-gold-ink:var(--gold-700);
+}

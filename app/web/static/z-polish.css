@@ -118,3 +118,14 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--p3,var(--brand-500
 .zx .chip.m { color: var(--warn-ink); }                           /* 4.14 -> 7.67:1 */
 .zx .chip.l { color: var(--ok-ink); }
 .zx .chip.h { color: var(--danger-ink); }
+
+/* ---- GOLD ACCENT LAYER (item 62/gold): the warm accent the identity was
+   missing. Icons sit on gold, stems and rules are gold, secondary buttons are
+   gold-outlined. Primary actions stay violet so hierarchy is unchanged. ---- */
+.ic-tile{background:linear-gradient(135deg,var(--gold-300),var(--gold-500))}
+.zi.zi-feat,.feat-list .zi.zi-feat{background:var(--gold-600)}
+.btn:not(.primary):not(.plan-cta):not(.hd-burger){border:1px solid var(--gold-500);color:var(--gold-700)}
+.btn:not(.primary):not(.plan-cta):not(.hd-burger):hover{background:var(--gold-100)}
+.z-btn--ghost{border-color:var(--gold-500);color:var(--gold-700)}
+.z-btn--ghost:hover{background:var(--gold-100)}
+hr{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-500),transparent)}
