@@ -205,6 +205,7 @@
   "ai.settings.model_hint": "Leave empty to use the default model.",
   "ai.settings.needs_key": "needs a key",
   "ai.settings.none": "No key saved yet.",
+  "ai.settings.open_chat": "The conversation itself is elsewhere: \"Open the chat\" opens the Zuhoor assistant on your newest project, and it answers from your project data with your own key.",
   "ai.settings.privacy": "Your key is encrypted before it is saved. It is write-only: after saving, Zuhoor shows only the last 4 characters and never shows the full key again.",
   "ai.settings.provider": "Provider",
   "ai.settings.save": "Save key",

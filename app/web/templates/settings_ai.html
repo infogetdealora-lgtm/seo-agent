@@ -9,6 +9,11 @@
 {% if err %}<p class="notice-err">{{ t('ai.err.' + err) }}</p>{% endif %}
 
 <div class="card">
+  <p class="muted">{{ t('ai.settings.open_chat') }}</p>
+  <a class="btn primary" href="/chat">{{ t('ai.chat.open') }}</a>
+</div>
+
+<div class="card">
   <p class="muted"><i class="zi zi-lock" style="width:16px;height:16px;vertical-align:-3px"></i> {{ t('ai.settings.privacy') }}</p>
   <form method="post" action="/settings/ai/key" autocomplete="off" class="ai-form">
       {{ csrf_field(request) }}

@@ -189,6 +189,30 @@ def ai_delete(request: Request, db: Session = Depends(get_db), provider: str = F
     return RedirectResponse("/settings/ai?saved=deleted", status_code=303)
 
 
+@router.get("/chat")
+def chat_open(request: Request, db: Session = Depends(get_db)):
+    """«المساعد الذكي» opens the conversation, not the key form.
+
+    Live (8 December): the nav item went to /settings/ai and nothing on that
+    page led to the chat screen itself, so the assistant the app already has
+    looked missing. The newest project's chat is the closest thing to "my
+    assistant"; an account with no project goes to the settings page, which is
+    where a key is added.
+    """
+    redir = require_user(request)
+    if redir:
+        return redir
+    user, _redir = _signed_in(request, db)
+    if _redir:
+        return _redir
+    from app.db.models import Project
+    pid = (db.query(Project.id).filter(Project.user_id == user.id)
+           .order_by(Project.id.desc()).limit(1).scalar())
+    if pid:
+        return RedirectResponse(f"/projects/{pid}/chat", status_code=303)
+    return RedirectResponse("/settings/ai?notice=no_project", status_code=303)
+
+
 @router.get("/projects/{pid}/chat", response_class=HTMLResponse)
 def chat_page(request: Request, pid: int, db: Session = Depends(get_db)):
     redir = require_user(request)
