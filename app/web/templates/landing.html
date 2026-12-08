@@ -168,6 +168,11 @@ header{position:sticky;top:10px;z-index:50}
   .hero *,.hero *::before,.hero *::after{animation:none!important;transition:none!important}
 }
 /* hero */
+/* Item 46: the brand line Dr Ahmed wrote himself, back in the hero. Arabic in
+   both languages on purpose: the slogan is his wording, not a translated one. */
+.hero-slogan{font-size:1.05rem;color:var(--p-green-800);opacity:.85;margin:var(--p-space-2) 0 var(--p-space-3);letter-spacing:.2px}
+@media(max-width:390px){.hero-slogan{font-size:1rem}}
+
 .hero{padding:var(--p-space-7) 0 var(--p-space-7);text-align:center;position:relative;overflow:hidden}
 /* hero background chart: fill lives on the path, opacity on the group */
 .hero-chart{position:absolute;inset-inline:0;bottom:0;width:100%;height:min(300px,36vh);
@@ -314,6 +319,7 @@ details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margi
   </svg>
   <h1><span class="ar">موقعك موجود<br><span class="grad">اجعل جوجل يراه</span></span>
       <span class="en">Your site is live<br><span class="grad">Make sure Google sees it</span></span></h1>
+  <p class="hero-slogan"><span class="ar">ظهور موقعك في النور</span><span class="en" dir="rtl" lang="ar">ظهور موقعك في النور</span></p>
   <p><span class="ar">ظهور يقرأ بيانات موقعك من Google، ويفحص صفحاتك، ويرتب مهام هذا الأسبوع بحسب الأولوية.</span>
      <span class="en">Zuhoor reads your site's data from Google, crawls your pages, and orders this week's tasks by priority.</span></p>
   <form method="post" action="/scan" class="hero-scan" id="scan">
