@@ -19,6 +19,8 @@ FEATURE_DEFS = [
     ("queries", "int?"),
     ("tasks", "bool"),
     ("pdf", "bool"),
+    # Free image tool: compressed images per month, from the plans table.
+    ("img_compress", "int"),
     # Services the account is sold, one switch each (parent, 2026-12-05).
     # Kept apart from the six caps above so a package can open a service
     # without touching any limit. Every one of these gates a real page.
@@ -34,28 +36,35 @@ SERVICE_KEYS = [k for k, _ in FEATURE_DEFS if k.startswith("svc_")]
 
 _ALL_SERVICES = {k: True for k in SERVICE_KEYS}
 
+# Monthly image compressions per plan until an admin sets its own number.
+_IMG_COMPRESS = {"free": 20, "start": 500, "growth": 500, "agency": 500}
+
 DEFAULT_PLANS = [
     {"key": "free", "name_ar": "مجانية", "name_en": "Free", "price_cents": 0,
      "currency": "EGP", "period": "monthly", "order": 0, "is_active": True,
      "features": {"projects": 1, "crawl_cap": 25, "report_issues": 5,
                   "queries": 5, "tasks": False, "pdf": False,
+                  "img_compress": 20,
                   **_ALL_SERVICES}},
     {"key": "start", "name_ar": "بداية", "name_en": "Start", "price_cents": 39900,
      "currency": "EGP", "period": "monthly", "order": 1, "is_active": True,
      "features": {"projects": 1, "crawl_cap": 100, "report_issues": 20,
                   "queries": 10, "tasks": False, "pdf": True,
+                  "img_compress": 500,
                   "price_sar_cents": 7900, "annual_bonus": True,
                   **_ALL_SERVICES}},
     {"key": "growth", "name_ar": "نمو", "name_en": "Growth", "price_cents": 99900,
      "currency": "EGP", "period": "monthly", "order": 2, "is_active": True,
      "features": {"projects": 3, "crawl_cap": 300, "report_issues": 50,
                   "queries": 50, "tasks": True, "pdf": True,
+                  "img_compress": 500,
                   "price_sar_cents": 19900, "annual_bonus": True,
                   **_ALL_SERVICES}},
     {"key": "agency", "name_ar": "وكالات", "name_en": "Agencies", "price_cents": 229900,
      "currency": "EGP", "period": "monthly", "order": 3, "is_active": True,
      "features": {"projects": 10, "crawl_cap": 1000, "report_issues": None,
                   "queries": None, "tasks": True, "pdf": True,
+                  "img_compress": 500,
                   "price_sar_cents": 44900, "annual_bonus": True,
                   **_ALL_SERVICES}},
 ]
@@ -156,6 +165,13 @@ def _load() -> dict:
                     # FEATURE_KEYS, and a plan also carries data the pricing
                     # card needs (price_sar_cents, annual_bonus).
                     feats = dict(p.features or {})
+                    # A cap added after this row was seeded takes its shipped
+                    # number until an admin edits the plan, so a new limit can
+                    # never silently read as "unlimited". Service switches are
+                    # never filled in: a plan that predates a service must not
+                    # start selling it for free (see test_subscription_limits).
+                    if "img_compress" not in feats:
+                        feats["img_compress"] = _IMG_COMPRESS.get(p.key, 20)
                     plans[p.key] = {
                         "key": p.key, "name_ar": p.name_ar, "name_en": p.name_en,
                         "price_cents": p.price_cents, "currency": p.currency,

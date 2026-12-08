@@ -270,6 +270,21 @@ class KeywordSignal(Base):
     fetched_at = Column(DateTime)
 
 
+class ImageCompress(Base):
+    """One compressed image per row: the monthly counter for the free tool.
+
+    The cap is the plan feature `img_compress`, never a number in the route,
+    and nothing about the file itself is stored (parent, 2026-12-08).
+    """
+    __tablename__ = "image_compress"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    month = Column(String(7), nullable=False, index=True)   # YYYY-MM
+    in_bytes = Column(Integer, default=0)
+    out_bytes = Column(Integer, default=0)
+    created_at = Column(DateTime)
+
+
 class Opportunity(Base):
     __tablename__ = "opportunities"
     id = Column(Integer, primary_key=True)
