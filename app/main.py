@@ -14,6 +14,7 @@ from app.web.routes_probe_fixture import router as probe_fixture_router
 from app.web.routes_codes import router as codes_router
 from app.web.routes_changes import router as changes_router
 from app.web.routes_tracking import router as tracking_router
+from app.web.routes_ga4 import router as ga4_router
 from app.web.routes_rankings import router as rankings_router
 from app.web.routes_account import router as account_router
 from app.web.routes_admin import router as admin_router
@@ -428,6 +429,7 @@ app.include_router(ai_router)
 app.include_router(codes_router)
 app.include_router(changes_router)
 app.include_router(tracking_router)
+app.include_router(ga4_router)  # GA4 reports: read the stored read-only grant
 app.include_router(rankings_router)
 app.include_router(account_router)
 app.include_router(admin_router)

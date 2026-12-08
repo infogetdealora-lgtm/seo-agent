@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1><span class="ic-tile"><i class="zi zi-gauge"></i></span> {{ t('analytics.title') }} &mdash; <bdi>{{ project.name }}</bdi></h1>
+  <p class="sub">{{ t('analytics.subtitle') }}</p>
+</div>
+
+{% if notice %}
+<div class="card notice">{{ t('analytics.notice.' ~ notice) }}</div>
+{% endif %}
+
+{% if not connected %}
+<div class="card">
+  <p class="muted">{{ t('analytics.not_connected') }}</p>
+  <a class="btn" href="/projects/{{ project.id }}/connect/ga4">{{ t('analytics.connect') }}</a>
+</div>
+{% else %}
+
+{% if error %}
+<div class="card notice">{{ t('analytics.error.' ~ error) }}</div>
+{% endif %}
+
+{% if properties %}
+<div class="card">
+  <h2>{{ t('analytics.pick') }}</h2>
+  <form method="post" action="/projects/{{ project.id }}/analytics/property">
+    {{ csrf_field(request) }}
+    <ul class="plain">
+      {% for p in properties %}
+      <li>
+        <label>
+          <input type="radio" name="property" value="{{ p.property }}" required>
+          <bdi>{{ p.name }}</bdi>
+          <span class="muted small">{{ p.property }}{% if p.account %} · {{ p.account }}{% endif %}</span>
+        </label>
+      </li>
+      {% endfor %}
+    </ul>
+    <button class="btn" type="submit">{{ t('analytics.save') }}</button>
+  </form>
+</div>
+{% endif %}
+
+{% if overview %}
+<div class="stats">
+  <div class="stat"><b>{{ '{:,}'.format(overview.sessions) }}</b><span>{{ t('analytics.sessions') }}</span></div>
+  <div class="stat"><b>{{ '{:,}'.format(overview.users) }}</b><span>{{ t('analytics.users') }}</span></div>
+  <div class="stat"><b>{{ '{:,}'.format(overview.views) }}</b><span>{{ t('analytics.views') }}</span></div>
+</div>
+<p class="muted small">{{ t('analytics.window') }}{% if email %} · <bdi>{{ email }}</bdi>{% endif %}</p>
+
+<div class="card">
+  <h2>{{ t('analytics.top_pages') }}</h2>
+  {% if pages %}
+  <table class="table">
+    <thead><tr><th>{{ t('analytics.col.page') }}</th><th>{{ t('analytics.col.views') }}</th></tr></thead>
+    <tbody>
+      {% for row in pages %}
+      <tr><td><bdi>{{ row.path }}</bdi></td><td>{{ '{:,}'.format(row.views) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">{{ t('analytics.empty') }}</p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}
