@@ -5,7 +5,7 @@
   --acc:      var(--brand-700);             /* the gold that breaks the purple */
   --acc-hi:   var(--brand-500);
   --acc-lo:   var(--brand-800);
-  --acc-ink:  var(--p-neutral-0);             /* glyph color on gold tiles */
+  --acc-ink:  var(--brand-800);                /* glyph color on gold tiles: 8.9:1 on gold-300, 5.2:1 on gold-500 */
   --acc-glow: rgba(91,33,182,.35);
 }
 

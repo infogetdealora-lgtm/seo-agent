@@ -1,4 +1,5 @@
 /* Zuhoor UI: nav, dropdowns, small helpers. No deps. */
+function brandHex(){try{var v=getComputedStyle(document.documentElement).getPropertyValue('--brand-700').trim();return v||'#14503C'}catch(e){return '#14503C'}}
 (function () {
   "use strict";
 
@@ -36,11 +37,11 @@
   /* ---------- icon dropdowns ---------- */
   var LETTERS = {
     platform: {
-      auto: ["zi:grid", "#14503C"], wordpress: ["W", "#21759b"],
+      auto: ["zi:grid", brandHex()], wordpress: ["W", "#21759b"],
       woocommerce: ["Woo", "#7f54b3"], salla: ["S", "#0d9488"],
       zid: ["Z", "#7c3aed"], shopify: ["Sh", "#5a8f3c"], generic: ["G", "#64748b"]
     },
-    language: { ar: ["zi:globe", "#14503C"], en: ["EN", "#1D4ED8"] }
+    language: { ar: ["zi:globe", brandHex()], en: ["EN", "#1D4ED8"] }
   };
 
   function iconFor(kind, opt) {
@@ -51,7 +52,7 @@
       return e;
     }
     var map = LETTERS[kind] || {};
-    var pair = map[opt.value] || ["zi:grid", "#14503C"];
+    var pair = map[opt.value] || ["zi:grid", brandHex()];
     var s = document.createElement("span");
     s.className = "zsel-ico";
     if (String(pair[0]).indexOf("zi:") === 0) {

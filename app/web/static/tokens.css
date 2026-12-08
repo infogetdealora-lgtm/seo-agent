@@ -38,11 +38,11 @@
 
   /* brand aliases: every component reads --brand-*, so the palette moves in
      one place and no component names a colour family. */
-  --brand-900: var(--p-violet-900); --brand-800: var(--p-violet-800);
-  --brand-700: var(--p-violet-700); --brand-600: var(--p-violet-600);
-  --brand-500: var(--p-violet-500); --brand-400: var(--p-violet-400);
-  --brand-300: var(--p-violet-300); --brand-200: var(--p-violet-200);
-  --brand-100: var(--p-violet-100); --brand-50:  var(--p-violet-50);
+  --brand-900: var(--p-green-900); --brand-800: var(--p-green-800);
+  --brand-700: var(--p-green-700); --brand-600: var(--p-green-600);
+  --brand-500: var(--p-green-500); --brand-400: var(--p-green-400);
+  --brand-300: var(--p-green-300); --brand-200: var(--p-green-200);
+  --brand-100: var(--p-green-100); --brand-50:  var(--p-green-50);
 
   /* ثانوي — أزرق النيل (6 درجات، للتمييز بس: علامة «قريبًا»، رابط ثانوي، رسم بياني تاني) */
   --p-nile-700: #123C69;
@@ -53,15 +53,15 @@
   --p-nile-50:  #EFF5FA;
 
   /* محايد مائل للأخضر (مش رمادي صافي) */
-  --p-neutral-900: #1B1626;
-  --p-neutral-700: #2F2A3A;
-  --p-neutral-600: #4A4458;
-  --p-neutral-500: #635C73;
-  --p-neutral-300: #BDB7C9;
-  --p-neutral-200: #8E869E;  /* 3.21:1 on white (borders need 3:1) */
-  --p-neutral-100: #E9E6F0;
-  --p-neutral-50:  #F4F2F8;
-  --p-neutral-25:  #FAF9FC;
+  --p-neutral-900: #14201B;
+  --p-neutral-700: #2C3A33;
+  --p-neutral-600: #46534C;
+  --p-neutral-500: #5F6B64;
+  --p-neutral-300: #B9C4BD;
+  --p-neutral-200: #8A968F;  /* 3.07:1 on white (was #D7DED8 = 1.37:1) */
+  --p-neutral-100: #E7ECE8;
+  --p-neutral-50: #F3F6F3;
+  --p-neutral-25: #F7F9F7;
   --p-neutral-0:   #FFFFFF;
 
   /* حالات (نص + لون، مش لون بس) */

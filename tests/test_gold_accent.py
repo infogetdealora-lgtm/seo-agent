@@ -16,8 +16,8 @@ def test_gold_is_used_on_icons_rules_and_secondary_buttons():
     assert "Gold accent layer" in GOLD
     assert ".ic-tile{background:linear-gradient(135deg,var(--gold-300),var(--gold-500))}" in GOLD
     assert ".zi.zi-feat" in GOLD and "var(--gold-600)" in GOLD
-    assert "hr{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-500)" in GOLD
-    assert ".z-btn--ghost{border-color:var(--gold-500)" in GOLD
+    assert "hr{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-700)" in GOLD
+    assert ".z-btn--ghost{border-color:var(--gold-700)" in GOLD
     # filled hover rules must declare their own text colour (test_ds_buttons)
     assert "hover{background:var(--gold-100);color:var(--gold-700)}" in GOLD
 
