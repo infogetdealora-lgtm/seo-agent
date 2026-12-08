@@ -59,6 +59,7 @@
 </form>
 </div>
 {% elif serp_budget %}<p class="muted kw-vol-bar">{{ t('zx.kw.serp.nokey') }} <a href="/projects/{{ project.id }}/connections">{{ t('zx.kw.vol.connect') }}</a></p>{% endif %}
+<p class="muted kw-vol-bar"><a class="z-btn z-btn--ghost" href="/projects/{{ project.id }}/inspector">{{ t('zx.insp.link') }}</a></p>
 <p class="sub kw-range">{{ t('zx.kw.range', a=row_from, b=row_to, n=filtered_n) }}{% if rows %} · {{ t('zx.kw.vol.count', have=vol_have, n=rows|length) }}{% endif %}</p>
 <section class="card kw-card">
 <table class="kw-table"><thead><tr><th scope="col" class="kw-col-q">{{ t('zx.kw.col.q') }}</th><th scope="col" class="num">{{ t('zx.kw.col.pos') }}</th><th scope="col" class="num">{{ t('zx.kw.col.imps') }}</th><th scope="col" class="num">{{ t('zx.kw.col.clicks') }}</th><th scope="col" class="num">{{ t('zx.kw.col.vol') }}</th><th scope="col" class="kw-col-act">{{ t('zx.kw.col.act') }}</th></tr></thead>

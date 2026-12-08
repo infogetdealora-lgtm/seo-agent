@@ -1,0 +1,57 @@
+{% extends "base_zx.html" %}
+{% block content %}
+<h1>{{ t('zx.insp.title') }}</h1>
+<div class="sub">{{ t('zx.insp.sub') }}</div>
+
+<section class="card" style="margin-block:var(--p-space-4)">
+<form method="get" action="/projects/{{ project.id }}/inspector" class="kw-vol-bar">
+  <label>{{ t('zx.insp.url') }}
+    <input type="url" name="url" value="{{ url }}" dir="ltr" required
+           placeholder="https://example.com/page" style="min-width:min(360px,100%)">
+  </label>
+  <label>{{ t('zx.insp.kw') }}
+    <input type="text" name="keyword" value="{{ keyword }}" style="min-width:min(200px,100%)">
+  </label>
+  <button type="submit" class="z-btn z-btn--primary">{{ t('zx.insp.run') }}</button>
+</form>
+<p class="muted">{{ t('zx.insp.note') }}</p>
+</section>
+
+{% if result and result.error %}
+<p class="notice-err" role="alert">{{ t('zx.insp.err.' + result.error) }}</p>
+{% elif result %}
+<section class="card">
+<p class="sub"><bdi dir="ltr">{{ result.final_url }}</bdi> · {{ t('zx.insp.measured_at', ms=result.load_ms) }}</p>
+<table class="kw-table">
+  <thead><tr><th scope="col">{{ t('zx.insp.col.fact') }}</th><th scope="col">{{ t('zx.insp.col.value') }}</th></tr></thead>
+  <tbody>
+    <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.status') }}</td>
+        <td class="num z-num" data-l="{{ t('zx.insp.col.value') }}">{{ result.status }} · {{ t('zx.insp.ms', ms=result.load_ms) }}</td></tr>
+    <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.size') }}</td>
+        <td class="num z-num" data-l="{{ t('zx.insp.col.value') }}">{{ (result.bytes / 1024)|round(1) }} KB</td></tr>
+    <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.title') }}</td>
+        <td data-l="{{ t('zx.insp.col.value') }}"><bdi>{{ result.title or '—' }}</bdi> <small class="src">{{ t('zx.insp.chars', n=result.title_len) }}</small></td></tr>
+    <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.meta') }}</td>
+        <td data-l="{{ t('zx.insp.col.value') }}"><bdi>{{ result.meta or '—' }}</bdi> <small class="src">{{ t('zx.insp.chars', n=result.meta_len) }}</small></td></tr>
+    <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.h1') }}</td>
+        <td data-l="{{ t('zx.insp.col.value') }}"><bdi>{{ result.h1 or '—' }}</bdi> <small class="src">{{ t('zx.insp.h1n', n=result.h1_count) }}</small></td></tr>
+    <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.headings') }}</td>
+        <td data-l="{{ t('zx.insp.col.value') }}">{% for k, v in result.headings.items() %}<span class="chip m">{{ k }}: {{ v }}</span> {% endfor %}{% if not result.headings %}—{% endif %}</td></tr>
+    <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.words') }}</td>
+        <td class="num z-num" data-l="{{ t('zx.insp.col.value') }}">{{ result.word_count }}</td></tr>
+    <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.links') }}</td>
+        <td class="num z-num" data-l="{{ t('zx.insp.col.value') }}">{{ t('zx.insp.links', i=result.links_internal, e=result.links_external) }}</td></tr>
+    <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.images') }}</td>
+        <td class="num z-num" data-l="{{ t('zx.insp.col.value') }}">{{ t('zx.insp.images', n=result.images, m=result.images_missing_alt) }}</td></tr>
+    <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.schema') }}</td>
+        <td data-l="{{ t('zx.insp.col.value') }}">{% if result.schema_types %}{% for s in result.schema_types %}<span class="chip m">{{ s }}</span> {% endfor %}{% else %}—{% endif %}<small class="src"> {{ t('zx.insp.schema_valid') if result.schema_valid else t('zx.insp.schema_invalid') }}</small></td></tr>
+    <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.canonical') }}</td>
+        <td data-l="{{ t('zx.insp.col.value') }}"><bdi dir="ltr">{{ result.canonical or '—' }}</bdi></td></tr>
+    <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.kw') }}</td>
+        <td class="num z-num" data-l="{{ t('zx.insp.col.value') }}">{% if result.keyword %}{{ t('zx.insp.kwv', n=result.keyword_hits, d=result.keyword_density) }}{% else %}<span class="muted">{{ t('zx.insp.kwnone') }}</span>{% endif %}</td></tr>
+  </tbody>
+</table>
+<p class="sub">{{ t('zx.insp.api') }} <bdi dir="ltr">/projects/{{ project.id }}/inspector.json?url=…&amp;keyword=…</bdi></p>
+</section>
+{% endif %}
+{% endblock %}
