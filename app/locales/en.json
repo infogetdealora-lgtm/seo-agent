@@ -1640,5 +1640,9 @@
   "analytics.error.no_refresh_token": "The connection needs a fresh Google approval.",
   "analytics.error.refresh_failed": "Google refused the token refresh — reconnect.",
   "analytics.error.admin_failed": "Could not list properties from Google.",
-  "analytics.error.report_failed": "Could not read the GA4 report right now."
+  "analytics.error.report_failed": "Could not read the GA4 report right now.",
+  "changes.import.title": "Import changes from CSV",
+  "changes.import.help": "A CSV with entity_type, entity_id, field and after (plus optional before and reason_ar). Every row becomes a proposed change — nothing reaches the site until it is approved and applied from this screen.",
+  "changes.import.button": "Import the file",
+  "changes.import.done": "Import finished: {created} new proposals · {updated} updated · {unchanged} unchanged · {invalid} rejected rows."
 }

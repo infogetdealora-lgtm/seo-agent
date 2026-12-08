@@ -8,7 +8,7 @@ import csv
 import io
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
@@ -118,8 +118,21 @@ def changes_page(request: Request, pid: int, db: Session = Depends(get_db)):
         task=task, task_title=task_title, task_prefill=task_prefill,
         task_change_ids=task_change_ids,
         notice=request.query_params.get("notice", ""),
+        imported=_import_summary(request),
         alt_report=_alt_report(request),
         page_title=i18n.t("changes.title", lang)))
+
+
+def _import_summary(request: Request):
+    """What the last CSV import did, when the page was reached from one."""
+    q = request.query_params
+    if q.get("imported") != "1":
+        return None
+    out = {}
+    for key in ("created", "updated", "unchanged", "invalid"):
+        value = q.get(key, "")
+        out[key] = int(value) if value.isdigit() else 0
+    return out
 
 
 def _one(db: Session, pid: int, cid: int):
@@ -289,3 +302,26 @@ def changes_csv(request: Request, pid: int, db: Session = Depends(get_db)):
     return Response(body, media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition":
                              f'attachment; filename="changes-{pid}.csv"'})
+
+
+@router.post("/projects/{pid}/changes/import")
+async def changes_import(request: Request, pid: int,
+                         file: UploadFile = File(None), text: str = Form(""),
+                         db: Session = Depends(get_db)):
+    """Import a CSV of edits as proposals. Never approves, never applies."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    body = text or ""
+    if file is not None:
+        raw = await file.read()
+        body = raw.decode("utf-8-sig", errors="replace")
+    summary = engine.import_csv(db, pid, body)
+    query = urlencode({"imported": "1", "created": summary["created"],
+                       "updated": summary["updated"],
+                       "unchanged": summary["unchanged"],
+                       "invalid": summary["invalid"]})
+    return RedirectResponse(f"/projects/{pid}/changes?{query}", status_code=303)

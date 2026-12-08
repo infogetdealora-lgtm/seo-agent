@@ -154,3 +154,69 @@ def export_csv(db: Session, project_id: int) -> str:
                              c.verified_at.isoformat() if c.verified_at else "",
                              c.reason_ar or ""]))
     return buf.getvalue()
+
+
+IMPORT_COLUMNS = ("entity_type", "entity_id", "field", "after")
+IMPORT_MAX_ROWS = 500
+
+
+def import_csv(db: Session, project_id: int, text: str,
+               limit: int = IMPORT_MAX_ROWS) -> dict:
+    """Turn a CSV of proposed edits into proposed Change rows.
+
+    The owner fills a spreadsheet instead of a form: one row per edit, with
+    entity_type, entity_id, field and the new value. Nothing here approves or
+    applies anything — every imported row lands as "proposed" and still goes
+    through preview, approve, apply, verify, so a pasted file can never write
+    to a client site on its own.
+    """
+    import csv
+    import io
+
+    summary = {"created": 0, "updated": 0, "unchanged": 0, "invalid": 0,
+               "errors": [], "rows": 0}
+    raw = (text or "").lstrip("\ufeff")
+    if not raw.strip():
+        summary["errors"].append({"line": 0, "code": "empty_file"})
+        summary["invalid"] = 1
+        return summary
+
+    reader = csv.DictReader(io.StringIO(raw))
+    header = [((name or "").strip().lower()) for name in (reader.fieldnames or [])]
+    missing = [c for c in IMPORT_COLUMNS if c not in header]
+    if missing:
+        summary["errors"].append({"line": 1, "code": "missing_columns",
+                                  "columns": missing})
+        summary["invalid"] = 1
+        return summary
+
+    for index, row in enumerate(reader, start=2):
+        summary["rows"] += 1
+        if summary["rows"] > max(1, int(limit)):
+            summary["errors"].append({"line": index, "code": "too_many_rows"})
+            summary["invalid"] += 1
+            break
+        values = {(k or "").strip().lower(): _clean(v)
+                  for k, v in row.items() if isinstance(k, str)}
+        missing_field = [c for c in IMPORT_COLUMNS if not values.get(c)]
+        if missing_field:
+            summary["errors"].append({"line": index, "code": "missing_value",
+                                      "columns": missing_field})
+            summary["invalid"] += 1
+            continue
+        exists = (db.query(Change)
+                  .filter_by(project_id=project_id,
+                             entity_type=values["entity_type"],
+                             entity_id=values["entity_id"],
+                             field=values["field"], status="proposed")
+                  .first() is not None)
+        row_obj = propose(db, project_id, values["entity_type"], values["entity_id"],
+                          values["field"], values.get("before", ""), values["after"],
+                          values.get("reason_ar", ""))
+        if row_obj is None:
+            summary["unchanged"] += 1
+        elif exists:
+            summary["updated"] += 1
+        else:
+            summary["created"] += 1
+    return summary

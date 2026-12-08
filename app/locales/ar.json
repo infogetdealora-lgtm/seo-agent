@@ -1640,5 +1640,9 @@
   "analytics.error.no_refresh_token": "التوصل محتاج موافقة جديدة من Google.",
   "analytics.error.refresh_failed": "Google رفض تجديد التوصل — أعد الربط.",
   "analytics.error.admin_failed": "مش قادر أجيب قائمة الـproperties من Google.",
-  "analytics.error.report_failed": "مش قادر أقرا تقرير GA4 دلوقتي."
+  "analytics.error.report_failed": "مش قادر أقرا تقرير GA4 دلوقتي.",
+  "changes.import.title": "استيراد تغييرات من CSV",
+  "changes.import.help": "ملف CSV بعواميد entity_type و entity_id و field و after (واختياري before و reason_ar). كل صف بيتحول لاقتراح «proposed» — مفيش أي حاجة بتتطبق على الموقع غير بعد الموافقة والتطبيق من الشاشة دي.",
+  "changes.import.button": "استورد الملف",
+  "changes.import.done": "الاستيراد خلص: {created} اقتراح جديد · {updated} اتحدّث · {unchanged} من غير تغيير · {invalid} صف مرفوض."
 }
