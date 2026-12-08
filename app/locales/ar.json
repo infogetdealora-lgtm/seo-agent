@@ -1344,6 +1344,8 @@
   "zx.insp.schema_invalid": "سكيما غير صحيحة أو غائبة",
   "zx.insp.schema_valid": "سكيما صحيحة",
   "zx.insp.sub": "اثنا عشر قياسًا لصفحة واحدة، مقيسة الآن من الصفحة نفسها.",
+  "zx.insp.text.html": "نص الصفحة كاملًا",
+  "zx.insp.text.trafilatura": "النص الأساسي بلا قوائم (trafilatura)",
   "zx.insp.title": "أدوات الصفحة",
   "zx.insp.url": "رابط الصفحة",
   "zx.is.close": "إغلاق التفاصيل",

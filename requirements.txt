@@ -11,6 +11,8 @@ cryptography>=42.0
 apscheduler>=3.10
 python-multipart>=0.0.9
 itsdangerous>=2.1
+# accepted library from the owner's list (ج-17): article text without the chrome
+trafilatura>=2.4
 # optional (JS rendering + PDF): playwright>=1.43
 # dev
 pytest>=8.0

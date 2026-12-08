@@ -1344,6 +1344,8 @@
   "zx.insp.schema_invalid": "schema invalid or absent",
   "zx.insp.schema_valid": "schema valid",
   "zx.insp.sub": "Twelve measurements of one page, taken from the page itself right now.",
+  "zx.insp.text.html": "the whole page text",
+  "zx.insp.text.trafilatura": "main text, chrome removed (trafilatura)",
   "zx.insp.title": "Page tools",
   "zx.insp.url": "Page URL",
   "zx.is.close": "Close details",

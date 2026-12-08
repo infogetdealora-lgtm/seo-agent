@@ -30,6 +30,26 @@ def _density(hits: int, keyword: str, words: int) -> float:
     return round((hits * max(1, kw_words)) * 100.0 / words, 2)
 
 
+def _main_text(html: str, url: str) -> tuple:
+    """The article without the chrome, from trafilatura (ج-17).
+
+    trafilatura (Apache-2.0) is one of the accepted libraries on the owner's
+    list: it strips navigation, footers and ads, so keyword density is measured
+    on the text a reader actually reads instead of on menus. It is imported
+    here, not at module load, because the 512MB instance should not pay for it
+    unless someone opens the inspector. Absent or broken, the page's own text
+    is used and `text_source` says so.
+    """
+    try:
+        import trafilatura
+        text = trafilatura.extract(html or "", url=url, include_comments=False,
+                                   include_tables=False, favor_precision=True) or ""
+    except Exception:  # noqa: BLE001 - a missing or broken library is a fallback
+        return "", ""
+    text = text.strip()
+    return (text, "trafilatura") if text else ("", "")
+
+
 def inspect(url: str, keyword: str = "", timeout: float = 20.0) -> dict:
     """Fetch one URL and measure it. Returns a dict with an `error` key.
 
@@ -48,7 +68,8 @@ def inspect(url: str, keyword: str = "", timeout: float = 20.0) -> dict:
            "images": None, "images_missing_alt": None,
            "images_missing_alt_sample": [], "schema_types": [], "schema_valid": None,
            "keyword": (keyword or "").strip(), "keyword_hits": None,
-           "keyword_density": None, "source": "html"}
+           "keyword_density": None, "main_words": None, "text_source": "",
+           "source": "html"}
     if not target:
         out["error"] = "no_url"
         return out
@@ -88,7 +109,10 @@ def inspect(url: str, keyword: str = "", timeout: float = 20.0) -> dict:
     images_missing = data.get("images_missing_alt") or []
     text = data.get("text") or ""
     words = data.get("word_count") or 0
-    hits = _kw_hits(text, out["keyword"])
+    main_text, text_source = _main_text(html, out["final_url"])
+    read_text = main_text or text
+    read_words = len(read_text.split()) if main_text else words
+    hits = _kw_hits(read_text, out["keyword"])
 
     out.update({
         "title": title, "title_len": len(title),
@@ -109,7 +133,10 @@ def inspect(url: str, keyword: str = "", timeout: float = 20.0) -> dict:
         "schema_types": schema_types(data.get("schema_json")),
         "schema_valid": data.get("schema_valid"),
         "keyword_hits": hits if out["keyword"] else None,
-        "keyword_density": _density(hits, out["keyword"], words) if out["keyword"] else None,
+        "keyword_density": (_density(hits, out["keyword"], read_words)
+                            if out["keyword"] else None),
+        "main_words": len(main_text.split()) if main_text else None,
+        "text_source": text_source or "html",
     })
     return out
 

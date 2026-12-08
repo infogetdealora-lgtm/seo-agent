@@ -48,7 +48,7 @@
     <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.canonical') }}</td>
         <td data-l="{{ t('zx.insp.col.value') }}"><bdi dir="ltr">{{ result.canonical or '—' }}</bdi></td></tr>
     <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.kw') }}</td>
-        <td class="num z-num" data-l="{{ t('zx.insp.col.value') }}">{% if result.keyword %}{{ t('zx.insp.kwv', n=result.keyword_hits, d=result.keyword_density) }}{% else %}<span class="muted">{{ t('zx.insp.kwnone') }}</span>{% endif %}</td></tr>
+        <td class="num z-num" data-l="{{ t('zx.insp.col.value') }}">{% if result.keyword %}{{ t('zx.insp.kwv', n=result.keyword_hits, d=result.keyword_density) }} <small class="src">{{ t('zx.insp.text.' + result.text_source) }}</small>{% else %}<span class="muted">{{ t('zx.insp.kwnone') }}</span>{% endif %}</td></tr>
   </tbody>
 </table>
 <p class="sub">{{ t('zx.insp.api') }} <bdi dir="ltr">/projects/{{ project.id }}/inspector.json?url=…&amp;keyword=…</bdi></p>

@@ -65,8 +65,29 @@ def test_every_fact_comes_from_the_page(monkeypatch):
     assert out["links_internal"] >= 1 and out["links_external"] >= 1
     assert out["images"] == 2 and out["images_missing_alt"] == 1
     assert out["word_count"] > 0
-    assert out["keyword_hits"] == 3
+    assert out["keyword_hits"] >= 2  # measured on the article text
     assert out["keyword_density"] > 0
+
+
+def test_the_density_is_measured_on_the_article_not_the_menus(monkeypatch):
+    """ج-17: trafilatura strips the chrome before the words are counted."""
+    from app.core.seo import inspect as mod
+    monkeypatch.setattr(mod, "fetch", lambda *a, **k: OK)
+    out = mod.inspect("https://couponatkom.com/namshi/", "كود خصم نمشي")
+    assert out["text_source"] == "trafilatura"
+    assert out["main_words"] and out["main_words"] <= out["word_count"]
+    assert out["keyword_hits"] >= 2
+    assert out["keyword_density"] > 0
+
+
+def test_without_the_library_the_page_text_is_used_and_named(monkeypatch):
+    from app.core.seo import inspect as mod
+    monkeypatch.setattr(mod, "fetch", lambda *a, **k: OK)
+    monkeypatch.setattr(mod, "_main_text", lambda html, url: ("", ""))
+    out = mod.inspect("https://couponatkom.com/namshi/", "كود خصم نمشي")
+    assert out["text_source"] == "html"
+    assert out["main_words"] is None
+    assert out["keyword_hits"] == 3  # the whole page, headings included
 
 
 def test_a_page_that_cannot_be_read_has_no_numbers(monkeypatch):
