@@ -288,6 +288,24 @@ class ProjectKeyword(Base):
     __table_args__ = (UniqueConstraint("project_id", "term", name="uq_project_keyword"),)
 
 
+class KeywordTrend(Base):
+    """Google Trends interest for a term: an index, never a volume.
+
+    Trends answers 0-100 relative interest with no key and no quota of ours, so
+    a keyword can carry a real demand reading even while the Bing key is
+    throttled. It sits next to a volume and never in place of one: an index is
+    not a count of searches (parent, 2026-12-08).
+    """
+    __tablename__ = "keyword_trend"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
+    term = Column(String(500), nullable=False)
+    interest = Column(Integer, default=0)
+    source = Column(String(40), default="Google Trends")
+    fetched_at = Column(DateTime)
+    __table_args__ = (UniqueConstraint("project_id", "term", name="uq_keyword_trend"),)
+
+
 class ImageCompress(Base):
     """One compressed image per row: the monthly counter for the free tool.
 

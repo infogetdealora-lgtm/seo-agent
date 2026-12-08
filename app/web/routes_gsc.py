@@ -514,6 +514,42 @@ _kw_page_pulls: dict = {}
 _kw_page_lock = threading.Lock()
 
 
+KW_TRENDS_MAX = 20          # one Google request per term: keep the page pull small
+KW_TRENDS_PAUSE_S = 1.0
+_kw_trends_pulls: dict = {}
+
+
+def _kw_trends_sync(db, pid: int, terms: list):
+    """Store Google Trends interest for these terms; return (stored, failed).
+
+    One request per term, paced, and a failure is counted instead of stored as
+    a zero: an index we did not get must never read as "no demand".
+    """
+    import datetime as _dt
+    from app.core.connectors import trends as _trends
+    from app.db.models import KeywordTrend
+    stored = failed = 0
+    for term in terms:
+        try:
+            value = _trends.interest(term)
+        except Exception:  # noqa: BLE001 - one bad term never stops the rest
+            failed += 1
+            continue
+        row = (db.query(KeywordTrend)
+               .filter(KeywordTrend.project_id == pid, KeywordTrend.term == term)
+               .first())
+        if row is None:
+            row = KeywordTrend(project_id=pid, term=term)
+            db.add(row)
+        row.interest = int(value)
+        row.source = "Google Trends"
+        row.fetched_at = _dt.datetime.utcnow()
+        db.commit()
+        stored += 1
+        _time.sleep(KW_TRENDS_PAUSE_S)
+    return stored, failed
+
+
 def _kw_page_size(db, pid: int) -> int:
     """Rows per page, read from the project settings.
 
@@ -690,6 +726,19 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
             sigs[_s.term] = _s
     for _r in shown:
         _r["sig"] = sigs.get(_r["query"])
+    # Google Trends index per term: free, keyless, and never a volume.
+    trends: dict = {}
+    if shown:
+        from app.db.models import KeywordTrend
+        for _t in (db.query(KeywordTrend)
+                   .filter(KeywordTrend.project_id == pid,
+                           KeywordTrend.term.in_([r["query"] for r in shown])).all()):
+            trends[_t.term] = _t
+    for _r in shown:
+        _r["trend"] = trends.get(_r["query"])
+    from app.db.models import KeywordTrend as _KT
+    trend_total_have = (db.query(func.count(func.distinct(_KT.term)))
+                        .filter(_KT.project_id == pid).scalar() or 0)
     # How much of the whole tab has a real Bing number, not only this page.
     from app.db.models import KeywordVolume as _KV
     vol_total_have = (db.query(func.count(func.distinct(_KV.term)))
@@ -722,6 +771,7 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
             filtered_n=pg["filtered_n"], vol_have=vol_have,
             vol_missing=len(shown) - vol_have,
             vol_total_have=vol_total_have, vol_total=total,
+            trend_total_have=trend_total_have,
             vol_throttled=kw_throttle_age(db, pid),
             vol_terms=min(_kw_terms_limit(db, pid), _kw_terms_max(db, pid)),
             vol_terms_max=_kw_terms_max(db, pid),
@@ -731,6 +781,56 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
             nav=nav, nav_tabs=nav_tabs, nav_current="keywords",
             page_title=i18n.t("zx.nav.keywords", lang)))
 
+
+
+@router.post("/projects/{pid}/keywords/trends")
+def keywords_trends(request: Request, pid: int, db: Session = Depends(get_db),
+                    f: str = Form("near"), page: str = Form("1")):
+    """Pull the free Google Trends index for the terms on this page (item 82).
+
+    Trends needs no key, so this keeps a demand reading available while the
+    Bing account is throttled. It runs off the request: one Google call per
+    term on a single free instance is slow, and a page must never wait on it.
+    """
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    flt = f if f in ("near", "all") else "near"
+    try:
+        page_no = int(page)
+    except (TypeError, ValueError):
+        page_no = 1
+    user = auth.current_user_obj(request, db)
+    limits = plan_limits(user)
+    pg = _kw_page_rows(_kw_rows(db, pid), flt, limits.get("queries"), page_no,
+                       _kw_page_size(db, pid))
+    terms = [r["query"] for r in pg["rows"]][:KW_TRENDS_MAX]
+    if not terms:
+        return RedirectResponse(f"/projects/{pid}/keywords?trend=0", status_code=303)
+    with _kw_page_lock:
+        now = _time.time()
+        started = _kw_trends_pulls.get(pid)
+        if started and now - started < KW_PAGE_PULL_COOLDOWN:
+            return RedirectResponse(f"/projects/{pid}/keywords?trend=running",
+                                    status_code=303)
+        _kw_trends_pulls[pid] = now
+
+    def job():
+        session = SessionLocal()
+        try:
+            _kw_trends_sync(session, pid, terms)
+        except Exception:  # noqa: BLE001 - a pull must never take the app down
+            session.rollback()
+        finally:
+            session.close()
+            with _kw_page_lock:
+                _kw_trends_pulls.pop(pid, None)
+
+    threading.Thread(target=job, daemon=True).start()
+    return RedirectResponse(f"/projects/{pid}/keywords?trend=queued&trendn={len(terms)}",
+                            status_code=303)
 
 
 @router.post("/projects/{pid}/keywords/expand")
