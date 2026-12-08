@@ -9,4 +9,4 @@
 .z-btn--ghost{border-color:var(--gold-500);color:var(--gold-700)}
 .z-btn--ghost:hover{background:var(--gold-100)}
 hr{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-500),transparent)}
-.hero-slogan{color:var(--gold-700)}
+.hero .hero-slogan,.hero p.hero-slogan{color:var(--gold-700)}
