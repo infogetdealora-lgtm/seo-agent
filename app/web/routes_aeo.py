@@ -16,6 +16,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.core.aeo import accuracy as accuracy_mod
+from app.core.aeo import fixes as fixes_mod
 from app.core.aeo import score as vis_score
 from app.core.geo import aeo_score, crawlers, score as geo_score
 from app.db.models import (AeoAnswer, AeoClaim, AeoQuestion, AeoScore, CrawlRun,
@@ -53,6 +54,10 @@ COPY = {
         "acc": "دقة كلام الذكاء الاصطناعي عننا",
         "acc_lead": "كل رقم أو سعر أو «مجاني» قالته الإجابات عننا، مقارن بنص موقعنا الحقيقي.",
         "acc_none": "لسه ما اتقاسش — محتاج جولة إجابات الأول.",
+        "plan": "خطة الإصلاح المرتبة",
+        "plan_lead": "مرتبة بالأغلى تكلفة الأول. كل بند جانبه الدليل اللي جابه: ادعاء من إجابة، أو سؤال، أو فحص موقع.",
+        "plan_none": "مفيش بنود إصلاح مفتوحة في آخر قياس.",
+        "plan_evidence": "الدليل",
         "acc_ratio": "الادعاءات المطابقة للموقع",
         "acc_unmatched": "ادعاءات مش موجودة على الموقع",
         "acc_missing": "مش موجودة في نص الموقع — تصحيحها مطلوب.",
@@ -88,6 +93,10 @@ COPY = {
         "acc": "How accurate the AI is about us",
         "acc_lead": "Every price, number or \"free\" an answer said about us, checked against our own site text.",
         "acc_none": "Not measured yet — it needs one answers run first.",
+        "plan": "Ranked fix plan",
+        "plan_lead": "Most costly first. Every item carries the evidence it came from: a claim in an answer, a question, or a site check.",
+        "plan_none": "No open fixes in the last measurement.",
+        "plan_evidence": "Evidence",
         "acc_ratio": "Claims that match the site",
         "acc_unmatched": "Claims the site does not carry",
         "acc_missing": "Not found in the site text — this one needs fixing.",
@@ -379,6 +388,9 @@ def aeo_page(request: Request, pid: int, db: Session = Depends(get_db)):
     data = audit(db, project)
     data["visibility"] = visibility_for_ui(db, pid)
     data["accuracy"] = accuracy_for_ui(db, pid)
+    data["plan"] = fixes_mod.for_ui(site=data["result"], access=data["access"],
+                                    visibility=data["visibility"],
+                                    accuracy=data["accuracy"])
     return HTMLResponse(_html(data, COPY[lang], lang))
 
 
@@ -439,6 +451,19 @@ def _html(data: dict, c: dict, lang: str) -> str:
                     f'<em>{acc["matched"]} {c["vis_of"]} {acc["claims"]}</em></div></div>'
                     + (f'<h2>{c["acc_unmatched"]} ({len(acc["unmatched"])})</h2>'
                        f'<ul>{items}</ul>' if acc["unmatched"] else ""))
+    plan = data.get("plan") or {"count": 0, "items": []}
+    if plan["items"]:
+        rows = "".join(
+            f'<li class="s-mid"><b>{f["rank"]}. {f["title"][lang]}</b><br>'
+            f'<span>{f["action"][lang]}</span><br>'
+            f'<em style="font-size:12px;color:#8f8fa8;font-style:normal">'
+            f'{c["plan_evidence"]}: {f["evidence"][0]["type"]} '
+            f'{f["evidence"][0]["ref"]}</em></li>'
+            for f in plan["items"])
+        plan_html = (f'<h2>{c["plan"]} ({plan["count"]})</h2>'
+                     f'<p>{c["plan_lead"]}</p><ol>{rows}</ol>')
+    else:
+        plan_html = f'<h2>{c["plan"]}</h2><p>{c["plan_none"]}</p>'
     return f"""<!doctype html><html lang="{lang}" dir="{dir_attr}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{c["title"]} — {data["project"]["name"]}</title>
@@ -469,5 +494,6 @@ def _html(data: dict, c: dict, lang: str) -> str:
 <h2>{c["issues"]} ({len(r["issues"])})</h2><ul>{issues}</ul>
 {vis_html}
 {acc_html}
+{plan_html}
 <p><a style="color:#f5c451" href="?">{c["rerun"]}</a></p>
 </div></body></html>"""
