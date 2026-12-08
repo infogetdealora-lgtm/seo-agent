@@ -139,6 +139,7 @@ def _do_scan(db: Session, scan: FreeScan) -> None:
                 robots_meta=d["robots_meta"], word_count=d["word_count"],
                 lang=d["lang"], load_ms=res["load_ms"],
                 schema_json={"items": d["schema_json"], "valid": d["schema_valid"],
+                             "error": d.get("schema_error", ""),
                              "hreflangs": d["hreflangs"],
                              "mixed_content": d["mixed_content"]},
                 internal_links=d["internal_links"],

@@ -44,7 +44,7 @@
     <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.images') }}</td>
         <td class="num z-num" data-l="{{ t('zx.insp.col.value') }}">{{ t('zx.insp.images', n=result.images, m=result.images_missing_alt) }}</td></tr>
     <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.schema') }}</td>
-        <td data-l="{{ t('zx.insp.col.value') }}">{% if result.schema_types %}{% for s in result.schema_types %}<span class="chip m">{{ s }}</span> {% endfor %}{% else %}—{% endif %}<small class="src"> {{ t('zx.insp.schema_valid') if result.schema_valid else t('zx.insp.schema_invalid') }}</small></td></tr>
+        <td data-l="{{ t('zx.insp.col.value') }}">{% if result.schema_types %}{% for s in result.schema_types %}<span class="chip m">{{ s }}</span> {% endfor %}{% else %}—{% endif %}<small class="src"> {% if result.schema_valid is none %}{{ t('zx.insp.schema_none') }}{% elif result.schema_valid %}{{ t('zx.insp.schema_valid') }}{% else %}{{ t('zx.insp.schema_invalid', err=result.schema_error or t('zx.insp.schema_invalid_generic')) }}{% endif %}</small></td></tr>
     <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.canonical') }}</td>
         <td data-l="{{ t('zx.insp.col.value') }}"><bdi dir="ltr">{{ result.canonical or '—' }}</bdi></td></tr>
     <tr><td data-l="{{ t('zx.insp.col.fact') }}">{{ t('zx.insp.f.kw') }}</td>

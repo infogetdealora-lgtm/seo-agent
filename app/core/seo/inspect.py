@@ -67,6 +67,7 @@ def inspect(url: str, keyword: str = "", timeout: float = 20.0) -> dict:
            "links_internal_sample": [], "links_external_sample": [],
            "images": None, "images_missing_alt": None,
            "images_missing_alt_sample": [], "schema_types": [], "schema_valid": None,
+           "schema_error": "",
            "keyword": (keyword or "").strip(), "keyword_hits": None,
            "keyword_density": None, "main_words": None, "text_source": "",
            "source": "html"}
@@ -132,6 +133,7 @@ def inspect(url: str, keyword: str = "", timeout: float = 20.0) -> dict:
         "images_missing_alt_sample": images_missing[:5],
         "schema_types": schema_types(data.get("schema_json")),
         "schema_valid": data.get("schema_valid"),
+        "schema_error": data.get("schema_error") or "",
         "keyword_hits": hits if out["keyword"] else None,
         "keyword_density": (_density(hits, out["keyword"], read_words)
                             if out["keyword"] else None),

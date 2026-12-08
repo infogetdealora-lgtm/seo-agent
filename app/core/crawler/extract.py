@@ -252,6 +252,21 @@ def _image_context(img, max_chars: int = 200) -> dict:
     return {k: v for k, v in out.items() if v}
 
 
+def _json_error_text(exc) -> str:
+    """The JSON parser's own words, with the place: what the owner has to fix.
+
+    A page with no JSON-LD is not an error (schema_valid stays None); a block
+    that fails to parse is, and the reason travels to the screen and the API
+    as schema_error (عيب 89, 8 December).
+    """
+    msg = getattr(exc, "msg", None) or str(exc)
+    line = getattr(exc, "lineno", None)
+    col = getattr(exc, "colno", None)
+    if line and col:
+        return f"{msg} (line {line}, column {col})"
+    return msg
+
+
 def extract_page(html: str, url: str, base_url: str) -> dict:
     tree = HTMLParser(html)
     # Bypass blocks (R220/R221): a skip link, a main landmark, or a heading is
@@ -299,14 +314,27 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
                 item.update(_image_context(img))
                 images_missing_alt.append(item)
     schema_json = []
-    schema_valid = True
+    schema_valid = None      # nothing to judge until a JSON-LD block exists
+    schema_error = ""
     for s in tree.css('script[type="application/ld+json"]'):
         raw = s.text() or ""
         try:
-            schema_json.append(json.loads(raw))
-        except (json.JSONDecodeError, ValueError):
+            parsed = json.loads(raw)
+        except (json.JSONDecodeError, ValueError) as exc:
             schema_valid = False
+            if not schema_error:
+                schema_error = _json_error_text(exc)
             schema_json.append({"__invalid__": raw[:200]})
+            continue
+        if not isinstance(parsed, (dict, list)):
+            schema_valid = False
+            if not schema_error:
+                schema_error = "the JSON-LD block is not an object or an array"
+            schema_json.append({"__invalid__": raw[:200]})
+            continue
+        schema_json.append(parsed)
+    if schema_json and schema_valid is None:
+        schema_valid = True
     hreflangs = []
     for l in tree.css('link[rel="alternate"][hreflang]'):
         hreflangs.append({"hreflang": l.attributes.get("hreflang", ""),
@@ -466,6 +494,7 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         "images_missing_alt": images_missing_alt[:60],  # alt auto-fix input (bounded)
         "schema_json": schema_json,
         "schema_valid": schema_valid,
+        "schema_error": schema_error,
         "extras": dict(extras, images_missing_alt=images_missing_alt[:60]),
         "hreflangs": hreflangs,
         "mixed_content": mixed,

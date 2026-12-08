@@ -25,6 +25,7 @@ def test_extract_fields():
     assert d["lang"] == "ar"
     assert d["images_without_alt"] == 1
     assert d["schema_valid"] is False  # one invalid block
+    assert "line" in d["schema_error"]  # and the reason says where
     assert len(d["hreflangs"]) == 2
     assert "https://example.com/about" in d["internal_links"]
     assert "https://other.com/x" not in d["internal_links"]
@@ -34,3 +35,20 @@ def test_mixed_content_flag():
     html = '<html><body><img src="http://insecure.com/x.png"></body></html>'
     d = extract_page(html, "https://example.com/", "https://example.com")
     assert d["mixed_content"] is True
+
+
+def test_a_page_with_no_schema_is_not_called_valid():
+    """No JSON-LD at all: nothing to judge, so None — not True (عيب 89)."""
+    d = extract_page("<html><body><h1>بلا سكيما</h1></body></html>",
+                     "https://example.com/plain", "https://example.com")
+    assert d["schema_json"] == []
+    assert d["schema_valid"] is None
+    assert d["schema_error"] == ""
+
+
+def test_valid_schema_is_true_and_has_no_error():
+    html = ('<html><body><script type="application/ld+json">'
+            '{"@context":"https://schema.org","@type":"WebSite"}</script></body></html>')
+    d = extract_page(html, "https://example.com/ok", "https://example.com")
+    assert d["schema_valid"] is True
+    assert d["schema_error"] == ""

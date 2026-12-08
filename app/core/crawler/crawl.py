@@ -487,6 +487,7 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                             robots_meta=data["robots_meta"], word_count=data["word_count"],
                             lang=data["lang"], load_ms=result["load_ms"],
                             schema_json={"items": data["schema_json"], "valid": data["schema_valid"],
+                                         "error": data.get("schema_error", ""),
                                          "hreflangs": data["hreflangs"], "mixed_content": data["mixed_content"]},
                             internal_links=data["internal_links"],
                             images_without_alt=data["images_without_alt"],
