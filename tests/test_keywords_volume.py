@@ -198,3 +198,24 @@ def test_a_throttled_term_is_retried_once_before_it_is_counted_as_failed(monkeyp
     got = _rg._kw_volume_one(Bing, "k", "term", "eg")
     assert got["broad"] == 9
     assert calls["n"] == 2
+
+
+def test_a_refused_call_raises_without_the_api_key(monkeypatch):
+    """Bing's reason must reach the log; the key must never reach it."""
+    from app.core.connectors import bing
+
+    class R:
+        status_code = 400
+        text = '{"ErrorCode":3,"Message":"ERROR!!! InvalidApiKey"}'
+
+        def json(self):
+            return {}
+
+    monkeypatch.setattr(bing.httpx, "get", lambda *a, **k: R())
+    try:
+        bing.fetch_keyword_stats("SECRETKEY-123", "namshi promo code", "eg")
+    except bing.BingKeywordError as exc:
+        assert "SECRETKEY-123" not in str(exc)
+        assert "InvalidApiKey" in str(exc)
+    else:  # pragma: no cover
+        raise AssertionError("a refused call must raise")

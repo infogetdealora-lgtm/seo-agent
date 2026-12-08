@@ -16,6 +16,10 @@ import httpx
 for _n in ("httpx", "httpcore"):
     logging.getLogger(_n).setLevel(logging.WARNING)
 
+class BingKeywordError(RuntimeError):
+    """A keyword-stats call Bing refused, with Bing's own reason and no key."""
+
+
 BASE = "https://ssl.bing.com/webmaster/api.svc/json"
 _DATE = re.compile(r"/Date\((-?\d+)")
 MAX_ROWS = 2000        # free-DB budget: keep it small per project
@@ -112,7 +116,11 @@ def fetch_keyword_stats(api_key: str, term: str, country: str) -> list[dict]:
     """
     r = httpx.get(f"{BASE}/GetKeywordStats",
                   params={"apikey": api_key, "q": term, "country": country}, timeout=20)
-    r.raise_for_status()
+    if r.status_code != 200:
+        # Raise our own error: httpx's message carries the full URL, and the URL
+        # carries the API key, so logging it would put the key in the server log
+        # (found in the live log 2026-12-08). Bing's own error body says why.
+        raise BingKeywordError(f"HTTP {r.status_code}: {(r.text or '')[:200]}")
     return parse_keyword_stats(r.json())
 
 
