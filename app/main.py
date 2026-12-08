@@ -299,6 +299,25 @@ from app.core import site_tags as _site_tags  # noqa: E402
 templates.env.globals["site_tags_head"] = _site_tags.head_snippet
 templates.env.globals["site_tags_body"] = _site_tags.body_snippet
 app.add_middleware(CSRFMiddleware)
+
+import re as _re  # noqa: E402
+_LAST_PID_PATH = _re.compile(r"^/projects/(\d+)(?:/|$)")
+
+
+@app.middleware("http")
+async def _remember_last_project(request, call_next):
+    """Keep the project the person last opened, so «المساعد الذكي» returns to it.
+
+    /chat opened the newest project instead of the one being worked on
+    (parent, 8 December). The cookie holds an id only; /chat uses it only
+    when the signed-in account owns that project.
+    """
+    response = await call_next(request)
+    m = _LAST_PID_PATH.match(request.url.path)
+    if m:
+        response.set_cookie("sa_last_pid", m.group(1), max_age=30 * 24 * 3600,
+                            httponly=True, samesite="lax", path="/")
+    return response
 import json as _json
 templates.env.filters.setdefault("tojson", lambda v, indent=None: _json.dumps(v, ensure_ascii=False, indent=indent, default=str))
 # Readable (non-ASCII-escaped) JSON for <pre> blocks; autoescape still applies. The built-in

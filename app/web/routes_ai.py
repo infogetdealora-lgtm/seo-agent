@@ -206,8 +206,15 @@ def chat_open(request: Request, db: Session = Depends(get_db)):
     if _redir:
         return _redir
     from app.db.models import Project
-    pid = (db.query(Project.id).filter(Project.user_id == user.id)
-           .order_by(Project.id.desc()).limit(1).scalar())
+    pid = None
+    cookie = (request.cookies.get("sa_last_pid") or "").strip()
+    if cookie.isdigit():
+        pid = (db.query(Project.id)
+               .filter(Project.id == int(cookie), Project.user_id == user.id)
+               .scalar())
+    if not pid:
+        pid = (db.query(Project.id).filter(Project.user_id == user.id)
+               .order_by(Project.id.desc()).limit(1).scalar())
     if pid:
         return RedirectResponse(f"/projects/{pid}/chat", status_code=303)
     return RedirectResponse("/settings/ai?notice=no_project", status_code=303)

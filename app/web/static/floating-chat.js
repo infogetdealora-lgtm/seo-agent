@@ -43,7 +43,14 @@
     var s = document.createElement('small');
     s.textContent = who;
     d.appendChild(s);
-    d.appendChild(document.createTextNode(text));
+    if (cls.indexOf('bot') >= 0 && cls.indexOf('err') < 0 && cls.indexOf('wait') < 0 && window.zuhoorMd) {
+      var md = document.createElement('div');
+      md.className = 'chat-md';
+      md.innerHTML = window.zuhoorMd(text);
+      d.appendChild(md);
+    } else {
+      d.appendChild(document.createTextNode(text));
+    }
     log.appendChild(d);
     log.scrollTop = log.scrollHeight;
     return d;

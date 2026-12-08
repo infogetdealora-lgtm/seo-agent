@@ -95,3 +95,45 @@ def test_the_new_copy_exists_in_both_catalogs():
     assert ar["ai.settings.open_chat"].strip()
     assert en["ai.settings.open_chat"].strip()
     assert set(ar) == set(en)
+
+
+def test_chat_returns_to_the_project_last_opened(env):
+    owner, _empty, newest_id = env
+    from app.db.models import Project
+    from app.db.session import SessionLocal
+    db = SessionLocal()
+    ids = sorted(r[0] for r in db.query(Project.id).all())
+    older = next(i for i in ids if i != newest_id)
+    db.close()
+    c = _c(owner)
+    c.cookies.set("sa_last_pid", str(older))
+    r = c.get("/chat")
+    assert r.status_code == 303
+    assert r.headers["location"] == f"/projects/{older}/chat"
+
+
+def test_a_project_cookie_from_another_account_is_ignored(env):
+    _owner, empty, newest_id = env
+    c = _c(empty)
+    c.cookies.set("sa_last_pid", str(newest_id))
+    r = c.get("/chat")
+    assert r.headers["location"].startswith("/settings/ai")
+
+
+def test_opening_a_project_remembers_it_for_the_assistant(env):
+    owner, _empty, newest_id = env
+    r = _c(owner).get(f"/projects/{newest_id}/chat")
+    assert r.status_code == 200
+    assert r.cookies.get("sa_last_pid") == str(newest_id)
+
+
+def test_the_answer_is_shown_formatted_not_as_markdown_marks():
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    js = open(os.path.join(root, "app", "web", "static", "chat-md.js"), encoding="utf-8").read()
+    # Escaping comes first, then the marks become elements.
+    assert "replace(/&/g, '&amp;')" in js
+    assert "\\*\\*([^*\\n]+)\\*\\*" in js and "<strong>" in js
+    page = open(os.path.join(root, "app", "web", "templates", "chat.html"), encoding="utf-8").read()
+    assert "window.zuhoorMd" in page
+    part = open(os.path.join(root, "app", "web", "templates", "partials", "floating_chat.html"), encoding="utf-8").read()
+    assert "/static/chat-md.js" in part

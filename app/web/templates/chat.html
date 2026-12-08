@@ -46,6 +46,15 @@
     var s=document.createElement('small'); s.textContent=who; d.appendChild(s);
     d.appendChild(document.createTextNode(text)); log.appendChild(d); log.scrollTop=log.scrollHeight; return d;
   }
+  function rich(cls,who,text){
+    if(empty){empty.remove();empty=null}
+    var d=document.createElement('div'); d.className='chat-msg '+cls;
+    var s=document.createElement('small'); s.textContent=who; d.appendChild(s);
+    var el=document.createElement('div'); el.className='chat-md';
+    el.innerHTML=(window.zuhoorMd?window.zuhoorMd(text):'');
+    d.appendChild(el); log.appendChild(d); log.scrollTop=log.scrollHeight;
+    return {box:d,body:el};
+  }
   input.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault(); form.requestSubmit();} });
   form.addEventListener('submit',function(e){
     e.preventDefault(); var text=input.value.trim(); if(!text) return;
@@ -64,7 +73,7 @@
       .then(function(r){return r.json()})
       .then(function(j){
         if(wait.parentNode){ wait.remove(); }
-        if(j.ok){ add('bot',L.bot,j.reply); history.push({role:'user',content:text},{role:'assistant',content:j.reply}); }
+        if(j.ok){ rich('bot',L.bot,j.reply); history.push({role:'user',content:text},{role:'assistant',content:j.reply}); }
         else add('bot err',L.bot,j.message||L.err);
       });
     }
@@ -74,11 +83,12 @@
     fetch('/projects/{{ project.id }}/chat/stream',{method:'POST',credentials:'same-origin',headers:head,body:body})
     .then(function(r){
       if(!r.ok||!r.body||!r.body.getReader) return plain();
-      var reader=r.body.getReader(),dec=new TextDecoder(),buf='',node=null,got=false;
+      var reader=r.body.getReader(),dec=new TextDecoder(),buf='',node=null,got=false,acc='';
       function paint(t){
-        if(!node){ node=add('bot',L.bot,''); }
+        acc+=t;
+        if(!node){ node=rich('bot',L.bot,''); }
         if(wait.parentNode){ wait.remove(); }
-        node.lastChild.nodeValue=(node.lastChild.nodeValue||'')+t;
+        node.body.innerHTML=(window.zuhoorMd?window.zuhoorMd(acc):acc);
         log.scrollTop=log.scrollHeight;
       }
       function frame(chunk){
@@ -92,7 +102,7 @@
               else if(j.done){
                 if(wait.parentNode){ wait.remove(); }
                 if(j.reply&&!got){ paint(j.reply); }
-                if(!node){ node=add('bot',L.bot,j.reply||''); }
+                if(!node){ node=rich('bot',L.bot,j.reply||''); }
                 history.push({role:'user',content:text},{role:'assistant',content:j.reply||''});
               } else if(j.error){
                 if(wait.parentNode){ wait.remove(); }
