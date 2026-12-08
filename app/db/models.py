@@ -254,6 +254,22 @@ class KeywordVolume(Base):
     fetched_at = Column(DateTime)
 
 
+class KeywordSignal(Base):
+    """A demand signal per term that is not a search volume.
+
+    Google Autocomplete says whether Google completes a phrase, which is not a
+    volume, so it lives in its own table with its own source: it can sit next
+    to a number, never in place of it (parent decision, 2026-12-08).
+    """
+    __tablename__ = "keyword_signal"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
+    term = Column(String(500), nullable=False)
+    source = Column(String(40), default="Google Suggest")
+    value = Column(Integer, default=0)
+    fetched_at = Column(DateTime)
+
+
 class Opportunity(Base):
     __tablename__ = "opportunities"
     id = Column(Integer, primary_key=True)

@@ -504,6 +504,9 @@ def issues_zx(request: Request, pid: int, db: Session = Depends(get_db)):
 KW_PAGE_SIZE_DEFAULT = 50
 KW_PAGE_PULL_DEFAULT = 25
 KW_PAGE_PULL_COOLDOWN = 300
+# A pull is one Bing request per term, so a project with hundreds of queries
+# runs off the request; below this count it stays inline and reports numbers.
+KW_VOLUME_INLINE_MAX = 40
 _kw_page_pulls: dict = {}
 _kw_page_lock = threading.Lock()
 
@@ -523,6 +526,21 @@ def _kw_page_size(db, pid: int) -> int:
     return max(10, min(200, n))
 
 
+def _kw_terms_max(db, pid: int) -> int:
+    """The ceiling on how many terms one pull may ask about.
+
+    It used to be a hard 50, so a project with 489 queries could never cover
+    more than 50 of them in one pull (parent, 2026-12-08). The ceiling is a
+    project setting, never a guess, and only bounds one request run.
+    """
+    from app.core import projsettings
+    try:
+        n = int(projsettings.get_value(db, pid, "kw_volume_terms_max", "1000") or 1000)
+    except (TypeError, ValueError):
+        n = 1000
+    return max(1, min(2000, n))
+
+
 def _kw_pull_max(db, pid: int) -> int:
     """How many terms one page pull may ask Bing about.
 
@@ -535,7 +553,7 @@ def _kw_pull_max(db, pid: int) -> int:
                                        str(KW_PAGE_PULL_DEFAULT)) or KW_PAGE_PULL_DEFAULT)
     except (TypeError, ValueError):
         n = KW_PAGE_PULL_DEFAULT
-    return max(1, min(50, n))
+    return max(1, min(_kw_terms_max(db, pid), n))
 
 
 def _kw_rows(db, pid: int) -> list:
@@ -636,6 +654,21 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
     for r in shown:
         r["vol"] = vols.get(r["query"])
     vol_have = sum(1 for r in shown if r["vol"])
+    # Google Autocomplete as a demand signal per term (parent, 2026-12-08):
+    # stored and shown next to the number, never instead of it.
+    sigs: dict = {}
+    if shown:
+        from app.db.models import KeywordSignal
+        for _s in (db.query(KeywordSignal)
+                   .filter(KeywordSignal.project_id == pid,
+                           KeywordSignal.term.in_([r["query"] for r in shown])).all()):
+            sigs[_s.term] = _s
+    for _r in shown:
+        _r["sig"] = sigs.get(_r["query"])
+    # How much of the whole tab has a real Bing number, not only this page.
+    from app.db.models import KeywordVolume as _KV
+    vol_total_have = (db.query(func.count(func.distinct(_KV.term)))
+                      .filter(_KV.project_id == pid).scalar() or 0)
     from app.core.serp import budget as _serp_budget
     from app.db.models import SerpSnapshot
     serp_connected = bool(_serp_key(db, pid))
@@ -662,6 +695,9 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
             row_from=(pg["start"] + 1) if shown else 0, row_to=pg["end"],
             filtered_n=pg["filtered_n"], vol_have=vol_have,
             vol_missing=len(shown) - vol_have,
+            vol_total_have=vol_total_have, vol_total=total,
+            vol_terms=min(_kw_terms_limit(db, pid), _kw_terms_max(db, pid)),
+            vol_terms_max=_kw_terms_max(db, pid),
             bing_connected=bool(_bing_key(db, pid)),
             serp_connected=serp_connected, serp_budget=serp_budget,
             connection=_gsc_connection(db, pid),
@@ -1446,7 +1482,16 @@ def _kw_market(db, pid: int) -> str:
     return (markets[0] if markets else "eg")[:8]
 
 
-def _kw_volume_terms(db, pid: int):
+def _kw_terms_limit(db, pid: int) -> int:
+    """How many terms a pull asks about, from the project settings (default 10)."""
+    from app.core import projsettings
+    try:
+        return int(projsettings.get_value(db, pid, "kw_volume_terms", "10") or 10)
+    except (TypeError, ValueError):
+        return 10
+
+
+def _kw_volume_terms(db, pid: int, limit=None):
     """The project's own top queries, and the market to ask Bing about.
 
     The count comes from the project settings (`kw_volume_terms`, default 10)
@@ -1455,11 +1500,13 @@ def _kw_volume_terms(db, pid: int):
     """
     from app.core import projsettings
     from app.db.models import ClientProfile, GscQuery
+    if limit is None:
+        limit = _kw_terms_limit(db, pid)
     try:
-        limit = int(projsettings.get_value(db, pid, "kw_volume_terms", "10") or 10)
+        limit = int(limit)
     except (TypeError, ValueError):
-        limit = 10
-    limit = max(1, min(50, limit))
+        limit = _kw_terms_limit(db, pid)
+    limit = max(1, min(_kw_terms_max(db, pid), limit))
     country = _kw_market(db, pid)
     terms = [r[0] for r in (db.query(GscQuery.query)
                             .filter(GscQuery.project_id == pid)
@@ -1500,6 +1547,35 @@ def _kw_volume_sync(db, pid: int, key: str, terms: list, country: str,
         stored += 1
     db.commit()
     return stored, failed
+
+
+def _kw_suggest_sync(db, pid: int, terms, country: str) -> int:
+    """Record Google Autocomplete as a demand signal for each term.
+
+    Keyless and free, so it works on a project with nothing connected. The
+    count is stored with its source and fetch time and shown beside the volume,
+    never instead of it (parent, 2026-12-08). A term Google does not complete
+    is stored as 0, which is an answer, not a missing value.
+    """
+    from app.db.models import KeywordSignal
+    from app.core.connectors import suggest as _suggest
+    market = (country or "eg").lower()
+    hl = "ar" if market in ("", "eg", "sa", "ae") else "en"
+    stored = 0
+    for term in terms:
+        try:
+            got = _suggest.fetch_suggestions(term, hl=hl, gl=market)
+        except Exception:  # noqa: BLE001 - a signal must never stop the pull
+            continue
+        db.query(KeywordSignal).filter_by(project_id=pid, term=term,
+                                          source="Google Suggest").delete()
+        db.add(KeywordSignal(project_id=pid, term=term, source="Google Suggest",
+                             value=len(got), fetched_at=_dt.datetime.utcnow()))
+        stored += 1
+        if stored % 25 == 0:
+            db.commit()
+    db.commit()
+    return stored
 
 
 @router.post("/projects/{pid}/connections/bing/sync")
@@ -1544,7 +1620,8 @@ def bing_sync(request: Request, pid: int, db: Session = Depends(get_db)):
 
 
 @router.post("/projects/{pid}/keywords/volume")
-def keywords_volume(request: Request, pid: int, db: Session = Depends(get_db)):
+def keywords_volume(request: Request, pid: int, db: Session = Depends(get_db),
+                    terms: str = Form("")):
     """Bing Keyword Research for this project's own queries (item 82).
 
     Terms come from the project's stored Search Console queries, the count from
@@ -1560,9 +1637,46 @@ def keywords_volume(request: Request, pid: int, db: Session = Depends(get_db)):
     key = _bing_key(db, pid)
     if not key:
         return RedirectResponse(f"/projects/{pid}/keywords?vol=no_bing", status_code=303)
-    terms, country = _kw_volume_terms(db, pid)
+    wanted = None
+    if (terms or "").strip().isdigit():
+        wanted = int(terms.strip())
+    terms, country = _kw_volume_terms(db, pid, limit=wanted)
     language = (project.default_language or "ar")[:20]
+    if len(terms) > KW_VOLUME_INLINE_MAX:
+        # One Bing request per term: hundreds of terms would hold the request
+        # for minutes on a single free instance, so the big pull runs off the
+        # request like the page pull does (parent, 2026-12-08).
+        with _kw_page_lock:
+            now = _time.time()
+            started = _kw_page_pulls.get(pid)
+            if started and now - started < KW_PAGE_PULL_COOLDOWN:
+                return RedirectResponse(f"/projects/{pid}/keywords?vol=running",
+                                        status_code=303)
+            _kw_page_pulls[pid] = now
+
+        def job():
+            session = SessionLocal()
+            try:
+                _kw_volume_sync(session, pid, key, terms, country, language)
+            except Exception:  # noqa: BLE001 - a pull must never take the app down
+                session.rollback()
+            try:
+                _kw_suggest_sync(session, pid, terms, country)
+            except Exception:  # noqa: BLE001
+                session.rollback()
+            finally:
+                session.close()
+                with _kw_page_lock:
+                    _kw_page_pulls.pop(pid, None)
+
+        threading.Thread(target=job, daemon=True).start()
+        return RedirectResponse(f"/projects/{pid}/keywords?vol=queued&voln={len(terms)}",
+                                status_code=303)
     stored, failed = _kw_volume_sync(db, pid, key, terms, country, language)
+    try:
+        _kw_suggest_sync(db, pid, terms, country)
+    except Exception:  # noqa: BLE001 - the volume above must survive a signal failure
+        db.rollback()
     loc = f"/projects/{pid}/keywords?vol={stored}"
     if failed:
         loc += f"&volfail={failed}"

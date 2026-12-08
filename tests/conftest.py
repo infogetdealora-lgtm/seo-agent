@@ -51,3 +51,18 @@ def _csrf_token_auto(monkeypatch):
 
     monkeypatch.setattr(TestClient, "post", post)
     yield
+
+
+@_pytest.fixture(autouse=True)
+def _suggest_offline(monkeypatch):
+    """Google Autocomplete is stubbed in tests (2026-12-08).
+
+    A unit test must not depend on the network or on Google's uptime, and the
+    keywords pull now records a suggestion count for every term it asks about.
+    """
+    try:
+        from app.core.connectors import suggest as _suggest
+    except Exception:  # pragma: no cover - import guard only
+        return
+    monkeypatch.setattr(_suggest, "fetch_suggestions",
+                        lambda term, hl="ar", gl="eg": [])

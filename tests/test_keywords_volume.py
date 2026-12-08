@@ -2,7 +2,9 @@
 
 The number has to come from Bing Keyword Research through the project's own
 API key, be stored with its source and fetch time, and never appear without
-them. A term Bing has no data for stays «غير متاح» — not a zero.
+them. A term Bing has no data for shows the impressions the project already
+has from Search Console, with its own label — never a silent zero, and never
+«غير متاح» while a real number exists (parent, 2026-12-08).
 """
 import datetime as dt
 import json
@@ -78,7 +80,13 @@ def test_pull_stores_volume_with_its_source_and_date(monkeypatch):
     assert "Bing" in html and "04/12/2026" in html
 
 
-def test_a_term_without_bing_data_reads_not_available(monkeypatch):
+def test_a_term_without_bing_data_shows_the_search_console_impressions(monkeypatch):
+    """A row with no Bing number is no longer «غير متاح».
+
+    It shows the impressions this project already has from Search Console, with
+    its own label, so 488 of 489 rows stop reading «غير متاح» (parent,
+    2026-12-08).
+    """
     from app.core.connectors import bing
 
     monkeypatch.setattr(bing, "fetch_keyword_stats",
@@ -87,7 +95,10 @@ def test_a_term_without_bing_data_reads_not_available(monkeypatch):
     client.request("POST", f"/projects/{pid}/keywords/volume",
                    data={"csrf_token": _token()}, follow_redirects=False)
     html = client.get(f"/projects/{pid}/keywords?f=all").text
-    assert "غير متاح" in html
+    assert "غير متاح" not in html
+    assert "Search Console" in html
+    assert ">80<" in html          # the row's own impressions, not a zero
+    assert "0 من 2 كلمة في المشروع" in html  # whole-tab coverage line
 
 
 def test_without_a_bing_connection_the_pull_is_refused():
@@ -116,4 +127,47 @@ def test_a_failed_term_is_counted_and_shown_never_a_silent_zero(monkeypatch):
     # the "all" filter to include these queries.
     assert "تعذّر سحب حجم البحث" in client.get(r.headers["location"]).text
     html = client.get(r.headers["location"] + "&f=all").text
-    assert "غير متاح" in html
+    assert "غير متاح" not in html
+    assert "Search Console" in html
+
+
+def test_the_pull_ceiling_accepts_a_project_with_hundreds_of_queries():
+    """It was a hard 50, so 489 queries could never be covered (parent, 2026-12-08)."""
+    from app.core import projsettings
+    from app.db.session import SessionLocal
+    from app.web.routes_gsc import _kw_terms_max, _kw_volume_terms
+
+    pid = _setup("kw5@zuhoor.dev")
+    db = SessionLocal()
+    assert _kw_terms_max(db, pid) >= 489
+    projsettings.set_value(db, pid, "kw_volume_terms", "489")
+    terms, _country = _kw_volume_terms(db, pid)
+    assert len(terms) == 2  # only the queries this project actually has
+    projsettings.set_value(db, pid, "kw_volume_terms_max", "50")
+    assert _kw_terms_max(db, pid) == 50
+    db.close()
+
+
+def test_a_large_pull_runs_off_the_request(monkeypatch):
+    """One Bing request per term: 489 of them must not hold the request."""
+    from app.core.connectors import bing
+    from app.db.models import GscQuery
+    from app.db.session import SessionLocal
+
+    monkeypatch.setattr(bing, "fetch_keyword_stats",
+                        lambda key, term, country: [])
+    pid = _setup("kw6@zuhoor.dev")
+    db = SessionLocal()
+    for i in range(60):
+        db.add(GscQuery(project_id=pid, query=f"kw {i}", page="https://kw.test/",
+                        clicks=0, impressions=1, position=9.0,
+                        date=dt.datetime.utcnow()))
+    db.commit()
+    from app.core import projsettings
+    projsettings.set_value(db, pid, "kw_volume_terms", "489")
+    db.close()
+    r = client.request("POST", f"/projects/{pid}/keywords/volume",
+                       data={"csrf_token": _token()}, follow_redirects=False)
+    assert r.status_code == 303
+    assert "vol=queued" in r.headers["location"]
+    assert "voln=62" in r.headers["location"]
