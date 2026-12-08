@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أكاديمية ظهور — Zuhoor Academy</title>
+<title>{% if lang == "en" %}Zuhoor Academy — seven SEO books{% else %}أكاديمية ظهور — سبعة كتب سيو{% endif %}</title>
 <link rel="stylesheet" href="/static/fonts.css?v={{ asset_v }}">
 <link rel="stylesheet" href="/static/tokens.css?v={{ asset_v }}">
 <link rel="stylesheet" href="/static/landing-sections.css?v=ds2">
@@ -15,6 +15,9 @@
 <link rel="stylesheet" href="/static/z-touch.css?v={{ asset_v }}">
 <link rel="stylesheet" href="/static/gold-accent.css?v=gold4">
 <style>
+.en{display:none}
+html[lang="en"] .en{display:inline}
+html[lang="en"] .ar{display:none}
 .ac-wrap{max-width:1080px;margin:0 auto;padding:var(--p-space-7) var(--p-space-4) var(--p-space-8)}
 .ac-head h1{font-size:clamp(1.6rem,3.4vw,2.4rem);margin:0 0 var(--p-space-3)}
 .ac-head p{color:var(--mut);max-width:64ch;margin:0 auto var(--p-space-4)}

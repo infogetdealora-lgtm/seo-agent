@@ -42,3 +42,11 @@ def test_the_gold_sheet_is_still_last_on_this_page():
     html = client.get("/academy").text
     last = [l for l in html.splitlines() if "stylesheet" in l][-1]
     assert "gold-accent.css" in last
+
+
+def test_the_page_carries_the_language_toggle():
+    """Without these rules both languages render at once (seen live at 12:08)."""
+    page = client.get("/academy").text
+    assert '.en{display:none}' in page
+    assert 'html[lang="en"] .en{display:inline}' in page
+    assert 'html[lang="en"] .ar{display:none}' in page
