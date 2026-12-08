@@ -127,6 +127,7 @@
     {% if run and run.status == 'done' %}
     <a class="btn" href="/projects/{{ project.id }}/report">{{ t('project.report') }}</a>
     <a class="btn" href="/projects/{{ project.id }}/client-report">{{ t('project.client_report') }}</a>
+    <a class="btn" href="/projects/{{ project.id }}/report/email">{{ t('notify.title') }}</a>
     {% if features_locked %}<span class="btn disabled" role="link" aria-disabled="true">{{ t('lock.coming_soon') }}</span>
     {% else %}<a class="btn" href="/projects/{{ project.id }}/export/images.csv">{{ t('project.images_csv') }}</a>{% endif %}
     {% else %}<span class="btn" disabled>{{ t('svc.after_scan') }}</span>{% endif %}

@@ -1644,5 +1644,13 @@
   "changes.import.title": "Import changes from CSV",
   "changes.import.help": "A CSV with entity_type, entity_id, field and after (plus optional before and reason_ar). Every row becomes a proposed change — nothing reaches the site until it is approved and applied from this screen.",
   "changes.import.button": "Import the file",
-  "changes.import.done": "Import finished: {created} new proposals · {updated} updated · {unchanged} unchanged · {invalid} rejected rows."
+  "changes.import.done": "Import finished: {created} new proposals · {updated} updated · {unchanged} unchanged · {invalid} rejected rows.",
+  "notify.title": "Scan report email",
+  "notify.subtitle": "This is the exact message that will go to your account email — read it before sending",
+  "notify.to": "To",
+  "notify.subject": "Subject",
+  "notify.send": "Send the report to my email",
+  "notify.notice.sent": "The email was sent.",
+  "notify.notice.not_sent": "The email was not sent — the mail settings are not ready.",
+  "notify.notice.no_address": "The account has no email address."
 }

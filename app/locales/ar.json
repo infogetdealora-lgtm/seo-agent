@@ -1644,5 +1644,13 @@
   "changes.import.title": "استيراد تغييرات من CSV",
   "changes.import.help": "ملف CSV بعواميد entity_type و entity_id و field و after (واختياري before و reason_ar). كل صف بيتحول لاقتراح «proposed» — مفيش أي حاجة بتتطبق على الموقع غير بعد الموافقة والتطبيق من الشاشة دي.",
   "changes.import.button": "استورد الملف",
-  "changes.import.done": "الاستيراد خلص: {created} اقتراح جديد · {updated} اتحدّث · {unchanged} من غير تغيير · {invalid} صف مرفوض."
+  "changes.import.done": "الاستيراد خلص: {created} اقتراح جديد · {updated} اتحدّث · {unchanged} من غير تغيير · {invalid} صف مرفوض.",
+  "notify.title": "إيميل تقرير الفحص",
+  "notify.subtitle": "دي الرسالة بالحرف اللي هتتبعت لإيميل حسابك — راجعها قبل الإرسال",
+  "notify.to": "هتتبعت إلى",
+  "notify.subject": "الموضوع",
+  "notify.send": "ابعت التقرير على إيميلي",
+  "notify.notice.sent": "الإيميل اتبعت.",
+  "notify.notice.not_sent": "الإيميل ما اتبعتش — إعدادات الإرسال مش مظبوطة.",
+  "notify.notice.no_address": "مفيش إيميل على الحساب."
 }

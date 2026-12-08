@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('notify.title') }} &mdash; <bdi>{{ project.name }}</bdi></h1>
+  <p class="sub">{{ t('notify.subtitle') }}</p>
+</div>
+
+{% if notice %}
+<div class="card notice">{{ t('notify.notice.' ~ notice) }}</div>
+{% endif %}
+
+<div class="card">
+  <p class="muted small">{{ t('notify.to') }}: <bdi>{{ to or '—' }}</bdi></p>
+  <p><b>{{ t('notify.subject') }}:</b> <bdi>{{ msg.subject }}</bdi></p>
+  <pre class="email-preview" dir="auto">{{ msg.body }}</pre>
+  <form method="post" action="/projects/{{ project.id }}/report/email">
+    {{ csrf_field(request) }}
+    <button class="btn" type="submit">{{ t('notify.send') }}</button>
+  </form>
+</div>
+{% endblock %}
