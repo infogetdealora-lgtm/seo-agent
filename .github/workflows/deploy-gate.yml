@@ -54,9 +54,23 @@ jobs:
       - name: Compare with the head of main
         env:
           LIVE: ${{ steps.live.outputs.live }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
           HEAD_SHA=$(git rev-parse HEAD)
+          # A push run starts before the manual deploy, so it used to go red on
+          # every single push and the red stopped meaning anything. On push we
+          # now wait for the deploy that follows the push (up to 8 minutes)
+          # before deciding. Scheduled runs judge immediately.
+          if [ "$EVENT" = "push" ]; then
+            for i in $(seq 1 16); do
+              if [ "${HEAD_SHA:0:${#LIVE}}" = "$LIVE" ]; then break; fi
+              echo "waiting for the deploy of ${HEAD_SHA:0:8} (live=$LIVE) - attempt $i/16"
+              sleep 30
+              LIVE=$(curl -s --max-time 30 "https://seo-agent-yq46.onrender.com/version?cb=$(date +%s)" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("commit",""))' 2>/dev/null || true)
+              if [ -z "$LIVE" ]; then LIVE="unknown"; fi
+            done
+          fi
           echo "main head: $HEAD_SHA"
           echo "live     : $LIVE"
           # /version returns a short sha (8 chars), git rev-parse returns 40.
