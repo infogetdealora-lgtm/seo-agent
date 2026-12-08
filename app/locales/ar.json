@@ -1130,7 +1130,6 @@
   "signup.error.invalid": "أدخل بريدًا إلكترونيًا صالحًا.",
   "signup.error.locked": "محاولات كثيرة. انتظر 15 دقيقة ثم أعد المحاولة.",
   "signup.error.mismatch": "كلمتا المرور غير متطابقتين.",
-  "signup.error.nongoogle": "التسجيل متاح بحساب جوجل (Gmail) فقط حاليًا.",
   "signup.error.too_many": "محاولات كثيرة. حاول بعد قليل.",
   "signup.error.weak": "كلمة المرور يجب أن تكون 8 أحرف على الأقل وتتضمن حرفًا ورقمًا.",
   "signup.have_account": "لديك حساب بالفعل؟ تسجيل الدخول",

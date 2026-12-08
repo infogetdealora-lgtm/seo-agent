@@ -507,16 +507,39 @@ def _send_code(request: Request, db, email: str, purpose: str):
     return code
 
 
+_EMAIL_RE = re.compile(
+    r"^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$")
+
+
+def _valid_email(email: str) -> bool:
+    """A plausible address: one @, a local part, a dotted domain, a real TLD.
+
+    Deliberately shape-only: the 6-digit code is what proves the address is
+    real, so this only has to reject what cannot be an address at all.
+    """
+    email = (email or "").strip()
+    if not email or len(email) > 320 or " " in email or ".." in email:
+        return False
+    local, _, domain = email.partition("@")
+    if not local or len(local) > 64 or local.startswith(".") or local.endswith("."):
+        return False
+    return bool(_EMAIL_RE.match(email))
+
+
 @router.post("/signup")
 def do_signup(request: Request, email: str = Form(...),
               db: Session = Depends(get_db)):
-    """Free-trial signup: Gmail address, then a 6-digit email code."""
+    """Free-trial signup: any valid address, then a 6-digit email code.
+
+    It used to accept @gmail.com only (commit 882e6b3, 2026-12-02) with no
+    technical reason behind it: the code flow never cared which domain it
+    mailed to, and the rule shut out every company that signs up with its own
+    address. Any address that looks real is accepted now (parent, 2026-12-08).
+    """
     from app.db.models import User
     email = email.strip().lower()
-    if "@" not in email or "." not in email.split("@")[-1]:
+    if not _valid_email(email):
         return RedirectResponse("/signup?err=invalid", status_code=303)
-    if email.split("@")[-1] != "gmail.com":
-        return RedirectResponse("/signup?err=nongoogle", status_code=303)
     from app.core import authlimit
     from app.core.freescan import client_ip
     _ip = client_ip(request)

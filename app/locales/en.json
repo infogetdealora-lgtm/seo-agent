@@ -1130,7 +1130,6 @@
   "signup.error.invalid": "Enter a valid email address.",
   "signup.error.locked": "Too many attempts. Wait 15 minutes and try again.",
   "signup.error.mismatch": "Passwords do not match.",
-  "signup.error.nongoogle": "Sign-up is currently available with a Google (Gmail) account only.",
   "signup.error.too_many": "Too many attempts. Try again shortly.",
   "signup.error.weak": "Password must be at least 8 characters and include a letter and a number.",
   "signup.have_account": "Already have an account? Sign in",
