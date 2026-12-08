@@ -44,6 +44,25 @@ def test_no_screen_hard_codes_an_identity_green():
     assert offenders == []
 
 
+def test_no_screen_spells_out_a_retired_violet():
+    """Blocking var(--p-violet-*) is not enough: a template can write the hex
+    itself and slip past the brand change the same way /quiz once did."""
+    violet = re.compile(r"#5B21B6|#6B4EF5|#8A72FF|#5A3EE0|#3B2B9E|#EFEAFE|#CDC0FF|#9B86FF|#241D3D", re.I)
+    offenders = []
+    for f in (glob.glob("app/web/static/*.css") + glob.glob("app/web/static/quiz/*.html")
+              + glob.glob("app/web/templates/**/*.html", recursive=True)):
+        # zx-tokens.css is out of scope on purpose: no template loads it (dead
+        # file), and nothing is deleted here without Ahmed's explicit word.
+        if f.endswith("tokens.css"):
+            continue
+        body = open(f, encoding="utf-8").read()
+        body = re.sub(r"/\*.*?\*/", "", body, flags=re.S)
+        body = re.sub(r"<!--.*?-->", "", body, flags=re.S)
+        if violet.search(body):
+            offenders.append(f)
+    assert offenders == []
+
+
 def test_the_gold_accent_layer_is_still_loaded():
     assert "Gold accent layer" in open("app/web/static/gold-accent.css", encoding="utf-8").read()
     for name in ("landing.html", "base.html", "academy.html"):
