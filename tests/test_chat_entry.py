@@ -133,6 +133,8 @@ def test_the_answer_is_shown_formatted_not_as_markdown_marks():
     # Escaping comes first, then the marks become elements.
     assert "replace(/&/g, '&amp;')" in js
     assert "\\*\\*([^*\\n]+)\\*\\*" in js and "<strong>" in js
+    # A literal <br> in an answer becomes a real line break, not visible text.
+    assert "<br\\s*\\/?>" in js
     page = open(os.path.join(root, "app", "web", "templates", "chat.html"), encoding="utf-8").read()
     assert "window.zuhoorMd" in page
     part = open(os.path.join(root, "app", "web", "templates", "partials", "floating_chat.html"), encoding="utf-8").read()

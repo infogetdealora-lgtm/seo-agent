@@ -9,7 +9,15 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function md(text) {
-    var t = esc(text);
+    /* Some answers carry their own line breaks as literal tags, and printing
+       them escaped showed "<br>" to the person (live screenshot, 8 December).
+       The tags are read as what they mean, never passed through: only the
+       break and list tags are recognised, and everything is escaped after. */
+    var raw = String(text == null ? '' : text)
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<li[^>]*>/gi, '\n- ')
+      .replace(/<\/?(?:p|div|ul|ol|li)[^>]*>/gi, '\n');
+    var t = esc(raw);
     t = t.replace(/```([\s\S]*?)```/g, function (_m, c) {
       return '<pre><code>' + c.replace(/^\n+|\n+$/g, '') + '</code></pre>';
     });
