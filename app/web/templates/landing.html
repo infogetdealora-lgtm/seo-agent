@@ -233,7 +233,7 @@ h2{font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:600;text-align:center;margin
   border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:var(--p-space-3) var(--p-space-4);margin-bottom:12px}
 .task .pr{font-size:.75rem;padding:var(--p-space-1) var(--p-space-3);border-radius:var(--p-radius-card);white-space:nowrap}
 .pr.high{background:var(--brand-700);color:#fff;border:1px solid var(--brand-700)}
-.pr.mid{background:#FDF1E0;color:#8A4A0B;border:1px solid #E3C79B}
+.pr.mid{background:var(--warn-tint);color:var(--warn);border:1px solid var(--gold-300)}
 .task small{display:block;color:var(--mut);font-size:.8rem}
 /* footer */
 .foot-cta{text-align:center;padding:var(--p-space-7) var(--p-space-4) var(--p-space-7)}
@@ -253,7 +253,7 @@ footer{border-top:1px solid var(--stroke);padding:var(--p-space-5) 0;text-align:
 .cmp tr:last-child td{border-bottom:none}
 .cmp thead th{background:rgba(33,121,90,.14);font-weight:600}
 .cmp td:not(:first-child),.cmp th:not(:first-child){text-align:center}
-.cmp .yes{color:#0F6B45;font-weight:600}
+.cmp .yes{color:var(--brand-700);font-weight:600}
 .cmp .no{color:var(--p-danger)}
 .cmp .part{color:var(--brand-600)}
 .cmp .us{background:rgba(33,121,90,.10)}
@@ -262,7 +262,7 @@ details.faq summary{cursor:pointer;padding:var(--p-space-4) var(--p-space-4);fon
 details.faq summary::after{content:"+";color:var(--p3);font-size:1.2rem}
 details.faq[open] summary::after{content:"\2212"}
 details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margin:0;font-size:.95rem}
-.persona b{color:var(--p3)}  /* was --p4 #74AF96 = 2.53:1 on white */
+.persona b{color:var(--p3)}  /* the pale step is a fill colour, never ink */
 .plan-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--p-space-4);margin:1.2rem 0}
 .plan-card{background:rgba(27,22,38,.06);border:1px solid rgba(169,207,190,.35);border-radius:var(--p-radius-card);padding:var(--p-space-4) var(--p-space-5);backdrop-filter:blur(10px)}
 .plan-card.hl{border-color:var(--brand-800);box-shadow:none}
