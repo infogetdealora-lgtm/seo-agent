@@ -1536,8 +1536,8 @@ def _kw_volume_sync(db, pid: int, key: str, terms: list, country: str,
         except Exception as exc:  # noqa: BLE001 - one bad term must not stop the rest
             failed += 1
             _log.getLogger("uvicorn.error").warning(
-                "kw volume failed pid=%s term=%r err=%s",
-                pid, term[:80], exc.__class__.__name__)
+                "kw volume failed pid=%s term=%r err=%s msg=%s",
+                pid, term[:80], exc.__class__.__name__, str(exc)[:220])
             continue
         if not vol:
             continue  # no data is not a zero: the cell stays «غير متاح»
