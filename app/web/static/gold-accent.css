@@ -3,7 +3,7 @@
    reads the same everywhere. */
 .ic-tile{background:linear-gradient(135deg,var(--gold-300),var(--gold-500))}
 .zi.zi-feat,.feat-list .zi.zi-feat{background:var(--gold-600)}
-.card .ic:has(.zi){background:linear-gradient(135deg,var(--gold-300),var(--gold-500))}
+.card .ic,.card .ic:has(.zi){background:linear-gradient(135deg,var(--gold-300),var(--gold-500))}
 .btn:not(.primary):not(.plan-cta):not(.hd-burger){border:1px solid var(--gold-500);color:var(--gold-700)}
 .btn:not(.primary):not(.plan-cta):not(.hd-burger):hover{background:var(--gold-100)}
 .z-btn--ghost{border-color:var(--gold-500);color:var(--gold-700)}

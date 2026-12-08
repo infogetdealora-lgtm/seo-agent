@@ -30,4 +30,4 @@ def test_the_gold_sheet_is_the_last_one_loaded():
 
 
 def test_landing_card_icons_are_gold():
-    assert ".card .ic:has(.zi){background:linear-gradient(135deg,var(--gold-300),var(--gold-500))}" in GOLD
+    assert ".card .ic,.card .ic:has(.zi){background:linear-gradient(135deg,var(--gold-300),var(--gold-500))}" in GOLD
