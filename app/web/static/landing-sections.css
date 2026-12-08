@@ -457,3 +457,30 @@ section{padding-block:var(--p-space-7)}
 .plan-cta{margin:0;width:100%;text-align:center;justify-content:center}
 @media(max-width:1024px){ .plan-cards{grid-template-columns:1fr} }
 @media(max-width:640px){ .plan-cards{grid-template-columns:1fr} .plan-card.hl{margin-top:0} }
+
+/* #how infographic (ج-41): four drawn steps, no tabs, nothing to click.
+   Connectors are dashed lines between the cards, drawn by ::after; they are
+   switched off in the two-column layout so nothing can run past the edge. */
+.ig-flow{list-style:none;margin:var(--p-space-6) 0 0;padding:0;display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--p-space-4)}
+.ig-step{position:relative;min-width:0;display:flex;flex-direction:column;
+  align-items:center;gap:var(--p-space-2);text-align:center;
+  padding:var(--p-space-4) var(--p-space-2);background:var(--p-neutral-0);
+  border:1px solid var(--line);border-radius:var(--r-card)}
+.ig-step::after{content:"";position:absolute;inset-inline-start:100%;top:50%;
+  width:var(--p-space-4);height:0;border-top:2px dashed var(--accent);
+  transform:translateY(-50%)}
+.ig-step:last-child::after{content:none}
+.ig-num{display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;border-radius:var(--r-pill);background:var(--accent);
+  color:var(--p-neutral-0);font-size:13px;font-weight:600;line-height:1}
+.ig-ic{display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:var(--r-sm);background:var(--p-green-50);
+  color:var(--accent)}
+.ig-ic .zi{width:22px;height:22px}
+.ig-step b{font-size:15px;font-weight:600;color:var(--text);line-height:1.55;
+  overflow-wrap:anywhere;min-width:0}
+@media(max-width:640px){
+  .ig-flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ig-step::after{content:none}
+}
