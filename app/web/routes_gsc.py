@@ -771,7 +771,8 @@ def keywords_expand(request: Request, pid: int, db: Session = Depends(get_db)):
         added += 1
     db.commit()
     return RedirectResponse(
-        f"/projects/{pid}/keywords?expanded={added}&expdup={dup}", status_code=303)
+        f"/projects/{pid}/keywords?expanded={added}&expdup={dup}#kw-ideas",
+        status_code=303)
 
 
 @router.post("/projects/{pid}/keywords/expand/volume")

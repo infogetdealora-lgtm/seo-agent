@@ -58,6 +58,8 @@ def test_expand_stores_each_idea_once_and_skips_queries_google_reported():
     r = client.post(f"/projects/{pid}/keywords/expand",
                     data={"csrf_token": _token()}, follow_redirects=False)
     assert r.status_code == 303
+    # The page reloads to the section that changed, or the press looks inert.
+    assert r.headers["location"].endswith("#kw-ideas"), r.headers["location"]
 
     db = SessionLocal()
     terms = [x.term for x in db.query(ProjectKeyword).filter_by(project_id=pid).all()]
@@ -82,6 +84,10 @@ def test_the_tab_lists_the_tracked_keywords_with_the_idea_source():
     html = client.get(f"/projects/{pid}/keywords?f=all").text
     assert "كلمات متابعة من الأفكار" in html
     assert "/keywords/expand/volume" in html
+    # The count is on the page twice: next to the button, and in the summary
+    # line the reader sees without scrolling to the section.
+    assert "كلمات متابعة حاليًا" in html
+    assert 'href="#kw-ideas"' in html
 
 
 def test_expand_needs_a_session():

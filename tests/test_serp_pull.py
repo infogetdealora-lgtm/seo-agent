@@ -247,7 +247,10 @@ def test_the_page_says_so_when_no_key_is_linked():
     pid = _setup("serp-nokey@test", connect=False)
     r = client.get(f"/projects/{pid}/keywords")
     assert r.status_code == 200
-    assert "لا يوجد مفتاح SerpApi" in r.text
+    # The line has to say what the missing key blocks, or it reads as a
+    # blocker for the whole tab (parent, 2026-12-08).
+    assert "مفتاح SerpApi مش مربوط" in r.text
+    assert "ترتيب نتائج جوجل" in r.text
 
 
 def test_pulling_one_keyword_from_the_page_spends_one_search(monkeypatch):

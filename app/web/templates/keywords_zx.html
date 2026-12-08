@@ -64,7 +64,7 @@
 </div>
 {% elif serp_budget %}<p class="muted kw-vol-bar">{{ t('zx.kw.serp.nokey') }} <a href="/projects/{{ project.id }}/connections">{{ t('zx.kw.vol.connect') }}</a></p>{% endif %}
 <p class="muted kw-vol-bar"><a class="z-btn z-btn--ghost" href="/projects/{{ project.id }}/inspector">{{ t('zx.insp.link') }}</a></p>
-<p class="sub kw-range">{{ t('zx.kw.range', a=row_from, b=row_to, n=filtered_n) }}{% if vol_throttled is not none and vol_throttled < 3600 %} · <b>{{ t('zx.kw.vol.throttled') }}</b>{% endif %}{% if rows %} · {{ t('zx.kw.vol.count', have=vol_have, n=rows|length) }}{% endif %}{% if vol_total %} · {{ t('zx.kw.vol.total', have=vol_total_have, n=vol_total) }}{% endif %}</p>
+<p class="sub kw-range">{{ t('zx.kw.range', a=row_from, b=row_to, n=filtered_n) }}{% if vol_throttled is not none and vol_throttled < 3600 %} · <b>{{ t('zx.kw.vol.throttled') }}</b>{% endif %}{% if rows %} · {{ t('zx.kw.vol.count', have=vol_have, n=rows|length) }}{% endif %}{% if vol_total %} · {{ t('zx.kw.vol.total', have=vol_total_have, n=vol_total) }}{% endif %}{% if tracked %} · <a href="#kw-ideas">{{ t('zx.kw.tracked.link', n=tracked|length) }}</a>{% endif %}</p>
 <section class="card kw-card">
 <table class="kw-table"><thead><tr><th scope="col" class="kw-col-q">{{ t('zx.kw.col.q') }}</th><th scope="col" class="num">{{ t('zx.kw.col.pos') }}</th><th scope="col" class="num">{{ t('zx.kw.col.imps') }}</th><th scope="col" class="num">{{ t('zx.kw.col.clicks') }}</th><th scope="col" class="num">{{ t('zx.kw.col.vol') }}</th><th scope="col" class="kw-col-act">{{ t('zx.kw.col.act') }}</th></tr></thead>
 <tbody>{% for r in rows %}<tr>
@@ -85,8 +85,9 @@
 {% endif %}
 {% if capped %}<p class="sub" style="margin-block:var(--p-space-3)">{{ t('zx.kw.cap') }}</p>{% endif %}
 {% if ideas %}
-<section class="card" style="margin-block:var(--p-space-4)">
+<section class="card" id="kw-ideas" style="margin-block:var(--p-space-4)">
   <h2>{{ t('zx.kw.ideas.title') }}</h2>
+  <p class="sub">{{ t('zx.kw.tracked.so_far', n=tracked|length) }}</p>
   <div class="sub">{{ t('zx.kw.ideas.sub') }}</div>
   <div class="kw-vol-wrap">
     <form method="post" action="/projects/{{ project.id }}/keywords/expand" class="kw-vol-bar">
