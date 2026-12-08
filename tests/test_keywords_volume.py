@@ -171,3 +171,30 @@ def test_a_large_pull_runs_off_the_request(monkeypatch):
     assert r.status_code == 303
     assert "vol=queued" in r.headers["location"]
     assert "voln=62" in r.headers["location"]
+
+
+def test_a_throttled_term_is_retried_once_before_it_is_counted_as_failed(monkeypatch):
+    """Bing throttles a burst; one retry after a pause beats losing the term."""
+    import datetime as _d
+    from app.web import routes_gsc as _rg
+
+    monkeypatch.setattr(_rg, "KW_VOLUME_RETRY_PAUSE_S", 0)
+    calls = {"n": 0}
+
+    class Bing:
+        @staticmethod
+        def fetch_keyword_stats(key, term, country):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise RuntimeError("429")
+            return [{"week": _d.datetime(2026, 12, 1), "query": term,
+                     "impressions": 5, "broad": 9}]
+
+        @staticmethod
+        def latest_volume(rows):
+            return {"week": rows[0]["week"], "impressions": 5, "broad": 9,
+                    "source": "Bing"}
+
+    got = _rg._kw_volume_one(Bing, "k", "term", "eg")
+    assert got["broad"] == 9
+    assert calls["n"] == 2

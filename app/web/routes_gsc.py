@@ -507,6 +507,9 @@ KW_PAGE_PULL_COOLDOWN = 300
 # A pull is one Bing request per term, so a project with hundreds of queries
 # runs off the request; below this count it stays inline and reports numbers.
 KW_VOLUME_INLINE_MAX = 40
+# One Bing request per term: pace them, and pause before a retry.
+KW_VOLUME_PAUSE_S = 0.4
+KW_VOLUME_RETRY_PAUSE_S = 2.0
 _kw_page_pulls: dict = {}
 _kw_page_lock = threading.Lock()
 
@@ -1527,9 +1530,9 @@ def _kw_volume_sync(db, pid: int, key: str, terms: list, country: str,
     from app.core.connectors import bing
     from app.db.models import KeywordVolume
     stored = failed = 0
-    for term in terms:
+    for index, term in enumerate(terms, 1):
         try:
-            vol = bing.latest_volume(bing.fetch_keyword_stats(key, term, country))
+            vol = _kw_volume_one(bing, key, term, country)
         except Exception as exc:  # noqa: BLE001 - one bad term must not stop the rest
             failed += 1
             _log.getLogger("uvicorn.error").warning(
@@ -1545,8 +1548,32 @@ def _kw_volume_sync(db, pid: int, key: str, terms: list, country: str,
                              impressions=vol["impressions"], broad=vol["broad"],
                              source=vol["source"], fetched_at=_dt.datetime.utcnow()))
         stored += 1
+        # Save as we go: a pull of hundreds of terms must keep what it already
+        # got, and a restart mid-pull must not throw the whole run away.
+        if index % 25 == 0:
+            db.commit()
+        _time.sleep(KW_VOLUME_PAUSE_S)
     db.commit()
     return stored, failed
+
+
+def _kw_volume_one(bing, key: str, term: str, country: str):
+    """One term, paced and retried once.
+
+    Bing throttles a burst of GetKeywordStats calls, and a throttled term used
+    to count as "no data" and vanish from the run (measured 2026-12-08: 12 of
+    489 stored before the rest failed). A retry after a pause is cheaper than
+    losing the term.
+    """
+    last = None
+    for attempt in range(2):
+        try:
+            return bing.latest_volume(bing.fetch_keyword_stats(key, term, country))
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            if attempt == 0:
+                _time.sleep(KW_VOLUME_RETRY_PAUSE_S)
+    raise last
 
 
 def _kw_suggest_sync(db, pid: int, terms, country: str) -> int:
