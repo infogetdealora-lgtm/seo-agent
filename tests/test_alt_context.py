@@ -73,3 +73,11 @@ def test_the_crawler_records_the_page_context_around_an_image():
     assert not b.get("link")  # an image alone inside a link has no link text
     assert c.get("title") == "خريطة المتجر"
     assert "المتجر" in (c.get("near") or "")
+
+
+def test_a_measurement_pixel_is_never_given_an_alt():
+    from app.core.changes.altfix import is_tracker
+
+    assert is_tracker("https://www.facebook.com/tr?id=14392065379263&ev=PageView")
+    assert is_tracker("https://www.google-analytics.com/collect?v=1")
+    assert not is_tracker("https://shop.test/wp-content/uploads/shoes.jpg")

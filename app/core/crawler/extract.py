@@ -218,6 +218,40 @@ def is_excluded_path(url: str) -> bool:
                for p in EXCLUDED_PATH_PREFIXES)
 
 
+def _image_context(img, max_chars: int = 200) -> dict:
+    """What the page itself says around an image, for an honest alt suggestion.
+
+    The alt fixer used to read only the file name, which says nothing about a
+    photo called IMG_2231. The caption, the title attribute, the link the image
+    sits in and the nearest block of text are on the page already, so the
+    suggestion can come from the page instead of a guess. Nothing here invents
+    a description: an image with none of these is left without an alt.
+    """
+    def clean(node):
+        try:
+            return " ".join((node.text(separator=" ", strip=True) or "").split())[:max_chars]
+        except Exception:  # noqa: BLE001 - one broken node must not fail a crawl
+            return ""
+
+    out = {}
+    node, depth = img.parent, 0
+    while node is not None and depth < 8:
+        tag = (getattr(node, "tag", "") or "").lower()
+        if tag == "figure" and "caption" not in out:
+            cap = node.css_first("figcaption")
+            if cap is not None:
+                out["caption"] = clean(cap)
+        elif tag == "a" and "link" not in out:
+            out["link"] = clean(node)
+        elif tag in ("p", "li", "figcaption", "div") and "near" not in out:
+            out["near"] = clean(node)
+        node, depth = node.parent, depth + 1
+    title = (img.attributes.get("title") or "").strip()
+    if title:
+        out["title"] = " ".join(title.split())[:max_chars]
+    return {k: v for k, v in out.items() if v}
+
+
 def extract_page(html: str, url: str, base_url: str) -> dict:
     tree = HTMLParser(html)
     # Bypass blocks (R220/R221): a skip link, a main landmark, or a heading is
@@ -252,39 +286,6 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         absu = normalize_url(urljoin(url, href))
         if absu.startswith("http"):
             links.append(absu)
-
-def _image_context(img, max_chars: int = 200) -> dict:
-    """What the page itself says around an image, for an honest alt suggestion.
-
-    The alt fixer used to read only the file name, which says nothing about a
-    photo called IMG_2231. The caption, the title attribute, the link the image
-    sits in and the nearest block of text are on the page already, so the
-    suggestion can come from the page instead of a guess. Nothing here invents
-    a description: an image with none of these is left without an alt.
-    """
-    def clean(node):
-        try:
-            return " ".join((node.text(separator=" ", strip=True) or "").split())[:max_chars]
-        except Exception:  # noqa: BLE001 - one broken node must not fail a crawl
-            return ""
-
-    out = {}
-    node, depth = img.parent, 0
-    while node is not None and depth < 8:
-        tag = (getattr(node, "tag", "") or "").lower()
-        if tag == "figure" and "caption" not in out:
-            cap = node.css_first("figcaption")
-            if cap is not None:
-                out["caption"] = clean(cap)
-        elif tag == "a" and "link" not in out:
-            out["link"] = clean(node)
-        elif tag in ("p", "li", "figcaption", "div") and "near" not in out:
-            out["near"] = clean(node)
-        node, depth = node.parent, depth + 1
-    title = (img.attributes.get("title") or "").strip()
-    if title:
-        out["title"] = " ".join(title.split())[:max_chars]
-    return {k: v for k, v in out.items() if v}
 
     images_without_alt = 0
     images_missing_alt = []

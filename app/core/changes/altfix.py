@@ -47,6 +47,16 @@ def alt_from_src(src: str) -> str:
     return " ".join(words).strip()
 
 
+_TRACKER = re.compile(
+    r"(facebook\.com/tr|google-analytics\.com|googletagmanager\.com|"
+    r"doubleclick\.net|/pixel|/collect\?|analytics\.)", re.I)
+
+
+def is_tracker(src: str) -> bool:
+    """A measurement pixel is not content: it must never get an alt."""
+    return bool(_TRACKER.search(src or ""))
+
+
 def _clean(text, limit: int = 140) -> str:
     t = " ".join((text or "").split())
     if len(t) > limit:
@@ -108,6 +118,10 @@ def propose_for_run(db: Session, project, run_id: int, report: dict = None) -> i
             item = item or {}
             src = item.get("src") or ""
             if not src or src.strip().lower().startswith("data:"):
+                continue
+            if is_tracker(src):
+                left += 1
+                by_source["tracker"] = by_source.get("tracker", 0) + 1
                 continue
             after, source = suggest_from_item(
                 item, page.title, getattr(project, "default_language", "ar"))
