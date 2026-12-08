@@ -815,6 +815,7 @@
   "mail.reset_code_body": "Your Zuhoor password reset code: {code}\n\nValid for {minutes} minutes, or use this link: {link}\n\nIf you did not ask for a reset, ignore this message.",
   "mail.reset_subject": "Zuhoor password reset",
   "misc.back_home": "Back to home",
+  "nav.academy": "Academy",
   "nav.account": "Account",
   "nav.admin": "Admin",
   "nav.ai": "AI assistant",

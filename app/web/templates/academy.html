@@ -29,6 +29,7 @@
 .ac-note{font-size:.92rem;color:var(--gold-700);background:var(--gold-100);border-radius:10px;padding:10px 12px;margin:0 0 var(--p-space-3)}
 .ac-items{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .ac-items li{display:flex;gap:10px;font-size:.96rem;line-height:1.7}
+.ac-translated{font-size:.86rem;color:var(--mut);margin:0 0 var(--p-space-4)}
 .ac-items .zi{width:17px;height:17px;background:var(--gold-600);margin-top:6px}
 @media (max-width:430px){
   .ac-wrap{padding:var(--p-space-5) var(--p-space-3) var(--p-space-7)}
@@ -49,14 +50,16 @@
     </div>
   </div>
 
+  <p class="ac-translated en"><span class="en">Lesson bodies are translated faithfully from the Arabic deep summaries; nothing was added.</span></p>
+
   {% for l in lessons %}
   <section class="ac-lesson" id="lesson-{{ l.key }}">
     <h2><span class="ac-num">{{ l.key }}</span><span>{{ l.title }}</span></h2>
     <p class="ac-src"><span class="ar">المصدر:</span><span class="en">Source:</span> {{ l.source }}</p>
-    {% if l.note %}<p class="ac-note">{{ l.note }}</p>{% endif %}
+    {% if l.note %}<p class="ac-note ar">{{ l.note }}</p>{% endif %}
     <ul class="ac-items">
       {% for item in l['items'] %}
-      <li><i class="zi zi-check" aria-hidden="true"></i><span>{{ item }}</span></li>
+      <li><i class="zi zi-check" aria-hidden="true"></i><span class="ar">{{ item }}</span><span class="en">{{ l['items_en'][loop.index0] }}</span></li>
       {% endfor %}
     </ul>
   </section>

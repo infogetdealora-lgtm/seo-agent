@@ -17,6 +17,20 @@
    "فحص حداثة المحتوى: تحديد الصفحات اللي عدى عليها وقت طويل من غير تحديث في مواضيع بتتغير، مع قائمة تحديث مقترحة.",
    "فحص بيانات الفيديو: صفحات الفيديو المستقلة، عنوان ووصف وصفيين، وتقرير بالفيديوهات المدفونة في صفحات مش مخصصة.",
    "حالة الانتظار الصادقة: كل توصية في التقرير تذكر إن التغيير ممكن ياخد أسابيع، وتقيس الأثر بعد 4 أسابيع بدل ما تدّي وعد فوري."
+  ],
+  "items_en": [
+   "Official index check: a button in the report runs site: on the domain and shows the share of important pages missing from the index, with a suggested reason for each page.",
+   "Orphan page detection: map internal links and list the pages with no internal link at all (orphan pages), the guide's most directly valuable item.",
+   "Crawler vs user parity check: compare the crawler's version of a page with the browser's (content hidden by JS or blocked), with a report of the difference.",
+   "Canonical and redirect check: find pages reachable through more than one URL and recommend 301 or canonical, with a preview before applying.",
+   "Titles and descriptions check: a unique title per page, a sensible length, and a present, useful meta description, with a report of duplicate or empty ones.",
+   "Image alt check: measure the share of images with no alt or filler alt, tied to the automatic alt fix Dr Ahmed asked for.",
+   "Folder structure check: flag sections holding many changing pages inside one static folder and suggest a re-split.",
+   "Outbound link check: flag external links to weak sites without nofollow, and warn about user links in comments.",
+   "Interstitial check: detect interstitials and ad pages that cover the content on mobile.",
+   "Content freshness check: find pages long past an update in topics that change, with a suggested refresh list.",
+   "Video data check: standalone video pages, a descriptive title and description, and a report of videos buried in pages not made for them.",
+   "Honest waiting state: every recommendation says the change can take weeks and measures the effect after 4 weeks instead of promising an instant result."
   ]
  },
  {
@@ -37,6 +51,20 @@
    "قياس قبل/بعد: كل إصلاح يطبقه ظهور يسجّل قياسًا قبل وبعد، ويتناسب مع محرك التغيير (معاينة، موافقة، تطبيق، تحقق، تراجع).",
    "ترتيب أولويات بمصفوفة مهم/عاجل: كل بند في التقرير يتصنف في ربع، وتتكون خطة أسبوعية للعميل.",
    "تقرير للمطور: نسخة مخصصة بلغته (روابط، رموز الحالة، الملف المتأثر)."
+  ],
+  "items_en": [
+   "Three-stage diagnosis: in each site summary, say whether the problem is crawling, indexing or ranking, instead of a flat error list.",
+   "Cannibalization detection: warn when two pages on the same site target the same keyword, with a preferred page or a merge suggested.",
+   "robots.txt checker: read the file, catch accidental blocking of important pages or of CSS/JS, and suggest blocking filter and test pages.",
+   "Sitemap checker: does it hold canonical versions only, and does it include 404 or redirected pages.",
+   "Redirect checker: 301 chains and redirects to a page with different content.",
+   "Title and description validator: 50-60 characters, the important word first, unique, with a preview of how the result looks in Google.",
+   "Page intent classification: label every page with its intent (informational, purchase, navigational) and flag mismatches with its keywords.",
+   "Schema checker: JSON-LD, the most fitting type, and missing or wrong types.",
+   "Internal link map: important pages that carry few links.",
+   "Before and after measurement: every fix records a before and after, matching the change engine (preview, approve, apply, verify, roll back).",
+   "Priority order by an important/urgent matrix: each report item lands in a quadrant and becomes a weekly plan for the client.",
+   "Developer report: a version in the developer's language (links, status codes, the affected file)."
   ]
  },
  {
@@ -57,6 +85,20 @@
    "كاشف الروابط المكسورة: روابط داخلية وخارجية ميتة، مع اقتراح بديل.",
    "فحص البيانات المنظمة: الأنواع المستخدمة، الناقصة (Article، Product، HowTo)، والأخطاء.",
    "متابعة الظهور في AI: تسجيل هل الموقع بيظهر في إجابات مساعدات الذكاء الاصطناعي، كمؤشر مستقل عن ترتيب جوجل."
+  ],
+  "items_en": [
+   "Five-step dashboard: each site report split across the five steps with a completion share per step, instead of one error list.",
+   "Content gap scanner: compare the site's keywords with chosen competitors and list opportunities ranked by volume and difficulty.",
+   "Page intent classifier: for each page the expected intent, whether the content matches, and a recommendation (article, product page, comparison page).",
+   "KD with volume: every suggested keyword shows volume, difficulty and intent together, with a quick-win label for low-difficulty keywords.",
+   "AI readiness check: a separate section that tests whether pages give direct quotable answers, whether they carry question-and-answer structure, and whether crawlers reach them, which is what Dr Ahmed asked for in Zuhoor (AEO/GEO).",
+   "Hosting validator: is robots.txt editable, are crawlers blocked at the server, does a sitemap exist and is it reachable.",
+   "Core Web Vitals check: read from real user data, classify every page, with recommendations.",
+   "Stale content detector: pages in changing topics past their time, with a refresh priority.",
+   "Mind map generator: draw the site structure from internal links and show the missing branches.",
+   "Broken link detector: dead internal and external links, with a suggested replacement.",
+   "Structured data check: the types in use, the missing ones (Article, Product, HowTo), and the errors.",
+   "AI visibility tracking: record whether the site appears in AI assistant answers, as an indicator separate from Google ranking."
   ]
  },
  {
@@ -77,6 +119,20 @@
    "فحص ملاءمة الكلمة: لكل صفحة: الكلمة المستهدفة، النية، وهل المحتوى مطابق للنية.",
    "مراقبة تقادم الصفحات: تنبيه شهري للصفحات اللي عدى عليها 12 شهر في مواضيع متغيرة.",
    "تقرير \"العمود الواقع\": في التقرير الرئيسي، حدد أي عمود من التلاتة أضعف عند العميل (محتوى، تقني، روابط) وابدأ بيه."
+  ],
+  "items_en": [
+   "Cannibalization detector: two pages on the same target keyword means an alert and a merge or redirect suggestion.",
+   "Three-click rule validator: each page's depth from the home page, and the list of pages deeper than 3 clicks.",
+   "Internal link checker: pages with no internal link, strong pages linking to weak ones, and automatic internal link suggestions.",
+   "Content quality score: topic coverage (how many branches are covered), freshness, source quality, and length compared with competitors.",
+   "Content decay detector: falling traffic plus last update plus a topic that needs updating gives a ranked refresh list.",
+   "Topic hub classifier: group site pages into topics and show topics with only one page or without a pillar page.",
+   "Mobile-first validator: does the mobile version hold the same content, aggressive pop-ups, uncompressed images, small text.",
+   "HTTPS and sitemap validator: a valid certificate, a sitemap that exists and is current, a correct lastmod.",
+   "Snippet check: do pages hold a direct answer under the question, and flag featured snippet chances.",
+   "Keyword fit check: for each page the target keyword, the intent, and whether the content matches that intent.",
+   "Page decay monitoring: a monthly alert for pages older than 12 months in changing topics.",
+   "The weakest pillar report: in the main report, name which of the three pillars is weakest for the client (content, technical, links) and start there."
   ]
  },
  {
@@ -95,6 +151,18 @@
    "تصنيف تكتيك الروابط: كل فرصة رابط تتوصف: يدوي (قيمة منخفضة)، مزيج، أو تحريري (قيمة عالية)، ليعرف العميل فين يستثمر وقته.",
    "لوحة متابعة أسبوعية: كلمة، صفحة، ترتيب، تغير، نقرات، تحويل.",
    "تنبيه تغيير العنوان: لما حد يغيّر عنوان صفحة بتجيب ترافيك، ظهور ينبه ويسجل قبل/بعد."
+  ],
+  "items_en": [
+   "Three-part keyword filter: any keyword Zuhoor suggests passes volume, business fit and competition before it enters the plan.",
+   "Competitor authority and fit matrix: for each keyword, the competitors' strength and how hard they target it, with a decision to attack or look elsewhere.",
+   "Keyword stuffing detector: pages with heavy repetition of one keyword and lost variants, with a recommendation to add synonyms and modifiers.",
+   "Variant generator: from the parent keyword come singular and plural, order, synonyms, modifiers, and related search suggestions.",
+   "Keyword family map: the parent keyword with every variant and its total volume, because the decision is on the family, not the keyword.",
+   "Ranking accident discovery: from Search Console data, the keywords the site already ranks for without targeting them, with pages suggested for those keywords.",
+   "Profitability priority list: keywords ordered not by volume alone but by value (service margin, long-term customer value).",
+   "Link tactic classification: every link opportunity described as manual (low value), mix, or editorial (high value), so the client knows where to spend time.",
+   "Weekly tracking board: keyword, page, position, change, clicks, conversion.",
+   "Title change alert: when someone changes the title of a page that brings traffic, Zuhoor warns and records before and after."
   ]
  },
  {
@@ -113,6 +181,18 @@
    "مدقق الصور: alt وصفي ومرتبط، وعنوان واسم ملف مفيدين.",
    "لوحة A/B مبسطة: اقتراح تغييرات قابلة للاختبار، مع فرضية وتاريخ بداية ونهاية، وتذكير بتلوث البيانات.",
    "ربط البحث الداخلي: استيراد كلمات البحث الداخلي للموقع كفرص كلمات (وده مصدر بيانات حصري لأي أداة سيو)."
+  ],
+  "items_en": [
+   "Pyramid checker: draw the site structure, show whether broad keywords sit at the top and long ones below, and flag pages in the wrong place.",
+   "Wrong canonical checker: a canonical pointing to a 404, to a redirected page, or to a page with different content.",
+   "Breadcrumbs checker: present, consistent with the structure, and carrying structured data.",
+   "User experience section in the report: above-the-fold clarity, sidebar noise, call-to-action clarity, and the mobile above-the-fold content.",
+   "Multi-source speed check: read from more than one source and merge the results instead of trusting a single tool.",
+   "Over-optimization detector: the target keyword's density in the text, and any page above 3% is flagged.",
+   "Content length checker: pages under 300 words in topics that need authority, compared with competitors.",
+   "Image validator: descriptive, related alt text, and a useful title and file name.",
+   "Simplified A/B board: testable change suggestions, with a hypothesis and start and end dates, and a reminder about data contamination.",
+   "Internal search linking: import the site's internal search terms as keyword opportunities, a data source only the site owner has."
   ]
  },
  {
@@ -131,6 +211,18 @@
    "فاحص white/black hat: تنبيه لو الموقع بيستخدم ممارسات خطر (نص مخفي، حشو، روابط مدفوعة ضخمة) مع شرح المخاطرة.",
    "ربط الترافيك بالتحويل: صفحة بتترتب ومعدل تحويلها ضعيف تتوصف كمشكلة تجربة مش مشكلة سيو.",
    "مصدر \"رؤى المستخدمين\": قسم خامس في التقرير مبني على سلوك المستخدم (بحث داخلي، صفحات خروج، ارتداد)."
+  ],
+  "items_en": [
+   "Seven-item checklist validator: an automatic check of every page against the seven items (title, H1, text, strong, URL, description, anchor) with a clear score.",
+   "Voice search section: detect the questions a page answers, whether the answer sits in the first line, and recommend phrasing a full question.",
+   "Core Web Vitals section with three metrics: loading, interactivity, visual stability, with the common cause of each problem.",
+   "Page topic score: whether the page is about a clear topic, and whether synonyms and related concepts are present, instead of counting one keyword.",
+   "Media check: alt text, image and video weight, autoplaying video, and elements that cover the screen.",
+   "Local SEO unit: detect a missing business name, address and structured data, and check consistency with the listing (NAP).",
+   "ASO unit: if the client has an app, a separate report covering the store title, the description, the ratings, and stability.",
+   "White and black hat checker: warn when the site uses risky practices (hidden text, stuffing, mass paid links) with the risk explained.",
+   "Traffic to conversion link: a page that ranks with a weak conversion rate is described as a user-experience problem, not an SEO one.",
+   "User insights source: a fifth section in the report built on user behaviour (internal search, exit pages, bounce)."
   ]
  }
 ]
