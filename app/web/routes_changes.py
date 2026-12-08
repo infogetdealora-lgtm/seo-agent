@@ -6,6 +6,7 @@ the engine enforces that, not the template.
 """
 import csv
 import io
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
@@ -37,6 +38,33 @@ STATUS_KEY = {
 def _rows(db: Session, pid: int):
     return (db.query(Change).filter_by(project_id=pid)
             .order_by(Change.id.desc()).all())
+
+
+_SOURCES = ("caption", "title", "link", "near", "none", "tracker")
+
+
+def _alt_report(request: Request):
+    """The counts the alt proposer just measured, read back off the redirect.
+
+    The notice is a redirect, so the numbers ride on it as query params and the
+    page prints them under the notice: how many alts were written, how many
+    images were left alone, and where each suggestion came from (د. أحمد asked
+    for the source mix, 8 December).
+    """
+    q = request.query_params
+    if "w" not in q:
+        return None
+    lang = lang_of(request)
+    parts = []
+    for chunk in (q.get("s") or "").split(","):
+        key, _, val = chunk.partition(":")
+        if not key:
+            continue
+        label = i18n.t("changes.alt.src." + key, lang) if key in _SOURCES else key
+        parts.append(f"{label} {val}")
+    return {"written": q.get("w", "0"), "left": q.get("l", "0"),
+            "pruned": q.get("p", "0"),
+            "sources": " · ".join(parts) or "—"}
 
 
 @router.get("/projects/{pid}/changes", response_class=HTMLResponse)
@@ -90,6 +118,7 @@ def changes_page(request: Request, pid: int, db: Session = Depends(get_db)):
         task=task, task_title=task_title, task_prefill=task_prefill,
         task_change_ids=task_change_ids,
         notice=request.query_params.get("notice", ""),
+        alt_report=_alt_report(request),
         page_title=i18n.t("changes.title", lang)))
 
 
@@ -239,9 +268,14 @@ def propose_alt(request: Request, pid: int, db: Session = Depends(get_db)):
            .order_by(CrawlRun.id.desc()).first())
     if not run:
         return RedirectResponse(f"/projects/{pid}/changes?notice=no_crawl", status_code=303)
-    made = altfix.propose_for_run(db, project, run.id)
+    report = {}
+    made = altfix.propose_for_run(db, project, run.id, report)
     notice = "alt_proposed" if made else "alt_none"
-    return RedirectResponse(f"/projects/{pid}/changes?notice={notice}", status_code=303)
+    sources = ",".join(f"{k}:{v}" for k, v in sorted(report.get("by_source", {}).items()))
+    qs = urlencode({"notice": notice, "w": report.get("written", 0),
+                    "l": report.get("left", 0),
+                    "p": report.get("pruned", 0), "s": sources})
+    return RedirectResponse(f"/projects/{pid}/changes?{qs}", status_code=303)
 
 
 @router.get("/projects/{pid}/changes.csv")

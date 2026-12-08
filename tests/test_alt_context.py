@@ -15,41 +15,41 @@ def test_the_caption_is_the_first_source():
     item = {"src": "https://x.test/a/IMG_2231.jpg",
             "caption": "حذاء جري أصفر على مضمار",
             "title": "shoe", "link": "shop", "near": "نص قريب"}
-    text, source = suggest_from_item(item, "صفحة")
+    text, source = suggest_from_item(item)
     assert source == "caption"
     assert text == "حذاء جري أصفر على مضمار"
 
 
 def test_the_title_attribute_comes_next():
     text, source = suggest_from_item(
-        {"src": "https://x.test/IMG_1.jpg", "title": "مضمار رياضي"}, "صفحة")
+        {"src": "https://x.test/IMG_1.jpg", "title": "مضمار رياضي"})
     assert (text, source) == ("مضمار رياضي", "title")
 
 
 def test_link_text_is_used_when_there_is_no_caption_or_title():
     text, source = suggest_from_item(
-        {"src": "https://x.test/IMG_2.jpg", "link": "صفحة الأحذية"}, "صفحة")
+        {"src": "https://x.test/IMG_2.jpg", "link": "صفحة الأحذية"})
     assert (text, source) == ("صفحة الأحذية", "link")
 
 
-def test_a_descriptive_file_name_still_helps():
+def test_a_file_name_is_never_a_source():
+    """A name like AWARDS-12-EN.jpg is not page content: the image keeps no alt."""
     text, source = suggest_from_item(
-        {"src": "https://x.test/yellow-running-shoes-800x600.jpg"}, "صفحة")
-    assert source == "filename"
-    assert "yellow" in text and "800" not in text
+        {"src": "https://x.test/yellow-running-shoes-800x600.jpg"})
+    assert (text, source) == ("", "none")
 
 
 def test_nearby_page_text_is_the_last_resort():
     text, source = suggest_from_item(
         {"src": "https://x.test/9f8e7d6c5b4a39281706.jpg",
-         "near": "هذا القسم يشرح كيفية اختيار الحذاء المناسب"}, "صفحة")
+         "near": "هذا القسم يشرح كيفية اختيار الحذاء المناسب"})
     assert source == "near"
     assert text.startswith("هذا القسم")
 
 
 def test_an_image_with_nothing_around_it_keeps_no_alt():
     text, source = suggest_from_item(
-        {"src": "https://x.test/9f8e7d6c5b4a39281706.jpg"}, "صفحة")
+        {"src": "https://x.test/9f8e7d6c5b4a39281706.jpg"})
     assert (text, source) == ("", "none")
 
 

@@ -42,13 +42,12 @@ def test_changes_csv_export_never_starts_a_cell_with_a_formula(tmp_path):
     db.close()
 
 
-def test_alt_suggestion_ignores_random_file_names_and_extension_words():
-    assert altfix.suggest("https://x.test/wp/9f8e7d6c5b4a.png", "دليل العمرة") == ""
-    assert altfix.suggest("https://x.test/wp/png.png", "دليل") == ""
-    assert altfix.suggest("https://x.test/wp/IMG_20240102_123456.jpg", "دليل") == ""
-    # a name that says something still wins, cleaned of the noise
-    assert altfix.suggest("https://x.test/wp/visa-turkey-1024x768.png", "دليل") \
-        .startswith("visa turkey")
+def test_a_file_name_never_becomes_an_alt():
+    """Not even a descriptive one: the name is not what the page says."""
+    assert altfix.suggest_from_item(
+        {"src": "https://x.test/wp/visa-turkey-1024x768.png"}) == ("", "none")
+    assert altfix.suggest_from_item(
+        {"src": "https://x.test/wp/9f8e7d6c5b4a.png"}) == ("", "none")
 
 
 def test_image_entity_key_stays_within_the_column():

@@ -1,5 +1,5 @@
-"""Alt auto-fix: suggestions from file names, proposals from a crawl, and the
-WordPress media alt write (spec item ب8, full version)."""
+"""Alt auto-fix: suggestions from the page content, proposals from a crawl, and
+the WordPress media alt write (spec item ب8, full version)."""
 import httpx
 import pytest
 from sqlalchemy import create_engine
@@ -23,29 +23,13 @@ def db():
     s.close()
 
 
-def test_alt_from_src_cleans_names():
-    assert altfix.alt_from_src("https://x.com/storage/uploads/settings/logo.webp") == "logo"
-    assert altfix.alt_from_src("https://x.com/img/white-black-friday-banner-900x400.jpg") == \
-        "white black friday banner"
-    assert altfix.alt_from_src("https://x.com/img/IMG_2043.JPG") == ""
-    assert altfix.alt_from_src("") == ""
-
-
-def test_suggest_anchors_to_page_title():
-    out = altfix.suggest("https://x.com/product-cover-300.jpg", "مكتبة الكويت | كتب عربية")
-    assert "product cover" in out and "مكتبة الكويت" in out
-
-
-def test_suggest_does_not_repeat_the_title():
-    out = altfix.suggest("https://x.com/books-category.jpg", "books category")
-    assert out == "books category"
-
-
 def test_propose_for_run_creates_one_change_per_image(db):
     db.add(Page(crawl_run_id=9, url="https://example.com/a", title="صفحة أ",
                 extras={"images_missing_alt": [
-                    {"src": "https://example.com/img/hero-banner-900.jpg"},
-                    {"src": "https://example.com/img/product-shot.png"},
+                    {"src": "https://example.com/img/hero-banner-900.jpg",
+                     "caption": "بانر الصفحة الرئيسية"},
+                    {"src": "https://example.com/img/product-shot.png",
+                     "link": "صورة المنتج"},
                     {"src": ""}]}))
     db.commit()
     project = db.query(Project).filter_by(id=1).first()
@@ -60,6 +44,28 @@ def test_propose_for_run_creates_one_change_per_image(db):
     assert altfix.propose_for_run(db, project, 9) == 2
     assert db.query(Change).count() == 2
     assert altfix.still_missing(db, 1) == 2
+
+
+def test_propose_drops_its_own_stale_proposals_and_reports_the_mix(db):
+    db.add(Page(crawl_run_id=9, url="https://example.com/a", title="صفحة أ",
+                extras={"images_missing_alt": [
+                    {"src": "https://example.com/img/a.jpg", "caption": "تعليق واضح"},
+                    {"src": "https://example.com/img/b.jpg"}]}))
+    db.commit()
+    project = db.query(Project).filter_by(id=1).first()
+    report = {}
+    assert altfix.propose_for_run(db, project, 9, report) == 1
+    assert report["written"] == 1 and report["left"] == 1
+    assert report["by_source"] == {"caption": 1, "none": 1}
+    # a newer crawl where that image lost its caption: the old proposal goes away
+    db.add(CrawlRun(id=10, project_id=1, status="done", pages_count=1))
+    db.add(Page(crawl_run_id=10, url="https://example.com/a", title="صفحة أ",
+                extras={"images_missing_alt": [{"src": "https://example.com/img/a.jpg"}]}))
+    db.commit()
+    report2 = {}
+    assert altfix.propose_for_run(db, project, 10, report2) == 0
+    assert report2["pruned"] == 1
+    assert db.query(Change).filter_by(entity_type="image").count() == 0
 
 
 def _wp(handler):

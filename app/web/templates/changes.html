@@ -19,6 +19,10 @@
 <div class="card notice">{{ t('changes.notice.' ~ notice) }}</div>
 {% endif %}
 
+{% if alt_report %}
+<div class="card muted small">{{ t('changes.alt_report', w=alt_report.written, l=alt_report.left, p=alt_report.pruned, s=alt_report.sources) }}</div>
+{% endif %}
+
 {% if not can_write %}
 <div class="card">
   <p class="muted">{{ t('changes.no_api') }}</p>

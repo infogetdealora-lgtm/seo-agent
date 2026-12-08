@@ -99,7 +99,9 @@ def test_propose_alt_from_last_crawl():
     run = CrawlRun(project_id=pid, status="done", pages_count=1)
     db.add(run); db.commit(); db.refresh(run)
     db.add(Page(crawl_run_id=run.id, url="https://chg.test/a", title="عنوان الصفحة",
-                extras={"images_missing_alt": [{"src": "https://chg.test/img/hero-800.jpg"}]}))
+                extras={"images_missing_alt": [
+                    {"src": "https://chg.test/img/hero-800.jpg",
+                     "caption": "حذاء جري أصفر"}]}))
     db.commit(); db.close()
 
     client.post("/login", data={"email": email, "password": "Passw0rd-chg"})
@@ -109,7 +111,11 @@ def test_propose_alt_from_last_crawl():
 
     page = client.get(f"/projects/{pid}/changes")
     assert page.status_code == 200
-    assert "hero" in page.text
+    assert "hero" in page.text and "حذاء جري أصفر" in page.text
+    # the counts ride back on the redirect and the page prints the source mix
+    report = client.get(r.headers["location"])
+    assert report.status_code == 200
+    assert "تعليق أسفل الصورة 1" in report.text
 
 
 def test_propose_alt_without_crawl_says_so():
