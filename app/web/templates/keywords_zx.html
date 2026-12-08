@@ -88,6 +88,30 @@
 <section class="card" style="margin-block:var(--p-space-4)">
   <h2>{{ t('zx.kw.ideas.title') }}</h2>
   <div class="sub">{{ t('zx.kw.ideas.sub') }}</div>
+  <div class="kw-vol-wrap">
+    <form method="post" action="/projects/{{ project.id }}/keywords/expand" class="kw-vol-bar">
+      {{ csrf_field(request) }}
+      <button type="submit" class="z-btn z-btn--secondary">{{ t('zx.kw.ideas.expand') }}</button>
+      <span class="muted">{{ t('zx.kw.ideas.expand.note') }}</span>
+    </form>
+    {% if tracked %}
+    <form method="post" action="/projects/{{ project.id }}/keywords/expand/volume" class="kw-vol-bar">
+      {{ csrf_field(request) }}
+      <button type="submit" class="z-btn z-btn--ghost">{{ t('zx.kw.ideas.pull') }}</button>
+      <span class="muted">{{ t('zx.kw.ideas.pull.note', n=tracked|length) }}</span>
+    </form>
+    {% endif %}
+  </div>
+  {% set _exp = request.query_params.get('expanded') %}
+  {% if _exp is not none and _exp.isdigit() %}<p class="notice-ok">{{ t('zx.kw.ideas.added', n=_exp, dup=request.query_params.get('expdup', '0')) }}</p>{% endif %}
+  {% if tracked %}
+  <h3 style="margin-block:var(--p-space-4) var(--p-space-2)">{{ t('zx.kw.tracked.title') }} <span class="sub">· {{ t('zx.kw.tracked.count', n=tracked|length) }}</span></h3>
+  <table class="kw-table"><thead><tr><th scope="col">{{ t('zx.kw.ideas.col.kw') }}</th><th scope="col" class="num">{{ t('zx.kw.col.vol') }}</th></tr></thead>
+  <tbody>{% for k in tracked %}<tr>
+    <td data-l="{{ t('zx.kw.ideas.col.kw') }}"><bdi class="kw-q">{{ k.term }}</bdi></td>
+    <td class="z-num num" data-l="{{ t('zx.kw.col.vol') }}">{% if k.vol %}<span>{{ k.vol.broad if k.vol.broad and k.vol.broad > 0 else k.vol.impressions }}</span><br><small class="src">{{ t('src.bing') }}{% if k.vol.week %} · {{ k.vol.week.strftime('%d/%m/%Y') }}{% endif %}</small>{% else %}<span class="muted">{{ t('src.na') }}</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody></table>
+  {% endif %}
   <table class="kw-table"><thead><tr><th scope="col">{{ t('zx.kw.ideas.col.kw') }}</th><th scope="col" class="num">{{ t('zx.kw.ideas.col.score') }}</th><th scope="col" class="num">{{ t('zx.kw.ideas.col.support') }}</th></tr></thead>
   <tbody>{% for i in ideas %}<tr>
     <td data-l="{{ t('zx.kw.ideas.col.kw') }}"><bdi class="kw-q">{{ i.keyword }}</bdi></td>

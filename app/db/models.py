@@ -270,6 +270,24 @@ class KeywordSignal(Base):
     fetched_at = Column(DateTime)
 
 
+class ProjectKeyword(Base):
+    """A keyword the project chose to track, with the source it came from.
+
+    The idea list recombines our own Search Console queries, so an idea has no
+    impressions of its own until something measures it. This row is that
+    decision: the term and where it came from, never an invented number. The
+    keywords tab lists these next to the real queries and the Bing pull can ask
+    about them (item 81).
+    """
+    __tablename__ = "project_keyword"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
+    term = Column(String(500), nullable=False)
+    source = Column(String(40), default="gsc_idea")
+    created_at = Column(DateTime, default=utcnow)
+    __table_args__ = (UniqueConstraint("project_id", "term", name="uq_project_keyword"),)
+
+
 class ImageCompress(Base):
     """One compressed image per row: the monthly counter for the free tool.
 

@@ -587,6 +587,28 @@ def _kw_rows(db, pid: int) -> list:
     return rows
 
 
+def _kw_tracked(db, pid: int) -> list:
+    """The keywords the project tracks beyond what Google reported (item 81).
+
+    Each row carries the latest Bing number stored for that term, so a tracked
+    idea shows a measurement once one exists and never a zero in its place.
+    """
+    from app.db.models import ProjectKeyword, KeywordVolume
+    rows = (db.query(ProjectKeyword)
+            .filter(ProjectKeyword.project_id == pid)
+            .order_by(ProjectKeyword.id).all())
+    if not rows:
+        return []
+    vols: dict = {}
+    for v in (db.query(KeywordVolume)
+              .filter(KeywordVolume.project_id == pid,
+                      KeywordVolume.term.in_([r.term for r in rows]))
+              .order_by(KeywordVolume.week.desc()).all()):
+        vols.setdefault(v.term, v)
+    return [{"term": r.term, "source": r.source, "vol": vols.get(r.term)}
+            for r in rows]
+
+
 def _kw_page_rows(rows: list, flt: str, cap, page: int, page_size: int) -> dict:
     """Filter, sort, apply the plan cap, then cut the page the user asked for.
 
@@ -689,11 +711,12 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
                    "month": _serp_budget.used_month(db, pid),
                    "monthly": _serp_lim["monthly_cap"],
                    "ttl_days": _serp_lim["ttl_days"]}
+    tracked = _kw_tracked(db, pid)
     nav, nav_tabs = _zx_nav(pid)
     return templates.TemplateResponse(
         request, "keywords_zx.html",
         ctx(request, db, project=project, rows=shown, total=total, near_n=near_n, flt=flt,
-            window_days=WINDOW_DAYS, capped=capped, ideas=ideas,
+            window_days=WINDOW_DAYS, capped=capped, ideas=ideas, tracked=tracked,
             page_no=pg["page"], page_count=pg["pages"],
             row_from=(pg["start"] + 1) if shown else 0, row_to=pg["end"],
             filtered_n=pg["filtered_n"], vol_have=vol_have,
@@ -708,6 +731,84 @@ def keywords_zx(request: Request, pid: int, db: Session = Depends(get_db)):
             nav=nav, nav_tabs=nav_tabs, nav_current="keywords",
             page_title=i18n.t("zx.nav.keywords", lang)))
 
+
+
+@router.post("/projects/{pid}/keywords/expand")
+def keywords_expand(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Turn the keyword ideas into tracked keywords (item 81).
+
+    The ideas come from the project's own Search Console queries, so this adds
+    terms, never numbers: a term already tracked, or one Google already
+    reported, is skipped instead of stored twice.
+    """
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    from app.core.keywords.expand import expand as _expand, normalize as _norm
+    from app.db.models import ProjectKeyword, GscQuery
+    try:
+        ideas = _expand(db, pid, max_ideas=60)
+    except Exception:  # noqa: BLE001 - an empty idea list is a valid answer
+        ideas = []
+    known = {_norm(t) for (t,) in db.query(ProjectKeyword.term)
+             .filter(ProjectKeyword.project_id == pid).all()}
+    known |= {_norm(q) for (q,) in db.query(GscQuery.query)
+              .filter(GscQuery.project_id == pid).all() if q}
+    added = dup = 0
+    for idea in ideas:
+        term = (idea.get("keyword") or "").strip()
+        n = _norm(term) if term else ""
+        if not n:
+            continue
+        if n in known:
+            dup += 1
+            continue
+        db.add(ProjectKeyword(project_id=pid, term=term,
+                              source=idea.get("source") or "gsc_idea"))
+        known.add(n)
+        added += 1
+    db.commit()
+    return RedirectResponse(
+        f"/projects/{pid}/keywords?expanded={added}&expdup={dup}", status_code=303)
+
+
+@router.post("/projects/{pid}/keywords/expand/volume")
+def keywords_expand_volume(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Ask Bing for the tracked keywords' volume, the same way the tab does.
+
+    A tracked idea has no impressions of its own, so its only real number can
+    come from a market pull. A term that already has one is skipped, so a batch
+    stopped by the throttle still makes progress on the next click.
+    """
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    key = _bing_key(db, pid)
+    if not key:
+        return RedirectResponse(f"/projects/{pid}/keywords?vol=no_bing", status_code=303)
+    from app.db.models import KeywordVolume, ProjectKeyword
+    terms = [t for (t,) in (db.query(ProjectKeyword.term)
+                            .filter(ProjectKeyword.project_id == pid)
+                            .order_by(ProjectKeyword.id).all())]
+    if terms:
+        have = {t for (t,) in db.query(KeywordVolume.term).filter(
+            KeywordVolume.project_id == pid, KeywordVolume.term.in_(terms)).all()}
+        terms = [t for t in terms if t not in have][:KW_VOLUME_INLINE_MAX]
+    if not terms:
+        return RedirectResponse(f"/projects/{pid}/keywords?vol=0", status_code=303)
+    language = (project.default_language or "ar")[:20]
+    country = _kw_market(db, pid)
+    stored, failed = _kw_volume_sync(db, pid, key, terms, country, language)
+    try:
+        _kw_suggest_sync(db, pid, terms, country)
+    except Exception:  # noqa: BLE001 - a demand signal never blocks the number
+        db.rollback()
+    return RedirectResponse(
+        f"/projects/{pid}/keywords?vol={stored}&volfail={failed}", status_code=303)
 
 
 @router.get("/projects/{pid}/compare", response_class=HTMLResponse)
