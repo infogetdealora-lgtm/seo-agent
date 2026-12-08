@@ -107,6 +107,11 @@ section.wrap > .sub{text-align:center}
   background:linear-gradient(135deg,var(--p5),var(--p3));-webkit-background-clip:text;background-clip:text;color:transparent;
   font-variant-numeric:tabular-nums}
 .num-card span{display:block;color:var(--mut);font-size:.86rem;margin-top:var(--p-space-1);line-height:1.6}
+/* The checks card states the fact without a figure: the audit registry mixes
+   per-page and per-crawl checks, so no single per-page number is honest
+   (د. أحمد, 8 December). Its one line carries the weight the digits do. */
+.num-card.num-card-phrase span{font-size:clamp(1rem,2.2vw,1.3rem);font-weight:700;
+  color:var(--fg);margin-top:0;line-height:1.4}
 
 /* ---------- 4) phones and tablets ---------- */
 @media (max-width:900px){

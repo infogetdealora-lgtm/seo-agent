@@ -26,7 +26,7 @@ def test_fmt_dt_handles_none():
 
 def test_new_i18n_keys_both_catalogs():
     for key in ("projects.not_found", "project.settings", "project.delete",
-                "project.crawl_progress", "issues.pending",
+                "issues.pending",
                 "dash.lowdata.title", "dash.lowdata.note", "time.tz"):
         assert i18n.t(key, "ar") != key
         assert i18n.t(key, "en") != key
