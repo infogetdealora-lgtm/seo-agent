@@ -1607,7 +1607,7 @@
   "img.err.bad": "That file is not an image we can read.",
   "img.err.nofile": "Choose an image first.",
   "zx.opt.edit.title": "Content editor — you write the fix",
-  "zx.opt.edit.hint": "The form starts from the page\\u2019s current values. Edit what you need and save: every changed field becomes a proposal on the changes page for approval before anything runs. Nothing is generated here.",
+  "zx.opt.edit.hint": "The form starts from the page's current values. Edit what you need and save: every changed field becomes a proposal on the changes page for approval before anything runs. Nothing is generated here.",
   "zx.opt.edit.f.title": "Page title",
   "zx.opt.edit.f.desc": "Meta description",
   "zx.opt.edit.f.h1": "Main heading (H1)",

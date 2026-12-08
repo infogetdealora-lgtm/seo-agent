@@ -124,3 +124,11 @@ def test_the_content_field_is_refused_while_advanced_fields_are_locked(page_env)
     assert db.query(Change).filter_by(project_id=page_env["pid"],
                                       field="content").count() == 0
     db.close()
+
+
+def test_no_locale_value_carries_a_literal_escape():
+    import json
+    for loc in ("ar", "en"):
+        d = json.load(open(f"app/locales/{loc}.json", encoding="utf-8"))
+        offenders = [k for k, v in d.items() if isinstance(v, str) and "\\u" in v]
+        assert offenders == []
