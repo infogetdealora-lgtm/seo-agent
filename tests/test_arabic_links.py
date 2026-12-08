@@ -144,8 +144,10 @@ def test_probe_unverified_not_404(monkeypatch):
                         lambda urls, **kw: {t: {"status": None, "final_url": None,
                                                 "canonical": None, "unverified": True}})
     c = ctx_for([p1])
+    # Parent, 2026-12-08: a target the probe cannot judge is NOT a problem.
+    # It never becomes an issue row in either check.
     assert run("internal_broken_link", c) == []
-    assert len(run("link_unverified", c)) == 1
+    assert run("link_unverified", c) == []
 
 
 def test_probe_dead_target_found(monkeypatch):
@@ -192,7 +194,9 @@ def test_probe_rotation_changes_sample(monkeypatch):
     assert seen_orders == [7]
 
 
-def test_unverified_capped_at_50(monkeypatch):
+def test_unverified_never_becomes_rows(monkeypatch):
+    """Parent, 2026-12-08: 50 rows of "unverified" bury the real 404s, so an
+    unjudged target produces no row at all — not even a capped batch."""
     links = [f"https://example.com/u{i}/" for i in range(60)]
     p1 = page(1, "https://example.com/a/", internal_links=links)
     monkeypatch.setattr(al.linkprobe, "probe_targets",
@@ -200,7 +204,7 @@ def test_unverified_capped_at_50(monkeypatch):
                                                 "canonical": None, "unverified": True}
                                             for u in urls})
     c = ctx_for([p1])
-    assert len(run("link_unverified", c)) == 50
+    assert run("link_unverified", c) == []
 
 
 def test_trailing_slash_variants_counted_once(monkeypatch):

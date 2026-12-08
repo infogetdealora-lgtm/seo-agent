@@ -9,7 +9,8 @@ A) «رابط عربي في صفحة EN بدون permalink مطابق»: scope =
    -> arabic_slug_mismatch (high).
 B) «404 داخلي جديد»: EVERY internal href on any page is verified; 404/410 is
    recorded with its source page. 429/5xx/transport failures are recorded
-   link_unverified (low) and re-checked next run — never counted as 404.
+   unverified and re-checked next run — never counted as 404 and never
+   shown as an issue (parent, 2026-12-08: "unverified" rows are noise).
 
 Both checks share ONE gentle probe pass (linkprobe) over the targets the
 crawl itself never fetched: 5-10s spacing, Retry-After respected.
@@ -25,7 +26,7 @@ from .. import linkprobe
 ARABIC_RE = re.compile(r"[\u0600-\u06FF]")
 MAX_ISSUES_PER_TARGET = 20   # one dead target linked everywhere must not flood
 MAX_ISSUES_TOTAL = 1000      # deterministic cap; overflow noted in details
-MAX_UNVERIFIED = 50          # Kareem note 5: link_unverified is diff-noise beyond this
+MAX_UNVERIFIED = 50          # cap on targets we remember as unverified this run
 
 
 def _norm_path(u: str) -> str:
@@ -168,10 +169,11 @@ def run(ctx):
         seen_pairs.add(("A", pk, nl))
         st, ref, unv = resolve(nl)
         if unv:
-            key = (p.id, nl)
-            if key not in unverified_seen and len(unverified_seen) < MAX_UNVERIFIED:
-                unverified_seen.add(key)
-                emit("link_unverified", "low", p, nl, link, None, "")
+            # A link the probe could not judge is NOT a problem (parent,
+            # 2026-12-08): 50 rows of "unverified" bury the real 404s and read
+            # as noise. Unverified targets stay in unverified_seen for the run
+            # summary only, never as an issue row.
+            unverified_seen.add((p.id, nl))
             continue
         if st in (404, 410):
             dead_pairs.add((pk, nl))
@@ -190,10 +192,11 @@ def run(ctx):
         seen_pairs.add(("B", pk, nl))
         st, _ref, unv = resolve(nl)
         if unv:
-            key = (p.id, nl)
-            if key not in unverified_seen and len(unverified_seen) < MAX_UNVERIFIED:
-                unverified_seen.add(key)
-                emit("link_unverified", "low", p, nl, link, None, "")
+            # A link the probe could not judge is NOT a problem (parent,
+            # 2026-12-08): 50 rows of "unverified" bury the real 404s and read
+            # as noise. Unverified targets stay in unverified_seen for the run
+            # summary only, never as an issue row.
+            unverified_seen.add((p.id, nl))
             continue
         if st in (404, 410):
             if per_target.get(nl, 0) >= MAX_ISSUES_PER_TARGET:

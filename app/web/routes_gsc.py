@@ -440,6 +440,29 @@ def _zx_nav(pid: int):
     return nav, nav[:4] + [{"key": "more", "href": "/"}]
 
 
+# Every issue row that carries a measured number shows the number and its
+# limit next to it (parent, 2026-12-08). One label table, both languages.
+_ISSUE_FACT_LABELS = {
+    "ms": ("الزمن المقاس", "Measured", "ms"),
+    "limit_ms": ("الحد المسموح", "Limit", "ms"),
+    "count": ("العدد", "Count", ""),
+}
+
+
+def _issue_facts(db, run_id: int, check_id: str, lang: str) -> list:
+    """The measured numbers behind a check, ready to render beside it."""
+    row = (db.query(Issue.details).filter(Issue.crawl_run_id == run_id,
+                                          Issue.check_id == check_id).first())
+    details = row[0] if row and isinstance(row[0], dict) else {}
+    facts = []
+    for key, (label_ar, label_en, unit) in _ISSUE_FACT_LABELS.items():
+        value = details.get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            facts.append({"label": label_ar if lang == "ar" else label_en,
+                          "value": value, "unit": unit})
+    return facts
+
+
 @router.get("/projects/{pid}/issues", response_class=HTMLResponse)
 def issues_zx(request: Request, pid: int, db: Session = Depends(get_db)):
     """Redesigned issues list (design section 2): severity filter, rows, detail panel."""
@@ -487,7 +510,8 @@ def issues_zx(request: Request, pid: int, db: Session = Depends(get_db)):
             u = (d or {}).get("url") if isinstance(d, dict) else None
             if u and u not in urls:
                 urls.append(u)
-        detail = {"g": sel, "urls": urls,
+        facts = _issue_facts(db, run.id, sel["id"], lang)
+        detail = {"g": sel, "urls": urls, "facts": facts,
                   "why": (chk.explain_ar if lang == "ar" else chk.explain_en) if chk else "",
                   "fix": (chk.fix_ar if lang == "ar" else chk.fix_en) if chk else "",
                   "platform_fix": platform_fix(sel["id"], project.platform or "", lang)}
