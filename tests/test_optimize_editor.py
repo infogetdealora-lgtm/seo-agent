@@ -132,3 +132,40 @@ def test_no_locale_value_carries_a_literal_escape():
         d = json.load(open(f"app/locales/{loc}.json", encoding="utf-8"))
         offenders = [k for k, v in d.items() if isinstance(v, str) and "\\u" in v]
         assert offenders == []
+
+
+def test_the_page_list_shows_a_readable_path_not_a_percent_encoded_url():
+    import re as _re
+    from app.db.session import SessionLocal
+    from app.db.models import User, Project, CrawlRun, Page, Change
+    db = SessionLocal()
+    u = db.query(User).filter_by(email="opt-readable@zuhoor.dev").first()
+    if not u:
+        u = auth.create_user(db, "opt-readable@zuhoor.dev", "Passw0rd-x", confirmed=True)
+    u.is_active = True
+    db.commit()
+    p = Project(name="opt-readable", base_url="https://opt-readable.example", user_id=u.id)
+    db.add(p)
+    db.commit()
+    run = CrawlRun(project_id=p.id, status="done")
+    db.add(run)
+    db.commit()
+    enc = ("https://opt-readable.example/%d8%b9%d8%b1%d9%88%d8%b6-"
+           "%d8%a7%d9%84%d8%ac%d9%85%d8%b9%d8%a9/")
+    db.add(Page(crawl_run_id=run.id, url=enc, title="عروض الجمعة", meta_description="",
+                h1="عروض", word_count=120))
+    db.commit()
+    c = _client(u)
+    html = c.get(f"/projects/{p.id}/optimize").text
+    labels = _re.findall(r"<option value=\"[^\"]*\"[^>]*>([^<]*)</option>", html)
+    assert labels, "the page list rendered no options"
+    for label in labels:
+        assert "%d8" not in label.lower() and "%" not in label
+    assert "عروض الجمعة" in html  # the heading is the page title
+    db.query(Change).filter_by(project_id=p.id).delete()
+    db.query(Page).filter(Page.crawl_run_id == run.id).delete()
+    db.query(CrawlRun).filter_by(id=run.id).delete()
+    db.query(Project).filter_by(id=p.id).delete()
+    db.query(User).filter_by(id=u.id).delete()
+    db.commit()
+    db.close()

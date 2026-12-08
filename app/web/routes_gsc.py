@@ -1007,6 +1007,25 @@ def compare_pages(request: Request, pid: int, q: str = "", rival: str = "",
             page_title=i18n.t("zx.cmp.title", lang)))
 
 
+def _readable_path(url: str) -> str:
+    """The page path as a person reads it: percent-escapes decoded.
+
+    The crawler stores URLs exactly as the site serves them, so an Arabic slug
+    arrives as %d8%a7...; showing that on screen makes a working product look
+    broken. The raw URL stays in the form values and the change rows, where the
+    write path needs it byte for byte.
+    """
+    from urllib.parse import unquote, urlsplit
+    try:
+        parts = urlsplit(url or "")
+        path = unquote(parts.path or "")
+        if parts.query:
+            path = f"{path}?{unquote(parts.query)}"
+    except Exception:  # noqa: BLE001 - a weird URL must never break the page
+        return url or ""
+    return path or "/"
+
+
 @router.get("/projects/{pid}/optimize", response_class=HTMLResponse)
 def optimize_page(request: Request, pid: int, url: str = "",
                   db: Session = Depends(get_db)):
@@ -1040,7 +1059,8 @@ def optimize_page(request: Request, pid: int, url: str = "",
                       .group_by(Issue.page_id).all())
         for row in rows:
             pages.append({"url": row.url, "issues": counts.get(row.id, 0),
-                          "words": row.word_count or 0})
+                          "words": row.word_count or 0,
+                          "label": _readable_path(row.url)})
         chosen = next((r for r in rows if r.url == url), None)
         if chosen is None and rows:
             chosen = max(rows, key=lambda r: counts.get(r.id, 0))
@@ -1067,6 +1087,7 @@ def optimize_page(request: Request, pid: int, url: str = "",
             gaps=gaps, run=run, nav=nav, nav_tabs=nav_tabs,
             advanced=bool(_get_flag(db, pid, _AF_KEY)),
             notice=notice, saved_n=saved_n, locked_n=locked_n,
+            chosen_label=_readable_path(chosen.url) if chosen is not None else "",
             nav_current="issues",
             page_title=i18n.t("zx.opt.title", lang)))
 
