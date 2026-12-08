@@ -24,7 +24,7 @@
 
 {% set notice = request.query_params.get('notice') %}
 {% if notice %}
-<div class="card" style="border-color:#f0b429">
+<div class="card" style="border-color:var(--gold-600)">
   <p class="muted" style="margin:0">{{ t('codes.notice.' ~ notice) }}</p>
 </div>
 {% endif %}
