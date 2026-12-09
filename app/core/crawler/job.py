@@ -40,7 +40,7 @@ def _close_run_done(session, run) -> None:
     # (item 76). Only the stale interrupted verdict is cleared.
     keep = case((CrawlRun.error.in_(("__audit_budget__", "__audit_memory__", "__time_budget__")),
                  CrawlRun.error), else_=None)
-    (session.query(CrawlRun)
+    changed = (session.query(CrawlRun)
      .filter(CrawlRun.id == run.id,
              or_(CrawlRun.status == "running",
                  and_(CrawlRun.status == "failed",
@@ -49,6 +49,16 @@ def _close_run_done(session, run) -> None:
               "finished_at": dt.datetime.utcnow(),
               "last_activity_at": dt.datetime.utcnow()},
              synchronize_session=False))
+    if changed:
+        from app.core import notify
+        notify.notify_scan_done(session, run, base_url=_public_base())
+
+
+def _public_base() -> str:
+    """The public origin for links inside the email: Render sets this."""
+    import os
+    return os.environ.get("RENDER_EXTERNAL_URL",
+                          "https://seo-agent-yq46.onrender.com").rstrip("/")
 
 
 def _crawl_when_free(session, proj, cap, s, rrun, wait_s: int | None = None):
