@@ -1044,6 +1044,7 @@
   "rankings.note": "Position is the impressions-weighted average; a lower number is better. Google data lags two to three days.",
   "rankings.subtitle": "Each keyword's average position by day, from stored Search Console data.",
   "rankings.title": "Daily keyword rank",
+  "rem.open": "Competitor teardown",
   "report.affected_pages": "Affected pages",
   "report.back": "Back to project",
   "report.generated_at": "Report date",
