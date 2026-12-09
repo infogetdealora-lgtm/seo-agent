@@ -13,7 +13,9 @@ politeness, not throttling.
 """
 from __future__ import annotations
 
+import re
 import html
+import logging
 import threading
 from datetime import timedelta
 from urllib.parse import quote_plus
@@ -27,9 +29,11 @@ from app.core.rem.collect import RemError, collect, counts, normalize_domain
 from app.db.models import Project, RemRun, utcnow
 from app.db.session import get_db
 from app.web import csrf
-from .routes import lang_of, owned_project, require_user
+from .routes import asset_v, lang_of, owned_project, require_user
 
 router = APIRouter()
+
+log = logging.getLogger("seo_agent.rem")
 
 COOLDOWN_S = authlimit.REM_GAP_S
 DAILY_CAP = authlimit.REM_DAY_LIMIT
@@ -93,6 +97,9 @@ COPY = {
         "n_evidence": "دليل",
         "n_unknown": "مجهول",
         "n_channel": "قناة",
+        "sig_no_channel": "مش قادرين نقرا القناة دي دلوقتي",
+        "sig_reddit_closed": "ريديت قفلت مكتبة إعلاناتها، فمفيش طريقة رسمية نتأكد من إعلاناتهم",
+        "sig_tiktok": "تيك توك مفيش عندها مكتبة إعلانات عامة، فبنراجعها يدوي",
         "unknown_note": "«مش متحقق» مش معناها «مش بيعمل» — معناها إننا مقدرناش نتأكد من برة.",
     },
     "en": {
@@ -120,36 +127,109 @@ COPY = {
         "n_evidence": "evidence",
         "n_unknown": "unknown",
         "n_channel": "channels",
+        "sig_no_channel": "We could not read this channel right now",
+        "sig_reddit_closed": "Reddit closed its ad library, so there is no official way to confirm their ads",
+        "sig_tiktok": "TikTok has no public ad library, so we check it by hand",
         "unknown_note": "\"unknown\" does not mean \"they don't do it\" — it means we could not confirm it from outside.",
     },
 }
 
 NOTICES = ("bad_domain", "too_soon", "daily_cap")
 
-# The page carries its own style, the same way /projects/{id}/aeo does. Colours
-# are the approved ones: dark navy ground, gold accent. No violet anywhere.
+# REM writes its signals for whoever runs the tool: they name our environment
+# variables and talk about its own sources. A visitor gets a plain sentence.
+# The exact string stays in rem_runs.bundle and is logged once per run.
+_INTERNAL_SIGNALS = (
+    ("scrapecreators_api_key", "sig_no_channel"),
+    ("api_key not set", "sig_no_channel"),
+    ("api key not set", "sig_no_channel"),
+    ("not set", "sig_no_channel"),
+    ("ad library was shut down", "sig_reddit_closed"),
+    ("no global ad library", "sig_tiktok"),
+)
+
+# The same signals, said in Arabic. REM reports in English; the Arabic page
+# must read in Arabic. Every entry restates the English line above it, nothing
+# is added, and anything not listed here is shown as REM wrote it.
+_AR_SIGNAL_EXACT = {
+    "No account linked from the site": "مفيش حساب مربوط من الموقع",
+    "llms.txt published": "فيه ملف llms.txt منشور",
+    "No founder names found": "مفيش أسماء مؤسسين ظاهرة",
+    "No Hacker News submissions of the domain": "مفيش مشاركات على Hacker News للدومين",
+    "No App Store / Play app found": "مفيش تطبيق على App Store أو Play",
+    "No email tool visible client-side (most run server-side)":
+        "مفيش أداة إيميل ظاهرة في الصفحة (معظمها بيشتغل من السيرفر)",
+    "No affiliate program found": "مفيش برنامج أفلييت ظاهر",
+    "Self-serve only": "خدمة ذاتية بس، مفيش فريق بيع",
+    "No iOS app found for this company, so Apple Search Ads were not checked":
+        "مفيش تطبيق iOS للشركة، فإعلانات Apple Search Ads متفحصتش",
+    "Linked channels: none found": "قنوات مربوطة: مفيش",
+    "No ad pixels detected on homepage (or loaded server-side)":
+        "مفيش بيكسلات إعلانات في الصفحة (أو بتحمّل من السيرفر)",
+    "About/team page": "صفحة عن الشركة/الفريق",
+    "Monetization: no public pricing found": "الربح: مفيش أسعار معلنة",
+    "AI-search stance: has llms.txt; no AI bots blocked":
+        "موقفه من البحث بالـAI: فيه llms.txt ومفيش بلوك لبوتات الـAI",
+}
+
+_AR_SIGNAL_RULES = (
+    (r"^(\d+) indexed URLs, (\d+) programmatic families, (\d+) content updates/90d$",
+     "{0} لينك مفهرس، {1} عائلة صفحات مبرمجة، {2} تحديث محتوى في ٩٠ يوم"),
+    (r"^Sitemap: (\d+) URLs, (\d+) programmatic page families, "
+     r"(\d+) content updates in 90d$",
+     "السايت ماب: {0} لينك، {1} عائلة صفحات مبرمجة، {2} تحديث محتوى في ٩٠ يوم"),
+    (r"^Marketing stack: (.+)$", "أدوات التسويق: {0}"),
+    (r"^Key pages found: (.+)$", "صفحات مهمة: {0}"),
+    (r"^Homepage positioning: (.+)$", "تموضع الصفحة: {0}"),
+    (r"^Homepage history: first archived (\S+), (\d+) monthly snapshots$",
+     "تاريخ الصفحة: أول أرشفة {0}، {1} نسخة شهرية"),
+)
+
+
+def _signal(raw: str, c: dict, lang: str = "en") -> str:
+    """What a visitor reads where REM put its own wording."""
+    text = raw or ""
+    low = text.lower()
+    for needle, key in _INTERNAL_SIGNALS:
+        if needle in low:
+            return c[key]
+    if lang != "ar":
+        return text
+    if text in _AR_SIGNAL_EXACT:
+        return _AR_SIGNAL_EXACT[text]
+    for pattern, tpl in _AR_SIGNAL_RULES:
+        m = re.match(pattern, text)
+        if m:
+            return tpl.format(*m.groups())
+    return text
+
+
 STYLE = """
-body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;margin:0;
-  background:#0f1020;color:#f2f1fa;padding:24px;line-height:1.7}
+body{font-family:var(--font-ui);margin:0;background:var(--page);color:var(--text);
+  padding:var(--p-space-5);line-height:var(--lh-body)}
 .wrap{max-width:1000px;margin:0 auto}
-h1{font-size:24px;margin:0 0 6px} h2{font-size:18px;margin:28px 0 6px}
-p{margin:6px 0} .muted{color:#b9b8cf;font-size:14px}
-a{color:#f5c451}
-table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
-th,td{padding:7px 9px;border-bottom:1px solid #2a2b45;text-align:start;
-  font-size:14px;vertical-align:top;overflow-wrap:anywhere}
-th{color:#b9b8cf;font-weight:600;font-size:13px}
-form{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
-input[type=text]{flex:1;min-width:220px;padding:9px 11px;border-radius:8px;
-  border:1px solid #2a2b45;background:#181933;color:#f2f1fa;font-size:15px}
-button{padding:9px 16px;border:0;border-radius:8px;background:#f5c451;color:#1a1508;
-  font-weight:700;font-size:15px;cursor:pointer}
-.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;
-  background:#22233c}
-.ok{color:#7ee0a8} .mid{color:#f5c451} .dim{color:#b9b8cf} .unk{color:#9aa0ff}
-.ok,.mid,.dim,.unk{white-space:nowrap}
-.bad{color:#ff9a9a}
-ul{padding-inline-start:18px} li{margin:6px 0}
+h1{font-size:var(--fs-24);margin:0 0 var(--p-space-1)}
+h2{font-size:var(--fs-20);margin:var(--p-space-6) 0 var(--p-space-1)}
+p{margin:var(--p-space-1) 0}
+.muted{color:var(--text-muted);font-size:var(--fs-14)}
+a{color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin:var(--p-space-3) 0;table-layout:fixed}
+th,td{padding:var(--p-space-2);border-bottom:1px solid var(--line);text-align:start;
+  font-size:var(--fs-14);vertical-align:top;overflow-wrap:anywhere}
+th{color:var(--text-muted);font-weight:var(--weight-title);font-size:var(--fs-13)}
+form{display:flex;gap:var(--p-space-2);margin:var(--p-space-4) 0;flex-wrap:wrap}
+input[type=text]{flex:1;min-width:220px;padding:var(--p-space-2) var(--p-space-3);
+  border-radius:var(--p-radius-input);border:1px solid var(--line);
+  background:var(--surface);color:var(--text);font-size:var(--fs-15);font-family:var(--font-ui)}
+button{padding:var(--p-space-2) var(--p-space-4);border:0;border-radius:var(--p-radius-input);
+  background:var(--accent);color:var(--on-accent);font-weight:var(--weight-strong);
+  font-size:var(--fs-15);cursor:pointer;font-family:var(--font-ui)}
+button:hover{background:var(--accent-hover)}
+.pill{display:inline-block;padding:1px var(--p-space-2);border-radius:var(--p-radius-pill);
+  background:var(--surface-2)}
+.ok{color:var(--ok-ink)} .mid{color:var(--warn-ink)} .dim{color:var(--text-muted)}
+.unk{color:var(--info-ink)} .bad{color:var(--danger-ink)}
+ul{padding-inline-start:var(--p-space-4)} li{margin:var(--p-space-1) 0}
 /* One narrow-width rule for the three tables: below 600px a row becomes a
    block, because three equal columns at 360px left the signal text one word
    per line. No !important, no second rule overriding an earlier one. */
@@ -157,9 +237,9 @@ ul{padding-inline-start:18px} li{margin:6px 0}
   table,tbody,tr,td{display:block;width:auto}
   table tr:first-child{display:none}
   thead{display:none}
-  tr{padding:10px 0;border-bottom:1px solid #2a2b45}
-  td{border:0;padding:2px 0;font-size:14px}
-  td:before{content:attr(data-l);display:block;color:#b9b8cf;font-size:12px}
+  tr{padding:var(--p-space-3) 0;border-bottom:1px solid var(--line)}
+  td{border:0;padding:2px 0;font-size:var(--fs-14)}
+  td:before{content:attr(data-l);display:block;color:var(--text-muted);font-size:var(--fs-12)}
 }
 """
 
@@ -207,6 +287,12 @@ def _collect_into(run_id: int, session_factory=None) -> None:
             row.harness = str((bundle.get("harness") or {}).get("version") or "")[:40]
             row.status = "done"
             row.error = None
+        if row.status == "done":
+            internal = [ch.get("signal", "") for ch in (row.scorecard or [])
+                        if _signal(ch.get("signal", ""), COPY["en"]) != ch.get("signal", "")]
+            if internal:
+                log.info("rem %s: %d internal signals masked on the page: %s",
+                         row.domain, len(internal), " | ".join(internal)[:400])
         row.finished_at = utcnow()
         db.commit()
     finally:
@@ -304,6 +390,7 @@ def _html(project: Project, runs: list, row: RemRun | None, c: dict, lang: str,
     ]
     if row is not None and row.status == "running":
         parts.append("<meta http-equiv='refresh' content='3'>")
+    parts.append("<link rel='stylesheet' href='/static/tokens.css?v=%s'>" % _esc(asset_v()))
     parts.append("<style>%s</style></head><body><div class='wrap'>" % STYLE)
     parts.append("<h1>%s</h1><p class='muted'>%s</p>"
                  % (_esc(c["title"]), _esc(c["lead"])))
@@ -346,7 +433,7 @@ def _html(project: Project, runs: list, row: RemRun | None, c: dict, lang: str,
                              % (_esc(c["channel"]), _esc(_label(key, i)),
                                 _esc(c["status"]), STATUS_CLASS.get(st, "dim"),
                                 _esc(STATUS_LABELS.get(st, (st, st))[i]),
-                                _esc(c["signal"]), _esc(ch.get("signal", ""))))
+                                _esc(c["signal"]), _esc(_signal(ch.get("signal", ""), c, lang))))
             parts.append("</table>")
 
         ev = (row.bundle or {}).get("evidence") or []
@@ -359,7 +446,7 @@ def _html(project: Project, runs: list, row: RemRun | None, c: dict, lang: str,
                     "<td data-l='%s'><a href='%s' target='_blank' rel='noopener'>%s</a></td></tr>"
                     % (_esc(item.get("id", "")), _esc(c["source"]),
                        _esc(_label(item.get("source", ""), i)), _esc(c["item"]),
-                       _esc(item.get("url", "")), _esc(item.get("title", "")))
+                       _esc(item.get("url", "")), _esc(_signal(item.get("title", ""), c, lang)))
                 )
             parts.append("</table>")
 
@@ -381,7 +468,7 @@ def _html(project: Project, runs: list, row: RemRun | None, c: dict, lang: str,
                 parts.append("<tr><td data-l='%s'>%s</td><td data-l='%s'>%s</td>"
                              "<td data-l='%s'><a href='%s' target='_blank' rel='noopener'>%s</a></td></tr>"
                              % (_esc(c["channel"]), _esc(_label(u.get("channel", ""), i)),
-                                _esc(c["reason"]), _esc(u.get("reason", "")),
+                                _esc(c["reason"]), _esc(_signal(u.get("reason", ""), c, lang)),
                                 _esc(c["manual"]), _esc(link), _esc(c["manual"])))
             parts.append("</table>")
 
