@@ -2,6 +2,7 @@
 
 Keys are folded (lowercased email, client IP). A restart clears it, which is
 acceptable for brute-force throttling on a single free-tier instance."""
+import os
 import threading
 import time
 
@@ -52,3 +53,42 @@ def delay_for(count: int) -> float:
 def reset() -> None:
     with _lock:
         _hits.clear()
+
+# --- REM competitor teardown: one run a minute, twenty a day -----------------
+# The teardown shells out to a node tool that fetches a stranger's site, so it
+# gets its own two windows on top of the sign-in limiter (Ahmed, 2026-12-08).
+REM_GAP_S = int(os.environ.get("REM_GAP_S", "60"))
+REM_DAY_LIMIT = int(os.environ.get("REM_DAILY_CAP", "20"))
+_rem_lock = threading.Lock()
+_rem_last: dict[str, float] = {}
+_rem_day: dict[str, list[float]] = {}
+
+
+def rem_allowed(key: str) -> tuple[bool, str]:
+    """(allowed, reason). reason is "" when allowed."""
+    now = time.time()
+    with _rem_lock:
+        last = _rem_last.get(key, 0.0)
+        if now - last < REM_GAP_S:
+            return False, "too_soon"
+        day = [t for t in _rem_day.get(key, ()) if now - t < 86400]
+        _rem_day[key] = day
+        if len(day) >= REM_DAY_LIMIT:
+            return False, "daily_cap"
+    return True, ""
+
+
+def rem_record(key: str) -> None:
+    now = time.time()
+    with _rem_lock:
+        if len(_rem_day) > 5000:  # memory guard
+            _rem_day.clear()
+            _rem_last.clear()
+        _rem_last[key] = now
+        _rem_day.setdefault(key, []).append(now)
+
+
+def rem_reset() -> None:
+    with _rem_lock:
+        _rem_last.clear()
+        _rem_day.clear()
