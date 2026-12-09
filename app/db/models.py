@@ -805,3 +805,28 @@ class SerpPull(Base):
     keyword = Column(String(500), default="")
     ok = Column(Boolean, default=True)
     created_at = Column(DateTime, index=True, default=utcnow)
+
+
+class RemRun(Base):
+    """One competitor teardown collected by REM (reverse-engineer-marketing).
+
+    Slice 1 stores evidence only: no model is called, so `provider`/`model`
+    stay empty until the report step lands. `bundle` is the raw JSON the
+    collector printed (22-31 KB measured, capped at 2 MB in the collector).
+    A failed run keeps its error so the page can say what went wrong instead
+    of showing an empty teardown.
+    """
+    __tablename__ = "rem_runs"
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    domain = Column(String(253), nullable=False)
+    status = Column(String(20), default="running")  # running|done|failed
+    bundle = Column(JSON)
+    scorecard = Column(JSON)
+    evidence_count = Column(Integer, default=0)
+    unknown_count = Column(Integer, default=0)
+    harness = Column(String(40), default="")
+    error = Column(Text)
+    created_at = Column(DateTime, default=utcnow, index=True)
+    finished_at = Column(DateTime)
