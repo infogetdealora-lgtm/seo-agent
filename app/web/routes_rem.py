@@ -150,6 +150,17 @@ button{padding:9px 16px;border:0;border-radius:8px;background:#f5c451;color:#1a1
 .ok,.mid,.dim,.unk{white-space:nowrap}
 .bad{color:#ff9a9a}
 ul{padding-inline-start:18px} li{margin:6px 0}
+/* One narrow-width rule for the three tables: below 600px a row becomes a
+   block, because three equal columns at 360px left the signal text one word
+   per line. No !important, no second rule overriding an earlier one. */
+@media (max-width:600px){
+  table,tbody,tr,td{display:block;width:auto}
+  table tr:first-child{display:none}
+  thead{display:none}
+  tr{padding:10px 0;border-bottom:1px solid #2a2b45}
+  td{border:0;padding:2px 0;font-size:14px}
+  td:before{content:attr(data-l);display:block;color:#b9b8cf;font-size:12px}
+}
 """
 
 
@@ -329,11 +340,13 @@ def _html(project: Project, runs: list, row: RemRun | None, c: dict, lang: str,
             for ch in row.scorecard:
                 key = ch.get("channel", "")
                 st = ch.get("status", "")
-                parts.append("<tr><td>%s</td><td class='%s'>%s</td><td>%s</td></tr>"
-                             % (_esc(_label(key, i)),
-                                STATUS_CLASS.get(st, "dim"),
+                parts.append("<tr><td data-l='%s'>%s</td>"
+                             "<td data-l='%s' class='%s'>%s</td>"
+                             "<td data-l='%s'>%s</td></tr>"
+                             % (_esc(c["channel"]), _esc(_label(key, i)),
+                                _esc(c["status"]), STATUS_CLASS.get(st, "dim"),
                                 _esc(STATUS_LABELS.get(st, (st, st))[i]),
-                                _esc(ch.get("signal", ""))))
+                                _esc(c["signal"]), _esc(ch.get("signal", ""))))
             parts.append("</table>")
 
         ev = (row.bundle or {}).get("evidence") or []
@@ -342,10 +355,10 @@ def _html(project: Project, runs: list, row: RemRun | None, c: dict, lang: str,
                          % (_esc(c["evidence"]), _esc(c["source"]), _esc(c["item"])))
             for item in ev:
                 parts.append(
-                    "<tr><td>%s</td><td>%s</td>"
-                    "<td><a href='%s' target='_blank' rel='noopener'>%s</a></td></tr>"
-                    % (_esc(item.get("id", "")),
-                       _esc(_label(item.get("source", ""), i)),
+                    "<tr><td data-l='#'>%s</td><td data-l='%s'>%s</td>"
+                    "<td data-l='%s'><a href='%s' target='_blank' rel='noopener'>%s</a></td></tr>"
+                    % (_esc(item.get("id", "")), _esc(c["source"]),
+                       _esc(_label(item.get("source", ""), i)), _esc(c["item"]),
                        _esc(item.get("url", "")), _esc(item.get("title", "")))
                 )
             parts.append("</table>")
@@ -365,11 +378,11 @@ def _html(project: Project, runs: list, row: RemRun | None, c: dict, lang: str,
                     "https://www.google.com/search?q="
                     + quote_plus("%s %s" % (row.domain, _label(u.get("channel", ""), i)))
                 )
-                parts.append("<tr><td>%s</td><td>%s</td>"
-                             "<td><a href='%s' target='_blank' rel='noopener'>%s</a></td></tr>"
-                             % (_esc(_label(u.get("channel", ""), i)),
-                                _esc(u.get("reason", "")), _esc(link),
-                                _esc(c["manual"])))
+                parts.append("<tr><td data-l='%s'>%s</td><td data-l='%s'>%s</td>"
+                             "<td data-l='%s'><a href='%s' target='_blank' rel='noopener'>%s</a></td></tr>"
+                             % (_esc(c["channel"]), _esc(_label(u.get("channel", ""), i)),
+                                _esc(c["reason"]), _esc(u.get("reason", "")),
+                                _esc(c["manual"]), _esc(link), _esc(c["manual"])))
             parts.append("</table>")
 
     if len(runs) > 1:
