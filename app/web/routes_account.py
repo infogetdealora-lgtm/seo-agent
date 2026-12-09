@@ -43,8 +43,38 @@ def account_page(request: Request, db: Session = Depends(get_db)):
         account=user,
         plan_name=plan_name,
         saved=request.query_params.get("saved"),
+        notify_on=_notify_on(db, user.id),
         err=err if err in _ERRORS else None,
         page_title=i18n.t("acct.title", lang_of(request))))
+
+
+def _notify_on(db: Session, uid: int) -> bool:
+    from app.db.models import UserFlag
+    from app.core import notify
+    return (db.query(UserFlag.id)
+            .filter_by(user_id=uid, key=notify.FLAG).first() is not None)
+
+
+@router.post("/settings/account/notifications")
+def save_notifications(request: Request, db: Session = Depends(get_db),
+                       notify_on: str = Form(default="")):
+    """Turn the scan-report email on or off for this account only."""
+    redir = require_user(request)
+    if redir:
+        return redir
+    user = auth.current_user_obj(request, db)
+    from app.db.models import UserFlag
+    from app.core import notify
+    row = (db.query(UserFlag)
+           .filter_by(user_id=user.id, key=notify.FLAG).first())
+    want = bool(notify_on)
+    if want and row is None:
+        db.add(UserFlag(user_id=user.id, key=notify.FLAG))
+        db.commit()
+    elif not want and row is not None:
+        db.delete(row)
+        db.commit()
+    return RedirectResponse("/settings/account?saved=notify", status_code=303)
 
 
 @router.post("/settings/account/password")
