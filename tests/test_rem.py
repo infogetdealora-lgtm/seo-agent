@@ -299,3 +299,34 @@ def test_another_account_cannot_read_or_start_a_teardown(env):
     r = cb.post("/projects/%d/competitors" % pa.id, data={"domain": "coupnk.com"})
     assert r.status_code == 303 and "notice=not_found" in r.headers["location"]
     assert s.query(RemRun).count() == 1
+
+def test_no_internal_wording_reaches_the_page(env):
+    """Ahmed, 2026-12-09: an env var name and a source's own troubles are not
+    something a visitor should read. The raw string stays in the bundle."""
+    s, a, b, pa, pb = env
+    sc = [{"channel": "meta_ads", "status": "unknown", "signal": "SCRAPECREATORS_API_KEY not set"},
+          {"channel": "reddit_ads", "status": "unknown",
+           "signal": "Reddit's ad library was shut down; Reddit pixel presence (tracking) is the only signal"},
+          {"channel": "tiktok_ads", "status": "unknown",
+           "signal": "TikTok has no global ad library API; check the EU library / Creative Center by hand"},
+          {"channel": "seo", "status": "evidence", "signal": "614 indexed URLs, 2 programmatic families"}]
+    row = RemRun(project_id=pa.id, user_id=a.id, domain="coupnk.com", status="done",
+                 bundle={"scorecard": sc}, scorecard=sc, evidence_count=1, unknown_count=3)
+    s.add(row)
+    s.commit()
+    body = _c(a).get("/projects/%d/competitors" % pa.id).text
+    for raw in ("SCRAPECREATORS", "API_KEY", "shut down", "no global ad library"):
+        assert raw not in body
+    assert "مش قادرين نقرا القناة دي دلوقتي" in body
+    assert "ريديت قفلت مكتبة إعلاناتها" in body
+    # the real wording is still there for us, and the real signal is untouched
+    assert row.bundle["scorecard"][0]["signal"] == "SCRAPECREATORS_API_KEY not set"
+
+
+def test_the_page_reads_its_values_from_the_panel(env):
+    """tokens.css is the panel on Zuhoor: no colour may be written in the page."""
+    s, a, b, pa, pb = env
+    body = _c(a).get("/projects/%d/competitors" % pa.id).text
+    assert "/static/tokens.css" in body
+    assert "var(--accent)" in body and "var(--text)" in body
+    assert "#f5c451" not in body and "#0f1020" not in body
