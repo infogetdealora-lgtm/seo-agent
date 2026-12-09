@@ -21,6 +21,7 @@ from app.web.routes_account import router as account_router
 from app.web.routes_admin import router as admin_router
 from app.web.routes_llms import router as llms_router
 from app.web.routes_aeo import router as aeo_router
+from app.web.routes_diag import router as diag_router
 from app.web.routes_kb import router as kb_router
 from app.web.routes_chat import router as chat_router
 
@@ -450,6 +451,7 @@ app.include_router(account_router)
 app.include_router(admin_router)
 app.include_router(llms_router)
 app.include_router(aeo_router)
+app.include_router(diag_router)  # /health/mail: booleans only, nothing sent
 app.include_router(kb_router)  # knowledge base: POST /kb/ask, GET /kb/stats
 app.include_router(chat_router)  # floating assistant: /chat/context, /chat/send
 from app.web.routes_seo import router as seo_router  # page inspector (ج-16)
