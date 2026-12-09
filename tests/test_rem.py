@@ -299,3 +299,78 @@ def test_another_account_cannot_read_or_start_a_teardown(env):
     r = cb.post("/projects/%d/competitors" % pa.id, data={"domain": "coupnk.com"})
     assert r.status_code == 303 and "notice=not_found" in r.headers["location"]
     assert s.query(RemRun).count() == 1
+
+
+# ---------------------------------------------------------------- closeout items
+
+def test_only_the_newest_twenty_runs_of_a_project_are_kept(env):
+    s, a, b, pa, pb = env
+    for n in range(25):
+        s.add(RemRun(project_id=pa.id, user_id=a.id, domain="d%d.com" % n, status="done"))
+    s.add(RemRun(project_id=pb.id, user_id=b.id, domain="other.com", status="done"))
+    s.commit()
+    assert routes_rem._prune(s, pa.id) == 5
+    left = [r.domain for r in s.query(RemRun).filter_by(project_id=pa.id)]
+    assert len(left) == 20 and "d0.com" not in left and "d24.com" in left
+    assert s.query(RemRun).filter_by(project_id=pb.id).count() == 1
+
+
+def test_a_run_can_be_deleted_by_its_owner_only(env):
+    s, a, b, pa, pb = env
+    row = RemRun(project_id=pa.id, user_id=a.id, domain="coupnk.com", status="done")
+    s.add(row)
+    s.commit()
+    url = "/projects/%d/competitors/%d/delete" % (pa.id, row.id)
+    _c(b).post(url)
+    assert s.query(RemRun).count() == 1
+    r = _c(a).post(url)
+    assert r.status_code == 303
+    assert s.query(RemRun).count() == 0
+
+
+def test_a_dormant_channel_has_its_own_label_in_both_languages(env):
+    s, a, b, pa, pb = env
+    sc = [{"channel": "paid_meta", "status": "dormant", "strength": 1,
+           "signal": "ran 2023, nothing in 90d", "evidence": ["E1"]}]
+    s.add(RemRun(project_id=pa.id, user_id=a.id, domain="coupnk.com", status="done",
+                 bundle=_bundle(), scorecard=sc))
+    s.commit()
+    assert "خامل" in _c(a).get("/projects/%d/competitors" % pa.id).text
+    ce = _c(a)
+    ce.cookies.set("sa_lang", "en")
+    en = ce.get("/projects/%d/competitors" % pa.id).text
+    assert "dormant" in en
+
+
+def test_slice_one_is_zero_ai(monkeypatch, tmp_path):
+    """The CLI runs with --no-ai and never sees a model key, even if the host has one."""
+    seen = {}
+
+    def fake_run(cmd, **kw):
+        seen["cmd"], seen["env"] = cmd, kw["env"]
+
+        class P:
+            returncode, stderr = 0, b""
+            stdout = json.dumps(_bundle()).encode()
+        return P()
+
+    cli = tmp_path / "cli.js"
+    cli.write_text("")
+    monkeypatch.setattr(rem_collect, "REM_CLI", str(cli))
+    monkeypatch.setattr(rem_collect.subprocess, "run", fake_run)
+    for k in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        monkeypatch.setenv(k, "x")
+    rem_collect.collect("coupnk.com")
+    assert "--no-ai" in seen["cmd"]
+    assert not [k for k in seen["env"] if any(
+        t in k.upper() for t in ("ANTHROPIC", "OPENAI", "GEMINI", "GOOGLE_API"))]
+
+
+def test_no_model_key_is_set_in_the_image_or_the_rem_code():
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    text = (root / "Dockerfile").read_text() + (root / "app/core/rem/collect.py").read_text() \
+        + (root / "app/web/routes_rem.py").read_text()
+    for needle in ("ENV ANTHROPIC", "ARG ANTHROPIC", "ENV OPENAI", "os.environ[\"ANTHROPIC"):
+        assert needle not in text
+    assert "anthropic" not in (root / "app/web/routes_rem.py").read_text().lower()

@@ -58,14 +58,17 @@ CHANNEL_LABELS = {
     "sales_led": ("بيع مباشر", "Sales-led"),
 }
 
+KEEP_RUNS = 20  # runs kept per project; older ones (and their bundles) are deleted
+
 STATUS_LABELS = {
+    "dormant": ("خامل", "dormant"),
     "active": ("شغّال", "active"),
     "likely": ("محتمل", "likely"),
     "none": ("مفيش دليل", "no evidence"),
     "unknown": ("مش متحقق", "unknown"),
 }
 
-STATUS_CLASS = {"active": "ok", "likely": "mid", "none": "dim", "unknown": "unk"}
+STATUS_CLASS = {"active": "ok", "likely": "mid", "none": "dim", "unknown": "unk", "dormant": "dim"}
 
 COPY = {
     "ar": {
@@ -81,6 +84,7 @@ COPY = {
         "unknowns": "اللي مش عارفينه",
         "manual": "افحص بنفسك",
         "runs": "تشغيلات سابقة",
+        "delete": "احذف التشغيل",
         "channel": "القناة",
         "status": "الحالة",
         "signal": "اللي شفناه",
@@ -108,6 +112,7 @@ COPY = {
         "unknowns": "What we could not check",
         "manual": "Check it yourself",
         "runs": "Earlier runs",
+        "delete": "Delete this run",
         "channel": "Channel",
         "status": "Status",
         "signal": "What we saw",
@@ -146,9 +151,10 @@ button{padding:9px 16px;border:0;border-radius:8px;background:#f5c451;color:#1a1
   font-weight:700;font-size:15px;cursor:pointer}
 .pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;
   background:#22233c}
-.ok{color:#7ee0a8} .mid{color:#f5c451} .dim{color:#b9b8cf} .unk{color:#9aa0ff}
+.ok{color:#7ee0a8} .mid{color:#f5c451} .dim{color:#b9b8cf} .unk{color:#8ec5ff}
 .ok,.mid,.dim,.unk{white-space:nowrap}
 .bad{color:#ff9a9a}
+button.ghost{background:#22233c;color:#f2f1fa;font-weight:600;font-size:13px;padding:5px 12px}
 ul{padding-inline-start:18px} li{margin:6px 0}
 """
 
@@ -170,6 +176,19 @@ def _over_cap(db: Session, user_id: int | None) -> bool:
            .filter(RemRun.user_id == user_id, RemRun.created_at >= since)
            .count())
     return n >= DAILY_CAP
+
+
+def _prune(db: Session, project_id: int) -> int:
+    """Keep the newest KEEP_RUNS runs of a project; delete the rest."""
+    keep = [r.id for r in db.query(RemRun.id).filter_by(project_id=project_id)
+            .order_by(RemRun.id.desc()).limit(KEEP_RUNS).all()]
+    if len(keep) < KEEP_RUNS:
+        return 0
+    n = (db.query(RemRun).filter(RemRun.project_id == project_id,
+                                 RemRun.id.notin_(keep))
+           .delete(synchronize_session=False))
+    db.commit()
+    return n
 
 
 def _collect_into(run_id: int, session_factory=None) -> None:
@@ -249,9 +268,25 @@ def competitors_start(request: Request, pid: int, domain: str = Form(""),
     db.add(row)
     db.commit()
     db.refresh(row)
+    _prune(db, pid)
     authlimit.rem_record(f"rem:{project.user_id or 'anon'}")
     threading.Thread(target=_collect_into, args=(row.id,), daemon=True).start()
     return RedirectResponse(f"{base}?run={row.id}", status_code=303)
+
+
+@router.post("/projects/{pid}/competitors/{run_id}/delete")
+def competitors_delete(request: Request, pid: int, run_id: int,
+                       db: Session = Depends(get_db)):
+    redir = require_user(request)
+    if redir:
+        return redir
+    if not owned_project(db, pid, request):
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    row = db.get(RemRun, run_id)
+    if row and row.project_id == pid:
+        db.delete(row)  # a worker still running for it finds no row and stops
+        db.commit()
+    return RedirectResponse(f"/projects/{pid}/competitors", status_code=303)
 
 
 @router.get("/projects/{pid}/competitors/{run_id}.json")
@@ -321,6 +356,11 @@ def _html(project: Project, runs: list, row: RemRun | None, c: dict, lang: str,
                             row.unknown_count or 0, _esc(c["n_unknown"]),
                             len(row.scorecard or []), _esc(c["n_channel"])))
         parts.append("</p>")
+        parts.append(
+            "<form method='post' action='/projects/%d/competitors/%d/delete'>"
+            "<input type='hidden' name='csrf_token' value='%s'>"
+            "<button type='submit' class='ghost'>%s</button></form>"
+            % (project.id, row.id, _esc(token), _esc(c["delete"])))
 
         if row.scorecard:
             parts.append("<h2>%s</h2><table><tr><th>%s</th><th>%s</th><th>%s</th></tr>"

@@ -27,6 +27,7 @@ MAX_BUNDLE_BYTES = 2 * 1024 * 1024  # measured bundles are 22-31 KB; this is a f
 _DOMAIN_RE = re.compile(
     r"^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$"
 )
+_MODEL_KEY_MARKERS = ("ANTHROPIC", "OPENAI", "GEMINI", "GOOGLE_API", "CODEX", "CLAUDE")
 _BLOCKED_TLDS = {"local", "internal", "localhost", "test", "invalid", "example", "lan"}
 
 
@@ -59,7 +60,10 @@ def collect(domain: str, timeout_s: int = REM_TIMEOUT_S) -> dict:
     if not os.path.exists(REM_CLI):
         raise RemError("rem_not_installed", REM_CLI)
     cmd = [REM_NODE, REM_CLI, domain, "--no-ai", "--json"]
-    env = dict(os.environ)
+    # Slice 1 is zero-AI: no model key ever reaches the collector, even if the
+    # host environment happens to hold one.
+    env = {k: v for k, v in os.environ.items()
+           if not any(t in k.upper() for t in _MODEL_KEY_MARKERS)}
     env["REM_CACHE_DIR"] = "/tmp/rem-cache"
     # Say who is fetching: the competitor's logs should show a name, not a
     # browser pretending to be a person.
