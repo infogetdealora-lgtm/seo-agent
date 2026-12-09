@@ -70,7 +70,9 @@ def _run_one(owner: str) -> bool:
         while not stop.wait(max(5, lease_s // 3)):
             s = _SL()
             try:
-                cq.renew(s, run_id, owner, lease_s=lease_s)
+                if not cq.renew(s, run_id, owner, lease_s=lease_s,
+                                max_s=cq.job_max_s(cap)):
+                    stop.set()   # past its deadline: the row is already back
             except Exception as e:  # noqa: BLE001 - a lost renew is not fatal
                 log.info("renew failed for %s: %s", run_id, e)
             finally:
