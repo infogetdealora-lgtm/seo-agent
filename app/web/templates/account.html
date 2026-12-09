@@ -6,6 +6,7 @@
 </div>
 
 {% if saved == 'password' %}<p class="notice-ok">{{ t('acct.saved_password') }}</p>{% endif %}
+{% if saved == 'notify' %}<p class="notice-ok">{{ t('acct.saved_notify') }}</p>{% endif %}
 {% if err %}<p class="notice-err">{{ t('acct.err.' + err) }}</p>{% endif %}
 
 <div class="card">
@@ -41,6 +42,19 @@
     <label for="pw_new2">{{ t('acct.pw_confirm') }}</label>
     <input id="pw_new2" name="confirm" type="password" required minlength="8" autocomplete="new-password">
     <button class="z-btn z-btn--primary" type="submit" style="margin-top:14px">{{ t('acct.pw_save') }}</button>
+  </form>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h3>{{ t('acct.notify_title') }}</h3>
+  <p class="muted">{{ t('acct.notify_note') }}</p>
+  <form method="post" action="/settings/account/notifications">
+      {{ csrf_field(request) }}
+    <label style="display:flex;gap:8px;align-items:center">
+      <input type="checkbox" name="notify_on" value="1" {% if notify_on %}checked{% endif %}>
+      <span>{{ t('acct.notify_on') }}</span>
+    </label>
+    <button class="btn" type="submit" style="margin-top:14px">{{ t('acct.notify_save') }}</button>
   </form>
 </div>
 
