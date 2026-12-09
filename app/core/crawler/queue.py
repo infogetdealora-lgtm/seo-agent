@@ -32,6 +32,22 @@ WORKER_LOST = "__worker_lost__"
 
 DEFAULT_LEASE_S = 90
 DEFAULT_MAX_ATTEMPTS = 3
+# A job that hangs must not hang forever: the lease keeps being renewed while
+# the thread is alive, so a stuck crawl pinned the queue for 64 hours with
+# expired_leases 0 (Ahmed, 2026-12-09). One job gets a deadline of its own
+# crawl budget plus room for the audit, and past it the row goes back.
+JOB_TIMEOUT = "__job_timeout__"
+DEFAULT_JOB_MAX_S = 5400
+AUDIT_GRACE_S = 1800
+
+
+def job_max_s(cap: int = 0) -> int:
+    """Wall-clock ceiling for one job: its own budget plus the audit's grace.
+
+    CRAWL_JOB_MAX_SECONDS overrides it so a shorter ceiling needs no deploy."""
+    hard = int(os.environ.get("CRAWL_JOB_MAX_SECONDS", "") or DEFAULT_JOB_MAX_S)
+    want = (int(cap or 0) + AUDIT_GRACE_S) if cap else hard
+    return max(300, min(hard, want))
 
 
 def worker_id() -> str:
@@ -118,10 +134,50 @@ def claim(db, owner: str | None = None, lease_s: int = DEFAULT_LEASE_S):
     return None
 
 
-def renew(db, run_id: int, owner: str, lease_s: int = DEFAULT_LEASE_S) -> bool:
-    """Push the lease deadline forward while the job is alive."""
+def _over_deadline(row, now, max_s: int) -> bool:
+    return bool(max_s and row.claimed_at
+                and (now - row.claimed_at).total_seconds() > max_s)
+
+
+def _give_back(db, row, now, error: str = JOB_TIMEOUT,
+               max_attempts: int = DEFAULT_MAX_ATTEMPTS) -> str:
+    """Return a stuck row to the queue, or fail it at the attempt cap."""
+    if (row.attempts or 0) < max_attempts:
+        row.status = QUEUED
+        row.claimed_by = None
+        row.claimed_at = None
+        row.lease_expires_at = None
+        db.commit()
+        return QUEUED
+    row.status = FAILED
+    row.error = error
+    row.finished_at = now
+    row.claimed_by = None
+    row.lease_expires_at = None
+    db.commit()
+    return FAILED
+
+
+def renew(db, run_id: int, owner: str, lease_s: int = DEFAULT_LEASE_S,
+          max_s: int | None = None) -> bool:
+    """Push the lease deadline forward while the job is alive.
+
+    Past the job's own ceiling the lease is not renewed: the row goes back to
+    the queue (or fails with JOB_TIMEOUT) and this returns False, which is the
+    worker's signal to stop keeping it alive."""
     from app.db.models import CrawlRun
     now = dt.datetime.utcnow()
+    if max_s:
+        row = (db.query(CrawlRun)
+               .filter(CrawlRun.id == run_id, CrawlRun.claimed_by == owner,
+                       CrawlRun.status.in_((CLAIMED, RUNNING))).first())
+        if row is None:
+            return False
+        if _over_deadline(row, now, max_s):
+            log.warning("run %s passed its %ss deadline: giving the row back",
+                        run_id, max_s)
+            _give_back(db, row, now)
+            return False
     n = (db.query(CrawlRun)
          .filter(CrawlRun.id == run_id,
                  CrawlRun.claimed_by == owner,
@@ -154,25 +210,20 @@ def reap(db, max_attempts: int = DEFAULT_MAX_ATTEMPTS) -> int:
     """
     from app.db.models import CrawlRun
     now = dt.datetime.utcnow()
-    expired = (db.query(CrawlRun)
-               .filter(CrawlRun.status.in_((CLAIMED, RUNNING)),
-                       CrawlRun.lease_expires_at.isnot(None),
-                       CrawlRun.lease_expires_at < now)
-               .all())
+    live = (db.query(CrawlRun)
+            .filter(CrawlRun.status.in_((CLAIMED, RUNNING))).all())
+    expired = [r for r in live
+               if (r.lease_expires_at is not None and r.lease_expires_at < now)
+               or _over_deadline(r, now, job_max_s(r.queue_cap))]
     requeued = 0
     for row in expired:
-        if (row.attempts or 0) < max_attempts:
-            row.status = QUEUED
-            row.claimed_by = None
-            row.claimed_at = None
-            row.lease_expires_at = None
+        # The reason matters on screen: a lost worker and a job that ran past
+        # its ceiling are two different stories for the owner.
+        stuck = _over_deadline(row, now, job_max_s(row.queue_cap))
+        if _give_back(db, row, now,
+                      error=JOB_TIMEOUT if stuck else WORKER_LOST,
+                      max_attempts=max_attempts) == QUEUED:
             requeued += 1
-        else:
-            row.status = FAILED
-            row.error = WORKER_LOST
-            row.finished_at = now
-            row.claimed_by = None
-            row.lease_expires_at = None
     if expired:
         db.commit()
     return requeued
@@ -200,6 +251,14 @@ def stats(db) -> dict:
     last_s = None
     if last is not None and last.started_at and last.finished_at:
         last_s = int((last.finished_at - last.started_at).total_seconds())
+    oldest = (db.query(CrawlRun)
+              .filter(CrawlRun.status.in_((CLAIMED, RUNNING)),
+                      CrawlRun.claimed_at.isnot(None))
+              .order_by(CrawlRun.claimed_at).first())
+    oldest_s = (int((now - oldest.claimed_at).total_seconds())
+                if oldest is not None and oldest.claimed_at else None)
+    ceiling = job_max_s(oldest.queue_cap) if oldest is not None else job_max_s(0)
+    over = bool(oldest_s is not None and oldest_s > ceiling)
     seen = (db.query(CrawlRun)
             .filter(CrawlRun.claimed_by.isnot(None))
             .order_by(CrawlRun.last_activity_at.desc()).first())
@@ -207,6 +266,10 @@ def stats(db) -> dict:
             "expired_leases": expired, "failed_24h": failed_24h,
             "last_job_seconds": last_s,
             "last_job_id": getattr(last, "id", None),
+            "oldest_job_id": getattr(oldest, "id", None),
+            "oldest_job_seconds": oldest_s,
+            "job_max_seconds": ceiling,
+            "job_over_deadline": over,
             "worker_last_seen": (seen.last_activity_at.isoformat()
                                  if seen is not None and seen.last_activity_at
                                  else None)}
