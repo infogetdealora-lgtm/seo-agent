@@ -329,7 +329,7 @@ def health_detail():
     finally:
         db.close()
     s = get_settings()
-    data.update({"ok": True,
+    data.update({"ok": not data.get("job_over_deadline"),
                  "runner": (getattr(s, "crawl_runner", "thread") or "thread"),
                  "worker_url_set": bool(getattr(s, "worker_url", "")),
                  "commit": (os.environ.get("RENDER_GIT_COMMIT") or "unknown")[:8]})
