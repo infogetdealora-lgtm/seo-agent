@@ -82,3 +82,32 @@ def test_a_timed_out_link_check_names_its_siblings():
     window = RUNNER[i:i + 700]
     assert "for _cid in _LINK_IDS - {check.check_id}:" in window
     assert "_pg.check_skip_time(run.id, _cid" in window
+
+
+def test_a_stuck_request_is_abandoned_by_the_hard_ceiling(monkeypatch):
+    """httpx's timeout is per socket operation: a server that trickles keeps
+    resetting it, so the ceiling has to be a wall around the whole target."""
+    import time as _t
+    import app.core.audit.linkprobe as lp
+
+    class C:
+        def __init__(self, *a, **k):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def get(self, url, follow_redirects=False):
+            _t.sleep(3)          # longer than the ceiling
+            raise AssertionError("the pass waited for a stuck request")
+
+    monkeypatch.setattr(lp.httpx, "Client", C)
+    t0 = _t.monotonic()
+    out = lp.probe_targets({"https://x.example/a"}, interval=5,
+                           per_target_s=1, max_seconds=60)
+    took = _t.monotonic() - t0
+    assert out["https://x.example/a"]["unverified"] is True
+    assert took < 2.5, f"the pass waited {took:.1f}s for one stuck target"
