@@ -1099,6 +1099,10 @@ def _fail_stale_run(db: Session, run) -> bool:
         return False
     run.status = "failed"
     run.error = "__interrupted__"
+    # a run that leaves 'running' carries the moment it stopped: without this
+    # the row kept no finish time at all, and every screen that shows "last
+    # scan" fell back to an older run's date (parent, 2026-12-10)
+    run.finished_at = dt.datetime.utcnow()
     db.commit()
     return True
 

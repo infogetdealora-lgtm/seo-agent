@@ -234,3 +234,20 @@ def test_a_tick_hands_the_row_back_to_the_queue(app_with_run, monkeypatch):
     assert row.claimed_by is None and row.lease_expires_at is None
     assert (row.attempts or 0) == 0, "a tick must not eat the attempt budget"
     db.close()
+
+
+def test_a_done_run_with_no_finish_stamp_says_unknown(app_with_run):
+    """An old run must never lend its date to a newer one. When the newest
+    done run has no finish stamp the screen says «غير معروف»."""
+    from app.db.session import SessionLocal
+    from app.db.models import CrawlRun
+    from app.web.routes_gsc import _dash_scan_at
+
+    _, ids = app_with_run
+    db = SessionLocal()
+    db.query(CrawlRun).update({"status": "done", "finished_at": None})
+    db.commit()
+    try:
+        assert _dash_scan_at(db, ids["pid"], "ar") == "غير معروف"
+    finally:
+        db.close()

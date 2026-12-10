@@ -1177,9 +1177,16 @@ def optimize_save(request: Request, pid: int, url: str = Form(""),
 
 
 def _dash_scan_at(db, pid: int, lang: str) -> str:
+    """When the newest finished scan actually finished.
+
+    A done run with no finish stamp is not a reason to show an older run's
+    date as if it were this one's: the screen says «غير معروف» instead
+    (parent, 2026-12-10)."""
     r = (db.query(CrawlRun.finished_at).filter_by(project_id=pid, status="done")
          .order_by(CrawlRun.id.desc()).first())
-    return _cairo_dt(r[0], lang) if r and r[0] else ""
+    if r is None:
+        return ""
+    return _cairo_dt(r[0], lang) if r[0] else i18n.t("time.unknown", lang)
 
 
 def _cairo_dt(d, lang: str) -> str:
