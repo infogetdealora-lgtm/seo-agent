@@ -1661,5 +1661,21 @@
   "notify.send": "Send the report to my email",
   "notify.notice.sent": "The email was sent.",
   "notify.notice.not_sent": "The email was not sent — the mail settings are not ready.",
-  "notify.notice.no_address": "The account has no email address."
+  "notify.notice.no_address": "The account has no email address.",
+  "conn.social.help": "Instagram, Facebook, X and TikTok: paste the pixel id you already have. The app fetches the page and says whether it is really installed.",
+  "conn.social.meta": "Meta pixel (Facebook + Instagram)",
+  "conn.social.tiktok": "TikTok pixel",
+  "conn.social.x": "X pixel",
+  "conn.social.snap": "Snapchat pixel",
+  "conn.social.save": "Save and check",
+  "conn.social.saved": "Saved. The page was checked again.",
+  "conn.social.found": "Found on the page",
+  "conn.social.script_only": "Script there, id not in the HTML",
+  "conn.social.missing": "Not found on the page",
+  "conn.social.none": "not set",
+  "conn.error.bad_meta": "That Meta pixel ID looks wrong - it is 15 or 16 digits.",
+  "conn.error.bad_snap": "That Snapchat pixel ID looks wrong - it is a UUID.",
+  "conn.error.bad_tiktok": "That TikTok pixel ID looks wrong - it is a long upper-case alphanumeric string.",
+  "conn.error.bad_x": "That X pixel ID looks wrong - 4 to 10 lower-case letters and digits.",
+  "conn.social.name": "Social pixels"
 }

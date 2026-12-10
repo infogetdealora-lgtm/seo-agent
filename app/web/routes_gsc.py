@@ -14,6 +14,7 @@ from app.db.session import get_db, SessionLocal
 from app.db.models import Project, Connection, Task, CrawlRun, Issue
 from app.config import get_settings
 from app.core.gsc import google as g
+from app.core import tracking
 from app.core.gsc.conn import newest_gsc
 from app.core.ga4 import google as ga4
 from app.core.crypto import encrypt_secret
@@ -1407,6 +1408,10 @@ SERVICES = [
     {"type": "shopify", "name": "Shopify", "kind": "token"},
     {"type": "salla", "name": "Salla", "kind": "token"},
     {"type": "zid", "name": "Zid", "kind": "token"},
+    # The four social pixels an owner already has, typed in and read back.
+    # No OAuth: these are identifiers, and the check fetches the live page
+    # (defect 83, 10 Dec).
+    {"type": "social", "name": "Social pixels", "kind": "ids"},
 ]
 
 
@@ -1474,6 +1479,12 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
             card["wp_site"] = _wp.get("base_url", "")
             card["wp_user"] = _wp.get("username", "")
             card["wp_connected_as"] = _wp.get("connected_as", "")
+        if s["type"] == "social":
+            from app.core import tracking as _tr
+            _st = _tr.load(db, pid)
+            card["social"] = dict(_st["extra"], tiktok=_st["tiktok"])
+            card["social_last"] = (_st["last"] or {}).get("extra") or {}
+            card["social_saved"] = request.query_params.get("social") == "saved"
         if s["type"] == "shopify" and card["connected"]:
             try:
                 _sp = _json.loads(decrypt_secret(c.encrypted_credentials) or "{}")
@@ -1638,6 +1649,44 @@ def disconnect_gsc(request: Request, pid: int, db: Session = Depends(get_db)):
         conn.status = "disconnected"
         db.commit()
     return RedirectResponse(f"/projects/{pid}/connections?disconnected=1", status_code=303)
+
+
+@router.post("/projects/{pid}/connections/social")
+def connections_social_save(request: Request, pid: int, tiktok_id: str = Form(""),
+                            meta_id: str = Form(""), snap_id: str = Form(""),
+                            x_id: str = Form(""), db: Session = Depends(get_db)):
+    """Save the social pixel ids from the connections card.
+
+    Same rules as /tracking: an id that does not match its platform is refused
+    rather than stored, and the live page is fetched so the card can say
+    whether the pixel is really there. GA4 keeps whatever it already had -
+    this form does not own it.
+    """
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/?notice=not_found", status_code=303)
+    tiktok = tracking.normalize_tiktok(tiktok_id)
+    if tiktok_id.strip() and not tiktok:
+        return RedirectResponse(f"/projects/{pid}/connections?err=bad_tiktok",
+                                status_code=303)
+    raw = {"meta": meta_id, "snap": snap_id, "x": x_id}
+    extra = {n: tracking.NORMALIZERS[n](v) for n, v in raw.items()}
+    for n, v in raw.items():
+        if v.strip() and not extra[n]:
+            return RedirectResponse(f"/projects/{pid}/connections?err=bad_{n}",
+                                    status_code=303)
+    current = tracking.load(db, pid)
+    try:
+        kw = {"extra_ids": extra} if any(extra.values()) else {}
+        result = tracking.check_site(project.base_url, current["ga4"], tiktok, **kw)
+    except Exception as exc:                      # a check never blocks the save
+        result = {"checked": False, "error": type(exc).__name__}
+    tracking.save(db, pid, current["ga4"], tiktok, result, extra)
+    return RedirectResponse(f"/projects/{pid}/connections?social=saved",
+                            status_code=303)
 
 
 @router.post("/projects/{pid}/connections/{stype}")

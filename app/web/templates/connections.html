@@ -11,7 +11,7 @@
   <div class="title-row">
     <span class="ic-tile">{% if card.type == 'gsc' %}<i class="zi zi-gsc"></i>{% else %}<i class="zi zi-link"></i>{% endif %}</span>
     <div>
-      <h3>{{ card.name }}
+      <h3>{{ t('conn.social.name') if card.type == 'social' else card.name }}
         {% if card.connected %}<span class="chip on"><i class="zi zi-check"></i> {{ t('conn.connected') }}</span>{% endif %}
       </h3>
       {% if card.type == 'gsc' %}
@@ -144,6 +144,36 @@
       <p class="muted">{{ t('conn.ga4.help') }}</p>
       <a class="btn primary" href="/projects/{{ project.id }}/connect/ga4">{{ t('conn.connect') }}</a>
     {% endif %}
+  {% elif card.type == 'social' %}
+    <p class="muted">{{ t('conn.social.help') }}</p>
+    {% if card.social_saved %}<p class="notice-ok">{{ t('conn.social.saved') }}</p>{% endif %}
+    {% for row in [('meta', 'conn.social.meta', '123456789012345'), ('tiktok', 'conn.social.tiktok', 'CXXXXXXXXXXXXXXXX'), ('x', 'conn.social.x', 'o1abc2'), ('snap', 'conn.social.snap', '00000000-0000-0000-0000-000000000000')] %}
+      {% set saved = card.social.get(row[0]) or '' %}
+      <p class="muted">
+        <bdi>{{ t(row[1]) }}</bdi>:
+        {% if saved %}
+          <bdi dir="ltr">{{ saved }}</bdi>
+          {% set seen = card.social_last.get(row[0]) %}
+          {% if seen and seen.id_found %}<span class="chip on">{{ t('conn.social.found') }}</span>
+          {% elif seen and seen.script_found %}<span class="chip">{{ t('conn.social.script_only') }}</span>
+          {% elif seen %}<span class="chip">{{ t('conn.social.missing') }}</span>{% endif %}
+        {% else %}
+          <span class="muted">{{ t('conn.social.none') }}</span>
+        {% endif %}
+      </p>
+    {% endfor %}
+    <form method="post" action="/projects/{{ project.id }}/connections/social" autocomplete="off">
+      {{ csrf_field(request) }}
+      <label>{{ t('conn.social.meta') }} <input type="text" name="meta_id" dir="ltr" inputmode="numeric"
+             value="{{ card.social.get('meta') or '' }}" placeholder="123456789012345"></label>
+      <label>{{ t('conn.social.tiktok') }} <input type="text" name="tiktok_id" dir="ltr"
+             value="{{ card.social.get('tiktok') or '' }}" placeholder="CXXXXXXXXXXXXXXXX"></label>
+      <label>{{ t('conn.social.x') }} <input type="text" name="x_id" dir="ltr"
+             value="{{ card.social.get('x') or '' }}" placeholder="o1abc2"></label>
+      <label>{{ t('conn.social.snap') }} <input type="text" name="snap_id" dir="ltr"
+             value="{{ card.social.get('snap') or '' }}" placeholder="00000000-0000-0000-0000-000000000000"></label>
+      <button type="submit" class="primary">{{ t('conn.social.save') }}</button>
+    </form>
   {% elif card.type == 'zid' %}
     {% if card.connected %}
       <p class="muted">{{ t('conn.zid.connected_help') }}</p>

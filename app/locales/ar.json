@@ -1661,5 +1661,21 @@
   "notify.send": "ابعت التقرير على إيميلي",
   "notify.notice.sent": "الإيميل اتبعت.",
   "notify.notice.not_sent": "الإيميل ما اتبعتش — إعدادات الإرسال مش مظبوطة.",
-  "notify.notice.no_address": "مفيش إيميل على الحساب."
+  "notify.notice.no_address": "مفيش إيميل على الحساب.",
+  "conn.social.help": "إنستجرام وفيسبوك وإكس وتيك توك: حط معرّف البكسل اللي عندك. التطبيق بيجيب الصفحة ويقول هل البكسل مركّب فعلًا ولا لأ.",
+  "conn.social.meta": "بكسل ميتا (فيسبوك + إنستجرام)",
+  "conn.social.tiktok": "بكسل تيك توك",
+  "conn.social.x": "بكسل إكس",
+  "conn.social.snap": "بكسل سناب شات",
+  "conn.social.save": "حفظ وفحص",
+  "conn.social.saved": "اتحفظ، والصفحة اتفحصت تاني.",
+  "conn.social.found": "موجود في الصفحة",
+  "conn.social.script_only": "السكربت موجود والمعرّف مش في الـHTML",
+  "conn.social.missing": "مش موجود في الصفحة",
+  "conn.social.none": "مش متسجل",
+  "conn.error.bad_meta": "معرّف بكسل ميتا غلط — لازم يكون ١٥ أو ١٦ رقم.",
+  "conn.error.bad_snap": "معرّف بكسل سناب غلط — لازم يكون UUID.",
+  "conn.error.bad_tiktok": "معرّف بكسل تيك توك غلط — لازم يكون سلسلة طويلة بحروف كبيرة وأرقام.",
+  "conn.error.bad_x": "معرّف بكسل إكس غلط — من ٤ لـ١٠ حروف صغيرة وأرقام.",
+  "conn.social.name": "بكسلات السوشيال"
 }
