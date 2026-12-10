@@ -397,6 +397,9 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
     robots_text = ""
 
     outcome, outcome_err = "running", None
+    log.info("run %s: crawl start project=%s cap=%s budget=%ss rps=%.4f workers=%s "
+             "queue=%s", run.id, project.id, max_pages, time_budget_s, rps, workers,
+             len(queue))
     _hb = run_heartbeat(run.id)
     _hb.__enter__()  # 15s liveness beat for the whole crawl phase
     try:
@@ -421,6 +424,9 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                              details={"status": r["status"],
                                       "error": r.get("error"),
                                       "rfc": "9309-2.3.1.4"}))
+            log.info("run %s: discovery done robots=%s sitemaps=%s elapsed=%.1fs",
+                     run.id, r.get("status"), len(sm_list),
+                     (dt.datetime.utcnow() - t0).total_seconds())
             # sitemaps (parallel: index files first, then child sitemaps)
             from concurrent.futures import ThreadPoolExecutor
             sm_list = sitemaps_from_robots(robots_text, base)
@@ -600,6 +606,9 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                 hb_progress(run.id)
                 _set_pages_count(db, run)
                 db.commit()
+                log.info("run %s: committed pages=%s elapsed=%.1fs",
+                         run.id, run.pages_count,
+                         (dt.datetime.utcnow() - t0).total_seconds())
                 # Item 90 (measured 2026-12-06): after the commit the batch's
                 # rows are no longer needed, but the session's identity map kept
                 # every Page it had written - 1000 pages of shingles, link lists

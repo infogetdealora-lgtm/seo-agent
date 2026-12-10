@@ -76,9 +76,12 @@ def _crawl_when_free(session, proj, cap, s, rrun, wait_s: int | None = None):
                              workers=int(getattr(s, "crawl_workers", 2)),
                              time_budget_s=time_budget(session, proj, manual=True, pages=cap),
                              resume_run=rrun, finalize=False)
-        except CrawlBusy:
+        except CrawlBusy as e:
             if _t.monotonic() >= deadline:
+                log.warning("crawl slot: gave up waiting after %ss (%s)", wait_s, e)
                 raise
+            log.warning("crawl slot busy (%s): retrying in 5s, %.0fs left",
+                        e, deadline - _t.monotonic())
             _t.sleep(5)
 
 

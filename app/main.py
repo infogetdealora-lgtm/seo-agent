@@ -39,6 +39,18 @@ if not _zuhoor_log.handlers:
     _zh.setFormatter(_logging.Formatter("%(levelname)s %(name)s %(message)s"))
     _zuhoor_log.addHandler(_zh)
 _zuhoor_log.setLevel(_logging.INFO)
+
+# The crawler's own module loggers are named app.core.crawler.* — not under
+# "zuhoor" — so nothing ever printed them and a scan stuck at 0 of 6 pages left
+# no trace on the host's log screen (measured 2026-12-10: run 63 and run 64
+# both sat at 0 of 6 with a live lease and the worker log showed only uvicorn
+# access lines). Same handler, one level up the tree.
+_app_log = _logging.getLogger("app")
+if not _app_log.handlers:
+    _ah = _logging.StreamHandler()
+    _ah.setFormatter(_logging.Formatter("%(levelname)s %(name)s %(message)s"))
+    _app_log.addHandler(_ah)
+_app_log.setLevel(_logging.INFO)
 Base.metadata.create_all(bind=engine)
 
 
