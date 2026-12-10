@@ -486,8 +486,21 @@ def sitemap_xml(request: Request):
     # A sitemap lists what we want indexed. /login and /signup are app doors,
     # not pages: 78 and 70 words, nothing to rank, and they were two of the
     # five URLs we were handing Google. They stay reachable by link.
-    items = "".join(f"<url><loc>{base}{u}</loc>{alt}</url>" for u in ("/", "/en"))
-    items += "".join(f"<url><loc>{base}{u}</loc></url>" for u in ("/privacy",))
+    from app.web.page_dates import SITEMAP_PAGES, lastmod
+    def _url(path: str, alternates: str = "") -> str:
+        stamp = lastmod(path)
+        return (f"<url><loc>{base}{path}</loc>"
+                + (f"<lastmod>{stamp}</lastmod>" if stamp else "")
+                + alternates + "</url>")
+    items = _url("/", alt) + _url("/en", alt)
+    items += _url("/privacy")
+    # A page with no words is not a page we ask Google to index; it enters the
+    # sitemap the moment its body lands in the locale files.
+    for _slug in CONTENT_SLUGS:
+        if (i18n.catalog("ar").get(f"page.{_slug}.body") or "").strip():
+            items += _url(f"/{_slug}")
+        if (i18n.catalog("en").get(f"page.{_slug}.body") or "").strip():
+            items += _url(f"/en/{_slug}")
     return Response(
         content='<?xml version="1.0" encoding="UTF-8"?>'
                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
@@ -502,6 +515,35 @@ def privacy_page(request: Request):
     return templates.TemplateResponse(
         request, "privacy.html",
         ctx(request, page_title=i18n.t("privacy.title", lang_of(request)), page_desc=i18n.t("privacy.desc", lang_of(request))))
+
+
+# Content pages that do not have words yet (parent, 2026-12-10). The routes
+# exist so the words drop straight in; until a page has a body it renders with
+# noindex and stays out of the sitemap, so a 404 turns into a page without
+# turning into thin content in the index.
+CONTENT_SLUGS = ("pricing", "features", "about", "faq", "terms", "blog")
+
+
+def _content_page(slug: str, forced_lang: str | None = None):
+    def view(request: Request):
+        from app.main import templates
+        if forced_lang:
+            request.state.force_lang = forced_lang
+        lang = forced_lang or lang_of(request)
+        body = (i18n.catalog(lang).get(f"page.{slug}.body") or "").strip()
+        return templates.TemplateResponse(
+            request, "content_page.html",
+            ctx(request, slug=slug, body=body, ready=bool(body),
+                page_title=i18n.t(f"page.{slug}.title", lang),
+                page_desc=i18n.t(f"page.{slug}.desc", lang)))
+    return view
+
+
+for _slug in CONTENT_SLUGS:
+    router.add_api_route(f"/{_slug}", _content_page(_slug),
+                         methods=["GET"], response_class=HTMLResponse)
+    router.add_api_route(f"/en/{_slug}", _content_page(_slug, "en"),
+                         methods=["GET"], response_class=HTMLResponse)
 
 
 @router.get("/signup", response_class=HTMLResponse)
