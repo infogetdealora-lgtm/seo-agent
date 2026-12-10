@@ -162,7 +162,12 @@ def _entity_issues(ctx, home) -> list[dict]:
 
 def _site_issues(ctx, home) -> list[dict]:
     out: list[dict] = []
-    small = len(ctx.ok_pages) < MIN_PAGES_FOR_SITE_JUDGEMENT
+    # A capped crawl has not seen the whole site: an about or contact page can
+    # sit just outside the pages this run fetched. That is "cannot tell", not
+    # "missing" (measured 2026-12-10 on project 20: /about-us/ answers 200 and
+    # the scan still called it missing on a 40-of-40 partial crawl).
+    small = (len(ctx.ok_pages) < MIN_PAGES_FOR_SITE_JUDGEMENT
+             or bool(getattr(ctx, "partial_crawl", False)))
 
     about_pages = [p for p in ctx.ok_pages if ABOUT_PATH_RE.search(_path(p.url))]
     if about_pages:

@@ -121,11 +121,19 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
         settings = settings.model_copy(update={
             "link_probe_max": min(settings.link_probe_max, settings.link_probe_max_manual),
             "link_probe_max_seconds": settings.link_probe_max_seconds_manual})
+    # A crawl that stopped at its page cap has not seen the whole site: the
+    # site-wide checks have to say "cannot tell" instead of "missing"
+    # (measured 2026-12-10 on project 20: /about-us/ answers 200 and the scan
+    # still called it missing on a 40-of-40 capped crawl).
+    _cap = (int(getattr(run, "queue_cap", 0) or 0)
+            or int(getattr(settings, "max_crawl_pages", 0) or 0))
+    _partial = bool(_cap and len(all_pages) >= _cap)
     ctx = Ctx(pages=[p for p in all_pages if p.status_code == 200],
               all_pages=all_pages, base_url=base_url, settings=settings,
               pagespeed=pagespeed,
               robots_text=(getattr(run, "robots_text", "") or ""),
-              sitemap_images=int(getattr(run, "sitemap_images", 0) or 0))
+              sitemap_images=int(getattr(run, "sitemap_images", 0) or 0),
+              partial_crawl=_partial)
     found = []
     unsaved: list[dict] = []  # measured but not yet written (dead connection)
     from app.core.heartbeat import progress as _hp

@@ -46,6 +46,11 @@ class Ctx:
     robots_text: str = ""
     # <image:loc> entries the sitemaps carried (R10).
     sitemap_images: int = 0
+    # True when the crawl stopped at its page cap: the site has pages this run
+    # never saw, so a site-wide check must say "cannot tell", never "missing"
+    # (project 20, 2026-12-10: /about-us/ answers 200 and was still reported
+    # missing, because the cap cut it out of the 40 pages that were crawled).
+    partial_crawl: bool = False
 
     @property
     def ok_pages(self):
