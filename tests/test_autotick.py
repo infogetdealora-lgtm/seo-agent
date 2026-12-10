@@ -93,3 +93,23 @@ def test_a_bad_cooldown_value_still_yields_a_floor(monkeypatch):
     from app.config import get_settings
     monkeypatch.setattr(get_settings(), "crawl_tick_cooldown_s", "abc", raising=False)
     assert autotick.cooldown_s() >= 10.0
+
+
+def test_the_tick_summary_reaches_stdout(capfd, auto, monkeypatch):
+    """Render's log stream never showed our INFO lines, so a tick was
+    invisible in production. The summary now goes to stdout as one line."""
+    from app.core.crawler import tick, autotick as at
+    import app.db.session as _sess
+
+    class _DB:
+        def close(self):
+            pass
+
+    monkeypatch.setattr(_sess, "SessionLocal", lambda: _DB())
+    monkeypatch.setattr(tick, "tick_once",
+                        lambda db, pages=8: {"processed": 8, "remaining": 12,
+                                             "done": False, "run_id": 56})
+    at._run_once()
+    out = capfd.readouterr().out
+    assert "AUTOTICK" in out
+    assert '"processed": 8' in out and '"run_id": 56' in out

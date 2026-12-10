@@ -12,6 +12,7 @@ CRAWL_TICK_COOLDOWN_S seconds (60 by default, env-tunable).
 """
 from __future__ import annotations
 
+import json
 import logging
 import threading
 import time
@@ -19,7 +20,9 @@ import time
 log = logging.getLogger(__name__)
 
 _IN_FLIGHT = False
-_LAST_START = 0.0
+# -inf, not 0: time.monotonic() is small on a freshly booted host, and a 0
+# start would make the very first tick wait a whole cooldown on a new process.
+_LAST_START = float("-inf")
 _GUARD = threading.Lock()
 
 
@@ -84,16 +87,28 @@ def _run_once() -> None:
             out = tick_once(db, pages=pages_per_tick())
         finally:
             db.close()
-        if out.get("processed") or out.get("audit") or out.get("idle") is False:
-            log.info("auto-tick: %s", out)
+        # stdout, not only log.info: Render's log stream carries uvicorn's
+        # lines and our error-level records, and the app's own INFO lines never
+        # reach it - so a tick was invisible in production (parent, 2026-12-10).
+        print("AUTOTICK " + json.dumps(_summary(out), ensure_ascii=False),
+              flush=True)
     except Exception:  # noqa: BLE001 - never let a tick break anything
         log.warning("auto-tick failed", exc_info=True)
     finally:
         _IN_FLIGHT = False
 
 
+_SUMMARY_KEYS = ("processed", "remaining", "done", "run_id", "pages_count",
+                 "cap", "handed_back", "skipped", "reason", "audit", "idle",
+                 "busy")
+
+
+def _summary(out: dict) -> dict:
+    return {k: out[k] for k in _SUMMARY_KEYS if k in out}
+
+
 def reset_for_tests() -> None:
     global _IN_FLIGHT, _LAST_START
     with _GUARD:
         _IN_FLIGHT = False
-        _LAST_START = 0.0
+        _LAST_START = float("-inf")
