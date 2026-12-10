@@ -226,6 +226,7 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
         passes_used = _pass_no
         t_audit = _time.monotonic()
         ran_out = False
+        deferred = False
         _done_this_pass = 0
         for check in order:
             if check.check_id in _vis:
@@ -240,6 +241,18 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
                 # starts with a fresh budget on what is left.
                 ran_out = True
                 break
+            ceiling = link_check_s if check.check_id in _LINK_IDS else per_check
+            # A link-probe check runs one shared 20-target pass (~13s a target
+            # on the live build, ~260s for the whole pass). Starting it with
+            # less clock than its own ceiling throws the pass away: the killed
+            # thread never fills the shared cache, so the next attempt probes
+            # the same targets again from the first one (run 55, 2026-12-10:
+            # 108/110 and __audit_budget__, the two link checks skipped). Defer
+            # it instead: the next pass starts it first with a full budget.
+            if (check.check_id in _LINK_IDS and left < ceiling
+                    and _pass_no < max_passes):
+                deferred = True
+                continue
             _hp(run.id)
             _pg.check_start(run.id, check.check_id)
             try:
@@ -247,7 +260,6 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
                 # no timeout inside a check used to overrun the whole budget while
                 # the loop was waiting on it (Fathi, 2026-12-05).
                 fut = _pool.submit(check.issues, ctx)
-                ceiling = link_check_s if check.check_id in _LINK_IDS else per_check
                 got = fut.result(timeout=max(1.0, min(ceiling, left)))
             except _FTimeout:
                 # The worker is still stuck inside this check. With one worker the
@@ -315,7 +327,10 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
                 for cid in list(skipped):
                     _pg.check_skip(run.id, cid, "audit memory")
                 break
-        if mem_stop or not ran_out:
+        # A pass that timed a check out has something left to try: spend another
+        # pass (fresh budget) on it instead of closing the run short. Only a
+        # pass that skipped nothing and deferred nothing is really finished.
+        if mem_stop or (not ran_out and not skipped and not deferred):
             break
         # What is still unmeasured: a check that finished keeps its result and
         # is not redone in the next pass.
@@ -324,6 +339,9 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
             break
         _mem.note("audit pass", f"run={run.id} pass={_pass_no} left={len(order)}")
         _save_checkpoint(db, run, _pg)
+    # A check that timed out in one pass and finished in a later one is done,
+    # not skipped: the run is only short if something is still unmeasured.
+    skipped = [cid for cid in dict.fromkeys(skipped) if cid not in _measured]
     if ran_out:
         # Every pass was used and the clock still ran out. A partial audit must
         # never read as finished (item 90): mark what never ran, so the run comes

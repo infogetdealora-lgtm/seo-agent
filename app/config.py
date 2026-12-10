@@ -46,7 +46,11 @@ class Settings(BaseSettings):
     crawl_render_workers: int = 2  # concurrent JS renders (Playwright is heavy)
     link_probe_max: int = 300  # uncrawled internal link targets probed per run (weekly link checks)
     link_probe_max_manual: int = 20  # manual scans probe at most this many targets (weekly does the full pass)
-    link_probe_max_seconds_manual: int = 150
+    # 20 targets at 6s spacing is ~120s on paper, but each target is a real
+    # request: measured on run 55 (2026-12-10) the pass took ~260s, so a 150s
+    # ceiling killed it every time and the two link checks came back skipped
+    # (108/110, __audit_budget__). 300 leaves the pass room to finish.
+    link_probe_max_seconds_manual: int = 300
     link_probe_max_seconds: int = 1800
     # The crawl had a time budget but the audit phase did not: 68 checks plus
     # 20 link probes ran for 5 minutes after a 5s crawl (Fathi, 2026-12-05).

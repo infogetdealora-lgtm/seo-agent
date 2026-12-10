@@ -125,8 +125,9 @@ def test_the_link_probe_moves_the_bar_and_reports_its_count(site):
     body = site.get(f"/projects/{site.pid}/status").json()
     assert body["phase"] == "links"
     assert body["links_done"] == 34 and body["links_total"] == 210
-    # first probe pass: 60 + 9.75 * (0 + 34/210) -> 62, not a bar frozen at 99
-    assert body["pct"] == round(60 + 9.75 * (34 / 210)), body["pct"]
+    # first probe pass: 85 + 7 * (0 + 34/210) -> 86, the band the bar owns
+    # while the probe runs (85-99), not a bar frozen at 99
+    assert body["pct"] == round(85 + 7 * (34 / 210)), body["pct"]
     assert "34" in body["phase_text"] and "210" in body["phase_text"]
     pg.clear(rid)
 
