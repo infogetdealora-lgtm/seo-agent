@@ -71,3 +71,17 @@ def test_the_worker_process_installs_the_log_handler():
     assert "StreamHandler" in body
     assert "setLevel(logging.INFO)" in body
     assert "WORKER claimed run" in WORKER
+
+
+def test_the_sweep_leaves_a_slow_live_crawl_alone():
+    """Run 69 was closed __stalled__ at 18:17 and committed pages at 18:20.
+
+    Its pace was one request every 40s and the site's 429s multiplied the
+    throttle by 8, so a single fetch legitimately took ~320s. A live thread
+    beats; only a quiet row is dead.
+    """
+    assert "QUIET_SECONDS" in TICK
+    i = TICK.index("def close_stalled")
+    body = TICK[i:i + 2600]
+    assert "(now - beat).total_seconds() < QUIET_SECONDS" in body
+    assert "continue" in body

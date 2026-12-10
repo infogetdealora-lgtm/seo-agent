@@ -141,6 +141,9 @@ def _reviveable(db: Session):
 
 
 STALL_SECONDS = 420   # seven minutes with no page and no check finished
+# ...and quiet for this long. A live crawl beats every few seconds, however
+# slowly it is fetching; a crawl whose process died stops beating.
+QUIET_SECONDS = 180
 
 
 def close_stalled(db: Session, now=None) -> int:
@@ -177,6 +180,16 @@ def close_stalled(db: Session, now=None) -> int:
         if not began or began > cut:
             continue
         if _checks_done(run) > 0:
+            continue
+        # A slow crawl is not a dead one. Run 69 (project 21, 2026-12-10) was
+        # closed __stalled__ at 18:17 and committed its first two pages at
+        # 18:20: its pace was one request every 40s and the site's 429s pushed
+        # the adaptive penalty to 8x, so a single request legitimately took
+        # ~320s. The heartbeat is the honest liveness signal: the crawl writes
+        # it every few seconds, and a thread that died with its process goes
+        # quiet. Close only what has gone quiet.
+        beat = run.last_activity_at
+        if beat is not None and (now - beat).total_seconds() < QUIET_SECONDS:
             continue
         run.status = "failed"
         run.error = "__stalled__"
