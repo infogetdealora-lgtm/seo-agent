@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core import tracking
 from app.core.projsettings import get_value
+from app.core.gsc.conn import newest_gsc
 from app.db.models import Connection
 from app.db.session import get_db
 
@@ -20,8 +21,9 @@ router = APIRouter()
 
 
 def _gsc(db: Session, pid: int):
-    return (db.query(Connection).filter_by(project_id=pid, type="gsc")
-            .order_by(Connection.id.desc()).first())
+    # One reader for the project's Search Console connection, so this page and
+    # the connections page can never disagree (Ahmed, 10 Dec).
+    return newest_gsc(db, pid)
 
 
 @router.get("/projects/{pid}/tracking", response_class=HTMLResponse)
