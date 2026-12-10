@@ -25,6 +25,20 @@ from fastapi import FastAPI, Header, HTTPException
 from app.config import get_settings
 from app.core.crawler import queue as cq
 
+# Render's log screen shows WARNING and above through logging's last-resort
+# handler, and the app's own INFO lines only reach it when a handler is
+# installed. app/main.py installs one for the API process; this process never
+# imports main, so every INFO line from the crawl - "crawl start", "discovery
+# done", "committed pages", "crawl slot busy" - was dropped and a scan stuck at
+# 0 of 6 pages left no trace at all (measured 2026-12-10, run 63/64/66/67).
+for _name in ("zuhoor", "app"):
+    _lg = logging.getLogger(_name)
+    if not _lg.handlers:
+        _h = logging.StreamHandler()
+        _h.setFormatter(logging.Formatter("%(levelname)s %(name)s %(message)s"))
+        _lg.addHandler(_h)
+    _lg.setLevel(logging.INFO)
+
 log = logging.getLogger("zuhoor.worker")
 
 app = FastAPI(title="Zuhoor crawl worker", docs_url=None, redoc_url=None)
@@ -58,6 +72,7 @@ def _run_one(owner: str) -> bool:
         run_id, pid = row.id, row.project_id
         cap = int(row.queue_cap or 0) or 60
         log.info("worker %s claimed run %s (project %s, cap %s)", owner, run_id, pid, cap)
+        print("WORKER claimed run %s project %s cap %s" % (run_id, pid, cap), flush=True)
     finally:
         db.close()
 

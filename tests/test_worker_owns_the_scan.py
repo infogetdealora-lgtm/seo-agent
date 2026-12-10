@@ -57,3 +57,17 @@ def test_the_web_still_sweeps_when_the_worker_runs_scans():
     i = AUTO.index("close_stalled(db)")
     j = AUTO.index("runner=worker")
     assert i < j, "the sweep must run before the runner guard returns"
+
+
+def test_the_worker_process_installs_the_log_handler():
+    """WARNING reached the host log through logging's last resort; INFO did not.
+
+    Every "crawl start" / "committed pages" line was dropped in the worker
+    process because only app/main.py installed a handler and the worker never
+    imports main.
+    """
+    i = WORKER.index('for _name in ("zuhoor", "app")')
+    body = WORKER[i:i + 500]
+    assert "StreamHandler" in body
+    assert "setLevel(logging.INFO)" in body
+    assert "WORKER claimed run" in WORKER
