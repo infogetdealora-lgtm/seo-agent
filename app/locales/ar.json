@@ -1698,5 +1698,8 @@
   "page.blog.desc": "",
   "page.blog.body": "",
   "time.unknown": "غير معروف",
-  "project.started_at": "بدأ في {d}"
+  "project.started_at": "بدأ في {d}",
+  "progress.queued": "في انتظار العامل…",
+  "project.incomplete.visual": "الفحص البصري لم يكتمل — أعد الفحص.",
+  "live.finishing": "خلص — بجمع النتيجة…"
 }

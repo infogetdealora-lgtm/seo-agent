@@ -1,11 +1,21 @@
-/* Live crawl checklist (Ahmed, 2026-12-05): while a scan runs the screen shows
-   every check by its Arabic name with its state and "page X of Y", polled from
-   /projects/<id>/status. No full reload until the run actually ends. */
+/* Live crawl checklist (Ahmed, 2026-12-05; rewritten 2026-12-10).
+
+   While a scan runs the screen shows every check by its name with its state,
+   "page X of Y", a moving bar and a percentage, polled from
+   /projects/<id>/status every 2.5 seconds. The page never reloads itself: the
+   old version called location.reload() the moment the run ended, which is the
+   refresh Ahmed kept having to do by hand, and it wiped the list under him.
+   Nothing here clears a row it has already drawn: states move forward, the
+   bar moves forward, the numbers change in place. */
 (function () {
   var box = document.getElementById('crawl-live');
   if (!box) return;
-  var url = '/projects/' + box.getAttribute('data-pid') + '/status';
-  var ICON = {done: '\u2705', failed: '\u26a0\ufe0f', running: '\ud83d\udd04', pending: '\u23f3'};
+  var pid = box.getAttribute('data-pid');
+  var url = '/projects/' + pid + '/status';
+  var ICON = {done: '\u2705', failed: '\u26a0\ufe0f', running: '\ud83d\udd04',
+              pending: '\u23f3', skipped: '\u23ed\ufe0f',
+              skipped_time: '\u23f1\ufe0f', skipped_visual: '\ud83d\udda5\ufe0f',
+              waiting: '\ud83d\udd52'};
   var list = document.getElementById('cl-list');
   var pagesEl = document.getElementById('cl-pages');
   var pagesOfEl = document.getElementById('cl-pages-of');
@@ -14,12 +24,29 @@
   var fillEl = document.getElementById('cl-fill');
   var barEl = document.getElementById('cl-bar');
   var stopped = false;
+  var lastPct = -1;
 
   function L(k) { return box.getAttribute('data-l-' + k) || ''; }
   function fmt(s, o) {
     return (s || '').replace(/\{(\w+)\}/g, function (m, k) {
       return o[k] === undefined ? m : o[k];
     });
+  }
+
+  function paintPct(pct) {
+    if (typeof pct !== 'number' || isNaN(pct)) return;
+    pct = Math.max(0, Math.min(100, pct));
+    if (pct < lastPct) pct = lastPct;          /* never move backwards */
+    lastPct = pct;
+    if (fillEl) fillEl.style.width = pct + '%';
+    if (barEl) barEl.setAttribute('aria-valuenow', Math.round(pct));
+    box.setAttribute('data-pct', Math.round(pct));
+    return Math.round(pct);
+  }
+
+  function paintSum(pct, text) {
+    if (!sumEl) return;
+    sumEl.textContent = (pct === null || pct === undefined ? '' : pct + '% \u00b7 ') + (text || '');
   }
 
   function paint(checks) {
@@ -38,8 +65,9 @@
         li.querySelector('.cl-t').textContent = c.title;
         list.appendChild(li);
       }
-      if (li.className.indexOf(c.state) === -1) {
-        li.className = 'cl-item ' + c.state;
+      var cls = 'cl-item ' + c.state;
+      if (li.className !== cls) {
+        li.className = cls;
         li.querySelector('.cl-ic').textContent = ICON[c.state] || ICON.pending;
       }
       var n = li.querySelector('.cl-n');
@@ -49,28 +77,43 @@
 
   function poll() {
     if (stopped) return;
-    fetch(url, {credentials: 'same-origin'}).then(function (r) {
+    fetch(url, {credentials: 'same-origin', cache: 'no-store'}).then(function (r) {
       return r.json();
     }).then(function (st) {
       if (!st) return;
-      if (st.status === 'done' || st.status === 'failed') {
-        stopped = true;
-        if (sumEl) sumEl.textContent = st.status === 'done' ? L('done') : L('failed');
-        setTimeout(function () { location.reload(); }, 1200);
-        return;
-      }
+      var pct = paintPct(st.pct);
+
       if (st.page) {
         if (pagesEl) pagesEl.textContent = st.page.done;
         if (pagesOfEl && st.page.total) pagesOfEl.textContent = st.page.total;
       }
-      if (fillEl && typeof st.pct === 'number') fillEl.style.width = st.pct + '%';
-      if (barEl && typeof st.pct === 'number') barEl.setAttribute('aria-valuenow', Math.round(st.pct));
-      if (phaseEl && st.stage === 'audit') phaseEl.textContent = L('audit');
-      if (sumEl && st.checks_total) sumEl.textContent = fmt(L('sum'), {d: st.checks_done, s: st.checks_skipped || 0, t: st.checks_total});
+      if (st.status === 'done') {
+        stopped = true;
+        paintPct(100);
+        if (phaseEl) phaseEl.textContent = L('done');
+        paintSum(100, (st.done ? st.done + ' ' + L('pages') : ''));
+        paint(st.checks);
+        box.setAttribute('data-state', 'done');
+        return;
+      }
+      if (st.status === 'failed' || st.status === 'interrupted') {
+        stopped = true;
+        if (phaseEl) phaseEl.textContent = L('failed');
+        paintSum(pct, st.error_text || L('failed'));
+        box.setAttribute('data-state', 'failed');
+        return;
+      }
+      if (phaseEl && st.phase_text) phaseEl.textContent = st.phase_text;
+      if (st.checks_total) {
+        paintSum(pct, fmt(L('sum'), {d: st.checks_done, s: st.checks_skipped || 0,
+                                     t: st.checks_total}));
+      } else {
+        paintSum(pct, '');
+      }
       paint(st.checks);
     }).catch(function () {}).then(function () {
-      setTimeout(poll, stopped ? 60000 : 1500);
+      setTimeout(poll, stopped ? 60000 : 2500);
     });
   }
-  setTimeout(poll, 800);
+  setTimeout(poll, 600);
 })();

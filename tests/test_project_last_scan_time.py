@@ -77,3 +77,14 @@ def test_start_time_kept_as_its_own_field(client):
     marks = [m for m in (card.find("بدأ في"), card.find("started")) if m != -1]
     assert marks, card[:600]
     assert "05:21" in card[min(marks):], card[:600]
+
+
+def test_english_locale_shows_the_same_finish_time(client):
+    client.get("/lang/en")
+    r = client.get(f"/projects/{client.pid}")
+    card = _card(r.text)
+    marks = [m for m in (card.find("started"), card.find("بدأ في")) if m != -1]
+    assert marks, card[:600]
+    assert "11:48" in card[:min(marks)]
+    assert "05:21" not in card[:min(marks)]
+

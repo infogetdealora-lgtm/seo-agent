@@ -1698,5 +1698,8 @@
   "page.blog.desc": "",
   "page.blog.body": "",
   "time.unknown": "unknown",
-  "project.started_at": "started {d}"
+  "project.started_at": "started {d}",
+  "progress.queued": "Waiting for the worker…",
+  "project.incomplete.visual": "The visual pass did not finish - run the scan again.",
+  "live.finishing": "Done - collecting the result…"
 }

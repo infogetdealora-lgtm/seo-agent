@@ -1294,6 +1294,9 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
     if run:
         from app.core import progress as _pg_live
         _snap = _pg_live.snapshot(run.id)
+        if _snap and run.status in ("queued", "claimed", "running") \
+                and _snap.get("stage") == "done":
+            _snap = None   # the previous attempt's checklist, not this one's
         if _snap:
             live = _live_payload(_snap, lang_of(request))
     if run and run.status == "running" and run.started_at:
@@ -1508,11 +1511,20 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
     from app.core import progress as _pg
     lg = lang_of(request)
     snap = _pg.snapshot(run.id)
+    # A blob left by the attempt before (stage "done") is not this run's
+    # progress. On a resume it painted a finished checklist - 110/110 checks -
+    # over a scan that had only just been claimed, so the bar stood at 40% and
+    # the list said everything was already checked (measured on project 21,
+    # 2026-12-10: status running, pct 40, checks 110/110).
+    if snap and run.status in ("queued", "claimed", "running") and snap.get("stage") == "done":
+        snap = None
     if snap:
         if run.status == "running" and snap.get("stage") == "audit":
             _ct = max(1, int(snap.get("checks_total") or 1))
             _cd = int(snap.get("checks_done") or 0)
-            out["pct"] = max(out["pct"], min(60, 40 + round(20 * _cd / _ct)))
+            # The audit owns 40-85, not 40-60: it is the longest phase of a
+            # resumed scan, and a band that narrow read as a frozen bar.
+            out["pct"] = max(out["pct"], min(85, 40 + round(45 * _cd / _ct)))
         # the live checklist: every registered check by its Arabic name, its
         # state, and "page X of Y" — the same state the crawl thread writes.
         out.update(_live_payload(snap, lg))
@@ -1527,13 +1539,42 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
             # pass that restarts its counter cannot pull the bar backwards.
             _idx = int(ph.get("idx") or 0)
             _frac = min(1.0, _ld / _lt)
-            out["pct"] = max(out["pct"], min(99, round(60 + 9.75 * (_idx + _frac))))
+            out["pct"] = max(out["pct"], min(99, round(85 + 7 * (_idx + _frac))))
         elif done >= cap:
             out.update({"phase": "audit", "phase_text": i18n.t("progress.analyzing", lg)})
+    if run.status in ("queued", "claimed"):
+        out.update({"phase": "queued", "phase_text": i18n.t("progress.queued", lg)})
+    out["error_text"] = _run_error_text(run.error, lg)
     _STATUS_CACHE[_ck] = (time.monotonic(), out)
     if len(_STATUS_CACHE) > 200:
         _STATUS_CACHE.clear()
     return JSONResponse(out)
+
+
+_ERROR_KEYS = {
+    "__time_budget__": "project.incomplete.budget",
+    "__interrupted__": "project.incomplete.interrupted",
+    "__audit_budget__": "project.incomplete.audit",
+    "__audit_memory__": "project.incomplete.memory",
+    "__visual_failed__": "project.incomplete.visual",
+}
+
+
+def _run_error_text(code, lang: str) -> str:
+    """Why the scan stopped, in the reader's language, or "" when it did not.
+
+    The screen used to show the bare marker or nothing at all, so a stopped
+    scan looked like a scan still working.
+    """
+    if not code:
+        return ""
+    key = _ERROR_KEYS.get(code)
+    if key:
+        try:
+            return i18n.t(key, lang)
+        except Exception:  # noqa: BLE001 - a missing key must not break the poll
+            return ""
+    return str(code)
 
 
 def _live_payload(snap: dict, lang: str) -> dict:
