@@ -13,6 +13,7 @@ traffic (app/core/crawler/autotick.py).
 from __future__ import annotations
 
 import datetime as dt
+import json
 import logging
 import os
 import threading
@@ -138,6 +139,75 @@ def _reviveable(db: Session):
     return None
 
 
+
+STALL_SECONDS = 420   # seven minutes with no page and no check finished
+
+
+def close_stalled(db: Session, now=None) -> int:
+    """Close a run that is claimed, heartbeating, and doing no work at all.
+
+    last_activity_at cannot answer this question: the audit heartbeat writes it
+    every few seconds (job.py), so a crawl thread blocked on a network call kept
+    the row "running" and its lease alive with nothing to show for it. Measured
+    on project 21 (run 61, 2026-12-10): claimed 14:59, pages 0/6, checks 0/112,
+    stage crawl, no error - and still "running" minutes later while the screen
+    showed 0%.
+
+    Progress is the only thing that counts: a run claimed longer than
+    STALL_SECONDS ago with zero pages stored and zero checks finished is dead,
+    and it is closed as failed with a reason the screen can render.
+    """
+    from app.db.models import CrawlRun
+    now = now or dt.datetime.utcnow()
+    cut = now - dt.timedelta(seconds=STALL_SECONDS)
+    try:
+        rows = (db.query(CrawlRun)
+                .filter(CrawlRun.status == "running",
+                        CrawlRun.finished_at.is_(None),
+                        CrawlRun.pages_count == 0,
+                        or_(CrawlRun.claimed_at.isnot(None),
+                            CrawlRun.started_at.isnot(None)))
+                .all())
+    except Exception:  # noqa: BLE001 - the sweep must never break a tick
+        db.rollback()
+        return 0
+    closed = 0
+    for run in rows:
+        began = run.claimed_at or run.started_at
+        if not began or began > cut:
+            continue
+        if _checks_done(run) > 0:
+            continue
+        run.status = "failed"
+        run.error = "__stalled__"
+        run.finished_at = now
+        run.claimed_by = None
+        run.lease_expires_at = None
+        closed += 1
+    if closed:
+        try:
+            db.commit()
+        except Exception:  # noqa: BLE001
+            db.rollback()
+            return 0
+        log.warning("closed %d stalled crawl run(s)", closed)
+    return closed
+
+
+def _checks_done(run) -> int:
+    """How many checks this run has finished, from its saved checklist."""
+    blob = getattr(run, "live_checks", None)
+    if not blob:
+        return 0
+    try:
+        data = json.loads(blob) if isinstance(blob, str) else blob
+    except (TypeError, ValueError):
+        return 0
+    if not isinstance(data, dict):
+        return 0
+    return int(data.get("checks_done") or 0)
+
+
 def tick_once(db: Session, pages: int = 8, run_id: int | None = None) -> dict:
     """Crawl up to `pages` pages of the newest running run, then return.
 
@@ -145,6 +215,8 @@ def tick_once(db: Session, pages: int = 8, run_id: int | None = None) -> dict:
     remaining (frontier left), done (nothing left to crawl), plus run_id and
     the running total. "busy" means another tick holds the lock right now.
     """
+    close_stalled(db)
+
     from app.db.models import CrawlRun, Project
 
     pages = max(1, min(int(pages or 8), MAX_PAGES_PER_TICK))

@@ -1561,6 +1561,7 @@ _ERROR_KEYS = {
     "__audit_budget__": "project.incomplete.audit",
     "__audit_memory__": "project.incomplete.memory",
     "__visual_failed__": "project.incomplete.visual",
+    "__stalled__": "project.incomplete.stalled",
 }
 
 

@@ -1702,5 +1702,6 @@
   "progress.queued": "في انتظار العامل…",
   "project.incomplete.visual": "الفحص البصري لم يكتمل — أعد الفحص.",
   "live.finishing": "خلص — بجمع النتيجة…",
-  "codes.started_at": "بدأ في {d}"
+  "codes.started_at": "بدأ في {d}",
+  "project.incomplete.stalled": "الفحص توقف بدون أي تقدّم — أعد الفحص من البداية."
 }
