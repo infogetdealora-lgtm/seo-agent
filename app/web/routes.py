@@ -350,9 +350,9 @@ def health():
 def _whatsapp_number() -> str:
     """The number plan requests go to on WhatsApp, digits only, or "" while no
     number has been given. Never invented and never the internal number: until
-    SUPPORT_WHATSAPP is set the button shows as «soon» instead of a link."""
+    SALES_WHATSAPP is set the button shows as «soon» instead of a link."""
     import os
-    return re.sub(r"\D", "", os.environ.get("SUPPORT_WHATSAPP", "") or "")
+    return re.sub(r"\D", "", os.environ.get("SALES_WHATSAPP", "") or "")
 
 
 def _sales_email() -> str:
@@ -362,20 +362,27 @@ def _sales_email() -> str:
     return os.environ.get("SALES_EMAIL", "") or "info.getdealora@gmail.com"
 
 
-def _sales_whatsapp() -> str:
-    """The one place the sales number lives: the SALES_WHATSAPP environment
-    variable (Render dashboard). Empty = the plan buttons are not rendered."""
-    import os
-    return os.environ.get("SALES_WHATSAPP", "")
-
-
 @router.get("/landing", response_class=HTMLResponse)
 def landing_page(request: Request):
     from app.main import templates
     plans = plan_store.all_plans(active_only=True)
+    # The image-compression service is announced with the limits the code
+    # actually enforces, read from the same two places that apply them, so the
+    # page can never promise a number the tool does not honour (و-36).
+    from app.core import imaging as _imaging
+    from .routes_tools import MAX_UPLOAD as _IMG_MAX_UPLOAD
+    _free_cap = next((p["features"].get("img_compress") for p in plans
+                      if not p.get("price_cents")), None)
+    _paid_cap = next((p["features"].get("img_compress") for p in plans
+                      if p.get("price_cents")), None)
+    img_facts = {"max_mb": _IMG_MAX_UPLOAD // (1024 * 1024),
+                 "max_width": _imaging.MAX_WIDTH,
+                 "quality": _imaging.QUALITY,
+                 "free": _free_cap, "paid": _paid_cap}
     return templates.TemplateResponse(
         request, "landing.html",
-        ctx(request, plans=plans, feature_defs=plan_store.FEATURE_DEFS,
+        ctx(request, plans=plans, img_facts=img_facts,
+            feature_defs=plan_store.FEATURE_DEFS,
             # the plan buttons ask by email now; landing.html still links to
             # /signup until its owner swaps the href (2026-12-06)
             mail_links=plan_store.plan_mailto_links(

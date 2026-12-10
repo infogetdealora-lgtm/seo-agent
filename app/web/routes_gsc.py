@@ -1476,7 +1476,7 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
             card["bing_rows"] = ([] if not last else
                                  db.query(BingQuery).filter_by(project_id=pid, week=last)
                                  .order_by(BingQuery.impressions.desc()).limit(20).all())
-        if s["type"] == "serpapi" and card["connected"]:
+        if s["type"] in ("serpapi", "serper") and card["connected"]:
             from app.core.serp import budget as _serp_budget
             card["serp_limits"] = _serp_budget.limits(db, pid)
             card["serp_today"] = _serp_budget.used_today(db, pid)

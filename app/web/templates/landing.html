@@ -496,6 +496,32 @@ details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margi
 
 {% include "partials/landing_faq.html" %}
 
+<section id="img-compress" class="wrap">
+  <h2><span class="ar">خدمة ضغط الصور</span><span class="en">Image compression, as a service</span></h2>
+  <p class="sub"><span class="ar">ارفع الصورة، ترجع أصغر من غير ما تلمس جودة العين. الضغط بيحصل على سيرفرنا، والملف الأصلي ما بيتعدلش وما بيتحفظش عندنا.</span>
+     <span class="en">Upload an image and get a smaller one back without touching what the eye sees. Compression runs on our own server; the original file is never changed and never stored.</span></p>
+  <div class="grid">
+    <div class="card"><div class="ic"><i class="zi zi-gem"></i></div>
+      <h3><span class="ar">حد الصورة</span><span class="en">Per image</span></h3>
+      <p><span class="ar">حتى <bdi dir="ltr">{{ img_facts.max_mb }} MB</bdi> للصورة الواحدة، وأقصى عرض <bdi dir="ltr">{{ img_facts.max_width }}px</bdi>، صورة واحدة في المرة.</span>
+         <span class="en">Up to <bdi dir="ltr">{{ img_facts.max_mb }} MB</bdi> per image, maximum width <bdi dir="ltr">{{ img_facts.max_width }}px</bdi>, one image at a time.</span></p></div>
+    <div class="card"><div class="ic"><i class="zi zi-pdf"></i></div>
+      <h3><span class="ar">الجودة والشكل</span><span class="en">Quality and format</span></h3>
+      <p><span class="ar">JPEG بجودة <bdi dir="ltr">{{ img_facts.quality }}</bdi>، وPNG بيتحفظ بشفافيته بدل ما تتحول خلفيته أبيض.</span>
+         <span class="en">JPEG at quality <bdi dir="ltr">{{ img_facts.quality }}</bdi>, and PNG keeps its transparency instead of turning white.</span></p></div>
+    <div class="card"><div class="ic"><i class="zi zi-cal"></i></div>
+      <h3><span class="ar">الحد الشهري</span><span class="en">Monthly allowance</span></h3>
+      <p><span class="ar">{% if img_facts.free %}<bdi dir="ltr">{{ img_facts.free }}</bdi> صورة شهريًا في الباقة المجانية{% endif %}{% if img_facts.paid %}، و<bdi dir="ltr">{{ img_facts.paid }}</bdi> صورة شهريًا في كل باقة مدفوعة{% endif %}. العدد بيتصفّر أول كل شهر.</span>
+         <span class="en">{% if img_facts.free %}<bdi dir="ltr">{{ img_facts.free }}</bdi> images a month on the free plan{% endif %}{% if img_facts.paid %}, and <bdi dir="ltr">{{ img_facts.paid }}</bdi> a month on every paid plan{% endif %}. The count resets each month.</span></p></div>
+    <div class="card"><div class="ic"><i class="zi zi-check"></i></div>
+      <h3><span class="ar">الخصوصية</span><span class="en">Privacy</span></h3>
+      <p><span class="ar">مفيش أي خدمة خارجية بتشوف صورك: الضغط جوه ظهور، والصورة بترجع لك في نفس الطلب.</span>
+         <span class="en">No outside service ever sees your image: compression happens inside Zuhoor, and the result comes back in the same request.</span></p></div>
+  </div>
+  <p><a class="z-btn z-btn--primary" href="/tools/compress"><span class="ar">اضغط صورة الآن</span><span class="en">Compress an image now</span></a>
+     <a class="z-btn z-btn--ghost" href="#plans"><span class="ar">شوف الحد الشهري في الباقات</span><span class="en">See the allowance per plan</span></a></p>
+</section>
+
 <section class="plans wrap" id="plans">
   <h2><span class="ar">الخطط</span><span class="en">Plans</span></h2>
   <p class="sub"><span class="ar">ابدأ مجانًا بتحليل تجريبي، وارفع خطتك عند الحاجة إلى الفحص الكامل.</span><span class="en">Start free with a sample analysis, and upgrade when you need the full crawl.</span></p>

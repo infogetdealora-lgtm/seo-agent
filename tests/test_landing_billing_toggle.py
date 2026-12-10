@@ -45,14 +45,30 @@ def test_no_raw_feature_keys_on_the_plan_cards():
 
 
 def test_whatsapp_button_is_in_place_but_has_no_number_until_one_is_given(monkeypatch):
-    monkeypatch.delenv("SUPPORT_WHATSAPP", raising=False)
+    monkeypatch.delenv("SALES_WHATSAPP", raising=False)
     h = _html()
     assert h.count("plan-wa is-soon") == 3 and "wa.me" not in h
     assert "01554115406" not in h and "1554115406" not in h
 
 
 def test_whatsapp_button_uses_only_the_number_that_was_given(monkeypatch):
-    monkeypatch.setenv("SUPPORT_WHATSAPP", "+20 100 000 0000")
+    monkeypatch.setenv("SALES_WHATSAPP", "+20 100 000 0000")
     h = _html()
     assert h.count("https://wa.me/201000000000?text=") == 3
     assert "plan-wa is-soon" not in h and "{plan}" not in h.split('id="plan-cards"')[1].split("<script>")[0]
+
+
+def test_image_compression_service_is_announced_with_the_limits_the_code_enforces():
+    from app.core.imaging import MAX_WIDTH, QUALITY
+    from app.web.routes_tools import MAX_UPLOAD
+    h = _html()
+    assert 'id="img-compress"' in h
+    assert f"{MAX_UPLOAD // (1024 * 1024)} MB" in h          # 8 MB
+    assert f"{MAX_WIDTH}px" in h                             # 2400px
+    assert f"quality </bdi>{QUALITY}" in h or str(QUALITY) in h
+    # the two monthly caps come from the plans table, not from the template
+    from app.core.plans import DEFAULT_PLANS
+    caps = {p["key"]: p["features"]["img_compress"] for p in DEFAULT_PLANS}
+    assert f"{caps['free']}</bdi>" in h and f"{caps['start']}</bdi>" in h
+    assert caps["free"] == 20 and caps["start"] == 500
+    assert "EGP" not in h.split('id="img-compress"')[1].split('id="plans"')[0]  # no price invented
