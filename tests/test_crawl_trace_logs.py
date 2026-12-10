@@ -25,6 +25,11 @@ def test_the_crawl_announces_its_pace_and_its_pages():
     assert 'log.info("run %s: crawl start' in CRAWL
     assert "rps=%.4f workers=%s" in CRAWL
     assert 'log.info("run %s: discovery done' in CRAWL
+    # sm_list is bound inside a branch: a log line above it killed run 65
+    # outright ("cannot access local variable 'sm_list'")
+    i = CRAWL.index('log.info("run %s: discovery done')
+    j = CRAWL.index("sm_list = sitemaps_from_robots")
+    assert j < i, "the discovery log must sit after sm_list is bound"
     assert 'log.info("run %s: committed pages=%s' in CRAWL
 
 

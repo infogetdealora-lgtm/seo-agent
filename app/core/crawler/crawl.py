@@ -424,8 +424,8 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                              details={"status": r["status"],
                                       "error": r.get("error"),
                                       "rfc": "9309-2.3.1.4"}))
-            log.info("run %s: discovery done robots=%s sitemaps=%s elapsed=%.1fs",
-                     run.id, r.get("status"), len(sm_list),
+            log.info("run %s: robots done status=%s elapsed=%.1fs",
+                     run.id, r.get("status"),
                      (dt.datetime.utcnow() - t0).total_seconds())
             # sitemaps (parallel: index files first, then child sitemaps)
             from concurrent.futures import ThreadPoolExecutor
@@ -445,6 +445,9 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                              for u in sm_list[:20])
             _sm_urls, child_list, sitemap_seen_any, _sm_issues = sitemap_read(
                 sm_list[:20], sm_results, base)
+            log.info("run %s: discovery done sitemaps=%s urls=%s elapsed=%.1fs",
+                     run.id, len(sm_list), len(sitemap_urls),
+                     (dt.datetime.utcnow() - t0).total_seconds())
             sitemap_urls |= _sm_urls
             for _sm_issue in _sm_issues:
                 db.add(Issue(crawl_run_id=run.id, **_sm_issue))
