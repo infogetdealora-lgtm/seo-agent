@@ -521,7 +521,25 @@ def privacy_page(request: Request):
 # exist so the words drop straight in; until a page has a body it renders with
 # noindex and stays out of the sitemap, so a 404 turns into a page without
 # turning into thin content in the index.
-CONTENT_SLUGS = ("pricing", "features", "about", "faq", "terms", "blog")
+CONTENT_SLUGS = ("features", "about", "faq", "terms", "blog")
+
+
+# /pricing is not a placeholder: the four plans live on the landing page, and
+# that page is the one source of truth for them. Measured 2026-12-10: /pricing
+# answered 200 with a 3,012-byte placeholder while /landing carried the plans
+# (96,494 bytes, 16 plan markers). Git says /pricing never had a route before
+# 1faf1c3, so on ba6f8614 the URL was a 404 - there was nothing to restore, and
+# a permanent redirect is what puts the plans back on it.
+@router.get("/pricing")
+def pricing_page():
+    return RedirectResponse("/landing", status_code=301)
+
+
+@router.get("/en/pricing")
+def pricing_page_en():
+    # There is one landing route, not a per-language one: the page reads the
+    # language from the cookie, so /en/pricing lands on the same page.
+    return RedirectResponse("/landing", status_code=301)
 
 
 def _content_page(slug: str, forced_lang: str | None = None):
