@@ -1299,6 +1299,8 @@ def project_page(request: Request, pid: int, db: Session = Depends(get_db)):
             _snap = None   # the previous attempt's checklist, not this one's
         if _snap:
             live = _live_payload(_snap, lang_of(request))
+        elif run.status in ("queued", "claimed", "running"):
+            live = _pending_payload(lang_of(request)) or None
     if run and run.status == "running" and run.started_at:
         from app.core.crawler.cap import crawl_cap as _cap_for
         cap = _cap_for(db, user, project)
@@ -1518,6 +1520,8 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
     # 2026-12-10: status running, pct 40, checks 110/110).
     if snap and run.status in ("queued", "claimed", "running") and snap.get("stage") == "done":
         snap = None
+    if snap is None and run.status in ("queued", "claimed", "running"):
+        out.update(_pending_payload(lg))
     if snap:
         if run.status == "running" and snap.get("stage") == "audit":
             _ct = max(1, int(snap.get("checks_total") or 1))
@@ -1575,6 +1579,28 @@ def _run_error_text(code, lang: str) -> str:
         except Exception:  # noqa: BLE001 - a missing key must not break the poll
             return ""
     return str(code)
+
+
+def _pending_payload(lang: str) -> dict:
+    """Every registered check as pending, for the first seconds of a scan.
+
+    The checklist lives in the process running the scan and only reaches the
+    row at a checkpoint, so the web process has nothing to draw while a
+    resumed scan starts: measured on project 21 (2026-12-10) the poll answered
+    with no checks at all for the first minute, which is the empty list the
+    screen showed. Draw them all pending and let the checkpoints fill them in.
+    """
+    try:
+        from app.core.audit.base import REGISTRY as _REG
+        from app.core.audit import checks as _checks  # noqa: F401  (registers)
+        rows = [{"id": cid,
+                 "title": (c.title_ar if lang == "ar" else (c.title_en or c.title_ar)),
+                 "state": "pending", "n": 0} for cid, c in _REG.items()]
+    except Exception:  # noqa: BLE001 - a missing registry must not break the poll
+        return {}
+    return {"checks": rows, "checks_total": len(rows), "checks_done": 0,
+            "checks_failed": 0, "checks_skipped": 0, "stage": "pending",
+            "page": {"done": 0, "total": 0}}
 
 
 def _live_payload(snap: dict, lang: str) -> dict:

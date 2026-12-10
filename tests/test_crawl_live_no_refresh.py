@@ -79,8 +79,10 @@ def test_status_ignores_the_previous_attempts_checklist(client):
     st = r.json()
     assert st["status"] == "running"
     assert st["pct"] < 100, st
-    # the stale blob said 2/2 done; this run has not finished a check yet
-    assert not st.get("checks"), st.get("checks")
+    # the stale blob said 2/2 done; this run has not finished a check yet, so
+    # every check it draws is pending and nothing reads as already done
+    states = {c["state"] for c in (st.get("checks") or [])}
+    assert states <= {"pending"}, states
     assert st.get("checks_done") in (None, 0), st
 
 
