@@ -81,3 +81,23 @@ def time_budget(db, project=None, manual: bool = False, pages: int | None = None
                 pass
     floor = MANUAL_MIN_BUDGET_S if manual else MIN_BUDGET_S
     return max(floor, min(budget, MAX_BUDGET_S))
+
+def declared_budget(db, project=None) -> int | None:
+    """The budget the project itself declares, or None.
+
+    Only a declared budget is a promise to the site: it is what the project
+    owner chose so the crawl never looks like a burst (project 20: 40 pages /
+    900 s, couponatkom's WAF answers 403 otherwise). A budget this module sized
+    for a small project says nothing about pace, so it must not throttle one.
+    """
+    if db is None or project is None:
+        return None
+    from app.core import projsettings
+    raw = (projsettings.get_value(db, project.id, "time_budget_s", "") or "").strip()
+    if not raw:
+        return None
+    try:
+        val = int(raw)
+    except ValueError:
+        return None
+    return val if val > 0 else None

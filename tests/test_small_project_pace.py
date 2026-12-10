@@ -1,0 +1,53 @@
+"""A budget this code sized must not throttle the crawl; a declared one must.
+
+Measured 2026-12-10 on the live build: project 21 (6 pages, no declared budget)
+ended 0 of 6 pages twice. `time_budget` sized 120 s for 6 pages, `apply_pace`
+then turned that into 6/120 = 0.05 rps, so robots.txt plus up to 20 sitemaps
+were fetched one request every 20 s — 420 s of discovery before page one, with
+a 120 s page budget. The page loop then found the budget gone and stored
+nothing. Project 20 must keep its own declared pace: couponatkom's WAF answers
+403 to anything that looks like a burst (parent, 2026-12-08).
+"""
+import pathlib
+
+from app.core.crawler.crawl import apply_pace
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+CRAWL = (ROOT / "app/core/crawler/crawl.py").read_text(encoding="utf-8")
+CAP = (ROOT / "app/core/crawler/cap.py").read_text(encoding="utf-8")
+
+
+def test_a_synthesized_budget_does_not_throttle_a_small_project():
+    rps, workers = apply_pace(6, 0, 2.0, 2)
+    assert rps == 2.0
+    assert workers == 2
+
+
+def test_a_declared_budget_keeps_its_pace_and_one_worker():
+    rps, workers = apply_pace(40, 900, 2.0, 2)
+    assert abs(rps - 40 / 900) < 1e-9
+    assert workers == 1, "an interval of 22 s per request is serial by definition"
+
+
+def test_the_declared_budget_is_read_from_the_project_only():
+    assert "def declared_budget" in CAP
+    i = CAP.index("def declared_budget")
+    body = CAP[i:i + 900]
+    assert "time_budget_s" in body
+    assert "PER_PAGE_BUDGET_S" not in body, "a synthesized budget must not count as declared"
+
+
+def test_the_crawl_resolves_the_pace_budget_itself():
+    assert "pace_budget_s" in CRAWL
+    i = CRAWL.index("def _run_crawl_inner")
+    body = CRAWL[i:i + 3000]
+    assert "declared_budget(db, project)" in body
+    assert "apply_pace(max_pages, pace_budget_s or 0, rps, workers)" in body
+
+
+def test_discovery_is_bounded_before_page_one():
+    i = CRAWL.index("_sm_cap_s")
+    body = CRAWL[i:i + 700]
+    assert "min(45.0, max(10.0" in body
+    assert "_sm_deadline" in body
+    assert "break" in body

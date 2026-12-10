@@ -246,7 +246,8 @@ def _finalize_run(db: Session, run: CrawlRun, status: str,
 def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
               use_js: bool = True, time_budget_s: int = 480,
               resume_run: CrawlRun | None = None, finalize: bool = True,
-              workers: int | None = None) -> CrawlRun:
+              workers: int | None = None,
+              pace_budget_s: int | None = None) -> CrawlRun:
     """The crawl slot, then the crawl.
 
     Render Free has one instance and 512MB: six workers plus the audit phase
@@ -267,7 +268,7 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
         return _run_crawl_inner(db, project, max_pages=max_pages, rps=rps,
                                 use_js=use_js, time_budget_s=time_budget_s,
                                 resume_run=resume_run, finalize=finalize,
-                                workers=workers)
+                                workers=workers, pace_budget_s=pace_budget_s)
     finally:
         sem.release()
 
@@ -305,11 +306,19 @@ def refused_by_site(result: dict) -> bool:
 def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                      use_js: bool = True, time_budget_s: int = 480,
                      resume_run: CrawlRun | None = None, finalize: bool = True,
-                     workers: int = 2) -> CrawlRun:
+                     workers: int = 2, pace_budget_s: int | None = None) -> CrawlRun:
     """Concurrent crawl (threads share one httpx.Client; a global locked
     throttle keeps total request rate at rps). With resume_run, continues a
     failed/partial run: pages already stored are kept and skipped."""
-    rps, workers = apply_pace(max_pages, time_budget_s, rps, workers)
+    if pace_budget_s is None:
+        from app.core.crawler.cap import declared_budget
+        pace_budget_s = declared_budget(db, project)
+    # The pace is a promise only when the project itself declared the budget.
+    # A budget this code sized for a small project (6 pages -> 120 s) is not a
+    # promise to anyone, and deriving the pace from it throttled the crawl to
+    # one request every 20 s: robots + 20 sitemaps ate the whole budget before
+    # page one and project 21 ended 0 of 6 pages twice on 2026-12-10.
+    rps, workers = apply_pace(max_pages, pace_budget_s or 0, rps, workers)
     if resume_run is not None:
         run = resume_run
         run.status = "running"
@@ -415,8 +424,17 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
             # sitemaps (parallel: index files first, then child sitemaps)
             from concurrent.futures import ThreadPoolExecutor
             sm_list = sitemaps_from_robots(robots_text, base)
-            with ThreadPoolExecutor(max_workers=workers) as sm_pool:
-                sm_results = dict(zip(sm_list[:20], sm_pool.map(lambda u: fetch(client, u, rps), sm_list[:20])))
+            # Discovery is bounded: robots + sitemaps run before page one, so
+            # an unbounded sitemap walk spends the page budget on files. Cap
+            # it at a quarter of the budget (45 s at most) and walk on to the
+            # pages that actually get stored.
+            _sm_cap_s = min(45.0, max(10.0, float(time_budget_s) * 0.25))
+            _sm_deadline = t0 + dt.timedelta(seconds=_sm_cap_s)
+            sm_results: dict = {}
+            for _u in sm_list[:20]:
+                if dt.datetime.utcnow() >= _sm_deadline:
+                    break
+                sm_results[_u] = fetch(client, _u, rps)
             _sm_images = sum(count_image_entries((sm_results.get(u) or {}).get("html") or "")
                              for u in sm_list[:20])
             _sm_urls, child_list, sitemap_seen_any, _sm_issues = sitemap_read(
@@ -425,9 +443,14 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
             for _sm_issue in _sm_issues:
                 db.add(Issue(crawl_run_id=run.id, **_sm_issue))
             if child_list:
-                with ThreadPoolExecutor(max_workers=workers) as ch_pool:
-                    ch_results = list(ch_pool.map(lambda u: fetch(client, u, rps), child_list))
-                _ch_map = dict(zip(child_list, ch_results))
+                _ch_fetched = []
+                for _u in child_list:
+                    if dt.datetime.utcnow() >= _sm_deadline:
+                        break
+                    _ch_fetched.append(_u)
+                ch_results = [fetch(client, u, rps) for u in _ch_fetched]
+                _ch_map = dict(zip(_ch_fetched, ch_results))
+                child_list = _ch_fetched
                 _sm_images += sum(count_image_entries((_ch_map.get(u) or {}).get("html") or "")
                                   for u in child_list)
                 _ch_urls, _ch_children, _ch_seen, _ = sitemap_read(
