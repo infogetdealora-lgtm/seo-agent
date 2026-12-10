@@ -128,7 +128,9 @@ def test_ai_bots_detect_and_snippet():
     snip = ai_bots.build_robots_snippet(["gptbot", "ccbot"], "ar")
     assert "User-agent: GPTBot\nDisallow: /" in snip
     assert "User-agent: CCBot\nDisallow: /" in snip
-    assert "PerplexityBot" not in snip
+    # answer bots are always allowed, whatever was asked for
+    assert "User-agent: PerplexityBot\nAllow: /" in snip
+    assert "User-agent: OAI-SearchBot\nAllow: /" in snip
     assert "Disallow" not in ai_bots.build_robots_snippet([], "ar")
 
 

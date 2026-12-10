@@ -11,9 +11,13 @@
       {{ csrf_field(request) }}
     {% for key, token, pats, name_en, name_ar in bots %}
     <label class="bot-row">
+      {% if key in search_bots %}
+      <input type="checkbox" checked disabled aria-label="{{ t('robots.always_allow') }}">
+      {% else %}
       <input type="checkbox" name="block_{{ key }}" {% if key in blocked %}checked{% endif %}>
+      {% endif %}
       {% set desc = bot_descs.get(key, '') %}
-      <span style="overflow-wrap:anywhere"><code dir="ltr">{{ token }}</code>{% if desc %} <span class="muted">&mdash; <bdi>{{ desc }}</bdi></span>{% endif %}</span>
+      <span style="overflow-wrap:anywhere"><code dir="ltr">{{ token }}</code>{% if desc %} <span class="muted">&mdash; <bdi>{{ desc }}</bdi></span>{% endif %}{% if key in search_bots %} <span class="muted">&mdash; {{ t('robots.always_allow') }}</span>{% endif %}</span>
     </label>
     {% endfor %}
     <button type="submit" class="primary" style="margin-top:10px">{{ t('robots.generate') }}</button>

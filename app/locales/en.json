@@ -1076,6 +1076,7 @@
   "reset.submit": "Change password",
   "reset.title": "New password",
   "robots.beacon_desc": "Place this code on your site (e.g. before </body>) to record AI bot visits.",
+  "robots.always_allow": "Always allowed: answer bots cite your site",
   "robots.beacon_note": "Important: recording depends on JavaScript running. Most AI bots (GPTBot, ClaudeBot, PerplexityBot and others) read HTML without executing JS, so they rarely show up in this table, and a missing row does not mean they never visited. The numbers are a lower bound, not a complete count.",
   "robots.beacon_title": "Bot visit tracking",
   "robots.check_live": "Check your current robots.txt",

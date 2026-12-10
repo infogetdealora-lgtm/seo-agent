@@ -2253,16 +2253,18 @@ async def robots_ai_page(request: Request, pid: int, db: Session = Depends(get_d
     valid = {b[0] for b in ai_bots.BOTS}
     if request.method == "POST":
         form = await request.form()
-        blocked = [b[0] for b in ai_bots.BOTS if form.get(f"block_{b[0]}")]
+        blocked = [b[0] for b in ai_bots.BOTS
+                   if form.get(f"block_{b[0]}") and b[0] not in ai_bots.SEARCH_BOTS]
         # Saved per project (Kareem UX round): the choice used to be rebuilt
         # from the query string and forgotten on reload.
         project.blocked_bots = blocked
         db.commit()
     else:
-        blocked = [b for b in (project.blocked_bots or []) if b in valid]
+        blocked = [b for b in (project.blocked_bots or [])
+                   if b in valid and b not in ai_bots.SEARCH_BOTS]
         if not blocked:
             qp = request.query_params.getlist("block")
-            blocked = [b for b in qp if b in valid]
+            blocked = [b for b in qp if b in valid and b not in ai_bots.SEARCH_BOTS]
     snippet = ai_bots.build_robots_snippet(blocked, lang_of(request))
     since = dt.datetime.utcnow() - dt.timedelta(days=30)
     rows = (db.query(BotVisit.bot, BotVisit.ts)
@@ -2282,6 +2284,7 @@ async def robots_ai_page(request: Request, pid: int, db: Session = Depends(get_d
     base = str(request.base_url).rstrip("/")
     return templates.TemplateResponse(request, "robots_ai.html",
         ctx(request, db, project=project, bots=ai_bots.BOTS, blocked=blocked,
+            search_bots=set(ai_bots.SEARCH_BOTS),
             snippet=snippet, stats=sorted(stats.values(), key=lambda x: -x["n30"]),
             bot_names=bot_names, bot_descs=bot_descs, beacon_base=base,
             page_title=i18n.t("robots.title", lang_of(request))))
