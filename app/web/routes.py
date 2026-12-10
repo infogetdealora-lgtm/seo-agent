@@ -347,6 +347,14 @@ def health():
             "ts": int(time.time())}
 
 
+def _whatsapp_number() -> str:
+    """The number plan requests go to on WhatsApp, digits only, or "" while no
+    number has been given. Never invented and never the internal number: until
+    SUPPORT_WHATSAPP is set the button shows as «soon» instead of a link."""
+    import os
+    return re.sub(r"\D", "", os.environ.get("SUPPORT_WHATSAPP", "") or "")
+
+
 def _sales_email() -> str:
     """Where a plan request goes. SALES_EMAIL overrides it; the site's own
     mailbox is the default (Ahmed, 2026-12-06: «بالايميل»)."""
@@ -372,6 +380,7 @@ def landing_page(request: Request):
             # /signup until its owner swaps the href (2026-12-06)
             mail_links=plan_store.plan_mailto_links(
                 plans, lang_of(request), _sales_email()),
+            wa_number=_whatsapp_number(),
             scan_notice=request.query_params.get("scan_notice")))
 
 

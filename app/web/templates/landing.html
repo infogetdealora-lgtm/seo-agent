@@ -499,7 +499,7 @@ details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margi
 <section class="plans wrap" id="plans">
   <h2><span class="ar">الخطط</span><span class="en">Plans</span></h2>
   <p class="sub"><span class="ar">ابدأ مجانًا بتحليل تجريبي، وارفع خطتك عند الحاجة إلى الفحص الكامل.</span><span class="en">Start free with a sample analysis, and upgrade when you need the full crawl.</span></p>
-  <div class="bill-toggle" role="group" aria-label="{{ t('plan.bill.label') }}" id="bill-toggle">
+  <div class="bill-toggle" data-wa-text="{{ t('plan.wa.text') }}" role="group" aria-label="{{ t('plan.bill.label') }}" id="bill-toggle">
     <button type="button" class="bill-opt on" data-bill="monthly" aria-pressed="true">{{ t('plan.bill.monthly') }}</button>
     <button type="button" class="bill-opt" data-bill="yearly" aria-pressed="false">{{ t('plan.bill.yearly') }}<span class="bill-save">{{ t('plan.bill.save') }}</span></button>
     <button type="button" class="bill-opt" data-bill="one_time" aria-pressed="false">{{ t('plan.bill.one_time') }}</button>
@@ -575,6 +575,15 @@ details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margi
       <a class="btn plan-cta" href="/signup?plan={{ p['key'] }}">{{ t('plan.cta.subscribe') }}</a>
       {% endif %}
       {% endif %}
+      {% if p['price_cents'] %}
+      {% set _pn = p['name_ar'] if lang == 'ar' else p['name_en'] %}
+      {% if wa_number %}
+      <a class="btn plan-wa" rel="noopener" target="_blank" data-wa="{{ wa_number }}" data-plan="{{ _pn }}"
+         href="https://wa.me/{{ wa_number }}?text={{ t('plan.wa.text', plan=_pn, period=t('plan.bill.monthly'))|urlencode }}">{{ t('plan.wa.cta') }}</a>
+      {% else %}
+      <span class="btn plan-wa is-soon" aria-disabled="true">{{ t('plan.wa.soon') }}</span>
+      {% endif %}
+      {% endif %}
     </div>
     {% endfor %}
   </div>
@@ -589,6 +598,14 @@ details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margi
         var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       cards.setAttribute('data-bill', v);
+      {% if wa_number %}
+      var per = b.firstChild ? b.firstChild.textContent.trim() : '';
+      Array.prototype.forEach.call(cards.querySelectorAll('a.plan-wa[data-wa]'), function (a) {
+        var tpl = tg.getAttribute('data-wa-text') || '';
+        a.href = 'https://wa.me/' + a.getAttribute('data-wa') + '?text=' +
+          encodeURIComponent(tpl.replace('{plan}', a.getAttribute('data-plan')).replace('{period}', per));
+      });
+      {% endif %}
       Array.prototype.forEach.call(cards.querySelectorAll('.plan-price[data-v]'), function (el) {
         el.hidden = el.getAttribute('data-v') !== v;
       });

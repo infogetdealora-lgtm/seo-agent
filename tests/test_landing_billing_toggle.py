@@ -42,3 +42,17 @@ def test_no_raw_feature_keys_on_the_plan_cards():
     for lang in ("ar", "en"):
         h = _html(lang)
         assert "feat.img_compress" not in h, lang
+
+
+def test_whatsapp_button_is_in_place_but_has_no_number_until_one_is_given(monkeypatch):
+    monkeypatch.delenv("SUPPORT_WHATSAPP", raising=False)
+    h = _html()
+    assert h.count("plan-wa is-soon") == 3 and "wa.me" not in h
+    assert "01554115406" not in h and "1554115406" not in h
+
+
+def test_whatsapp_button_uses_only_the_number_that_was_given(monkeypatch):
+    monkeypatch.setenv("SUPPORT_WHATSAPP", "+20 100 000 0000")
+    h = _html()
+    assert h.count("https://wa.me/201000000000?text=") == 3
+    assert "plan-wa is-soon" not in h and "{plan}" not in h.split('id="plan-cards"')[1].split("<script>")[0]

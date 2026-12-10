@@ -510,9 +510,12 @@ section{padding-block:var(--p-space-7)}
 }
 
 /* billing period switch above the plan cards (monthly / yearly / one-time) */
-.bill-toggle{display:inline-flex;gap:var(--p-space-1);padding:var(--p-space-1);border:1px solid var(--line-strong);border-radius:var(--p-radius-card);background:var(--surface);margin:var(--p-space-3) 0}
-.bill-opt{font:inherit;font-size:14px;padding:var(--p-space-2) var(--p-space-4);border:0;border-radius:var(--p-radius-card);background:transparent;color:var(--text);cursor:pointer;min-height:44px}
+.bill-toggle{display:flex;flex-wrap:wrap;justify-content:center;width:fit-content;max-width:100%;gap:var(--p-space-1);padding:var(--p-space-1);border:1px solid var(--line-strong);border-radius:var(--p-radius-card);background:var(--surface);margin:var(--p-space-4) auto var(--p-space-5)}
+.bill-opt{display:inline-flex;align-items:center;justify-content:center;gap:var(--p-space-2);font:inherit;font-size:14px;padding:var(--p-space-2) var(--p-space-4);border:0;border-radius:var(--p-radius-card);background:transparent;color:var(--text);cursor:pointer;min-height:44px;white-space:nowrap}
 .bill-opt.on{background:var(--accent);color:var(--p-neutral-0)}
-.bill-save{font-size:12px;margin-inline-start:var(--p-space-2);opacity:.9}
+.bill-save{font-size:11px;line-height:1;padding:4px 8px;border-radius:var(--p-radius-chip);background:var(--accent-tint);color:var(--accent-ink);white-space:nowrap}
+@media (max-width:520px){.bill-toggle{width:100%}.bill-opt{flex:1 1 auto;padding-inline:var(--p-space-2);font-size:13px}.bill-save{font-size:10px;padding:3px 6px}}
 .plan-price[hidden]{display:none}
 .plan-soon{font-size:18px;font-weight:600;line-height:1.4;color:var(--text-muted)}
+.plan-wa{display:flex;align-items:center;justify-content:center;width:100%;margin-top:var(--p-space-2);min-height:44px}
+.plan-wa.is-soon{opacity:.6;cursor:not-allowed}
