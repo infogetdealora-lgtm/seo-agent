@@ -14,12 +14,17 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
+import os
 import threading
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 TICK_SECONDS = 45
 MAX_PAGES_PER_TICK = 10
+# Longer than one slice (45s) so a lease never runs out while a slice is
+# working, and short enough that a tick that dies hands the row back quickly.
+TICK_LEASE_S = 150
 REVIVE_MAX_ATTEMPTS = 3
 REVIVE_MAX_AGE_HOURS = 6
 
@@ -34,6 +39,88 @@ TICK_LOCK = threading.Lock()
 def _frontier_left(run) -> int:
     return len([u for u in (run.frontier or []) if u != "__audit_phase__"])
 
+
+
+def tick_owner() -> str:
+    return f"webtick-{os.getpid()}"
+
+
+def _claim_named(db: Session, run_id: int):
+    """Take one specific row the caller asked for, lease included."""
+    from app.core.crawler import queue as q
+    from app.db.models import CrawlRun
+    now = dt.datetime.utcnow()
+    took = (db.query(CrawlRun)
+            .filter(CrawlRun.id == run_id,
+                    or_(CrawlRun.claimed_by.is_(None),
+                        CrawlRun.lease_expires_at.is_(None),
+                        CrawlRun.lease_expires_at < now))
+            .update({"status": q.CLAIMED, "claimed_by": tick_owner(),
+                     "claimed_at": now,
+                     "lease_expires_at": now + dt.timedelta(seconds=TICK_LEASE_S),
+                     "last_activity_at": now}, synchronize_session=False))
+    db.commit()
+    if not took:
+        return None
+    row = db.get(CrawlRun, run_id)
+    if row is not None:
+        db.refresh(row)
+    return row
+
+
+def _claim(db: Session):
+    """Take one scan to advance: a queued row, or a row whose lease has died.
+
+    The claim is the queue's own conditional UPDATE, so the database decides
+    the winner between two ticks (or a tick and the worker) that read the same
+    row at the same instant. Returns (row, attempts_before), or None when there
+    is nothing this tick may take.
+    """
+    from app.core.crawler import queue as q
+    from app.db.models import CrawlRun
+
+    row = q.claim(db, owner=tick_owner(), lease_s=TICK_LEASE_S)
+    if row is not None:
+        # A tick is a bite, not a failed attempt: putting the row back must not
+        # eat the queue's three-attempt budget.
+        before = max(0, int(row.attempts or 1) - 1)
+        row.attempts = before
+        db.commit()
+        return row, before
+
+    now = dt.datetime.utcnow()
+    dead = or_(CrawlRun.lease_expires_at.is_(None),
+               CrawlRun.lease_expires_at < now)
+    stale = (db.query(CrawlRun)
+             .filter(CrawlRun.status.in_((q.CLAIMED, q.RUNNING)), dead)
+             .order_by(CrawlRun.id).first())
+    if stale is None:
+        return None
+    took = (db.query(CrawlRun)
+            .filter(CrawlRun.id == stale.id,
+                    CrawlRun.status.in_((q.CLAIMED, q.RUNNING)), dead)
+            .update({"status": q.CLAIMED, "claimed_by": tick_owner(),
+                     "claimed_at": now,
+                     "lease_expires_at": now + dt.timedelta(seconds=TICK_LEASE_S),
+                     "last_activity_at": now}, synchronize_session=False))
+    db.commit()
+    if not took:
+        return None
+    db.refresh(stale)
+    return stale, int(stale.attempts or 0)
+
+
+def _hand_back(db: Session, run, attempts_before: int) -> None:
+    """Give the row back to the queue so the worker can take it the moment it
+    wakes - the tick is a safety net, not a second runner."""
+    from app.core.crawler import queue as q
+    run.status = q.QUEUED
+    run.claimed_by = None
+    run.claimed_at = None
+    run.lease_expires_at = None
+    run.attempts = attempts_before
+    run.queued_at = dt.datetime.utcnow()
+    db.commit()
 
 def _reviveable(db: Session):
     from app.db.models import CrawlRun
@@ -61,33 +148,43 @@ def tick_once(db: Session, pages: int = 8, run_id: int | None = None) -> dict:
     from app.db.models import CrawlRun, Project
 
     pages = max(1, min(int(pages or 8), MAX_PAGES_PER_TICK))
-
-    # The separate worker service owns the scan rows when CRAWL_RUNNER=worker
-    # (the production setting): a tick here would run the same audit a second
-    # time on one 512MB instance. The tick is the in-process runner's path.
-    if (getattr(get_settings(), "crawl_runner", "thread") or "thread").strip().lower() == "worker":
-        return {"processed": 0, "remaining": None, "done": False,
-                "skipped": True, "owner": "worker"}
-
     if not TICK_LOCK.acquire(blocking=False):
         return {"busy": True, "processed": 0, "remaining": None, "done": False}
 
     try:
-        q = db.query(CrawlRun).filter(CrawlRun.status == "running")
         if run_id:
-            q = q.filter(CrawlRun.id == run_id)
-        run = q.order_by(CrawlRun.id.desc()).first()
-
-        if run is None and not run_id:
-            run = _reviveable(db)
-            if run is not None:
-                run.status = "running"
-                run.error = None
-                run.finished_at = None
-                run.resume_count = int(run.resume_count or 0) + 1
-                db.commit()
-                log.info("crawl tick: revived run %s at %s pages",
-                         run.id, run.pages_count)
+            run = db.get(CrawlRun, run_id)
+            attempts_before = int(getattr(run, "attempts", 0) or 0) if run else 0
+            if run is None:
+                return {"processed": 0, "remaining": 0, "done": True, "idle": True}
+            run = _claim_named(db, run_id) or None
+            if run is None:
+                return {"processed": 0, "remaining": None, "done": False,
+                        "skipped": True, "reason": "leased"}
+        else:
+            taken = _claim(db)
+            if taken is None:
+                # Somebody is working on it: a live lease means the worker (or
+                # another tick) owns the row, and a second crawl of the same
+                # run on one 512MB instance is exactly what we must not do.
+                busy = (db.query(CrawlRun)
+                        .filter(CrawlRun.status.in_(("queued", "claimed", "running")))
+                        .first())
+                if busy is not None:
+                    return {"processed": 0, "remaining": None, "done": False,
+                            "skipped": True, "reason": "leased", "run_id": busy.id}
+                run = _reviveable(db)
+                attempts_before = int(getattr(run, "attempts", 0) or 0) if run else 0
+                if run is not None:
+                    run.status = "running"
+                    run.error = None
+                    run.finished_at = None
+                    run.resume_count = int(run.resume_count or 0) + 1
+                    db.commit()
+                    log.info("crawl tick: revived run %s at %s pages",
+                             run.id, run.pages_count)
+            else:
+                run, attempts_before = taken
 
         if run is None:
             return {"processed": 0, "remaining": 0, "done": True, "idle": True}
@@ -102,7 +199,7 @@ def tick_once(db: Session, pages: int = 8, run_id: int | None = None) -> dict:
         from app.core.crawler.cap import crawl_cap
         from app.db.models import User
         user = db.get(User, project.user_id) if project.user_id else None
-        cap = crawl_cap(db, user, project)
+        cap = int(getattr(run, "queue_cap", 0) or 0) or crawl_cap(db, user, project)
 
         # No crawl phase left: the frontier is empty, or the pages already
         # stored reached the cap, which is a finished crawl phase by definition
@@ -131,9 +228,13 @@ def tick_once(db: Session, pages: int = 8, run_id: int | None = None) -> dict:
         db.refresh(run)
         processed = max(0, int(run.pages_count or 0) - before)
         remaining = _frontier_left(run)
-        return {"processed": processed, "remaining": remaining,
-                "done": remaining == 0, "run_id": run.id,
-                "pages_count": int(run.pages_count or 0), "cap": cap}
+        out = {"processed": processed, "remaining": remaining,
+               "done": remaining == 0, "run_id": run.id,
+               "pages_count": int(run.pages_count or 0), "cap": cap}
+        if remaining:
+            _hand_back(db, run, attempts_before)
+            out["handed_back"] = True
+        return out
     finally:
         TICK_LOCK.release()
 

@@ -139,3 +139,98 @@ def test_a_run_that_reached_its_cap_goes_straight_to_the_audit(app_with_run, mon
     assert r.status_code == 200
     assert r.json()["audit"] is True and r.json()["done"] is True
     assert ran["cap"] == 40
+
+
+def _queued_row(pid):
+    from app.db.session import SessionLocal
+    from app.db.models import CrawlRun
+    db = SessionLocal()
+    # one scan in the whole queue: the fixture's own run is closed first
+    db.query(CrawlRun).update({"status": "done"})
+    db.commit()
+    row = CrawlRun(project_id=pid, status="queued", queue_cap=40, attempts=0,
+                   frontier=[f"https://tick.test/q{i}" for i in range(30)],
+                   pages_count=0)
+    db.add(row)
+    db.commit()
+    rid = row.id
+    db.close()
+    return rid
+
+
+def test_two_ticks_cannot_take_the_same_row(app_with_run):
+    """The mandatory one: two callers reach for the same queued row at the same
+    instant. The claim is a conditional UPDATE, so exactly one wins and the
+    other walks away with nothing - never two crawls of one scan."""
+    from app.core.crawler import tick
+    from app.db.session import SessionLocal
+
+    _, ids = app_with_run
+    rid = _queued_row(ids["pid"])
+
+    a, b = SessionLocal(), SessionLocal()
+    try:
+        first = tick._claim(a)
+        second = tick._claim(b)
+    finally:
+        a.close()
+        b.close()
+
+    winners = [x for x in (first, second) if x is not None]
+    assert len(winners) == 1, "exactly one claim may win"
+    assert winners[0][0].id == rid
+    assert winners[0][0].claimed_by == tick.tick_owner()
+
+
+def test_a_row_under_a_live_lease_is_left_to_its_owner(app_with_run):
+    """The worker is really working on it: a live lease means hands off. The
+    tick must not audit the same run a second time on one 512MB instance."""
+    import datetime as dt
+    from app.core.crawler import tick
+    from app.db.session import SessionLocal
+    from app.db.models import CrawlRun
+
+    c, ids = app_with_run
+    db = SessionLocal()
+    (db.query(CrawlRun).filter_by(id=ids["rid"])
+     .update({"status": "running", "claimed_by": "worker-1",
+              "lease_expires_at": dt.datetime.utcnow() + dt.timedelta(seconds=90)}))
+    db.commit()
+    db.close()
+
+    out = tick.tick_once(db=SessionLocal(), pages=8)
+    assert out["skipped"] is True and out["reason"] == "leased"
+
+
+def test_a_tick_hands_the_row_back_to_the_queue(app_with_run, monkeypatch):
+    """A safety net, not a second runner: after one slice the row goes back to
+    queued with its attempts untouched, so the worker takes it the moment it
+    wakes."""
+    from app.core.crawler import crawl as crawl_mod, tick
+    from app.db.session import SessionLocal
+    from app.db.models import CrawlRun
+
+    _, ids = app_with_run
+    rid = _queued_row(ids["pid"])
+
+    def fake_run_crawl(db, project, **kw):
+        run = kw["resume_run"]
+        run.pages_count = 8
+        run.frontier = run.frontier[8:]
+        db.commit()
+        return run
+
+    monkeypatch.setattr(crawl_mod, "run_crawl", fake_run_crawl)
+    db = SessionLocal()
+    try:
+        out = tick.tick_once(db=db, pages=8)
+    finally:
+        db.close()
+    assert out["processed"] == 8 and out["handed_back"] is True
+
+    db = SessionLocal()
+    row = db.get(CrawlRun, rid)
+    assert row.status == "queued"
+    assert row.claimed_by is None and row.lease_expires_at is None
+    assert (row.attempts or 0) == 0, "a tick must not eat the attempt budget"
+    db.close()

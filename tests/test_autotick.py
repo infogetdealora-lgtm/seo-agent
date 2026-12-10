@@ -88,12 +88,8 @@ def test_the_tick_is_capped_to_ten_pages():
     assert tick.MAX_PAGES_PER_TICK == 10
 
 
-def test_the_tick_steps_back_when_the_worker_owns_the_scans(monkeypatch):
-    """CRAWL_RUNNER=worker is the production setting: the separate worker
-    service claims the rows. A tick in the web process would audit the same
-    run twice on one small instance, so it declines."""
-    from app.core.crawler import tick
+def test_a_bad_cooldown_value_still_yields_a_floor(monkeypatch):
+    from app.core.crawler import autotick
     from app.config import get_settings
-    monkeypatch.setattr(get_settings(), "crawl_runner", "worker", raising=False)
-    out = tick.tick_once(db=None, pages=8)
-    assert out["skipped"] is True and out["owner"] == "worker"
+    monkeypatch.setattr(get_settings(), "crawl_tick_cooldown_s", "abc", raising=False)
+    assert autotick.cooldown_s() >= 10.0
