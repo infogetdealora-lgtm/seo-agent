@@ -91,14 +91,18 @@ def tick_once(db: Session, pages: int = 8, run_id: int | None = None) -> dict:
         before = int(run.pages_count or 0)
         left = _frontier_left(run)
 
-        if not left:
+        from app.core.crawler.cap import crawl_cap
+        from app.db.models import User
+        user = db.get(User, project.user_id) if project.user_id else None
+        cap = crawl_cap(db, user, project)
+
+        # No crawl phase left: the frontier is empty, or the pages already
+        # stored reached the cap, which is a finished crawl phase by definition
+        # (without this a capped run ticked forever at 0 processed).
+        if not left or before >= cap:
             # The crawl phase is over: one last tick runs the audit and closes
             # the run, the same code path a normal scan takes.
             from app.core.crawler.job import run_crawl_job
-            from app.core.crawler.cap import crawl_cap
-            from app.db.models import User
-            user = db.get(User, project.user_id) if project.user_id else None
-            cap = crawl_cap(db, user, project)
             rid = run.id
             db.close()
             run_crawl_job(project.id, cap, resume_id=rid)
@@ -109,11 +113,7 @@ def tick_once(db: Session, pages: int = 8, run_id: int | None = None) -> dict:
         # stored plus this tick's pages", so the crawl stops exactly there and
         # the frontier keeps the rest for the next tick.
         from app.core.crawler.crawl import run_crawl
-        from app.core.crawler.cap import crawl_cap
-        from app.db.models import User
         s = get_settings()
-        user = db.get(User, project.user_id) if project.user_id else None
-        cap = crawl_cap(db, user, project)
         ceiling = min(cap, before + pages)
         run_crawl(db, project, max_pages=ceiling,
                   rps=s.crawl_rate_limit_rps,

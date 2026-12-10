@@ -113,3 +113,29 @@ def test_no_running_crawl_is_an_idle_answer(app_with_run):
     r = c.post("/internal/crawl-tick", headers={"x-worker-secret": SECRET})
     assert r.status_code == 200
     assert r.json()["idle"] is True and r.json()["done"] is True
+
+
+def test_a_run_that_reached_its_cap_goes_straight_to_the_audit(app_with_run, monkeypatch):
+    """A capped run has no crawl phase left. Before this, the tick saw a
+    non-empty frontier, crawled nothing (the ceiling was the cap) and answered
+    done=false forever - a scan that could never close."""
+    c, ids = app_with_run
+    from app.core.crawler import cap as cap_mod, job as job_mod
+    from app.db.session import SessionLocal
+    from app.db.models import CrawlRun
+
+    db = SessionLocal()
+    db.query(CrawlRun).filter_by(id=ids["rid"]).update({"pages_count": 40})
+    db.commit()
+    db.close()
+
+    monkeypatch.setattr(cap_mod, "crawl_cap", lambda db, user, project: 40)
+    ran = {}
+    monkeypatch.setattr(job_mod, "run_crawl_job",
+                        lambda pid, cap, resume_id=None: ran.update(pid=pid, cap=cap))
+
+    r = c.post(f"/internal/crawl-tick?pages=8&run_id={ids['rid']}",
+               headers={"x-worker-secret": SECRET})
+    assert r.status_code == 200
+    assert r.json()["audit"] is True and r.json()["done"] is True
+    assert ran["cap"] == 40

@@ -11,6 +11,7 @@ already stored, and at most max_attempts auto-resumes per run (a crawl that
 crashes the dyno must not turn into a boot loop).
 """
 import datetime as dt
+import logging
 import threading
 
 from sqlalchemy import or_
@@ -19,6 +20,20 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.core.plans import plan_limits
 from app.db.models import Project, CrawlRun, User
+
+log = logging.getLogger(__name__)
+
+
+def _autotick_owns_it() -> bool:
+    """With the auto-tick on (parent, 2026-12-10) a relaunch is the wrong shape:
+    one long in-process crawl is exactly what a Render Free sleep kills. The
+    row is claimed and left 'running'; every visit then advances it a few pages
+    (app/core/crawler/autotick.py)."""
+    try:
+        from app.core.crawler.autotick import enabled
+        return enabled()
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _cap_for(session: Session, project: Project) -> int:
@@ -127,5 +142,8 @@ def resume_interrupted_runs(session_factory, *, max_attempts: int = 3,
 
     from app.core.crawler.job import launch_crawl_thread
     for run_id, pid, cap in claimed:
+        if _autotick_owns_it():
+            log.info("auto-resume: run %s claimed, left to the auto-tick", run_id)
+            continue
         launch_crawl_thread(pid, cap, run_id)
     return [c[0] for c in claimed]
