@@ -52,6 +52,10 @@ class Settings(BaseSettings):
     # (108/110, __audit_budget__). 300 leaves the pass room to finish.
     link_probe_max_seconds_manual: int = 300
     link_probe_max_seconds: int = 1800
+    # One target cannot own the pass: every hop pays the spacing, a 15s request
+    # timeout and up to 60s of Retry-After, times MAX_HOPS. Past this ceiling
+    # the target is unverified (re-checked next run), never a 404.
+    link_probe_per_target_s: int = 30
     # The crawl had a time budget but the audit phase did not: 68 checks plus
     # 20 link probes ran for 5 minutes after a 5s crawl (Fathi, 2026-12-05).
     # Its own ceiling, and hitting it marks the run Incomplete.

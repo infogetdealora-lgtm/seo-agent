@@ -112,7 +112,14 @@ def run(ctx):
             pass
 
     max_secs = getattr(settings, "link_probe_max_seconds", 1800) if settings else 1800
+    # The runner kills this check at its own ceiling; a pass that is killed
+    # returns nothing, and the other link check then probes the same targets
+    # again from the first one (run 55, 2026-12-10). Stop the pass a little
+    # earlier than that ceiling so it hands back what it measured.
+    max_secs = max(30.0, float(max_secs) * 0.8)
+    per_target_s = float(getattr(settings, "link_probe_per_target_s", 30) or 30)
     probe = (linkprobe.probe_targets({probe_rep[k] for k in probe_needed}, interval=interval,
+                                     per_target_s=per_target_s,
                                      max_targets=max_t, want_canonical=True,
                                      rotate_key=run_id, heartbeat=_hb,
                                      progress=((lambda d, t: __import__('app.core.progress', fromlist=['x']).set_links(run_id, d, t)) if run_id else None),

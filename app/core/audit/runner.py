@@ -269,6 +269,16 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
                 _pool = ThreadPoolExecutor(max_workers=1)
                 skipped.append(check.check_id)
                 _pg.check_skip_time(run.id, check.check_id, "audit budget")
+                if check.check_id in _LINK_IDS:
+                    # Every link id rides the same probe pass, and the thread
+                    # just abandoned never fills the shared cache: the others
+                    # would probe the same targets again and one of them was
+                    # left 'running' forever on run 55 (2026-12-10). Name them
+                    # here; a later pass can still clear them.
+                    for _cid in _LINK_IDS - {check.check_id}:
+                        if _cid not in _measured and _cid not in skipped:
+                            skipped.append(_cid)
+                            _pg.check_skip_time(run.id, _cid, "audit budget")
                 _save_checkpoint(db, run, _pg)
                 continue
             except Exception as e:  # noqa: BLE001

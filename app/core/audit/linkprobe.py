@@ -37,7 +37,8 @@ def _retry_after_seconds(resp) -> float | None:
 
 def probe_targets(urls, interval: float = 6.0, max_targets: int = 300,
                   want_canonical: bool = False, rotate_key=None,
-                  heartbeat=None, max_seconds: float = 1800.0, progress=None) -> dict:
+                  heartbeat=None, max_seconds: float = 1800.0, progress=None,
+                  per_target_s: float = 30.0) -> dict:
     """Probe each URL gently. Order is deterministic but ROTATES with
     rotate_key (the crawl run id — Kareem note 3): a capped run probes a
     different sample each week instead of the same fixed prefix, so every
@@ -81,8 +82,18 @@ def probe_targets(urls, interval: float = 6.0, max_targets: int = 300,
             entry = {"status": None, "final_url": None, "canonical": None,
                      "unverified": False}
             current, hops = url, 0
+            t_target = time.monotonic()
             while hops <= MAX_HOPS:
                 hops += 1
+                # One target must never own the pass. Measured on run 55
+                # (2026-12-10): the pass sat on a single target for four
+                # minutes (5 of 20 done) because every hop pays the spacing,
+                # the 15s request timeout and up to 60s of Retry-After, and
+                # MAX_HOPS multiplies all three. Past its own ceiling the
+                # target is unverified - re-checked next run, never a 404.
+                if per_target_s and (time.monotonic() - t_target) > per_target_s:
+                    entry["unverified"] = True
+                    break
                 # SSRF guard: re-validate every hop; an unsafe redirect
                 # target is unverified (re-checked later), never a 404.
                 if not safe_url(current):
