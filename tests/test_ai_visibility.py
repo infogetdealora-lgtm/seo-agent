@@ -120,6 +120,8 @@ def test_provider_failure_shows_error_not_crash(monkeypatch):
         monkeypatch.setattr(P, "chat", boom)
         r = client.post(f"/projects/{p.id}/visibility/run",
                         data={"questions": "q"}, follow_redirects=False)
-        assert r.status_code == 303 and "err=error" in r.headers["location"]
+        # the page names the reason now: a rejected key reads invalid_key,
+        # not the old catch-all "err=error" (parent, 2026-12-11)
+        assert r.status_code == 303 and "err=invalid_key" in r.headers["location"]
     finally:
         app.dependency_overrides.clear()

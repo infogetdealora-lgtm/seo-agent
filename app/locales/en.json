@@ -1298,6 +1298,7 @@
   "vis.err.invalid_key": "The provider rejected the key - check it in AI settings.",
   "vis.err.no_key": "You need an AI key first.",
   "vis.err.rate_limit": "The provider is rate limiting right now - try again shortly.",
+  "vis.err.timeout": "The AI provider did not answer in time (timeout) - try again in a minute, and if it repeats change the provider or model in AI settings.",
   "vis.need_key": "Add an AI provider key first to run the check.",
   "vis.no": "No",
   "vis.open": "AI visibility check",

@@ -119,7 +119,9 @@ def probe(brand: str, domain: str, questions: list[str], ask,
         try:
             answer = ask(build_prompt(q, lang))
         except Exception as e:                      # provider failure, per question
-            r = ProbeResult(question=q, error=type(e).__name__)
+            # keep the provider's own words: "LLMError" alone hides a timeout
+            r = ProbeResult(question=q,
+                            error=f"{type(e).__name__}: {e}"[:160])
             out.failed += 1
             out.results.append(r)
             continue

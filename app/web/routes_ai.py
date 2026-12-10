@@ -2,9 +2,12 @@
 import asyncio
 import datetime as dt
 import json
+import logging
 import queue
 import re
 import threading
+
+import httpx
 from fastapi import APIRouter, Request, Depends, Form
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, StreamingResponse
 from sqlalchemy.orm import Session
@@ -21,6 +24,8 @@ from app.core.ai import router as ai_router
 from app import i18n
 from app.web import auth
 from .routes import ctx, require_user, owned_project, lang_of, service_gate
+
+log = logging.getLogger(__name__)
 
 router = APIRouter()
 _MODEL_RE = re.compile(r"^[A-Za-z0-9._:/-]{1,80}$")
@@ -639,6 +644,25 @@ VIS_MAX_QUESTIONS = 10     # per run
 VIS_KEEP_ROWS = 60         # per project; keeps the free DB footprint tiny
 
 
+def _probe_fail_code(result) -> str:
+    """Why every probe failed, in the page's own vocabulary.
+
+    The page used to answer every failure with "something went wrong", which
+    told the owner nothing to act on. The provider's message is read here and
+    turned into the one code the page can explain.
+    """
+    blob = " ".join((r.error or "") for r in result.results).lower()
+    if "timeout" in blob or "timed out" in blob:
+        return "timeout"
+    if "rate" in blob and "limit" in blob:
+        return "rate_limit"
+    if "balance" in blob or "quota" in blob or "insufficient" in blob:
+        return "balance"
+    if "key" in blob and ("invalid" in blob or "401" in blob or "403" in blob):
+        return "invalid_key"
+    return "error"
+
+
 def _vis_rows(db, project_id, limit=20):
     from app.db.models import AiVisibility
     return (db.query(AiVisibility)
@@ -671,7 +695,7 @@ def visibility_page(request: Request, pid: int, db: Session = Depends(get_db)):
         rate=round(100 * mentioned / total) if total else 0,
         done=request.query_params.get("done"),
         err=request.query_params.get("err") if request.query_params.get("err") in
-        ("no_key", "balance", "invalid_key", "rate_limit", "error") else None,
+        ("no_key", "balance", "invalid_key", "rate_limit", "error", "timeout") else None,
         page_title=i18n.t("vis.title", lang_of(request))))
 
 
@@ -709,9 +733,19 @@ def visibility_run(request: Request, pid: int, db: Session = Depends(get_db),
     from app.db.models import AiVisibility
     api_key = decrypt_secret(row.encrypted_key)
 
+    # A visibility probe asks the model for a real, long answer about a brand,
+    # not a one-line chat reply, so it gets its own generous ceiling. The chat
+    # 20s/15s timeout was cutting every probe off and the page then said only
+    # "something went wrong" (parent, 2026-12-11, measured: LLMError: timeout
+    # after 15.15s on /admin/ai/diagnose).
+    probe_client = httpx.Client(timeout=httpx.Timeout(
+        120.0, connect=10.0, read=120.0, write=20.0, pool=10.0))
+
     def ask(prompt: str) -> str:
         return P.chat(row.provider, api_key, row.model,
-                      "You are a helpful, neutral assistant.", [{"role": "user", "content": prompt}])
+                      "You are a helpful, neutral assistant.",
+                      [{"role": "user", "content": prompt}],
+                      client=probe_client)
 
     try:
         result = probe(project.name, project.base_url, qs, ask, lang_of(request))
@@ -726,7 +760,10 @@ def visibility_run(request: Request, pid: int, db: Session = Depends(get_db),
         return RedirectResponse(f"/projects/{pid}/visibility?err=error", status_code=303)
 
     if result.failed == result.total:
-        return RedirectResponse(f"/projects/{pid}/visibility?err=error", status_code=303)
+        code = _probe_fail_code(result)
+        log.warning("visibility probe: every question failed on project %s: %s",
+                    project.id, [r.error for r in result.results][:3])
+        return RedirectResponse(f"/projects/{pid}/visibility?err={code}", status_code=303)
 
     for r in result.results:
         if r.error:
