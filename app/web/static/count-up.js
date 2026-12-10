@@ -1,12 +1,18 @@
-/* Every number on the landing page counts up from 0 once, when it comes into
+/* Every number on the dashboard counts up from 0 once, when it comes into
    view. Prefix, suffix, decimals and thousands separators are preserved.
    No dependency; the final value shows immediately under reduced motion.
    The element list is re-queried on load, scroll and resize: another script can
-   replace these nodes after this file has run, and the new nodes must count too. */
+   replace these nodes after this file has run, and the new nodes must count too.
+
+   Cost: every text write lays the page out again, so the count updates ten
+   times a second from one loop instead of once a frame from one loop per
+   number. Same numbers, same duration, a sixth of the layout work. */
 (function () {
   var SEL = ".score, .health-parts b, .stat b, .zsd-kpi b, [data-count]";
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var seen = new WeakSet();
+  var active = [];
+  var running = false, last = 0;
 
   function parts(text) {
     var m = String(text).match(/-?\d[\d,.\u066C]*/);
@@ -28,32 +34,50 @@
     }
     return p.pre + s + p.post;
   }
-  function animate(el) {
-    var p = parts(el.textContent);
-    if (!p) return;
+
+  function start(el, p) {
     if (reduce) { el.textContent = fmt(p.num, p); return; }
-    var start = null, dur = 1000;
-    function step(ts) {
-      if (!start) start = ts;
-      var k = Math.min(1, (ts - start) / dur);
-      el.textContent = fmt(p.num * (1 - Math.pow(1 - k, 3)), p);
-      if (k < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
+    active.push({ el: el, p: p, at: 0 });
+    if (!running) { running = true; last = 0; requestAnimationFrame(step); }
   }
+
+  /* One loop for every number on screen. */
+  function step(ts) {
+    if (!active.length) { running = false; return; }
+    if (!last) last = ts;
+    if (ts - last >= 100) {
+      last = ts;
+      var keep = [];
+      for (var i = 0; i < active.length; i++) {
+        var a = active[i];
+        if (!a.at) a.at = ts;
+        var k = Math.min(1, (ts - a.at) / 1000);
+        a.el.textContent = fmt(a.p.num * (1 - Math.pow(1 - k, 3)), a.p);
+        if (k < 1) keep.push(a);
+      }
+      active = keep;
+    }
+    if (active.length) requestAnimationFrame(step);
+    else running = false;
+  }
+
   function onScreen(el) {
     var r = el.getBoundingClientRect();
     var vh = window.innerHeight || document.documentElement.clientHeight;
     return r.top < vh && r.bottom > 0;
   }
+
   function tick() {
-    var els = document.querySelectorAll(SEL);
-    for (var i = 0; i < els.length; i++) {
+    var els = document.querySelectorAll(SEL), i;
+    for (i = 0; i < els.length; i++) {
       var el = els[i];
-      if (seen.has(el)) continue;
-      if (onScreen(el)) { seen.add(el); animate(el); }
+      if (seen.has(el) || !onScreen(el)) continue;
+      seen.add(el);
+      var p = parts(el.textContent);
+      if (p) start(el, p);
     }
   }
+
   var queued = false;
   function schedule() {
     if (queued) return;

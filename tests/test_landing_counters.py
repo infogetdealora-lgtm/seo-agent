@@ -89,3 +89,12 @@ def test_the_case_switch_does_not_scroll_on_load():
     assert "if (scroll && narrow.matches" in SWITCH
     assert "apply(true);" in SWITCH      # the button and the arrow keys
     assert "apply(false);" in SWITCH     # first paint
+
+
+def test_the_dashboard_counters_share_the_one_loop():
+    # dashboard.html loads count-up.js; it had the same per-frame write as the
+    # landing file and gets the same treatment.
+    DASH = (ROOT / "app" / "web" / "static" / "count-up.js").read_text(encoding="utf-8")
+    assert "ts - last >= 100" in DASH
+    assert "var active = [];" in DASH and "active.push(" in DASH
+    assert DASH.count("requestAnimationFrame(step)") == 2
