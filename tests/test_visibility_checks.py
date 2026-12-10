@@ -255,10 +255,11 @@ def test_landing_copy_title_meta_seo_term_and_scan_button():
     from fastapi.testclient import TestClient
     from app.main import app
     t = TestClient(app).get("/").text
-    # Dr Ahmed approved the slogan «ظهور موقعك في النور» (parent, 2026-12-08):
-    # it leads the title, the meta description and the hero.
+    # The slogan «ظهور موقعك في النور» still leads the title. The description
+    # was rewritten on the parent's word (2026-12-10) to fit what Google shows:
+    # it now says what the product does, in 149 characters instead of 192.
     assert "<title>ظهور موقعك في النور — أداة تحسين محركات البحث (سيو) الذكية" in t
-    assert "ظهور موقعك في النور: أداة تحسين محركات البحث (SEO) لأصحاب المواقع العربية" in t
+    assert "ظهور: منصة عربية تحلل موقعك وتكشف مشاكل السيو التقني، وتجهزك للظهور في جوجل وفي محركات البحث بالذكاء الاصطناعي. تقرير واضح وخطوات عملية، ابدأ مجانًا." in t
     # hero badge chip was removed on Ahmed's instruction (reads as an AI gimmick);
     # the SEO term must still come from the title and meta description above.
     assert 'class="badge"' not in t
