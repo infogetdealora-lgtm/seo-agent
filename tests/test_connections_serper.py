@@ -74,3 +74,13 @@ def test_serpapi_is_still_its_own_card_and_stays_unlinked(site):
     c, pid = site
     html = c.get(f"/projects/{pid}/connections").text
     assert f'action="/projects/{pid}/connections/serpapi"' in html
+
+
+def test_the_serper_card_speaks_about_serper_not_serpapi(site):
+    """The card used SerpApi's help text and label; a Serper key has to be
+    asked for by its own name (Arabic is the default language here)."""
+    c, pid = site
+    block = _serper_block(c.get(f"/projects/{pid}/connections").text)
+    assert "serper.dev" in block
+    assert "مفتاح Serper" in block
+    assert "SerpApi" not in block and "٢٥٠" not in block

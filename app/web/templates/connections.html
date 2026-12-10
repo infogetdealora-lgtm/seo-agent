@@ -96,10 +96,10 @@
         </form>
       </div>
     {% else %}
-      <p class="muted">{{ t('conn.serp.help') }}</p>
+      <p class="muted">{{ t('conn.serper.help') if card.type == 'serper' else t('conn.serp.help') }}</p>
       <form method="post" action="/projects/{{ project.id }}/connections/{{ card.type }}" autocomplete="off">
       {{ csrf_field(request) }}
-        <label>{{ t('conn.serp.key') }} <input type="password" name="api_key" required dir="ltr" autocomplete="off"></label>
+        <label>{{ t('conn.serper.key') if card.type == 'serper' else t('conn.serp.key') }} <input type="password" name="api_key" required dir="ltr" autocomplete="off"></label>
         <button type="submit" class="primary">{{ t('conn.connect') }}</button>
       </form>
     {% endif %}
