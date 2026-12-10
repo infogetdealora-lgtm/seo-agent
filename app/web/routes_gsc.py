@@ -289,11 +289,14 @@ def _technical_summary(db: Session, pid: int, lang: str, run=None):
                .order_by(CrawlRun.id.desc()).first())
     if not run:
         return None
-    # A finished run never changes, so its summary never changes: the same
-    # crawl id always yields the same score, groups and delta. Keeping it in
-    # process takes three round trips off every overview and dashboard view
-    # (Fathi, 2026-12-07: measured 333-418ms per page view).
-    _ck = (pid, run.id, lang)
+    # A finished run never changes, so its summary never changes - but a run
+    # CAN be run again: a resume reuses the same row and the same id, so keying
+    # on the id alone served 8 December's summary for a scan that finished
+    # today, date and all (parent, 2026-12-10). finished_at is the stamp of the
+    # run that produced these numbers, so it belongs in the key.
+    # Keeping the summary in process takes three round trips off every
+    # overview and dashboard view (Fathi, 2026-12-07: 333-418ms per view).
+    _ck = (pid, run.id, lang, run.finished_at)
     _hit = _TECH_CACHE.get(_ck)
     if _hit is not None:
         return _hit

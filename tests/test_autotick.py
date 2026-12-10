@@ -113,3 +113,34 @@ def test_the_tick_summary_reaches_stdout(capfd, auto, monkeypatch):
     out = capfd.readouterr().out
     assert "AUTOTICK" in out
     assert '"processed": 8' in out and '"run_id": 56' in out
+
+
+def test_the_tech_summary_cache_follows_a_rerun(monkeypatch):
+    """A resume reuses the crawl row and its id, so a cache keyed on the id
+    alone served an old summary - date included - for a scan that had just
+    finished (parent, 2026-12-10)."""
+    import datetime as dt
+    from app.web import routes_gsc as rg
+
+    rg._TECH_CACHE.clear()
+    calls = []
+
+    class _Run:
+        id = 56
+        finished_at = dt.datetime(2026, 12, 8, 5, 21)
+        pages_count = 40
+
+    class _DB:
+        def query(self, *a, **k):
+            raise AssertionError("a cache hit must not reach the database")
+
+    # seed the cache for the old stamp, then change the stamp: the second call
+    # must miss the cache and go to the database
+    run = _Run()
+    rg._TECH_CACHE[(1, 56, "ar", run.finished_at)] = {"pages": 40, "scan_at": "old"}
+    run.finished_at = dt.datetime(2026, 12, 10, 11, 48)
+    try:
+        rg._technical_summary(_DB(), 1, "ar", run=run)
+    except AssertionError:
+        calls.append("db")
+    assert calls, "the new finished_at must not reuse the old summary"
