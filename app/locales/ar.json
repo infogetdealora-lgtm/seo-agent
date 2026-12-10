@@ -1697,5 +1697,6 @@
   "page.blog.title": "المدونة",
   "page.blog.desc": "",
   "page.blog.body": "",
-  "time.unknown": "غير معروف"
+  "time.unknown": "غير معروف",
+  "project.started_at": "بدأ في {d}"
 }
