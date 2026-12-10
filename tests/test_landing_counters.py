@@ -79,3 +79,13 @@ def test_an_above_the_fold_section_is_never_hidden():
     assert ".filter(function (s) {" in REVEAL and "return !inView(s);" in REVEAL
     # the filter has to run before the class that hides sections goes on
     assert REVEAL.index("return !inView(s);") < REVEAL.index("root.classList.add('reveal-on')")
+
+
+def test_the_case_switch_does_not_scroll_on_load():
+    # On a phone the page jumped 6,863px down on load, past the hero, because
+    # apply() scrolled. Only a reader's own switch may move the page.
+    SWITCH = (ROOT / "app" / "web" / "static" / "landing-case-switch.js").read_text(encoding="utf-8")
+    assert "function apply(scroll)" in SWITCH
+    assert "if (scroll && narrow.matches" in SWITCH
+    assert "apply(true);" in SWITCH      # the button and the arrow keys
+    assert "apply(false);" in SWITCH     # first paint

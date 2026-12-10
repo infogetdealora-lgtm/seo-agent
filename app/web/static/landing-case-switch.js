@@ -18,14 +18,17 @@
     if (en) en.textContent = 'Study ' + (idx + 1) + ' of ' + total;
   }
 
-  function apply() {
+  /* scroll is only true when the reader asked for the switch. On load the page
+     must stay where it is: scrolling here moved a phone 6,863px down the page
+     before the visitor had touched anything. */
+  function apply(scroll) {
     var seq = cards.slice(idx).concat(cards.slice(0, idx));
     seq.forEach(function (c) { grid.appendChild(c); });
     cards.forEach(function (c, i) { c.classList.toggle('cs-active', i === idx); });
     grid.classList.remove('cs-flip');
     void grid.offsetWidth;
     grid.classList.add('cs-flip');
-    if (narrow.matches && cards[idx].scrollIntoView) {
+    if (scroll && narrow.matches && cards[idx].scrollIntoView) {
       cards[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     label();
@@ -33,7 +36,7 @@
 
   function step(dir) {
     idx = (idx + dir + total) % total;
-    apply();
+    apply(true);
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('#case-study .cs-nav'), function (b) {
@@ -53,5 +56,5 @@
     else if (e.key === 'ArrowLeft') step(-1);
   });
 
-  apply();
+  apply(false);
 })();
