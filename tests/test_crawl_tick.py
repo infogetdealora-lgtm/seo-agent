@@ -90,16 +90,16 @@ def test_the_tick_crawls_a_bounded_slice(app_with_run, monkeypatch):
 
 def test_a_second_caller_in_the_same_instant_is_told_busy(app_with_run, monkeypatch):
     c, ids = app_with_run
-    from app.web import routes_internal as ri
+    from app.core.crawler import tick as tick_mod
 
-    assert ri._TICK_LOCK.acquire(blocking=False)
+    assert tick_mod.TICK_LOCK.acquire(blocking=False)
     try:
         r = c.post(f"/internal/crawl-tick?run_id={ids['rid']}",
                    headers={"x-worker-secret": SECRET})
         assert r.status_code == 200
         assert r.json().get("busy") is True
     finally:
-        ri._TICK_LOCK.release()
+        tick_mod.TICK_LOCK.release()
 
 
 def test_no_running_crawl_is_an_idle_answer(app_with_run):

@@ -294,6 +294,21 @@ async def security_headers(request, call_next):
 
 
 @app.middleware("http")
+async def crawl_autotick(request, call_next):
+    """Every inbound request is a chance to move a running crawl forward
+    (parent, 2026-12-10). The response goes back first; the tick runs in a
+    background thread afterwards, so a visitor never waits for it and the
+    request itself is the traffic that keeps Render Free awake."""
+    resp = await call_next(request)
+    try:
+        from app.core.crawler.autotick import kick
+        kick()
+    except Exception:  # noqa: BLE001 - a tick must never break a request
+        pass
+    return resp
+
+
+@app.middleware("http")
 async def trailing_slash_redirect(request, call_next):
     path = request.url.path
     if request.method == "GET" and path != "/" and path.endswith("/") and not path.startswith("/static"):

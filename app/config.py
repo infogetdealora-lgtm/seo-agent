@@ -69,6 +69,12 @@ class Settings(BaseSettings):
     # the enqueue pings it; the secret is what stops anyone else starting it.
     worker_url: str = ""
     worker_secret: str = ""
+    # Auto-tick (parent, 2026-12-10): a crawl that is already running advances
+    # a few pages on ordinary inbound traffic, so no scheduler outside Render
+    # is needed. Off only in tests. Both numbers are env-tunable.
+    crawl_autotick_enabled: bool = True
+    crawl_tick_cooldown_s: float = 60
+    crawl_tick_pages: int = 8
     worker_poll_s: int = 5
     worker_lease_s: int = 90
     # With an empty queue for this long the worker loop ends and lets the
