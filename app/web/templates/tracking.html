@@ -11,7 +11,7 @@
 
 <h2>{{ t('tracking.gsc.title') }}</h2>
 <div class="card">
-  {% if gsc and gsc.status == 'connected' %}
+  {% if gsc and gsc.status == 'active' %}
   <p class="ok">✅ {{ t('tracking.gsc.connected') }}</p>
   {% if gsc.sync_attempted_at %}
   <p class="muted small">{{ t('tracking.gsc.last_sync') }}: {{ fmt_dt(gsc.sync_attempted_at) }} — {{ t('tracking.gsc.rows') }}: {{ gsc.sync_rows or 0 }}</p>
