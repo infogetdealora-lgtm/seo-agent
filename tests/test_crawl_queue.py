@@ -38,13 +38,24 @@ def test_claim_takes_the_row_and_a_second_claim_finds_nothing(db):
     assert cq.claim(db, owner="w2") is None
 
 
-def test_two_workers_never_get_the_same_row(db):
+def test_one_live_scan_at_a_time_across_workers(db):
+    """Two queued rows, one live lease: the second claim gets nothing.
+
+    Render Free is one 512MB instance. On 2026-12-10 the web and the worker
+    each ran a job at the same time (in_flight 2) and both stalled: one crawl
+    at 0 of 6 pages, one audit that never started. A live lease is the slot.
+    """
     a = cq.enqueue(db, 23, 40)
     b = cq.enqueue(db, 23, 40)
     first = cq.claim(db, owner="w1")
+    assert first.id == a.id
+    assert cq.claim(db, owner="w2") is None, "a live lease means occupied"
+    # the slot frees itself when the first owner's lease dies
+    first.lease_expires_at = dt.datetime.utcnow() - dt.timedelta(seconds=1)
+    db.commit()
+    cq.reap(db)
     second = cq.claim(db, owner="w2")
-    assert {first.id, second.id} == {a.id, b.id}
-    assert first.claimed_by != second.claimed_by
+    assert second is not None and second.id in (a.id, b.id)
 
 
 def test_an_expired_lease_goes_back_to_the_queue(db):

@@ -109,6 +109,21 @@ def _loop(owner: str) -> None:
     log.info("worker %s loop start (poll %ss, idle exit %ss)", owner, poll, idle_exit)
     while idle < idle_exit:
         try:
+            # A row left 'running' by a restart is not work and not a slot:
+            # close it here, because the web no longer runs ticks when the
+            # worker is the runner, and an orphaned 'running' row blocks the
+            # project's next scan on the one-running-run index (project 21,
+            # 2026-12-10).
+            try:
+                from app.db.session import SessionLocal as _SL
+                from app.core.crawler.tick import close_stalled as _cs
+                _s2 = _SL()
+                try:
+                    _cs(_s2)
+                finally:
+                    _s2.close()
+            except Exception:  # noqa: BLE001 - the sweep must never stop the loop
+                pass
             ran = _run_one(owner)
         except Exception as e:  # noqa: BLE001 - never let the loop die
             log.exception("worker loop error")

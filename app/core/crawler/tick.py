@@ -218,6 +218,23 @@ def tick_once(db: Session, pages: int = 8, run_id: int | None = None) -> dict:
 
     from app.db.models import CrawlRun, Project
 
+    # With the separate worker runner, scans belong to the worker service and
+    # the web must not touch them. It used to claim anyway, and the row it
+    # claimed was then invisible to the worker: the worker only takes rows in
+    # status 'queued', and its one-job-at-a-time guard treats a live lease as
+    # occupied. Measured 2026-12-10 on project 21: the web claimed run 66,
+    # /health on the worker read loop_running true, jobs_run 0, in_flight 1,
+    # oldest_job 66 for 211s, and the run sat at 0 of 6 pages. The web's own
+    # log said AUTOTICK {"run_id": 66, "skipped": true, "reason": "leased"} -
+    # leased by itself.
+    try:
+        from app.config import get_settings as _gs
+        if (getattr(_gs(), "crawl_runner", "thread") or "thread").strip().lower() == "worker":
+            return {"processed": 0, "remaining": None, "done": False,
+                    "skipped": True, "reason": "runner=worker"}
+    except Exception:  # noqa: BLE001 - a bad setting must not stop a tick
+        pass
+
     pages = max(1, min(int(pages or 8), MAX_PAGES_PER_TICK))
     if not TICK_LOCK.acquire(blocking=False):
         return {"busy": True, "processed": 0, "remaining": None, "done": False}
