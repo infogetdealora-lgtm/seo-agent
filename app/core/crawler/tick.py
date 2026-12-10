@@ -61,6 +61,14 @@ def tick_once(db: Session, pages: int = 8, run_id: int | None = None) -> dict:
     from app.db.models import CrawlRun, Project
 
     pages = max(1, min(int(pages or 8), MAX_PAGES_PER_TICK))
+
+    # The separate worker service owns the scan rows when CRAWL_RUNNER=worker
+    # (the production setting): a tick here would run the same audit a second
+    # time on one 512MB instance. The tick is the in-process runner's path.
+    if (getattr(get_settings(), "crawl_runner", "thread") or "thread").strip().lower() == "worker":
+        return {"processed": 0, "remaining": None, "done": False,
+                "skipped": True, "owner": "worker"}
+
     if not TICK_LOCK.acquire(blocking=False):
         return {"busy": True, "processed": 0, "remaining": None, "done": False}
 
