@@ -1400,6 +1400,7 @@ SERVICES = [
     {"type": "ga4", "name": "Google Analytics 4", "kind": "oauth"},
     {"type": "bing", "name": "Bing Webmaster Tools", "kind": "api_key"},
     {"type": "serpapi", "name": "SerpApi (real SERP results)", "kind": "api_key"},
+    {"type": "serper", "name": "Serper (real SERP results)", "kind": "api_key"},
     {"type": "yandex", "name": "Yandex Webmaster", "kind": "token"},
     {"type": "wordpress", "name": "WordPress", "kind": "credentials"},
     {"type": "shopify", "name": "Shopify", "kind": "token"},
@@ -1646,7 +1647,8 @@ def save_service_key(request: Request, pid: int, stype: str,
                      db: Session = Depends(get_db)):
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
-    if not owned_project(db, pid, request) or stype not in ("bing", "serpapi", "yandex", "wordpress", "shopify", "salla", "zid"):
+    if not owned_project(db, pid, request) or stype not in ("bing", "serpapi", "serper", "yandex", "wordpress", "shopify",
+                       "salla", "zid"):
         return RedirectResponse("/", status_code=303)
     if stype == "zid":
         # Zid needs two values: the partner token (Authorization) and the
@@ -1752,11 +1754,13 @@ def save_service_key(request: Request, pid: int, stype: str,
         db.add(conn)
         db.commit()
         return RedirectResponse(f"/projects/{pid}/connections?connected=wordpress", status_code=303)
-    if stype == "serpapi":
-        # Checked against the account endpoint, which spends no search: a
-        # wrong key must never cost one of the 250.
-        from app.core.serp import serpapi as _serpapi
-        ok, err = _serpapi.test_key(api_key)
+    if stype in ("serpapi", "serper"):
+        # Checked with the provider's own test: SerpApi's account endpoint
+        # spends no search, Serper's check costs one credit (documented in
+        # app/core/serp/serper.py). Either way a wrong key never reaches the
+        # project's budget.
+        from app.core.serp import provider as _serp_provider
+        ok, err = _serp_provider.for_type(stype).test_key(api_key)
         payload = {"api_key": api_key}
     elif stype == "bing":
         ok, err = test_bing_api_key(api_key)
@@ -2120,7 +2124,8 @@ def disconnect_webmaster(request: Request, pid: int, stype: str, db: Session = D
     if not auth.current_user(request):
         return RedirectResponse("/login", status_code=303)
     if not owned_project(db, pid, request) or stype not in (
-            "bing", "serpapi", "yandex", "wordpress", "shopify", "salla", "zid", "ga4"):
+            "bing", "serpapi", "serper", "yandex", "wordpress", "shopify",
+            "salla", "zid", "ga4"):
         return RedirectResponse("/", status_code=303)
     conn = db.query(Connection).filter_by(project_id=pid, type=stype).first()
     if conn:
@@ -2297,17 +2302,30 @@ async def bing_ai_import(request: Request, pid: int, db: Session = Depends(get_d
 
 
 # --- SERP results on a budget (defect 82) -----------------------------------
-def _serp_key(db, pid: int) -> str | None:
-    """The project's decrypted SerpApi key, or None when it is not linked."""
+def _serp_link(db, pid: int):
+    """(key, provider) for the project's linked SERP provider, else (None, "").
+
+    SerpApi first, because it is the one the project started on; a project
+    that switched to Serper keeps its old SerpApi row disconnected.
+    """
     from app.core.crypto import decrypt_secret
-    conn = db.query(Connection).filter_by(project_id=pid, type="serpapi",
-                                         status="active").first()
-    if not conn:
-        return None
-    try:
-        return (_json.loads(decrypt_secret(conn.encrypted_credentials)) or {}).get("api_key")
-    except Exception:  # noqa: BLE001 - a broken blob reads as "not linked"
-        return None
+    for stype in ("serpapi", "serper"):
+        conn = db.query(Connection).filter_by(project_id=pid, type=stype,
+                                             status="active").first()
+        if not conn:
+            continue
+        try:
+            key = (_json.loads(decrypt_secret(conn.encrypted_credentials)) or {}).get("api_key")
+        except Exception:  # noqa: BLE001 - a broken blob reads as "not linked"
+            key = None
+        if key:
+            return key, stype
+    return None, ""
+
+
+def _serp_key(db, pid: int) -> str | None:
+    """The project's decrypted SERP key, or None when nothing is linked."""
+    return _serp_link(db, pid)[0]
 
 
 def _serp_our_domain(db, pid: int) -> str:
@@ -2339,7 +2357,7 @@ def serp_daily(request: Request, pid: int, db: Session = Depends(get_db)):
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/", status_code=303)
-    key = _serp_key(db, pid)
+    key, provider = _serp_link(db, pid)
     if not key:
         return RedirectResponse(f"/projects/{pid}/keywords?serp=nokey", status_code=303)
     with _kw_page_lock:
@@ -2357,7 +2375,7 @@ def serp_daily(request: Request, pid: int, db: Session = Depends(get_db)):
         session = SessionLocal()
         try:
             _pull.pull_daily(session, pid, key, country, language,
-                             our_domain=our_domain)
+                             our_domain=our_domain, provider=provider)
         except Exception:  # noqa: BLE001 - a pull must never take the app down
             session.rollback()
         finally:
@@ -2378,7 +2396,7 @@ def serp_pull_one(request: Request, pid: int, kw: str = Form(""),
     project = owned_project(db, pid, request)
     if not project:
         return RedirectResponse("/", status_code=303)
-    key = _serp_key(db, pid)
+    key, provider = _serp_link(db, pid)
     loc = f"/projects/{pid}/keywords"
     if not key:
         return RedirectResponse(loc + "?serp=nokey", status_code=303)
@@ -2387,7 +2405,8 @@ def serp_pull_one(request: Request, pid: int, kw: str = Form(""),
     from app.core.serp import pull as _pull
     res = _pull.pull_one(db, pid, key, kw.strip(), country=_kw_market(db, pid),
                          language=(project.default_language or "ar")[:20],
-                         our_domain=_serp_our_domain(db, pid), manual=True)
+                         our_domain=_serp_our_domain(db, pid), manual=True,
+                         provider=provider)
     status = res["status"] if res["status"] != "blocked" else "blocked_" + res.get("reason", "")
     if res["status"] == "failed":
         status = "failed_" + res.get("reason", "other")
