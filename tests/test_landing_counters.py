@@ -19,12 +19,17 @@ CSS = (ROOT / "app" / "web" / "static" / "landing-sections.css").read_text(encod
 
 
 def test_the_width_is_reserved_before_the_count_starts():
-    assert "function reserve(el, text)" in JS
-    # measured on the element itself: the final string, then the start value back
-    assert "el.textContent = text;" in JS
-    assert "el.style.minWidth = Math.ceil(w) + 'px'" in JS
-    # and reserve() runs before the animation loop, not after it
-    assert JS.index("reserve(el, fmt(p.num, p));") < JS.index("requestAnimationFrame(step)")
+    # measured on the element itself: the final string goes in, the width is
+    # read, the original string goes back.
+    assert "todo[i].el.textContent = fmt(todo[i].p.num, todo[i].p)" in JS
+    assert "item.w = item.el.getBoundingClientRect().width;" in JS
+    assert "if (item.w) item.el.style.minWidth = Math.ceil(item.w) + 'px';" in JS
+    # the whole reservation happens before any animation frame is requested
+    assert (JS.index("todo[i].el.textContent = fmt(todo[i].p.num, todo[i].p)")
+            < JS.index("item.w = item.el.getBoundingClientRect().width;")
+            < JS.index("if (item.w) item.el.style.minWidth"))
+    # and the counter only starts after its width is pinned
+    assert JS.index("item.el.style.minWidth") < JS.index("start(item);")
 
 
 def test_the_numbers_use_tabular_figures():
@@ -33,11 +38,22 @@ def test_the_numbers_use_tabular_figures():
 
 
 def test_a_zero_value_never_skips_the_reservation():
-    # reserve() runs for every counter, including one whose value is 0 today:
-    # the string can change later (a fresh sync) without moving the layout.
-    body = JS[JS.index("function animate(el)"):JS.index("function onScreen(el)")]
-    assert "reserve(el, fmt(p.num, p));" in body
-    assert "if (reduce)" in body and body.index("reserve(") < body.index("if (reduce)")
+    # The reservation runs for every counter, including one whose value is 0
+    # today: the string can change later (a fresh sync) without moving the
+    # layout. Nothing in the loop filters on the number.
+    body = JS[JS.index("function tick()"):JS.index("var queued = false;")]
+    assert "item.el.style.minWidth" in body
+    assert body.index("minWidth") < body.index("start(item)")
+    assert "num === 0" not in body and "!p.num" not in body
+
+
+def test_the_count_up_costs_one_loop_and_ten_writes_a_second():
+    # 27 counters each writing every frame laid the page out 60 times a second
+    # (measured: 614ms scripting, 3606ms main-thread total on the live page).
+    # One loop, ten updates a second.
+    assert "ts - last >= 100" in JS
+    assert JS.count("requestAnimationFrame(step)") == 2   # start + keep going
+    assert "active.push(" in JS and "var active = [];" in JS
 
 
 def test_the_dashboard_mock_reserves_before_the_section_is_on_screen():
@@ -53,3 +69,13 @@ def test_the_landing_dashboard_mock_reserves_its_width_too():
     assert "getBoundingClientRect().width" in body
     # the reservation has to happen before the animation starts
     assert body.index("minWidth") < body.index("var t0 = null")
+
+
+def test_an_above_the_fold_section_is_never_hidden():
+    # Hiding the hero painted the largest element at opacity 0 and held back
+    # LCP until the script ran and the fade ended.
+    REVEAL = (ROOT / "app" / "web" / "static" / "landing-reveal.js").read_text(encoding="utf-8")
+    assert "function inView(el)" in REVEAL
+    assert ".filter(function (s) {" in REVEAL and "return !inView(s);" in REVEAL
+    # the filter has to run before the class that hides sections goes on
+    assert REVEAL.index("return !inView(s);") < REVEAL.index("root.classList.add('reveal-on')")

@@ -273,11 +273,20 @@ async def security_headers(request, call_next):
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
     resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    # The GA4 tag on our own pages loads from googletagmanager and reports to
+    # google-analytics. Without these hosts the browser blocks the tag, so the
+    # measurement never leaves the page (see app/core/site_tags.py).
     resp.headers.setdefault("Content-Security-Policy",
-                            "default-src 'self'; img-src 'self' data:; "
-                            "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; "
-                            "font-src 'self'; connect-src 'self'; frame-ancestors 'self'; "
-                            "base-uri 'self'; form-action 'self'")
+                            "default-src 'self'; "
+                            "img-src 'self' data: https://www.google-analytics.com "
+                            "https://www.googletagmanager.com; "
+                            "style-src 'self' 'unsafe-inline'; "
+                            "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; "
+                            "font-src 'self'; "
+                            "connect-src 'self' https://www.google-analytics.com "
+                            "https://*.google-analytics.com https://*.analytics.google.com "
+                            "https://www.googletagmanager.com; "
+                            "frame-ancestors 'self'; base-uri 'self'; form-action 'self'")
     return resp
 
 
@@ -349,11 +358,12 @@ templates.env.filters["entity_title"] = _entity_title
 templates.env.filters["chip_label"] = _chip_label
 templates.env.filters["value_text"] = _value_text
 class _CachedStatic(StaticFiles):
-    """Static assets: public, 1 day (images/CSS rarely change; cuts repeat-visit weight)."""
+    """Static assets: public, 1 year, immutable. Every asset URL carries
+    ?v=<commit> (asset_v), so a deploy invalidates them without a short cache."""
     async def get_response(self, path, scope):
         resp = await super().get_response(path, scope)
         if resp.status_code == 200:
-            resp.headers["Cache-Control"] = "public, max-age=86400"
+            resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return resp
 
 

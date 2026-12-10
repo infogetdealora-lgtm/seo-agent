@@ -5,8 +5,19 @@
   var root = document.documentElement;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  function inView(el) {
+    var r = el.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    return r.top < vh && r.bottom > 0;
+  }
+
   function reveal() {
-    var sections = [].slice.call(document.querySelectorAll('section'));
+    // A section already on screen keeps its content visible. Hiding it paints
+    // the largest element at opacity 0, which holds back the first meaningful
+    // paint until this file runs and the fade ends.
+    var sections = [].slice.call(document.querySelectorAll('section')).filter(function (s) {
+      return !inView(s);
+    });
     if (!sections.length) return;
     sections.forEach(function (s) {
       s.setAttribute('data-reveal', '');

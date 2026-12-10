@@ -171,7 +171,7 @@ header{position:sticky;top:10px;z-index:50}
 /* Item 46: the brand line Dr Ahmed wrote himself, back in the hero. Arabic in
    AR, and the English line he picked on 8 Dec ("bring your site into the
    light") in EN: same meaning, not a literal translation. */
-.hero-slogan{font-size:1.05rem;color:var(--brand-800);opacity:.85;margin:var(--p-space-2) 0 var(--p-space-3);letter-spacing:.2px}
+.hero-slogan{font-size:1.05rem;color:var(--brand-800);margin:var(--p-space-2) 0 var(--p-space-3);letter-spacing:.2px}
 @media(max-width:390px){.hero-slogan{font-size:1rem}}
 
 .hero{padding:var(--p-space-7) 0 var(--p-space-7);text-align:center;position:relative;overflow:hidden}
@@ -245,7 +245,12 @@ footer{border-top:1px solid var(--stroke);padding:var(--p-space-5) 0;text-align:
   section{padding:var(--p-space-7) 0}
 }
 .mock-label{text-align:center;color:var(--text-muted);font-size:.85rem;margin:0 0 .8rem;opacity:.85}
-.mock-sub{text-align:center;color:var(--text-muted);font-size:.8rem;margin:-.5rem 0 .9rem;opacity:.7}
+.mock-sub{text-align:center;color:var(--text-muted);font-size:.8rem;margin:-.5rem 0 .9rem}
+/* The mock ships two crops: 1016x427 for the desktop render and 362x705 for
+   the phone one. The img reserves the desktop ratio from its width/height
+   attributes, so the phone crop has to reserve its own or the page shifts
+   when the tall one lands. */
+@media(max-width:720px){ #how .mock img{aspect-ratio:362/705} }
 
 /* comparison table + faq + personas */
 .cmp{width:100%;border-collapse:separate;border-spacing:0;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--p-radius-card);overflow:hidden;backdrop-filter:blur(10px)}
@@ -273,13 +278,13 @@ details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margi
 <link rel="preload" href="/static/fonts/plex-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/plex-arabic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/fonts.css?v={{ asset_v }}">
-<link rel="stylesheet" href="/static/landing-sections.css?v=ds2">
+<link rel="stylesheet" href="/static/landing-sections.css?v={{ asset_v }}">
 <link rel="stylesheet" href="/static/ds-v1.css?v={{ asset_v }}">
 <link rel="stylesheet" href="/static/z-icons.css?v={{ asset_v }}">
 <link rel="stylesheet" href="/static/landing-fx.css?v={{ asset_v }}">
-<link rel="stylesheet" href="/static/landing-v2.css?v=flow5">
+<link rel="stylesheet" href="/static/landing-v2.css?v={{ asset_v }}">
 <link rel="stylesheet" href="/static/z-header.css?v={{ asset_v }}">
-<link rel="stylesheet" href="/static/gold-accent.css?v=gold5">
+<link rel="stylesheet" href="/static/gold-accent.css?v={{ asset_v }}">
 <link rel="stylesheet" href="/static/z-touch.css?v={{ asset_v }}">
 </head>
 <body>
@@ -458,7 +463,7 @@ details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margi
       <source media="(max-width:720px)" srcset="/static/img/app-mock-mobile{% if lang != 'ar' %}-en{% endif %}.png">
       <img src="/static/img/app-mock{% if lang != 'ar' %}-en{% endif %}.png"
         alt="{% if lang == 'ar' %}واجهة توضيحية للوحة المتابعة في ظهور بعد فحص{% else %}An illustrative Zuhoor dashboard after a crawl{% endif %}"
-        loading="lazy"
+        width="1016" height="427" loading="lazy"
         style="display:block;width:100%;height:auto;max-height:none;border:1px solid var(--stroke);border-radius:var(--p-radius-card)">
     </picture>
   </div>

@@ -127,7 +127,10 @@ def test_static_cache_header_and_webp_present():
     from fastapi.testclient import TestClient
     from app.main import app
     r = TestClient(app).get("/static/img/app-shot-dark.webp")
-    assert r.status_code == 200 and r.headers["cache-control"] == "public, max-age=86400"
+    assert r.status_code == 200
+    # A year, immutable: every asset URL carries ?v=<commit>, so a deploy is
+    # what invalidates them, not the clock.
+    assert r.headers["cache-control"] == "public, max-age=31536000, immutable"
 
 
 def test_ux_routes_render_and_admin_protected():
