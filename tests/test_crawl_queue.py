@@ -146,3 +146,21 @@ def test_a_wake_with_no_secret_configured_is_refused(monkeypatch):
 def test_wake_never_raises_when_the_worker_is_unreachable():
     assert cq.wake("http://127.0.0.1:9", "x", timeout_s=0.5) is False
     assert cq.wake("", "") is False
+
+
+def test_a_row_whose_owner_died_is_work_again(db):
+    """An orphaned claimed row must be claimable, not waited out.
+
+    Project 21, run 67 (2026-12-10): the worker claimed it at 17:55, the
+    service restarted at 17:59, the lease died at 17:57 — and nothing could
+    claim it: the queue only took status='queued', and the stall sweep waits
+    seven minutes. The scan sat at 0 of 6 pages.
+    """
+    row = cq.enqueue(db, 23, 40)
+    got = cq.claim(db, owner="dead", lease_s=90)
+    assert got.id == row.id
+    got.lease_expires_at = dt.datetime.utcnow() - dt.timedelta(seconds=1)
+    db.commit()
+    again = cq.claim(db, owner="w2", lease_s=90)
+    assert again is not None and again.id == row.id
+    assert again.claimed_by == "w2"

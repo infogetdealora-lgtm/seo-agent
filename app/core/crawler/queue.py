@@ -127,13 +127,26 @@ def claim(db, owner: str | None = None, lease_s: int = DEFAULT_LEASE_S):
     if busy is not None:
         return None
     for _ in range(5):  # a lost race is normal, not an error
+        # A row whose owner died is work, not furniture: take the oldest queued
+        # row OR a claimed/running row whose lease has expired, and resume it.
+        # Without this an orphaned row waited for the seven-minute stall sweep,
+        # and a scan the worker had already started could never be picked up
+        # again (project 21, run 67, 2026-12-10: claimed 17:55, owner restarted
+        # 17:59, lease dead at 17:57 - and nothing could claim it).
         row = (db.query(CrawlRun)
-               .filter(CrawlRun.status == QUEUED)
+               .filter(or_(CrawlRun.status == QUEUED,
+                           and_(CrawlRun.status.in_((CLAIMED, RUNNING)),
+                                or_(CrawlRun.lease_expires_at.is_(None),
+                                    CrawlRun.lease_expires_at < now))))
                .order_by(CrawlRun.id).first())
         if row is None:
             return None
         took = (db.query(CrawlRun)
-                .filter(CrawlRun.id == row.id, CrawlRun.status == QUEUED)
+                .filter(CrawlRun.id == row.id,
+                        or_(CrawlRun.status == QUEUED,
+                            and_(CrawlRun.status.in_((CLAIMED, RUNNING)),
+                                 or_(CrawlRun.lease_expires_at.is_(None),
+                                     CrawlRun.lease_expires_at < now))))
                 .update({"status": CLAIMED, "claimed_by": owner,
                          "claimed_at": now,
                          "lease_expires_at": now + dt.timedelta(seconds=lease_s),
