@@ -443,11 +443,21 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
             from concurrent.futures import ThreadPoolExecutor
             pool = ThreadPoolExecutor(max_workers=workers)
 
+            # The first page is always fetched. A run that ends with zero
+            # pages teaches nobody anything, and a slow first request used to
+            # eat the whole budget before page one landed (project 21,
+            # 2026-12-10: 0 of 6 pages, __time_budget__). The grace applies
+            # only while nothing has been stored yet.
+            FIRST_PAGE_GRACE_S = 60.0
+            _stored = {"n": int(getattr(run, "pages_count", 0) or 0)}
+
             def _left() -> float:
                 """Seconds left in the page budget (item 68: the budget used to
                 be advisory — checked only between batches, so one batch of
                 slow fetches and JS renders could run minutes past it)."""
-                return time_budget_s - (dt.datetime.utcnow() - t0).total_seconds()
+                grace = FIRST_PAGE_GRACE_S if _stored["n"] == 0 else 0.0
+                return (time_budget_s + grace
+                        - (dt.datetime.utcnow() - t0).total_seconds())
 
             def crawl_one(u: str):
                 """Fetch + (when the HTML looks empty) JS-render, inside the
@@ -478,7 +488,7 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                 return u, result
 
             while queue and len(seen) < max_pages:
-                if (dt.datetime.utcnow() - t0).total_seconds() > time_budget_s:
+                if _left() <= 0:
                     # A plain attribute here died in _finalize_run's rollback,
                     # so a budget cut was recorded as a clean 'done' with no
                     # error: the UI said finished and the resume button (which
@@ -533,6 +543,7 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                             from_sitemap=url in sitemap_urls,
                             redirect_chain=result["redirect_chain"], js_rendered=js_rendered)
                         db.add(page)
+                        _stored["n"] += 1
                         for link in data["internal_links"]:
                             nl = normalize_url(link)
                             if nl not in seen and nl not in queue:

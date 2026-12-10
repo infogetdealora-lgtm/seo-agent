@@ -45,16 +45,32 @@ def crawl_cap(db, user, project=None, plan_cap=None) -> int:
     return max(1, min(cap, HARD_MAX_PAGES))
 
 
-def time_budget(db, project=None, manual: bool = False) -> int:
+# A page that takes longer than this is the site's problem, not a reason to
+# plan a whole scan around it. Used only when the project declared no budget of
+# its own: a 6-page project inherited the 3600s server default, which the pace
+# turned into one request every ten minutes, so the run ended 0 of 6 pages
+# (project 21, 2026-12-10). A project that DID declare its budget keeps it
+# exactly (project 20 runs 40 pages / 900s on purpose: the site's WAF answers
+# 403 to anything that looks like a burst).
+PER_PAGE_BUDGET_S = 20
+
+
+def time_budget(db, project=None, manual: bool = False, pages: int | None = None) -> int:
     """Wall-clock budget for the page phase, seconds.
 
     Same shape as the page cap: the ENV default (CRAWL_TIME_BUDGET_S) unless
     the project carries its own 'time_budget_s'. A per-project budget is what
     lets support reproduce a truncated scan on one project without touching
     the server's settings.
+
+    A project with no budget of its own gets one sized to the pages it will
+    actually crawl, never the full server default: the budget and the page cap
+    are the same promise, so they have to be the same size.
     """
     from app.config import get_settings as _gs
     budget = int(getattr(_gs(), "crawl_time_budget_s", 3600))
+    if pages and int(pages) > 0:
+        budget = min(budget, max(PER_PAGE_BUDGET_S, int(pages) * PER_PAGE_BUDGET_S))
     if db is not None and project is not None:
         from app.core import projsettings
         raw = (projsettings.get_value(db, project.id, "time_budget_s", "") or "").strip()
