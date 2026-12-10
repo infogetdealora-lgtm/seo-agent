@@ -14,6 +14,7 @@ from app.db.session import get_db, SessionLocal
 from app.db.models import Project, Connection, Task, CrawlRun, Issue
 from app.config import get_settings
 from app.core.gsc import google as g
+from app.core.gsc.conn import newest_gsc
 from app.core.ga4 import google as ga4
 from app.core.crypto import encrypt_secret
 from app.core.gsc.sync import attempt_sync, sync_project
@@ -38,9 +39,9 @@ def _redirect_uri(request: Request) -> str:
 
 
 def _gsc_connection(db: Session, pid: int):
-    return (db.query(Connection)
-            .filter_by(project_id=pid, type="gsc")
-            .order_by(Connection.id.desc()).first())
+    # Newest row by id, from the one shared reader: the connections page used
+    # to take whatever came last out of an unordered query (Ahmed, 10 Dec).
+    return newest_gsc(db, pid)
 
 
 @router.get("/projects/{pid}/connect/google")
@@ -1422,6 +1423,8 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
     if not db.query(CrawlRun.id).filter_by(project_id=pid, status="done").first():
         return RedirectResponse(f"/projects/{pid}", status_code=303)
     conns = {c.type: c for c in db.query(Connection).filter_by(project_id=pid).all()}
+    # A second gsc row must not decide which page says "connected".
+    conns["gsc"] = _gsc_connection(db, pid)
     cards = []
     for s in SERVICES:
         c = conns.get(s["type"])
