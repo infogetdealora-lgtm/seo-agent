@@ -1531,6 +1531,13 @@ def crawl_status(request: Request, pid: int, db: Session = Depends(get_db)):
     from app.core import progress as _pg
     lg = lang_of(request)
     snap = _pg.snapshot(run.id)
+    # A finished run seen through a copy this process loaded while it was
+    # still running: re-read the row, which the worker wrote last (run 70,
+    # 2026-12-10: status done, 88 of 112 checks, 20 still "waiting").
+    if (snap and run.status in ("done", "failed", "error")
+            and snap.get("stage") != "done"):
+        _pg.load(run.id)
+        snap = _pg.snapshot(run.id) or snap
     # A blob left by the attempt before (stage "done") is not this run's
     # progress. On a resume it painted a finished checklist - 110/110 checks -
     # over a scan that had only just been claimed, so the bar stood at 40% and

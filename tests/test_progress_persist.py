@@ -73,3 +73,23 @@ def test_nothing_persisted_reads_as_nothing_not_as_zero(db):
     pg.clear_run(99)
     pg.clear(99)
     assert pg.snapshot(99) is None
+
+
+def test_a_stale_waiting_copy_is_moved_forward_by_the_finished_row(db):
+    """Run 70: the web held a copy from mid-run, the worker finished the run,
+    and the screen kept showing 20 checks 'waiting' on a done run."""
+    pg.init_run(99, [("c1", "فحص أول", "one"), ("v1", "بصري", "visual")])
+    pg.check_done(99, "c1", n=0)
+    pg.check_waiting(99, "v1")
+    pg.flush()
+    row = db.get(CrawlRun, 99)
+    row.live_checks = json.dumps({"stage": "done", "page_done": 6, "page_total": 6,
+        "checks": [{"id": "c1", "state": "done", "n": 0},
+                   {"id": "v1", "state": "done", "n": 3}]})
+    row.status = "done"
+    db.commit()
+    assert pg.snapshot(99)["checks_waiting"] == 1      # the stale copy
+    assert pg.load(99)
+    snap = pg.snapshot(99)
+    assert snap["checks_waiting"] == 0 and snap["checks_done"] == 2
+    assert snap["stage"] == "done"
