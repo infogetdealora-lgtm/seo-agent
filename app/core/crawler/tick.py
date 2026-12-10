@@ -162,7 +162,7 @@ def close_stalled(db: Session, now=None) -> int:
     cut = now - dt.timedelta(seconds=STALL_SECONDS)
     try:
         rows = (db.query(CrawlRun)
-                .filter(CrawlRun.status == "running",
+                .filter(CrawlRun.status.in_(("running", "claimed")),
                         CrawlRun.finished_at.is_(None),
                         CrawlRun.pages_count == 0,
                         or_(CrawlRun.claimed_at.isnot(None),

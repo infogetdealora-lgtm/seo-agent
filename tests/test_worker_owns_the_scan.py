@@ -38,3 +38,22 @@ def test_the_worker_sweeps_orphaned_runs_before_claiming():
     i = WORKER.index("close_stalled as _cs")
     j = WORKER.index("ran = _run_one(owner)")
     assert i < j
+
+
+def test_the_sweep_closes_a_claimed_row_too():
+    """A row left 'claimed' by a dead tick is orphaned exactly like 'running'.
+
+    Run 66 sat as claimed with a live lease: the worker only claims 'queued'
+    rows, the web refuses to run them, and close_stalled looked at 'running'
+    only - so nothing could ever close it.
+    """
+    i = TICK.index("def close_stalled")
+    body = TICK[i:i + 2400]
+    assert 'CrawlRun.status.in_(("running", "claimed"))' in body
+
+
+def test_the_web_still_sweeps_when_the_worker_runs_scans():
+    AUTO = (ROOT / "app/core/crawler/autotick.py").read_text(encoding="utf-8")
+    i = AUTO.index("close_stalled(db)")
+    j = AUTO.index("runner=worker")
+    assert i < j, "the sweep must run before the runner guard returns"

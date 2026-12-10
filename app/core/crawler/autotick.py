@@ -91,6 +91,20 @@ def _run_once() -> None:
                 close_stalled(db)
             except Exception:  # noqa: BLE001 - the sweep must never stop a tick
                 pass
+            # With the worker as the runner the web never claims or crawls -
+            # tick_once refuses - but the sweep still has to run here: the
+            # worker only wakes on an enqueue, so an orphaned 'claimed' row
+            # would hold the project's one-running-run index with nothing
+            # alive to close it (project 21, run 66, 2026-12-10).
+            try:
+                from app.config import get_settings as _gs
+                if (getattr(_gs(), "crawl_runner", "thread") or "thread").strip().lower() == "worker":
+                    print("AUTOTICK " + json.dumps({"processed": 0, "skipped": True,
+                                                    "reason": "runner=worker"},
+                                                   ensure_ascii=False), flush=True)
+                    return
+            except Exception:  # noqa: BLE001 - never break the sweep over a setting
+                pass
             out = tick_once(db, pages=pages_per_tick())
         finally:
             db.close()
