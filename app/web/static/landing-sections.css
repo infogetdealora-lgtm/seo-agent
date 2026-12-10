@@ -519,3 +519,4 @@ section{padding-block:var(--p-space-7)}
 .plan-soon{font-size:18px;font-weight:600;line-height:1.4;color:var(--text-muted)}
 .plan-wa{display:flex;align-items:center;justify-content:center;width:100%;margin-top:var(--p-space-2);min-height:44px}
 .plan-wa.is-soon{opacity:.6;cursor:not-allowed}
+#img-compress .cta-row{margin-top:var(--p-space-5);display:flex;flex-wrap:wrap;gap:var(--p-space-3);justify-content:center}
