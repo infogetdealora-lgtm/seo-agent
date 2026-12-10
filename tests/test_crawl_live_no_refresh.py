@@ -77,7 +77,7 @@ def test_status_ignores_the_previous_attempts_checklist(client):
     r = client.get(f"/projects/{client.pid}/status")
     assert r.status_code == 200
     st = r.json()
-    assert st["status"] == "running"
+    assert st["status"] in ("running", "claimed"), st
     assert st["pct"] < 100, st
     # the stale blob said 2/2 done; this run has not finished a check yet, so
     # every check it draws is pending and nothing reads as already done

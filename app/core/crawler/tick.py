@@ -215,7 +215,6 @@ def tick_once(db: Session, pages: int = 8, run_id: int | None = None) -> dict:
     remaining (frontier left), done (nothing left to crawl), plus run_id and
     the running total. "busy" means another tick holds the lock right now.
     """
-    close_stalled(db)
 
     from app.db.models import CrawlRun, Project
 

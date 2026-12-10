@@ -84,6 +84,13 @@ def _run_once() -> None:
         from app.core.crawler.tick import tick_once
         db = SessionLocal()
         try:
+            # A row that is claimed and doing nothing is not "busy": close it
+            # first, so the tick below can pick up work that is actually alive.
+            try:
+                from app.core.crawler.tick import close_stalled
+                close_stalled(db)
+            except Exception:  # noqa: BLE001 - the sweep must never stop a tick
+                pass
             out = tick_once(db, pages=pages_per_tick())
         finally:
             db.close()
