@@ -128,3 +128,31 @@ def test_the_poller_never_reloads_the_page():
     assert "location.reload" not in body
     assert "2500" in body, "poll cadence must stay 2.5s"
     assert "setInterval" not in body
+
+
+def test_every_row_moves_even_when_the_server_drew_no_count_cell():
+    """Run 71 on live: the first row had no .cl-n, the poller threw there, and
+    111 of 112 rows stayed on the hourglass while the bar read 85%. The header
+    card also kept saying «claimed» above a finished bar."""
+    import shutil
+    import subprocess
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    out = subprocess.run(["node", "tests/js/crawl_live_rows.js"], capture_output=True,
+                         text=True, timeout=30, cwd=os.path.dirname(os.path.dirname(__file__)) or ".")
+    assert out.returncode == 0, out.stderr
+    r = json.loads(out.stdout.strip().splitlines()[-1])
+    assert r["s1"] == ["cl-item done", "cl-item done", "cl-item running", "cl-item pending"]
+    assert r["s2"] == ["cl-item done"] * 4
+    assert r["state"] == "done" and r["st"] == "DONE" and str(r["pages"]) == "6"
+
+
+def test_a_claimed_run_never_prints_a_raw_translation_key(client):
+    from app.db.session import SessionLocal
+    from app.db.models import CrawlRun
+    db = SessionLocal()
+    db.query(CrawlRun).filter_by(project_id=client.pid).update({"status": "claimed"})
+    db.commit(); db.close()
+    html = client.get(f"/projects/{client.pid}").text
+    assert "project.status.claimed" not in html
+    assert 'id="cl-last-st"' in html and 'id="cl-last-ic"' in html

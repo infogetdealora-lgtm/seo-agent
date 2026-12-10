@@ -49,29 +49,56 @@
     sumEl.textContent = (pct === null || pct === undefined ? '' : pct + '% \u00b7 ') + (text || '');
   }
 
+  /* The header card ("last scan") says what the run is doing now: its status
+     word, its icon and its page count follow the poll, so a scan that finished
+     never keeps saying "claimed" above a bar that reads 100%. */
+  function paintHeader(st) {
+    var w = document.getElementById('cl-last-st');
+    var w2 = L('st-' + st.status);
+    if (w && w2) w.textContent = w2;
+    var ic = document.getElementById('cl-last-ic');
+    if (ic) ic.textContent = st.status === 'done' ? '\u2705'
+      : (st.status === 'failed' || st.status === 'interrupted') ? '\u26a0\ufe0f' : '\u23f3';
+    var pg = document.getElementById('cl-last-pages');
+    if (pg && st.done !== undefined && st.done !== null) pg.textContent = st.done;
+  }
+
   function paint(checks) {
     if (!list || !checks || !checks.length) return;
     var have = {};
     Array.prototype.forEach.call(list.children, function (li) {
       have[li.getAttribute('data-cid')] = li;
     });
+    /* One row failing must never stop the rows after it: the first version
+       threw on a server-drawn row that had no count cell, and every row
+       below it stayed on the hourglass while the bar said 85% (measured on
+       live run 71, 2026-12-10). */
     checks.forEach(function (c) {
-      var li = have[c.id];
-      if (!li) {
-        li = document.createElement('li');
-        li.className = 'cl-item';
-        li.setAttribute('data-cid', c.id);
-        li.innerHTML = '<span class="cl-ic"></span><span class="cl-t"></span><span class="cl-n"></span>';
-        li.querySelector('.cl-t').textContent = c.title;
-        list.appendChild(li);
-      }
-      var cls = 'cl-item ' + c.state;
-      if (li.className !== cls) {
-        li.className = cls;
-        li.querySelector('.cl-ic').textContent = ICON[c.state] || ICON.pending;
-      }
-      var n = li.querySelector('.cl-n');
-      n.textContent = c.n ? fmt(L('issues'), {n: c.n}) : '';
+      try {
+        var li = have[c.id];
+        if (!li) {
+          li = document.createElement('li');
+          li.className = 'cl-item';
+          li.setAttribute('data-cid', c.id);
+          li.innerHTML = '<span class="cl-ic"></span><span class="cl-t"></span><span class="cl-n"></span>';
+          li.querySelector('.cl-t').textContent = c.title;
+          list.appendChild(li);
+        }
+        var cls = 'cl-item ' + c.state;
+        if (li.className !== cls) {
+          li.className = cls;
+          var ic = li.querySelector('.cl-ic');
+          if (ic) ic.textContent = ICON[c.state] || ICON.pending;
+        }
+        var n = li.querySelector('.cl-n');
+        if (!n) {
+          n = document.createElement('span');
+          n.className = 'cl-n';
+          li.appendChild(n);
+        }
+        var txt = c.n ? fmt(L('issues'), {n: c.n}) : '';
+        if (n.textContent !== txt) n.textContent = txt;
+      } catch (e) { /* keep going with the next row */ }
     });
   }
 
@@ -82,6 +109,7 @@
     }).then(function (st) {
       if (!st) return;
       var pct = paintPct(st.pct);
+      paintHeader(st);
 
       if (st.page) {
         if (pagesEl) pagesEl.textContent = st.page.done;
@@ -91,9 +119,9 @@
         stopped = true;
         paintPct(100);
         if (phaseEl) phaseEl.textContent = L('done');
+        box.setAttribute('data-state', 'done');
         paintSum(100, (st.done ? st.done + ' ' + L('pages') : ''));
         paint(st.checks);
-        box.setAttribute('data-state', 'done');
         return;
       }
       if (st.status === 'failed' || st.status === 'interrupted') {
@@ -111,7 +139,7 @@
         paintSum(pct, '');
       }
       paint(st.checks);
-    }).catch(function () {}).then(function () {
+    }).catch(function (e) { if (window.console) console.error('crawl-live', e); }).then(function () {
       setTimeout(poll, stopped ? 60000 : 2500);
     });
   }

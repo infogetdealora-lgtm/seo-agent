@@ -241,10 +241,10 @@
 {% set _st = 'incomplete' if _cut else run.status %}
 <div class="card">
   <div class="title-row">
-    <span class="ic">{% if _cut %}⚠️{% elif run.status == 'done' %}✅{% elif run.status in ('running', 'queued') %}⏳{% else %}⚠️{% endif %}</span>
+    <span class="ic" id="cl-last-ic">{% if _cut %}⚠️{% elif run.status == 'done' %}✅{% elif run.status in ('running', 'queued', 'claimed') %}⏳{% else %}⚠️{% endif %}</span>
     <div>
       <h3>{{ t('project.last_crawl') }}</h3>
-      <div class="muted">{{ fmt_dt(run.finished_at or run.last_activity_at or run.started_at) }} — {{ t('project.status.' + _st) }} — {{ run.pages_count }} {{ t('project.pages_one') if run.pages_count == 1 else t('project.pages') }}</div>
+      <div class="muted">{{ fmt_dt(run.finished_at or run.last_activity_at or run.started_at) }} — <span id="cl-last-st">{{ t('project.status.' + _st) }}</span> — <span id="cl-last-pages">{{ run.pages_count }}</span> {{ t('project.pages_one') if run.pages_count == 1 else t('project.pages') }}</div>
       {% if run.started_at %}<div class="muted" style="margin-top:2px">{{ t('project.started_at', d=fmt_dt(run.started_at)) }}</div>{% endif %}
       {% if run.audit_skipped %}<div class="muted" style="margin-top:4px">{{ t('project.audit_partial', n=run.audit_skipped) }}</div>
       <div class="muted" style="margin-top:2px">{{ t('project.audit_progress_memory' if run.error == '__audit_memory__' else ('project.audit_progress_time' if run.error == '__audit_budget__' else 'project.audit_progress'), done=(issue_titles|length - run.audit_skipped), total=(issue_titles|length), skipped=run.audit_skipped) }}{% if run.audit_resume_from %} · {{ t('project.audit_resume_from', name=issue_titles.get(run.audit_resume_from, run.audit_resume_from)) }}{% endif %}</div>{% endif %}
@@ -263,7 +263,10 @@
        data-stage="{{ live.stage if live else 'crawl' }}"
        data-l-sum="{{ t('live.sum') }}" data-l-audit="{{ t('live.phase.audit') }}"
        data-l-done="{{ t('live.done') }}" data-l-failed="{{ t('live.failed') }}"
-       data-l-issues="{{ t('live.issues') }}" data-l-pages="{{ t('project.pages') }}">
+       data-l-issues="{{ t('live.issues') }}" data-l-pages="{{ t('project.pages') }}"
+       data-l-st-done="{{ t('project.status.done') }}" data-l-st-failed="{{ t('project.status.failed') }}"
+       data-l-st-running="{{ t('project.status.running') }}" data-l-st-queued="{{ t('project.status.queued') }}"
+       data-l-st-claimed="{{ t('project.status.claimed') }}" data-l-st-interrupted="{{ t('project.status.interrupted') }}">
     <div class="cl-top">
       <div class="cl-count">
         <b id="cl-pages">{{ live.page.done if live else (run.pages_count or 0) }}</b>
