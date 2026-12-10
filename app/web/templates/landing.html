@@ -499,25 +499,48 @@ details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margi
 <section class="plans wrap" id="plans">
   <h2><span class="ar">الخطط</span><span class="en">Plans</span></h2>
   <p class="sub"><span class="ar">ابدأ مجانًا بتحليل تجريبي، وارفع خطتك عند الحاجة إلى الفحص الكامل.</span><span class="en">Start free with a sample analysis, and upgrade when you need the full crawl.</span></p>
-  <div class="plan-cards">
+  <div class="bill-toggle" role="group" aria-label="{{ t('plan.bill.label') }}" id="bill-toggle">
+    <button type="button" class="bill-opt on" data-bill="monthly" aria-pressed="true">{{ t('plan.bill.monthly') }}</button>
+    <button type="button" class="bill-opt" data-bill="yearly" aria-pressed="false">{{ t('plan.bill.yearly') }}<span class="bill-save">{{ t('plan.bill.save') }}</span></button>
+    <button type="button" class="bill-opt" data-bill="one_time" aria-pressed="false">{{ t('plan.bill.one_time') }}</button>
+  </div>
+  <div class="plan-cards" id="plan-cards" data-bill="monthly">
     {% for p in plans %}
     <div class="plan-card{% if p['key'] == 'start' or p['order'] == 1 %} hl{% endif %}">
       {% if p['key'] == 'start' or p['order'] == 1 %}<span class="plan-badge">{{ t('plan.badge.popular') }}</span>{% endif %}
       <h3>{{ p['name_ar'] if lang == 'ar' else p['name_en'] }}</h3>
+      {% if p['price_cents'] %}
+      {% set sar = p['features'].get('price_sar_cents') %}
+      {% set one = p['features'].get('price_onetime_cents') %}
+      {% set one_sar = p['features'].get('price_onetime_sar_cents') %}
+      <div class="plan-price" data-v="monthly">
+        <span class="plan-amount"><bdi dir="ltr">{{ '%g' % (p['price_cents'] / 100) }} {{ p['currency'] }}</bdi></span>
+        <span class="plan-period">/ {{ t('period.monthly') }}</span>
+        {% if sar %}<span class="plan-alt"><bdi dir="ltr">{{ '%g' % (sar / 100) }} SAR</bdi></span>{% endif %}
+      </div>
+      <div class="plan-price" data-v="yearly" hidden>
+        <span class="plan-amount"><bdi dir="ltr">{{ '%g' % (p['price_cents'] * 10 / 100) }} {{ p['currency'] }}</bdi></span>
+        <span class="plan-period">/ {{ t('period.yearly') }}</span>
+        {% if sar %}<span class="plan-alt"><bdi dir="ltr">{{ '%g' % (sar * 10 / 100) }} SAR</bdi></span>{% endif %}
+        <span class="plan-alt">{{ t('plan.annual_bonus') }}</span>
+      </div>
+      <div class="plan-price" data-v="one_time" hidden>
+        {% if one %}
+        <span class="plan-amount"><bdi dir="ltr">{{ '%g' % (one / 100) }} {{ p['currency'] }}</bdi></span>
+        <span class="plan-period">{{ t('period.one_time') }}</span>
+        {% if one_sar %}<span class="plan-alt"><bdi dir="ltr">{{ '%g' % (one_sar / 100) }} SAR</bdi></span>{% endif %}
+        {% else %}
+        <span class="plan-amount">{{ t('plan.price_soon') }}</span>
+        {% endif %}
+      </div>
+      {% else %}
       <div class="plan-price">
-        {% if p['price_cents'] %}
-          <span class="plan-amount"><bdi dir="ltr">{{ '%g' % (p['price_cents'] / 100) }} {{ p['currency'] }}</bdi></span>
-          <span class="plan-period">/ {{ t('period.' + p['period']) }}</span>
-          {% set sar = p['features'].get('price_sar_cents') %}
-          {% if sar %}<span class="plan-alt"><bdi dir="ltr">{{ '%g' % (sar / 100) }} SAR</bdi></span>{% endif %}
-        {% elif p['key'] == 'free' and p['is_active'] %}
+        {% if p['key'] == 'free' and p['is_active'] %}
           <span class="plan-amount">{{ t('plan.price_free') }}</span>
         {% else %}
           <span class="plan-amount">{{ t('plan.price_soon') }}</span>
         {% endif %}
       </div>
-      {% if p['price_cents'] and p['features'].get('annual_bonus') %}
-      <p class="plan-bonus">{{ t('plan.annual_bonus') }}</p>
       {% endif %}
       <ul class="plan-rows">
         {% for fkey, kind in feature_defs %}
@@ -555,6 +578,23 @@ details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margi
     </div>
     {% endfor %}
   </div>
+  <script>
+  (function () {
+    var tg = document.getElementById('bill-toggle'), cards = document.getElementById('plan-cards');
+    if (!tg || !cards) return;
+    tg.addEventListener('click', function (e) {
+      var b = e.target.closest('.bill-opt'); if (!b) return;
+      var v = b.getAttribute('data-bill');
+      Array.prototype.forEach.call(tg.querySelectorAll('.bill-opt'), function (x) {
+        var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      cards.setAttribute('data-bill', v);
+      Array.prototype.forEach.call(cards.querySelectorAll('.plan-price[data-v]'), function (el) {
+        el.hidden = el.getAttribute('data-v') !== v;
+      });
+    });
+  })();
+  </script>
   <p class="sub"><span class="ar">للاشتراك اضغط زر الباقة وراسلنا على الإيميل. يُفعَّل الاشتراك بعد وصول التحويل.</span><span class="en">To subscribe, press the plan button and email us. The plan is activated once the transfer arrives.</span></p>
 </section>
 

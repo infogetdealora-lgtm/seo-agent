@@ -508,3 +508,10 @@ section{padding-block:var(--p-space-7)}
   #why .grid,#services .grid,#transparency .grid,#api-mcp .grid,#personas .grid{grid-template-columns:1fr}
   .card h3{font-size:1.05rem;text-wrap:balance}
 }
+
+/* billing period switch above the plan cards (monthly / yearly / one-time) */
+.bill-toggle{display:inline-flex;gap:var(--p-space-1);padding:var(--p-space-1);border:1px solid var(--line-strong);border-radius:var(--p-radius-card);background:var(--surface);margin:var(--p-space-3) 0}
+.bill-opt{font:inherit;font-size:14px;padding:var(--p-space-2) var(--p-space-4);border:0;border-radius:var(--p-radius-card);background:transparent;color:var(--text);cursor:pointer;min-height:44px}
+.bill-opt.on{background:var(--accent);color:var(--p-neutral-0)}
+.bill-save{font-size:12px;margin-inline-start:var(--p-space-2);opacity:.9}
+.plan-price[hidden]{display:none}
