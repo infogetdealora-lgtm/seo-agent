@@ -36,3 +36,9 @@ def test_one_time_has_no_invented_price_and_no_phone_number():
     m = re.findall(r'<div class="plan-price" data-v="one_time" hidden>(.*?)</div>', h, re.S)
     assert len(m) == 3 and all("EGP" not in x and "SAR" not in x for x in m)
     assert "wa.me" not in h and "01554115406" not in h
+
+
+def test_no_raw_feature_keys_on_the_plan_cards():
+    for lang in ("ar", "en"):
+        h = _html(lang)
+        assert "feat.img_compress" not in h, lang

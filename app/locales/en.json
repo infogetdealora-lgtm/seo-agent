@@ -597,6 +597,7 @@
   "feat.not_included": "Not included",
   "feat.off": "Off",
   "feat.on": "On",
+  "feat.img_compress": "Image compressions per month",
   "feat.pdf": "PDF reports",
   "feat.projects": "Projects",
   "feat.queries": "AI queries",

@@ -515,3 +515,4 @@ section{padding-block:var(--p-space-7)}
 .bill-opt.on{background:var(--accent);color:var(--p-neutral-0)}
 .bill-save{font-size:12px;margin-inline-start:var(--p-space-2);opacity:.9}
 .plan-price[hidden]{display:none}
+.plan-soon{font-size:18px;font-weight:600;line-height:1.4;color:var(--text-muted)}

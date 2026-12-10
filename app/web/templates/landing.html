@@ -530,7 +530,7 @@ details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margi
         <span class="plan-period">{{ t('period.one_time') }}</span>
         {% if one_sar %}<span class="plan-alt"><bdi dir="ltr">{{ '%g' % (one_sar / 100) }} SAR</bdi></span>{% endif %}
         {% else %}
-        <span class="plan-amount">{{ t('plan.price_soon') }}</span>
+        <span class="plan-soon">{{ t('plan.price_soon') }}</span>
         {% endif %}
       </div>
       {% else %}
