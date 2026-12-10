@@ -113,6 +113,19 @@ def claim(db, owner: str | None = None, lease_s: int = DEFAULT_LEASE_S):
     from app.db.models import CrawlRun
     owner = owner or worker_id()
     now = dt.datetime.utcnow()
+    # One live job at a time, across every process. The web instance and the
+    # worker both poll this queue, and each one's in-process lock knows nothing
+    # about the other: on 2026-12-10 two jobs sat in flight together on one
+    # 512MB instance, one crawl at 0 of 6 pages and one audit that never
+    # started. A live lease is the slot; a dead owner's lease expires and the
+    # slot frees itself.
+    busy = (db.query(CrawlRun)
+            .filter(CrawlRun.status.in_((CLAIMED, RUNNING)),
+                    CrawlRun.lease_expires_at.isnot(None),
+                    CrawlRun.lease_expires_at > now)
+            .first())
+    if busy is not None:
+        return None
     for _ in range(5):  # a lost race is normal, not an error
         row = (db.query(CrawlRun)
                .filter(CrawlRun.status == QUEUED)
