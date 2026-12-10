@@ -482,6 +482,13 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
             # only while nothing has been stored yet.
             FIRST_PAGE_GRACE_S = 60.0
             _stored = {"n": int(getattr(run, "pages_count", 0) or 0)}
+            # The page clock starts after discovery, not at t0: robots and the
+            # sitemaps are bounded separately (45s at most), and letting them
+            # eat the page budget made a declared budget that fits its pages
+            # exactly impossible to finish. Measured on project 21 (run 68,
+            # 2026-12-10): budget 240s declared, 6 pages at 40s each by the
+            # project's own pace, discovery used 41.4s of it.
+            t_pages = dt.datetime.utcnow()
 
             def _left() -> float:
                 """Seconds left in the page budget (item 68: the budget used to
@@ -489,7 +496,7 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                 slow fetches and JS renders could run minutes past it)."""
                 grace = FIRST_PAGE_GRACE_S if _stored["n"] == 0 else 0.0
                 return (time_budget_s + grace
-                        - (dt.datetime.utcnow() - t0).total_seconds())
+                        - (dt.datetime.utcnow() - t_pages).total_seconds())
 
             def crawl_one(u: str):
                 """Fetch + (when the HTML looks empty) JS-render, inside the

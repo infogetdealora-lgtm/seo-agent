@@ -51,3 +51,17 @@ def test_discovery_is_bounded_before_page_one():
     assert "min(45.0, max(10.0" in body
     assert "_sm_deadline" in body
     assert "break" in body
+
+
+def test_the_page_budget_starts_after_discovery():
+    """A declared budget that fits its pages exactly must still finish.
+
+    Project 21, run 68 (2026-12-10): declared budget 240s, 6 pages at the
+    project's pace of 40s each = 240s, and discovery spent 41.4s of it before
+    page one. The page clock now starts when discovery ends.
+    """
+    i = CRAWL.index("t_pages = dt.datetime.utcnow()")
+    j = CRAWL.index("def _left()")
+    assert i < j
+    k = CRAWL.index("(dt.datetime.utcnow() - t_pages).total_seconds()")
+    assert k > j
