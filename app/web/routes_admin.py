@@ -613,3 +613,51 @@ async def admin_save_plan(request: Request, key: str, csrf_token: str = Form("")
     _audit(db, admin, "plan.update", None, request, plan=key, before=before,
            after=after)
     return RedirectResponse("/admin?saved=plan", status_code=303)
+
+
+@router.get("/admin/diag/crawl-row/{run_id}")
+def diag_crawl_row(run_id: int, request: Request, db: Session = Depends(get_db)):
+    """TEMPORARY read-only diagnostic (parent, 2026-12-10): the exact stored
+    stamps of one crawl run, so the path that closed it can be identified
+    instead of guessed. SELECT only, admin only, removed in the same run."""
+    from app.db.models import CrawlRun
+    denied, _admin = guard(request, db)
+    if denied is not None:
+        return denied
+    run = db.get(CrawlRun, run_id)
+    if run is None:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    def _dt(v):
+        return v.isoformat(sep=" ") if v else None
+    rows = (db.query(CrawlRun)
+            .filter(CrawlRun.project_id == run.project_id)
+            .order_by(CrawlRun.id.desc()).limit(6).all())
+    return JSONResponse({
+        "run": {
+            "id": run.id, "project_id": run.project_id, "status": run.status,
+            "error": run.error, "pages_count": run.pages_count,
+            "started_at": _dt(run.started_at),
+            "finished_at": _dt(run.finished_at),
+            "last_activity_at": _dt(run.last_activity_at),
+            "queued_at": _dt(getattr(run, "queued_at", None)),
+            "claimed_by": run.claimed_by, "claimed_at": _dt(run.claimed_at),
+            "lease_expires_at": _dt(run.lease_expires_at),
+            "attempts": run.attempts, "resume_count": run.resume_count,
+            "frontier_left": len([u for u in (run.frontier or [])
+                                  if u != "__audit_phase__"]),
+        },
+        "recent": [{"id": r.id, "status": r.status,
+                    "started_at": _dt(r.started_at),
+                    "finished_at": _dt(r.finished_at),
+                    "last_activity_at": _dt(r.last_activity_at)}
+                   for r in rows],
+        "broken_finished_at": (db.query(func.count(CrawlRun.id))
+                               .filter(CrawlRun.finished_at.is_(None),
+                                       CrawlRun.status.in_(("done", "failed")))
+                               .scalar() or 0),
+        "finished_before_started": (db.query(func.count(CrawlRun.id))
+                                    .filter(CrawlRun.finished_at.isnot(None),
+                                            CrawlRun.started_at.isnot(None),
+                                            CrawlRun.finished_at < CrawlRun.started_at)
+                                    .scalar() or 0),
+    })
