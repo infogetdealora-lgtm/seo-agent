@@ -490,7 +490,7 @@ def start_daily_sync():
 
     sched = BackgroundScheduler()
     sched.add_job(sync_all, "cron", hour=6, minute=0, id="daily-gsc-sync",
-                  replace_existing=True)
+                  timezone="Africa/Cairo", replace_existing=True)
 
     def weekly_crawl_job():
         # Own thread: a full crawl + link probing can take ~1h per project;
@@ -600,4 +600,30 @@ def start_daily_sync():
 
     sched.add_job(subscription_expiry_job, "interval", minutes=15,
                   id="subscription-expiry", replace_existing=True)
+
+    # Render Free sleeps the web instance, so a cron inside the process can miss
+    # 06:00 entirely: the first start after a nap catches the missed sync up.
+    # Idempotent (it only runs for connections older than 20 hours) and guarded
+    # by a process-wide lock so two starts do not sync twice (Ahmed, 10 Dec).
+    def catch_up_sync():
+        from app.core.gsc.conn import CATCHUP_LOCK, stale_project_ids
+        from app.core.gsc.sync import attempt_sync
+        from app.db.session import SessionLocal as _SyncSession
+        if not CATCHUP_LOCK.acquire(blocking=False):
+            return
+        try:
+            session = _SyncSession()
+            try:
+                for pid in stale_project_ids(session):
+                    try:
+                        attempt_sync(session, pid)
+                    except Exception:  # noqa: BLE001 - the next start retries
+                        session.rollback()
+            finally:
+                session.close()
+        finally:
+            CATCHUP_LOCK.release()
+
+    import threading as _threading
+    _threading.Thread(target=catch_up_sync, name="gsc-catchup", daemon=True).start()
     sched.start()
