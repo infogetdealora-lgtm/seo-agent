@@ -10,7 +10,8 @@ A failed call is logged as a failed spend and never overwrites a good snapshot.
 """
 import datetime as dt
 
-from app.core.serp import budget, serpapi
+from app.core.serp import budget, provider as providers, serpapi
+from app.core.serp.errors import SerpError
 from app.db.models import GscQuery, SerpSnapshot
 from sqlalchemy import func
 
@@ -32,7 +33,8 @@ def cached(db, pid: int, keyword: str, country: str, language: str,
 def pull_one(db, pid: int, key: str, keyword: str, country: str = "eg",
              language: str = "ar", device: str = "desktop",
              our_domain: str = "", force: bool = False,
-             manual: bool = False, now: dt.datetime | None = None) -> dict:
+             manual: bool = False, now: dt.datetime | None = None,
+             provider: str = "serpapi") -> dict:
     """One keyword: cache, budget, fetch, store. Returns what happened.
 
     status is one of: "cached", "pulled", "blocked", "failed".
@@ -49,11 +51,12 @@ def pull_one(db, pid: int, key: str, keyword: str, country: str = "eg",
     ok, reason = budget.check(db, pid, now, manual=manual)
     if not ok:
         return {"status": "blocked", "reason": reason, "keyword": term}
+    mod = providers.for_type(provider)
     try:
-        payload = serpapi.fetch(key, term, country=country, language=language,
-                                device=device)
-        parsed = serpapi.parse(payload, our_domain)
-    except serpapi.SerpApiError as exc:
+        payload = mod.fetch(key, term, country=country, language=language,
+                            device=device)
+        parsed = mod.parse(payload, our_domain)
+    except (serpapi.SerpApiError, SerpError) as exc:
         budget.record(db, pid, term, ok=False, now=now)
         return {"status": "failed", "reason": exc.kind, "keyword": term,
                 "message": str(exc)[:200]}
@@ -71,7 +74,7 @@ def pull_one(db, pid: int, key: str, keyword: str, country: str = "eg",
     row.top_url = (top.get("url") or "")[:800]
     row.results = parsed.get("organic") or []
     row.related = parsed.get("related") or []
-    row.source = "SerpApi"
+    row.source = providers.label(provider)
     db.add(row)
     db.commit()
     budget.record(db, pid, term, ok=True, now=now)
@@ -137,7 +140,8 @@ def next_keywords(db, pid: int, limit: int, country: str, language: str,
 
 def pull_daily(db, pid: int, key: str, country: str, language: str,
                device: str = "desktop", our_domain: str = "",
-               now: dt.datetime | None = None) -> dict:
+               now: dt.datetime | None = None,
+               provider: str = "serpapi") -> dict:
     """Spend today's allowance: up to the daily cap, cache first."""
     now = now or dt.datetime.utcnow()
     lim = budget.limits(db, pid)
@@ -149,7 +153,8 @@ def pull_daily(db, pid: int, key: str, country: str, language: str,
     out = {"pulled": 0, "cached": 0, "failed": 0, "blocked": "", "terms": []}
     for term in terms:
         res = pull_one(db, pid, key, term, country=country, language=language,
-                       device=device, our_domain=our_domain, now=now)
+                       device=device, our_domain=our_domain, now=now,
+                       provider=provider)
         out["terms"].append(term)
         if res["status"] == "pulled":
             out["pulled"] += 1
