@@ -88,3 +88,4 @@ def test_english_locale_shows_the_same_finish_time(client):
     assert "11:48" in card[:min(marks)]
     assert "05:21" not in card[:min(marks)]
 
+

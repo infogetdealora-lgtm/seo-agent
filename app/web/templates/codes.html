@@ -44,9 +44,10 @@
 <div class="card">
   <h3>{{ t('codes.last_run') }}</h3>
   <p class="muted">
-    {{ fmt_dt(run.started_at) }} ·
+    {{ fmt_dt(run.finished_at or run.last_activity_at or run.started_at) }} ·
     {% if run.status == 'done' %}{{ t('codes.status.done') }}{% elif run.status == 'running' %}{{ t('codes.status.running') }}{% else %}{{ t('codes.status.failed') }}{% endif %}
   </p>
+  {% if run.started_at %}<p class="muted" style="margin-top:2px">{{ t('codes.started_at', d=fmt_dt(run.started_at)) }}</p>{% endif %}
   {% if digest and digest.total_checks %}
   <ul class="muted" style="margin:0;padding-inline-start:18px">
     <li>{{ t('codes.stat.codes', n=digest.codes_checked) }} · {{ t('codes.stat.pages', n=digest.pages_checked) }} · {{ t('codes.stat.stores', n=digest.stores) }}</li>
