@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1><span class="ic-tile"><i class="zi zi-gauge"></i></span> {{ t('speed.title') }} &mdash; <bdi>{{ project.name }}</bdi></h1>
+  <p class="sub">{{ t('speed.subtitle') }}</p>
+</div>
+
+{% if err == 'no_key' %}<div class="card notice">{{ t('speed.err.no_key') }}</div>{% endif %}
+{% if err == 'bad_url' %}<div class="card notice">{{ t('speed.err.bad_url') }}</div>{% endif %}
+{% if done == '1' %}<div class="card notice-ok">{{ t('speed.queued') }}</div>{% endif %}
+{% if done == 'key' %}<div class="card notice-ok">{{ t('speed.key_saved') }}</div>{% endif %}
+{% if pending %}<div class="card notice">{{ t('speed.pending') }}</div>{% endif %}
+
+<div class="card">
+  <form method="post" action="/projects/{{ project.id }}/speed/run">
+    {{ csrf_field(request) }}
+    <label for="psUrl"><b>{{ t('speed.url') }}</b></label>
+    <input id="psUrl" name="url" dir="ltr" value="{{ url }}" style="width:100%" required>
+    <p class="muted small">{{ t('speed.strategy') }}</p>
+    <label class="bot-row" style="display:flex;gap:8px;align-items:center">
+      <input type="radio" name="strategy" value="mobile" {% if strategy == 'mobile' %}checked{% endif %}>
+      <span>{{ t('speed.mobile') }}</span>
+    </label>
+    <label class="bot-row" style="display:flex;gap:8px;align-items:center">
+      <input type="radio" name="strategy" value="desktop" {% if strategy == 'desktop' %}checked{% endif %}>
+      <span>{{ t('speed.desktop') }}</span>
+    </label>
+    <button type="submit" class="btn primary" style="margin-top:10px">{{ t('speed.run') }}</button>
+  </form>
+</div>
+
+{% if latest %}
+<div class="card">
+  <h2 style="margin-top:0">{{ t('speed.scores') }} <span class="muted small">· {{ latest.finished_at }}</span></h2>
+  <div class="grid">
+    {% for name, key in [('performance','performance'), ('accessibility','accessibility'), ('best_practices','best_practices'), ('seo','seo')] %}
+    <div class="card">
+      <b>{{ (latest.scores or {}).get(key) if (latest.scores or {}).get(key) is not none else '—' }}</b>
+      <span>{{ t('speed.score.' ~ key) }}</span>
+      <em>{{ t('speed.delta') }}: {{ delta(key) or '—' }}</em>
+    </div>
+    {% endfor %}
+  </div>
+
+  <h3>{{ t('speed.metrics') }}</h3>
+  <table class="data">
+    <thead><tr><th>{{ t('speed.metric') }}</th><th>{{ t('speed.value') }}</th><th>{{ t('speed.delta') }}</th></tr></thead>
+    <tbody>
+      {% for k in ['lcp','cls','tbt','fcp','si','tti'] %}
+      {% set m = (latest.metrics or {}).get(k) or {} %}
+      <tr><td><bdi dir="ltr">{{ k|upper }}</bdi></td><td>{{ m.get('display') or '—' }}</td><td>{{ delta_metric(k) or '—' }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if latest.field_data and latest.field_data.get('metrics') %}
+  <h3>{{ t('speed.crux') }}</h3>
+  <p class="muted small">{{ t('speed.crux_note') }} — {{ latest.field_data.get('overall_category') or '' }}</p>
+  <table class="data">
+    <thead><tr><th>{{ t('speed.metric') }}</th><th>{{ t('speed.crux_cat') }}</th><th>{{ t('speed.crux_p75') }}</th></tr></thead>
+    <tbody>
+      {% for name, v in latest.field_data.get('metrics').items() %}
+      <tr><td><bdi dir="ltr">{{ name }}</bdi></td><td>{{ (v or {}).get('category') or '—' }}</td><td>{{ (v or {}).get('percentile') or '—' }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if latest.audits %}
+  <h3>{{ t('speed.audits') }}</h3>
+  <ul>
+    {% for a in latest.audits %}
+    <li><b>{{ a.title }}</b>{% if a.display %} — <span class="muted">{{ a.display }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% else %}
+<div class="card"><p class="muted">{{ t('speed.empty') }}</p></div>
+{% endif %}
+
+{% if runs %}
+<div class="card">
+  <h2 style="margin-top:0">{{ t('speed.history') }}</h2>
+  <table class="data">
+    <thead><tr><th>{{ t('speed.when') }}</th><th>{{ t('speed.device') }}</th><th>Perf</th><th>A11y</th><th>BP</th><th>SEO</th></tr></thead>
+    <tbody>
+      {% for r in runs %}
+      <tr><td>{{ r.finished_at }}</td><td>{{ r.strategy }}</td>
+        {% for k in ['performance','accessibility','best_practices','seo'] %}
+        <td>{{ (r.scores or {}).get(k) if (r.scores or {}).get(k) is not none else '—' }}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>{{ t('speed.key') }}</h3>
+  <p class="muted small">{{ t('speed.key_help') }}</p>
+  <p class="small">{% if key_saved %}<span class="pill ok">{{ t('speed.key_present') }}</span>{% else %}<span class="pill">{{ t('speed.key_missing') }}</span>{% endif %}</p>
+  <form method="post" action="/projects/{{ project.id }}/speed/key">
+    {{ csrf_field(request) }}
+    <input name="key" dir="ltr" placeholder="AIza..." style="width:100%">
+    <button type="submit" class="btn" style="margin-top:8px">{{ t('speed.key_save') }}</button>
+  </form>
+</div>
+{% endblock %}

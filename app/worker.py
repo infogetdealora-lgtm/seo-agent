@@ -57,10 +57,61 @@ def _secret_ok(given: str | None) -> bool:
     return bool(given) and given == want
 
 
+def _run_speed_one(owner: str) -> bool:
+    """Run one queued PageSpeed measurement. True when one ran.
+
+    Its own queue: a speed run never takes the crawl slot, and a crawl never
+    waits behind a 120s Lighthouse pass (parent, 2026-12-11).
+    """
+    from app.db.session import SessionLocal
+    from app.core import pagespeed as ps
+    from app.core import pagespeed_queue as pq
+    from app.core.crypto import decrypt_secret
+    from app.db.models import AppSetting
+
+    db = SessionLocal()
+    try:
+        pq.reap(db)
+        row = pq.claim(db, owner)
+        if row is None:
+            return False
+        rid, url, strategy = row.id, row.url, row.strategy
+        setting = db.get(AppSetting, "pagespeed_api_key")
+        key = ""
+        if setting is not None and setting.value:
+            try:
+                key = decrypt_secret(setting.value)
+            except Exception:  # noqa: BLE001 - a bad stored key must not stop the queue
+                key = ""
+    finally:
+        db.close()
+
+    log.info("worker %s claimed pagespeed %s (%s %s)", owner, rid, strategy, url)
+    result, error = None, ""
+    try:
+        result = ps.run_pagespeed(url, api_key=key, strategy=strategy)
+    except Exception as e:  # noqa: BLE001 - reported on the row
+        error = str(e)
+        log.warning("pagespeed %s failed: %s", rid, error)
+    db = SessionLocal()
+    try:
+        from app.db.models import PageSpeedResult
+        row = db.get(PageSpeedResult, rid)
+        if row is not None:
+            pq.finish(db, row, result, error)
+    finally:
+        db.close()
+    _STATE["jobs"] += 1
+    return True
+
+
 def _run_one(owner: str) -> bool:
     """Claim and run one row. True when a job ran."""
     from app.db.session import SessionLocal
     from app.core.crawler.job import run_crawl_job
+
+    if _run_speed_one(owner):
+        return True
 
     db = SessionLocal()
     try:

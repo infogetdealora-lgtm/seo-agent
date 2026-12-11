@@ -446,9 +446,25 @@ class PageSpeedResult(Base):
     scores = Column(JSON)       # {performance, accessibility, best_practices, seo}
     metrics = Column(JSON)      # {fcp: {display, value}, lcp: ..., tbt, cls, si, tti}
     field_data = Column(JSON)   # CrUX real-user data when available
+    audits = Column(JSON)       # the failing audits, biggest first
+    claimed_by = Column(String(80), default="")
+    claimed_at = Column(DateTime)
     error = Column(Text)
     created_at = Column(DateTime, default=utcnow)
     finished_at = Column(DateTime)
+
+
+class AppSetting(Base):
+    """One app-wide setting, written from the admin screen.
+
+    The PageSpeed key used to live in the environment only, which meant a
+    redeploy to change it and no way for the owner to set it (parent,
+    2026-12-11). Values that are secrets are stored encrypted.
+    """
+    __tablename__ = "app_settings"
+    key = Column(String(60), primary_key=True)
+    value = Column(Text, default="")
+    updated_at = Column(DateTime, default=utcnow)
 
 
 class BotVisit(Base):

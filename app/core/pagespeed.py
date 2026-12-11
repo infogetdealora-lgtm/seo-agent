@@ -65,5 +65,22 @@ def run_pagespeed(url: str, api_key: str = "", strategy: str = "mobile",
                             "percentile": (v or {}).get("percentile")}
                         for k, v in le["metrics"].items()},
         }
+    # The audits that matter: failing, or worth knowing about, biggest first.
+    keep = ("largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift",
+            "first-contentful-paint", "speed-index", "server-response-time",
+            "render-blocking-resources", "unused-javascript", "unused-css-rules",
+            "uses-optimized-images", "modern-image-formats", "uses-responsive-images",
+            "total-byte-weight", "dom-size", "mainthread-work-breakdown",
+            "bootup-time", "font-display", "legacy-javascript", "third-party-summary")
+    top = []
+    for name in keep:
+        a = audits.get(name) or {}
+        score = a.get("score")
+        if score is None or score >= 1:
+            continue
+        top.append({"id": name, "title": (a.get("title") or "")[:120],
+                    "score": score, "display": (a.get("displayValue") or "")[:40]})
+    top.sort(key=lambda x: (x["score"] if x["score"] is not None else 1))
     return {"scores": scores, "metrics": metrics, "field": field,
+            "audits": top[:12],
             "lighthouse_version": lr.get("lighthouseVersion")}

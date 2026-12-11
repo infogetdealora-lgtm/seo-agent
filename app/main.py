@@ -98,6 +98,13 @@ def _migrate_accounts():
         if _col not in crcols:
             with engine.begin() as conn:
                 conn.execute(text(f"ALTER TABLE crawl_runs ADD COLUMN {_col} {_ddl}"))
+    if "pagespeed_results" in insp.get_table_names():
+        pscols = [c["name"] for c in insp.get_columns("pagespeed_results")]
+        for _col, _ddl in (("audits", "JSON"), ("claimed_by", "VARCHAR(80)"),
+                           ("claimed_at", "TIMESTAMP")):
+            if _col not in pscols:
+                with engine.begin() as conn:
+                    conn.execute(text(f"ALTER TABLE pagespeed_results ADD COLUMN {_col} {_ddl}"))
     if "ai_visibility" in insp.get_table_names():
         avcols = [c["name"] for c in insp.get_columns("ai_visibility")]
         for _col, _ddl in (("answer", "TEXT"), ("model", "VARCHAR(60)"),
@@ -501,9 +508,11 @@ app.include_router(rem_router)  # competitor teardown: REM evidence, no AI
 app.include_router(kb_router)  # knowledge base: POST /kb/ask, GET /kb/stats
 app.include_router(chat_router)  # floating assistant: /chat/context, /chat/send
 from app.web.routes_seo import router as seo_router  # page inspector (ج-16)
-from app.web.routes_tools import router as tools_router  # free image compression (و-36)
+from app.web.routes_tools import router as tools_router
+from app.web.routes_speed import router as speed_router  # free image compression (و-36)
 app.include_router(seo_router)
 app.include_router(tools_router)
+app.include_router(speed_router)  # speed and performance: /projects/{pid}/speed
 app.include_router(probe_fixture_router)  # Kareem link-check probe fixture (test-only, noindex)
 
 
