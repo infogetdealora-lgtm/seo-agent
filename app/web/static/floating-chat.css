@@ -24,7 +24,11 @@
 /* the mobile tab bar (≤820px on .zx pages) owns the bottom edge: sit above it */
 body.zx .zchat-fab{--fc-fab-b:calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom))}
 /* never leave the last button of a page under the bubble */
-body:has(#zchatFab) main{padding-block-end:96px}
+/* the "؟" tour button sits above the bubble, so the reserved space must cover both */
+body:has(#zchatFab){--fc-stack:calc(44px + 12px)}
+body:has(#zchatFab) main{padding-block-end:calc(var(--fc-fab-b, 18px) + 56px + 12px + var(--fc-stack) + 12px)}
+/* phones: the "؟" is hidden below 430px (it sat on the content), so only the bubble is reserved */
+@media (max-width:429px){body:has(#zchatFab){--fc-stack:0px}}
 body.zx:has(#zchatFab) .app{padding-block-end:calc(var(--tabbar-h) + 104px + env(safe-area-inset-bottom))}
 
 .zchat-back{position:fixed;inset:0;background:rgba(14,26,22,.45);z-index:201}

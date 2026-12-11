@@ -63,3 +63,6 @@
 @media (max-width:720px){
   #ztour-launch{width:34px;height:34px;font-size:1rem;bottom:14px;opacity:.78}
 }
+
+/* phones: the "؟" launcher is hidden below 430px — it sat on top of the content (Ahmed, 2026-12-11) */
+@media (max-width:429px){#ztour-launch{display:none}}

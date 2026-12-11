@@ -1762,7 +1762,9 @@
  "speed.err.no_key": "أضف مفتاح PageSpeed أولًا (بالأسفل). بدونه تردّ Google بالرمز 429.",
  "speed.err.bad_url": "يجب أن يبدأ الرابط بـ http:// أو https://",
  "speed.failed": "فشل آخر فحص: ",
- "dash.pages_affected": "صفحة متأثرة",
+ "dash.pages_affected_one": "صفحة متأثرة",
+ "dash.pages_affected_few": "صفحات متأثرة",
+ "dash.pages_affected_many": "صفحة متأثرة",
  "dash.score_link": "كيف تُحسب الدرجة؟",
  "dash.score_formula": "الدرجة = 100 × 6 ÷ (6 + وزن العيوب لكل صفحة).",
  "delta.flat_short": "بلا تغيير"

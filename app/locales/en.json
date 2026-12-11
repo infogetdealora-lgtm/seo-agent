@@ -1762,7 +1762,9 @@
  "speed.err.no_key": "Add a PageSpeed API key first (below). Without it Google answers 429.",
  "speed.err.bad_url": "The URL must start with http:// or https://.",
  "speed.failed": "The last check failed: ",
- "dash.pages_affected": "pages affected",
+ "dash.pages_affected_one": "page affected",
+ "dash.pages_affected_few": "pages affected",
+ "dash.pages_affected_many": "pages affected",
  "dash.score_link": "How is the score calculated?",
  "dash.score_formula": "Score = 100 × 6 ÷ (6 + issue weight per page).",
  "delta.flat_short": "No change"

@@ -45,7 +45,9 @@
   <h3>{{ t('dash.top_issues') }}</h3>
   <ul class="tech-top">
     {% for it in tech.top %}
-    <li><span class="sev-{{ it.severity }}">{{ it.label }}</span> <b>{{ it.n }}</b> {{ t('dash.pages_affected') }}</li>
+    {# Arabic counts the unit differently per number: 1 → صفحة, 3-10 → صفحات, 11+ → صفحة again #}
+    {% set pa_key = 'dash.pages_affected_one' if it.n == 1 else ('dash.pages_affected_few' if 3 <= it.n <= 10 else 'dash.pages_affected_many') %}
+    <li><span class="sev-{{ it.severity }}">{{ it.label }}</span> <b>{{ it.n }}</b> {{ t(pa_key) }}</li>
     {% endfor %}
   </ul>
   {% endif %}
