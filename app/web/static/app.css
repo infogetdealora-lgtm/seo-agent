@@ -456,6 +456,11 @@ details summary { cursor: pointer; }
   padding:8px 12px;margin-bottom:var(--p-space-1);border:1px solid var(--stroke-soft);
   border-radius:var(--p-radius-card);background:var(--glass)}
 .tech-top li span{color:var(--txt)}
+/* the unit used to be a bare text node, so flex squeezed it into a 52px column
+   on phones and it wrapped to three lines beside the number (seen 390/360).
+   The label takes the slack; the number and its unit stay on one line. */
+.tech-top li>span:first-child{flex:1 1 auto;min-width:0}
+.tech-top li .tech-top-unit{flex:0 0 auto;white-space:nowrap}
 .tech-top li span.sev-critical{background:transparent;color:#fda4af}
 .tech-top li span.sev-high{background:transparent;color:#fdba74}
 .tech-top li span.sev-medium{background:transparent;color:#fcd34d}
