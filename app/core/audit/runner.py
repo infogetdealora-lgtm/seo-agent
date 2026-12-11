@@ -125,9 +125,29 @@ def run_audit(db: Session, run: CrawlRun, base_url: str, mode: str = "weekly") -
     # site-wide checks have to say "cannot tell" instead of "missing"
     # (measured 2026-12-10 on project 20: /about-us/ answers 200 and the scan
     # still called it missing on a 40-of-40 capped crawl).
-    _cap = (int(getattr(run, "queue_cap", 0) or 0)
-            or int(getattr(settings, "max_crawl_pages", 0) or 0))
-    _partial = bool(_cap and len(all_pages) >= _cap)
+    # The cap that actually stopped the crawl is often the project's own
+    # override, not MAX_CRAWL_PAGES: project 20 runs 40 pages on purpose, and
+    # reading only the environment default made a capped run look complete, so
+    # the site-wide checks kept calling /about/ missing on a site that answers
+    # 200 there (measured 2026-12-12: GEO trust pillar 96 -> 88 for that
+    # reason alone).
+    _cap = int(getattr(run, "queue_cap", 0) or 0)
+    if not _cap:
+        try:
+            from app.core.crawler.cap import crawl_cap as _crawl_cap
+            from app.db.models import Project as _Project
+            _proj = db.get(_Project, run.project_id)
+            if _proj is not None:
+                _cap = int(_crawl_cap(db, None, _proj) or 0)
+        except Exception:  # noqa: BLE001 - the cap must never break an audit
+            _cap = 0
+        _cap = _cap or int(getattr(settings, "max_crawl_pages", 0) or 0)
+    # URLs still on the frontier mean the crawl stopped before the site ran
+    # out: the same "cannot tell" applies when a time budget, not a page cap,
+    # ended the run (project 20 stopped at 37 of 40 pages on its budget).
+    _left = [u for u in (getattr(run, "frontier", None) or [])
+             if u != "__audit_phase__"]
+    _partial = bool((_cap and len(all_pages) >= _cap) or _left)
     ctx = Ctx(pages=[p for p in all_pages if p.status_code == 200],
               all_pages=all_pages, base_url=base_url, settings=settings,
               pagespeed=pagespeed,
