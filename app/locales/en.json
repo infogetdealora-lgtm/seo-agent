@@ -1760,5 +1760,6 @@
  "speed.key_save": "Save the key",
  "speed.key_saved": "The key was saved.",
  "speed.err.no_key": "Add a PageSpeed API key first (below). Without it Google answers 429.",
- "speed.err.bad_url": "The URL must start with http:// or https://."
+ "speed.err.bad_url": "The URL must start with http:// or https://.",
+ "speed.failed": "The last check failed: "
 }

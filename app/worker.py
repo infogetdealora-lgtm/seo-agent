@@ -86,7 +86,8 @@ def _run_speed_one(owner: str) -> bool:
     finally:
         db.close()
 
-    log.info("worker %s claimed pagespeed %s (%s %s)", owner, rid, strategy, url)
+    log.info("worker %s claimed pagespeed %s (%s %s) key=%s",
+             owner, rid, strategy, url, "yes" if key else "missing")
     result, error = None, ""
     try:
         result = ps.run_pagespeed(url, api_key=key, strategy=strategy)

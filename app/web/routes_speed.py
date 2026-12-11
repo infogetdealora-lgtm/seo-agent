@@ -59,10 +59,17 @@ def speed_page(request: Request, pid: int, db: Session = Depends(get_db)):
                .filter(PageSpeedResult.project_id == project.id,
                        PageSpeedResult.status.in_(("queued", "running")))
                .order_by(PageSpeedResult.id.desc()).first())
+    last_failed = (db.query(PageSpeedResult)
+                   .filter(PageSpeedResult.project_id == project.id,
+                           PageSpeedResult.url == url,
+                           PageSpeedResult.strategy == strategy,
+                           PageSpeedResult.status == "failed")
+                   .order_by(PageSpeedResult.id.desc()).first())
     from app.main import templates
     return templates.TemplateResponse(request, "speed.html", ctx(
         request, db, project=project, url=url, strategy=strategy,
         latest=latest, before=before, runs=runs, pending=pending,
+        last_failed=last_failed,
         key_saved=_key_saved(db),
         delta=lambda n: _delta(latest.scores if latest else None,
                                before.scores if before else None, n),

@@ -9,6 +9,9 @@
 {% if err == 'bad_url' %}<div class="card notice">{{ t('speed.err.bad_url') }}</div>{% endif %}
 {% if done == '1' %}<div class="card notice-ok">{{ t('speed.queued') }}</div>{% endif %}
 {% if done == 'key' %}<div class="card notice-ok">{{ t('speed.key_saved') }}</div>{% endif %}
+{% if last_failed and not pending %}
+<div class="card notice">{{ t('speed.failed') }} <bdi dir="ltr">{{ last_failed.error }}</bdi></div>
+{% endif %}
 {% if pending %}<div class="card notice">{{ t('speed.pending') }}</div>{% endif %}
 
 <div class="card">

@@ -1760,5 +1760,6 @@
  "speed.key_save": "حفظ المفتاح",
  "speed.key_saved": "تم حفظ المفتاح.",
  "speed.err.no_key": "أضف مفتاح PageSpeed أولًا (بالأسفل). بدونه تردّ Google بالرمز 429.",
- "speed.err.bad_url": "يجب أن يبدأ الرابط بـ http:// أو https://"
+ "speed.err.bad_url": "يجب أن يبدأ الرابط بـ http:// أو https://",
+ "speed.failed": "فشل آخر فحص: "
 }

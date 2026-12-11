@@ -34,7 +34,17 @@ def run_pagespeed(url: str, api_key: str = "", strategy: str = "mobile",
     except httpx.HTTPStatusError as e:
         # httpx exception messages embed the full request URL, key included;
         # this error is stored and shown to users, so keep it key-free.
-        raise RuntimeError(f"HTTP {e.response.status_code}") from None
+        # The API's own reason matters (quota vs key), so carry it, redacted.
+        detail = ""
+        try:
+            body = e.response.json()
+            detail = ((body.get("error") or {}).get("message") or "")[:160]
+        except Exception:  # noqa: BLE001 - a body that is not JSON tells us nothing
+            detail = ""
+        if api_key and detail:
+            detail = detail.replace(api_key, "***")
+        msg = f"HTTP {e.response.status_code}"
+        raise RuntimeError(f"{msg}: {detail}" if detail else msg) from None
     except httpx.HTTPError:
         raise RuntimeError("pagespeed network error") from None
     data = resp.json()

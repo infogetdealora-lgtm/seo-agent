@@ -18,6 +18,7 @@ def _project(db):
 
 
 def test_enqueue_claim_finish_cycle():
+    Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
@@ -37,6 +38,7 @@ def test_enqueue_claim_finish_cycle():
 
 
 def test_failure_is_recorded_on_the_row():
+    Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
@@ -51,6 +53,7 @@ def test_failure_is_recorded_on_the_row():
 
 
 def test_bad_strategy_falls_back_to_mobile():
+    Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
