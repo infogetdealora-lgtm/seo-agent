@@ -526,8 +526,29 @@ def page_score(request: Request, pid: int, page_id: int,
              "low": by_sev.get("low", 0) + by_sev.get("info", 0)}
     title = (page.title or "").strip()
     desc = (page.meta_description or "").strip()
-    schema = page.schema_json if isinstance(page.schema_json, dict) else {}
-    types = schema.get("types") if isinstance(schema.get("types"), list) else []
+    # page.schema_json is the list of parsed JSON-LD documents, so the types
+    # are collected by walking it: a nested @graph holds most of them.
+    types: list[str] = []
+
+    def _collect(node, depth: int = 0) -> None:
+        if depth > 6 or not node:
+            return
+        if isinstance(node, list):
+            for item in node:
+                _collect(item, depth + 1)
+            return
+        if isinstance(node, dict):
+            t = node.get("@type")
+            if isinstance(t, str):
+                types.append(t)
+            elif isinstance(t, list):
+                types.extend(str(x) for x in t)
+            for v in node.values():
+                if isinstance(v, (dict, list)):
+                    _collect(v, depth + 1)
+
+    _collect(page.schema_json)
+    types = sorted(set(types))
     facts = [
         {"key": "status", "ok": (page.status_code or 0) < 400,
          "value": str(page.status_code or "—")},

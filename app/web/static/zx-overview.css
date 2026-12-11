@@ -360,3 +360,6 @@
 .zx .pg-i-head{display:flex;align-items:center;gap:var(--p-space-2);flex-wrap:wrap}
 .zx .pg-issues .muted{margin:var(--p-space-1) 0 0;font-size:var(--fs-14)}
 .zx .pg-fix{margin:var(--p-space-1) 0 0;font-size:var(--fs-14)}
+.zx .pg-bands{display:flex;gap:var(--p-space-2);flex-wrap:wrap;justify-content:center;margin-block-start:var(--p-space-3)}
+.zx .pg-bands span{border:1px solid var(--stroke);border-radius:999px;padding:2px 12px;font-size:var(--fs-14);color:var(--text-muted)}
+.zx .pg-bands span b{color:var(--text)}

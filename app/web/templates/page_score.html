@@ -7,8 +7,8 @@
 <section class="card pg-score">
   <div class="score" data-band="{{ 'low' if score < 50 else ('mid' if score < 75 else 'good') }}">{{ score }}<span>/100</span></div>
   <p class="muted">{{ 'درجة الصفحة على نفس معادلة درجة الموقع (١٠٠ × ٦ ÷ (٦ + وزن العيوب))، على صفحة واحدة.' if _ar else 'The page score uses the same curve as the site score (100 x 6 / (6 + issue weight)), on one page.' }}</p>
-  <div class="health-parts">
-    {% for sev in ('high', 'medium', 'low') %}{% if bands[sev] %}<span class="part sev-{{ sev }}">{{ t('issues.severity.' + sev) }}: <b>{{ bands[sev] }}</b></span>{% endif %}{% endfor %}
+  <div class="pg-bands">
+    {% for sev in ('high', 'medium', 'low') %}{% if bands[sev] %}<span class="sev-{{ sev }}">{{ t('issues.severity.' + sev) }}: <b>{{ bands[sev] }}</b></span>{% endif %}{% endfor %}
   </div>
 </section>
 
