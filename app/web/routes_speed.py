@@ -65,6 +65,8 @@ def speed_page(request: Request, pid: int, db: Session = Depends(get_db)):
                            PageSpeedResult.strategy == strategy,
                            PageSpeedResult.status == "failed")
                    .order_by(PageSpeedResult.id.desc()).first())
+    if last_failed is not None and latest is not None and last_failed.id < latest.id:
+        last_failed = None  # an older failure is history, not the current state
     from app.main import templates
     return templates.TemplateResponse(request, "speed.html", ctx(
         request, db, project=project, url=url, strategy=strategy,
