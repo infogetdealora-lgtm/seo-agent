@@ -554,7 +554,7 @@
  "dash.open_report": "Open full report",
  "dash.pages_scanned": "pages crawled",
  "dash.pages_scanned_one": "page crawled",
- "dash.partial_crawl": "Partial scan: {n} of the {cap}-page cap, so not the whole site.",
+ "dash.partial_crawl": "The scan stopped at the {cap}-page limit, so the site was not fully scanned.",
  "dash.pdf": "Download PDF",
  "dash.queries_empty": "Connect Search Console to see the search queries your site shows up for, with impressions and clicks.",
  "dash.report_hint": "The full report lists every issue with step-by-step fixes.",
@@ -563,9 +563,9 @@
  "dash.sync_now": "Sync now",
  "dash.tasks": "This week's tasks",
  "dash.tech": "Technical health",
- "dash.tech.note": "A score out of 100 from the last technical crawl of your pages, based on the issues found. It is independent of the Google connection — the technical crawl runs without it.",
+ "dash.tech.note": "A score out of 100 from the last technical scan of your pages, calculated from the issues found.",
  "dash.title": "Dashboard",
- "dash.top_issues": "Top 3 issues",
+ "dash.top_issues": "3 biggest issues",
  "dash.trends": "Impressions and clicks trend",
  "delta.down": "down",
  "delta.flat": "flat",
@@ -1761,5 +1761,9 @@
  "speed.key_saved": "The key was saved.",
  "speed.err.no_key": "Add a PageSpeed API key first (below). Without it Google answers 429.",
  "speed.err.bad_url": "The URL must start with http:// or https://.",
- "speed.failed": "The last check failed: "
+ "speed.failed": "The last check failed: ",
+ "dash.pages_affected": "pages affected",
+ "dash.score_link": "How is the score calculated?",
+ "dash.score_formula": "Score = 100 × 6 ÷ (6 + issue weight per page).",
+ "delta.flat_short": "No change"
 }

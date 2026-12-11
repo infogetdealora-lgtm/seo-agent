@@ -39,12 +39,13 @@
     {% endif %}
     {% endfor %}
   </div>
-  <p class="hint">{{ t('dash.tech.note') }}</p>
+  <p class="hint">{{ t('dash.tech.note') }} <a href="/projects/{{ project.id }}/report#score">{{ t('dash.score_link') }}</a></p>
+  <p class="muted small">{{ t('dash.score_formula') }}</p>
   {% if tech.top %}
   <h3>{{ t('dash.top_issues') }}</h3>
   <ul class="tech-top">
     {% for it in tech.top %}
-    <li><span class="sev-{{ it.severity }}">{{ it.label }}</span> <b>{{ it.n }}</b></li>
+    <li><span class="sev-{{ it.severity }}">{{ it.label }}</span> <b>{{ it.n }}</b> {{ t('dash.pages_affected') }}</li>
     {% endfor %}
   </ul>
   {% endif %}
@@ -77,7 +78,6 @@
     </li>
     {% endfor %}
   </ul>
-  <p class="hint">{{ geo.note }}</p>
   {% else %}
   <p class="muted">{{ geo.note }}</p>
   {% endif %}
@@ -92,7 +92,6 @@
 <span id="queries"></span>
 <div class="card">
   <p>{{ t('dash.not_connected') }}</p>
-  <p class="muted">{{ t('dash.queries_empty') }}</p>
   <a class="btn primary" href="/projects/{{ project.id }}/connections">{{ t('dash.connect') }}</a>
 </div>
 {% else %}

@@ -554,7 +554,7 @@
  "dash.open_report": "فتح التقرير الكامل",
  "dash.pages_scanned": "صفحة مفحوصة",
  "dash.pages_scanned_one": "صفحة مفحوصة",
- "dash.partial_crawl": "فحص جزئي: {n} صفحة من حد {cap} — لم يُفحص الموقع كله.",
+ "dash.partial_crawl": "الفحص وقف عند حد {cap} صفحات، فالموقع لم يُفحص كله.",
  "dash.pdf": "تحميل PDF",
  "dash.queries_empty": "اربط Search Console لترى الكلمات التي يظهر بها موقعك، وأرقام الظهور والنقرات.",
  "dash.report_hint": "التقرير الكامل فيه كل مشكلة وطريقة إصلاحها خطوة بخطوة.",
@@ -563,9 +563,9 @@
  "dash.sync_now": "تحديث البيانات الآن",
  "dash.tasks": "مهام الأسبوع",
  "dash.tech": "الصحة التقنية",
- "dash.tech.note": "درجة من 100 من آخر فحص تقني لصفحات موقعك، محسوبة من المشاكل المكتشفة. هي مستقلة عن ربط Google، ويعمل الفحص التقني دون ربط.",
+ "dash.tech.note": "درجة من 100 من آخر فحص تقني لصفحات موقعك، محسوبة من المشاكل المكتشفة.",
  "dash.title": "لوحة المتابعة",
- "dash.top_issues": "أهم 3 مشاكل",
+ "dash.top_issues": "أكبر 3 مشاكل",
  "dash.trends": "تطور الظهور والضغطات",
  "delta.down": "تراجع",
  "delta.flat": "ثابت",
@@ -1761,5 +1761,9 @@
  "speed.key_saved": "تم حفظ المفتاح.",
  "speed.err.no_key": "أضف مفتاح PageSpeed أولًا (بالأسفل). بدونه تردّ Google بالرمز 429.",
  "speed.err.bad_url": "يجب أن يبدأ الرابط بـ http:// أو https://",
- "speed.failed": "فشل آخر فحص: "
+ "speed.failed": "فشل آخر فحص: ",
+ "dash.pages_affected": "صفحة متأثرة",
+ "dash.score_link": "كيف تُحسب الدرجة؟",
+ "dash.score_formula": "الدرجة = 100 × 6 ÷ (6 + وزن العيوب لكل صفحة).",
+ "delta.flat_short": "بلا تغيير"
 }

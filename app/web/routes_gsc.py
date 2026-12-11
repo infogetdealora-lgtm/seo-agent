@@ -350,8 +350,15 @@ def _run_score(db: Session, run, tech_score):
 
 def _geo_card(db, pid: int, lang: str):
     """The unified GEO score, shaped for the dashboard card (R139)."""
+    import re as _re
     from .routes_aeo import geo_for_ui
-    return geo_for_ui(db, pid, lang)
+    card = geo_for_ui(db, pid, lang)
+    # The gap labels carried an English term in brackets inside Arabic copy
+    # («(citation density)»); the dashboard shows the plain phrase only.
+    if isinstance(card, dict) and card.get("gaps"):
+        card["gaps"] = [_re.sub(r"\s*\([^)]*\)", "", str(g)).strip()
+                        for g in card["gaps"]]
+    return card
 
 
 def _crawl_partial(db, user, project, run) -> tuple:
@@ -1195,8 +1202,16 @@ def _cairo_dt(d, lang: str) -> str:
     from zoneinfo import ZoneInfo
     if d.tzinfo is None:
         d = d.replace(tzinfo=_dt.timezone.utc)
-    return (d.astimezone(ZoneInfo("Africa/Cairo")).strftime("%Y-%m-%d %H:%M")
-            + f" ({i18n.t('time.tz', lang)})")
+    local = d.astimezone(ZoneInfo("Africa/Cairo"))
+    if lang == "ar":
+        months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو",
+                  "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+        hour = local.hour % 12 or 12
+        return (f"{local.day} {months[local.month - 1]} {local.year}، "
+                f"{hour}:{local.minute:02d} {'ص' if local.hour < 12 else 'م'}")
+    hour = local.hour % 12 or 12
+    return (f"{local.strftime('%B')} {local.day}, {local.year}, "
+            f"{hour}:{local.minute:02d} {'AM' if local.hour < 12 else 'PM'}")
 
 @router.get("/projects/{pid}/overview", response_class=HTMLResponse)
 def overview(request: Request, pid: int, db: Session = Depends(get_db)):
