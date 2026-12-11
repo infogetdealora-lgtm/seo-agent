@@ -597,6 +597,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
    confused at a glance (parent, 2026-12-06). */
 .geo .score { margin-bottom: 4px; }
 .geo > .score, .geo > .muted { text-align: center; }
+/* both cards title themselves the same way: the title sits centred over its
+   number (item F22) */
+.geo > h2 { text-align: center; }
 .geo-pillars { list-style: none; margin: var(--p-space-3) auto 8px; padding: 0; max-width: 560px;
   display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
 .geo-pillar { display: contents; }
@@ -606,7 +609,7 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
    shape. The number and the band word stay the source of truth; the bar is
    decoration and is hidden from assistive tech. */
 .geo-bar { grid-column: 1 / -1; height: 4px; border-radius: 999px;
-  background: var(--stroke); overflow: hidden; margin: 0 0 6px; }
+  background: rgba(148, 163, 184, .28); overflow: hidden; margin: 0 0 6px; }
 .geo-bar-fill { display: block; height: 100%; border-radius: 999px;
   background: var(--p-success); }
 .geo-bar-fill.band-medium { background: var(--p-warning); }
