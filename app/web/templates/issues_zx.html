@@ -26,7 +26,7 @@
     <span class="chip {{ 'h' if detail.g.sev in ('critical','high') else 'm' if detail.g.sev == 'medium' else 'l' }}">{{ t('issues.severity.' + detail.g.sev) }}</span>
     {% if detail.facts %}<ul class="iss-facts">{% for f in detail.facts %}<li><span>{{ f.label }}</span> <b class="z-num">{{ f.value }}{% if f.unit %} {{ f.unit }}{% endif %}</b></li>{% endfor %}</ul>{% endif %}
     {% if detail.why %}<h3>{{ t('zx.is.why') }}</h3><p>{{ detail.why }}</p>{% endif %}
-    {% if detail.urls %}<h3>{{ t('zx.is.pages') }} <span class="z-num sub">({{ detail.g.n }})</span></h3><ul class="urls">{% for u in detail.urls %}<li><bdi>{{ u.url }}</bdi>{% if u.fields %}<span class="url-fields">{{ u.fields|join(' · ') }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+    {% if detail.urls %}<h3>{{ t('zx.is.pages') }} <span class="z-num sub">({{ detail.g.n }})</span></h3><ul class="urls">{% for u in detail.urls %}<li>{% if u.page_id %}<a href="/projects/{{ project.id }}/pages/{{ u.page_id }}"><bdi>{{ u.url }}</bdi></a>{% else %}<bdi>{{ u.url }}</bdi>{% endif %}{% if u.fields %}<span class="url-fields">{{ u.fields|join(' · ') }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
     {% if detail.fix %}<h3>{{ t('zx.is.steps') }}</h3><ol class="steps"><li>{{ detail.fix }}</li>{% if detail.platform_fix %}<li>{{ detail.platform_fix }}</li>{% endif %}</ol>{% endif %}
     <a class="z-btn z-btn--secondary" href="/projects/{{ project.id }}/report">{{ t('zx.is.full') }}</a>
     {% else %}<p class="empty-note">{{ t('zx.is.select') }}</p>{% endif %}

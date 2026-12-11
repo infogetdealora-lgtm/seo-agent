@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func, select
 from itsdangerous import URLSafeSerializer, BadSignature
 from app.db.session import get_db, SessionLocal
-from app.db.models import Project, Connection, Task, CrawlRun, Issue
+from app.db.models import Project, Connection, Task, CrawlRun, Issue, Page
 from app.config import get_settings
 from app.core.gsc import google as g
 from app.core import tracking
@@ -475,6 +475,86 @@ def _issue_facts(db, run_id: int, check_id: str, lang: str) -> list:
     return facts
 
 
+@router.get("/projects/{pid}/pages/{page_id}", response_class=HTMLResponse)
+def page_score(request: Request, pid: int, page_id: int,
+               db: Session = Depends(get_db)):
+    """One page's own score, on the same curve the site score uses.
+
+    Everything here is measured per page and already in the database; the only
+    thing that was missing was a screen that turns it into one number a person
+    can act on (parent, 2026-12-12). One page means pages=1 in the same
+    health_score curve, so a page score and the site score are the same unit.
+    """
+    redir = require_user(request)
+    if redir:
+        return redir
+    from app.main import templates
+    from app.core.reports.report import health_score
+    from app.core.audit.base import REGISTRY
+    from app.core.audit.platform_fixes import platform_fix
+    from app.core.reports.report import SEVERITY_ORDER as _SEV
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    page = db.query(Page).filter_by(id=page_id).first()
+    if not page or page.crawl_run_id is None:
+        return RedirectResponse(f"/projects/{pid}/issues", status_code=303)
+    run = db.query(CrawlRun).filter_by(id=page.crawl_run_id).first()
+    if run is None or run.project_id != pid:
+        return RedirectResponse(f"/projects/{pid}/issues", status_code=303)
+    lang = lang_of(request)
+    rows = (db.query(Issue.check_id, Issue.severity, func.count(Issue.id))
+            .filter(Issue.crawl_run_id == run.id, Issue.page_id == page.id)
+            .group_by(Issue.check_id, Issue.severity).all())
+    rank = {v: i for i, v in enumerate(_SEV)}
+    by_sev: dict[str, int] = {}
+    issues = []
+    for cid, sev, n in rows:
+        by_sev[sev] = by_sev.get(sev, 0) + n
+        chk = REGISTRY.get(cid)
+        issues.append({
+            "id": cid, "sev": sev, "n": n,
+            "label": ((chk.title_ar if lang == "ar" else chk.title_en) if chk else cid),
+            "why": ((chk.explain_ar if lang == "ar" else chk.explain_en) if chk else ""),
+            "fix": ((chk.fix_ar if lang == "ar" else chk.fix_en) if chk else ""),
+            "platform_fix": platform_fix(cid, project.platform or "", lang),
+        })
+    issues.sort(key=lambda i: (rank.get(i["sev"], 99), -i["n"]))
+    score = health_score(by_sev, 1) if by_sev else 100
+    bands = {"high": sum(n for sev, n in by_sev.items() if sev in ("critical", "high")),
+             "medium": by_sev.get("medium", 0),
+             "low": by_sev.get("low", 0) + by_sev.get("info", 0)}
+    title = (page.title or "").strip()
+    desc = (page.meta_description or "").strip()
+    schema = page.schema_json if isinstance(page.schema_json, dict) else {}
+    types = schema.get("types") if isinstance(schema.get("types"), list) else []
+    facts = [
+        {"key": "status", "ok": (page.status_code or 0) < 400,
+         "value": str(page.status_code or "—")},
+        {"key": "title", "ok": 15 <= len(title) <= 60,
+         "value": f"{len(title)}" if title else "0"},
+        {"key": "desc", "ok": 70 <= len(desc) <= 160,
+         "value": f"{len(desc)}" if desc else "0"},
+        {"key": "h1", "ok": (page.h1_count or 0) == 1,
+         "value": str(page.h1_count or 0)},
+        {"key": "words", "ok": (page.word_count or 0) >= 300,
+         "value": str(page.word_count or 0)},
+        {"key": "load", "ok": (page.load_ms or 0) <= 2000,
+         "value": str(page.load_ms or "—")},
+        {"key": "imgs", "ok": (page.images_without_alt or 0) == 0,
+         "value": str(page.images_without_alt or 0)},
+        {"key": "schema", "ok": bool(types),
+         "value": ", ".join(str(t) for t in types[:6]) or "—"},
+    ]
+    nav, nav_tabs = _zx_nav(pid)
+    return templates.TemplateResponse(
+        request, "page_score.html",
+        ctx(request, db, project=project, page=page, run=run, score=score,
+            issues=issues, facts=facts, bands=bands, lang_sel=lang,
+            nav=nav, nav_tabs=nav_tabs, nav_current="issues",
+            page_title=(title or page.url)))
+
+
 @router.get("/projects/{pid}/issues", response_class=HTMLResponse)
 def issues_zx(request: Request, pid: int, db: Session = Depends(get_db)):
     """Redesigned issues list (design section 2): severity filter, rows, detail panel."""
@@ -518,8 +598,9 @@ def issues_zx(request: Request, pid: int, db: Session = Depends(get_db)):
         chk = REGISTRY.get(sel["id"])
         urls = []
         seen = set()
-        for (d,) in (db.query(Issue.details).filter(Issue.crawl_run_id == run.id,
-                                                   Issue.check_id == sel["id"]).limit(50).all()):
+        for (d, pg_id) in (db.query(Issue.details, Issue.page_id)
+                           .filter(Issue.crawl_run_id == run.id,
+                                   Issue.check_id == sel["id"]).limit(50).all()):
             if not isinstance(d, dict):
                 continue
             u = d.get("url")
@@ -531,7 +612,8 @@ def issues_zx(request: Request, pid: int, db: Session = Depends(get_db)):
             # (parent, 2026-12-12). Checks without fields keep a bare URL.
             fields = d.get("fields_ar" if lang == "ar" else "fields_en") \
                 or d.get("fields") or []
-            urls.append({"url": u, "fields": [str(f) for f in fields if f]})
+            urls.append({"url": u, "page_id": pg_id,
+                         "fields": [str(f) for f in fields if f]})
         facts = _issue_facts(db, run.id, sel["id"], lang)
         detail = {"g": sel, "urls": urls, "facts": facts,
                   "why": (chk.explain_ar if lang == "ar" else chk.explain_en) if chk else "",

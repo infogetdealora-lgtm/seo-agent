@@ -339,3 +339,24 @@
 .kw-vol-bar .muted{font-size:var(--p-font-size-300);}
 .kw-table small.src{display:block;font-size:var(--p-font-size-250);opacity:.75;}
 @media (max-width:640px){.kw-vol-bar{flex-direction:column;align-items:stretch;}}
+
+/* ---------- one page's score (page_score.html) ---------- */
+.zx .pg-score .score{font-size:var(--fs-32);font-weight:800;color:var(--p-success);text-align:center}
+.zx .pg-score .score[data-band="low"]{color:var(--p-danger)}
+.zx .pg-score .score[data-band="mid"]{color:var(--p-warning)}
+.zx .pg-score .score span{font-size:var(--fs-14);color:var(--text-muted);-webkit-text-fill-color:var(--text-muted)}
+.zx .pg-score .muted{text-align:center;margin:var(--p-space-2) auto 0;max-width:52ch}
+.zx .pg-facts{list-style:none;margin:0;padding:0;display:grid;gap:var(--p-space-2);
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.zx .pg-facts li{display:flex;align-items:center;gap:var(--p-space-2);
+  border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:var(--p-space-2) var(--p-space-3)}
+.zx .pg-facts li span{color:var(--text-muted);font-size:var(--fs-14);flex:1}
+.zx .pg-facts li b{font-size:var(--fs-14)}
+.zx .pg-facts .pg-flag{font-style:normal;font-weight:700}
+.zx .pg-facts li.ok .pg-flag{color:var(--p-success)}
+.zx .pg-facts li.bad .pg-flag{color:var(--p-danger)}
+.zx .pg-issues{list-style:none;margin:0;padding:0;display:grid;gap:var(--p-space-3)}
+.zx .pg-issues > li{border:1px solid var(--stroke);border-radius:var(--p-radius-card);padding:var(--p-space-3)}
+.zx .pg-i-head{display:flex;align-items:center;gap:var(--p-space-2);flex-wrap:wrap}
+.zx .pg-issues .muted{margin:var(--p-space-1) 0 0;font-size:var(--fs-14)}
+.zx .pg-fix{margin:var(--p-space-1) 0 0;font-size:var(--fs-14)}

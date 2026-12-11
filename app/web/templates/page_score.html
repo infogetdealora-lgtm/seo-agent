@@ -1,0 +1,50 @@
+{% extends "base_zx.html" %}
+{% set _ar = (lang_sel == 'ar') %}
+{% block content %}
+<h1>{{ 'تقييم صفحة' if _ar else 'Page score' }}</h1>
+<p class="sub"><bdi>{{ page.url }}</bdi></p>
+
+<section class="card pg-score">
+  <div class="score" data-band="{{ 'low' if score < 50 else ('mid' if score < 75 else 'good') }}">{{ score }}<span>/100</span></div>
+  <p class="muted">{{ 'درجة الصفحة على نفس معادلة درجة الموقع (١٠٠ × ٦ ÷ (٦ + وزن العيوب))، على صفحة واحدة.' if _ar else 'The page score uses the same curve as the site score (100 x 6 / (6 + issue weight)), on one page.' }}</p>
+  <div class="health-parts">
+    {% for sev in ('high', 'medium', 'low') %}{% if bands[sev] %}<span class="part sev-{{ sev }}">{{ t('issues.severity.' + sev) }}: <b>{{ bands[sev] }}</b></span>{% endif %}{% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>{{ 'مقاييس الصفحة' if _ar else 'Page measurements' }}</h2>
+  <ul class="pg-facts">
+    {% for f in facts %}
+    <li class="{{ 'ok' if f.ok else 'bad' }}">
+      <span>{{ {'status': ('حالة الاستجابة' if _ar else 'HTTP status'), 'title': ('طول العنوان (حرف)' if _ar else 'Title length'), 'desc': ('طول الوصف (حرف)' if _ar else 'Description length'), 'h1': ('عدد H1' if _ar else 'H1 count'), 'words': ('عدد الكلمات' if _ar else 'Word count'), 'load': ('زمن التحميل (ms)' if _ar else 'Load time (ms)'), 'imgs': ('صور بدون alt' if _ar else 'Images without alt'), 'schema': ('أنواع البيانات المنظمة' if _ar else 'Schema types')}[f.key] }}</span>
+      <b class="z-num">{{ f.value }}</b>
+      <i class="pg-flag" aria-hidden="true">{{ '✓' if f.ok else '✗' }}</i>
+      <em class="sr-only">{{ ('مطابق' if f.ok else 'محتاج إصلاح') if _ar else ('ok' if f.ok else 'needs work') }}</em>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="card">
+  <h2>{{ 'مشاكل الصفحة' if _ar else 'Issues on this page' }} <span class="z-num sub">({{ issues | length }})</span></h2>
+  {% if issues %}
+  <ul class="pg-issues">
+    {% for i in issues %}
+    <li>
+      <div class="pg-i-head">
+        <span class="chip {{ 'h' if i.sev in ('critical', 'high') else 'm' if i.sev == 'medium' else 'l' }}">{{ t('issues.severity.' + i.sev) }}</span>
+        <b>{{ i.label }}</b>
+      </div>
+      {% if i.why %}<p class="muted">{{ i.why }}</p>{% endif %}
+      {% if i.fix %}<p class="pg-fix"><b>{{ 'الإصلاح:' if _ar else 'Fix:' }}</b> {{ i.fix }}{% if i.platform_fix %} {{ i.platform_fix }}{% endif %}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-note">{{ 'مفيش ولا مشكلة على الصفحة دي في آخر فحص.' if _ar else 'No issues on this page in the latest scan.' }}</p>
+  {% endif %}
+</section>
+
+<p><a class="z-btn z-btn--ghost" href="/projects/{{ project.id }}/issues">{{ 'رجوع للمشاكل' if _ar else 'Back to issues' }}</a></p>
+{% endblock %}

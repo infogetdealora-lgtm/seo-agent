@@ -163,7 +163,12 @@ def _do_scan(db: Session, scan: FreeScan) -> None:
     # A free scan must finish in well under a minute: cap the gentle link probe
     # (5s spacing, 300 targets = up to 30 min otherwise, while holding the lock).
     lite = NS(link_probe_max=4, link_probe_interval=5.0, link_probe_max_seconds=22)
-    ctx = Ctx(pages=pages, all_pages=pages, base_url=origin, settings=lite)
+    # A free scan is a five-page sample by definition, so the site-wide checks
+    # must say «cannot tell» about an about/contact page it never fetched
+    # instead of asserting the site has none (measured 2026-12-12: the free
+    # scan of /store/هواوي-مصر/ reported both as missing while both answer 200).
+    ctx = Ctx(pages=pages, all_pages=pages, base_url=origin, settings=lite,
+              partial_crawl=True)
     issues: list[dict] = []
     by_sev = {s: 0 for s in SEVERITY_ORDER}
     for check in REGISTRY.values():
