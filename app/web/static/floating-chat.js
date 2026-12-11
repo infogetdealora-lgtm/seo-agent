@@ -289,3 +289,21 @@
       .then(end);
   });
 })();
+
+/* the bubble steps aside while the page scrolls down and comes back when the
+   scroll stops, so it never sits on a line of text (Ahmed, 2026-12-11).
+   Same behaviour the "؟" launcher already has. */
+(function () {
+  var b = document.getElementById('zchatFab');
+  if (!b) return;
+  var y = window.scrollY, timer = 0;
+  window.addEventListener('scroll', function () {
+    if (b.getAttribute('aria-expanded') === 'true') return; /* the drawer is open */
+    var n = window.scrollY, d = n - y;
+    y = n;
+    clearTimeout(timer);
+    if (d > 6 && n > 120) { b.classList.add('zchat-away'); return; }
+    if (d < -6) { b.classList.remove('zchat-away'); return; }
+    timer = setTimeout(function () { b.classList.remove('zchat-away'); }, 380);
+  }, { passive: true });
+})();

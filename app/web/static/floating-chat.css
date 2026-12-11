@@ -15,12 +15,14 @@
   color:#fff; cursor:pointer;
   box-shadow:0 8px 22px rgba(12,48,36,.34), 0 2px 6px rgba(0,0,0,.18);
   z-index:200;
-  transition:transform .16s ease, box-shadow .16s ease;
+  transition:transform .16s ease, box-shadow .16s ease, opacity .2s ease;
 }
 .zchat-fab i{inline-size:26px;block-size:26px;background:currentColor}
 .zchat-fab:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(12,48,36,.4)}
 .zchat-fab:focus-visible{outline:3px solid #8fd6bd;outline-offset:3px}
 .zchat-fab[aria-expanded="true"]{background:#0f5138}
+/* scrolling down: the bubble steps aside, exactly like the "؟" launcher */
+.zchat-fab.zchat-away{transform:translateY(90px);opacity:0;pointer-events:none}
 /* the mobile tab bar (≤820px on .zx pages) owns the bottom edge: sit above it */
 body.zx .zchat-fab{--fc-fab-b:calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom))}
 /* never leave the last button of a page under the bubble */
