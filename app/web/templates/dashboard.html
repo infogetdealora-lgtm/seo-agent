@@ -42,7 +42,7 @@
   <p class="hint">{{ t('dash.tech.note') }} <a href="/projects/{{ project.id }}/report#score">{{ t('dash.score_link') }}</a></p>
   <p class="muted small">{{ t('dash.score_formula') }}</p>
   {% if tech.top %}
-  <h3>{{ t('dash.top_issues') }}</h3>
+  <h2 class="h-keep-h3">{{ t('dash.top_issues') }}</h2>
   <ul class="tech-top">
     {% for it in tech.top %}
     {# Arabic counts the unit differently per number: 1 → صفحة, 3-10 → صفحات, 11+ → صفحة again #}
@@ -64,7 +64,7 @@
    never a zero, and never a silent pass (parent, 2026-12-06). #}
 {% if geo %}
 <div class="card geo">
-  <h3>{{ t('geo.title') }}</h3>
+  <h2 class="h-keep-h3">{{ t('geo.title') }}</h2>
   {% if geo.available %}
   <div class="score" data-band="{{ 'low' if geo.score < 50 else ('mid' if geo.score < 75 else 'good') }}">{{ geo.score }}<span>/100</span></div>
   <div class="muted">{{ t('geo.band.' + geo.band) }} · {{ t('geo.coverage', pct=geo.coverage_pct) }}{% if geo.unmeasured_count %} · {{ t('geo.unmeasured_note', n=geo.unmeasured_count) }}{% endif %}</div>
@@ -84,7 +84,7 @@
   <p class="muted">{{ geo.note }}</p>
   {% endif %}
   {% if geo.gaps %}
-  <h4>{{ t('geo.gaps_title') }}</h4>
+  <h3 class="h-keep-h4">{{ t('geo.gaps_title') }}</h3>
   <ul class="geo-gaps muted">{% for g in geo.gaps %}<li>{{ g }}</li>{% endfor %}</ul>
   {% endif %}
 </div>
