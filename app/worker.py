@@ -20,7 +20,7 @@ import os
 import threading
 import time
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import Body, FastAPI, Header, HTTPException
 
 from app.config import get_settings
 from app.core.crawler import queue as cq
@@ -43,6 +43,8 @@ log = logging.getLogger("zuhoor.worker")
 
 app = FastAPI(title="Zuhoor crawl worker", docs_url=None, redoc_url=None)
 
+# A PageSpeed key handed over by the web stays usable this long.
+SPEED_KEY_TTL = 900
 _STATE = {"loop": None, "owner": cq.worker_id(), "started_at": time.time(),
           "jobs": 0, "last_job": None}
 _LOCK = threading.Lock()
@@ -86,6 +88,10 @@ def _run_speed_one(owner: str) -> bool:
     finally:
         db.close()
 
+    if not key:
+        held = _STATE.get("speed_key")
+        if held and (time.time() - held[1]) < SPEED_KEY_TTL:
+            key = held[0]
     log.info("worker %s claimed pagespeed %s (%s %s) key=%s",
              owner, rid, strategy, url, "yes" if key else "missing")
     result, error = None, ""
@@ -219,10 +225,18 @@ def start_loop() -> bool:
 
 
 @app.post("/wake")
-def wake(x_worker_secret: str | None = Header(default=None, alias="x-worker-secret")):
-    """Start the loop. Called by the API right after a row is queued."""
+def wake(x_worker_secret: str | None = Header(default=None, alias="x-worker-secret"),
+         body: dict | None = Body(default=None)):
+    """Start the loop. Called by the API right after a row is queued.
+
+    The web decrypts the PageSpeed key (it holds ENCRYPTION_KEY) and hands it
+    over here, so this service never needs that key. It stays in memory only,
+    for SPEED_KEY_TTL seconds, and is never logged.
+    """
     if not _secret_ok(x_worker_secret):
         raise HTTPException(status_code=403, detail="forbidden")
+    if isinstance(body, dict) and body.get("speed_key"):
+        _STATE["speed_key"] = (str(body["speed_key"]), time.time())
     started = start_loop()
     return {"ok": True, "started": started, "worker": _STATE["owner"]}
 

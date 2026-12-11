@@ -97,12 +97,25 @@ def speed_run(request: Request, pid: int, db: Session = Depends(get_db),
         return RedirectResponse(f"/projects/{pid}/speed?err=no_key&url={target}", status_code=303)
     from app.core import pagespeed_queue as pq
     pq.enqueue(db, project.id, target, strategy)
-    # Wake the worker the same way a crawl does; it polls anyway.
+    # Wake the worker the same way a crawl does; it polls anyway. The speed key
+    # is decrypted here (this service holds ENCRYPTION_KEY) and handed to the
+    # worker inside the wake call, so the worker needs no key of its own.
     try:
         from app.config import get_settings
         from app.core.crawler import queue as _cq
+        from app.core.crypto import decrypt_secret
+        payload = None
+        setting = db.get(AppSetting, "pagespeed_api_key")
+        if setting is not None and setting.value:
+            try:
+                plain = decrypt_secret(setting.value)
+            except Exception:  # noqa: BLE001 - a bad key must not block the queue
+                plain = ""
+            if plain:
+                payload = {"speed_key": plain}
         _cq.wake_async(getattr(get_settings(), "worker_url", "") or "",
-                       getattr(get_settings(), "worker_secret", "") or "")
+                       getattr(get_settings(), "worker_secret", "") or "",
+                       payload)
     except Exception:  # noqa: BLE001 - the poller picks it up regardless
         pass
     return RedirectResponse(

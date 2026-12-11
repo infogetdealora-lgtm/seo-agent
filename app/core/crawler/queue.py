@@ -301,7 +301,8 @@ def stats(db) -> dict:
                                  else None)}
 
 
-def wake(worker_url: str, secret: str, timeout_s: float = 5.0) -> bool:
+def wake(worker_url: str, secret: str, timeout_s: float = 5.0,
+         payload: dict | None = None) -> bool:
     """Ask the worker service to look at the queue. Never raises.
 
     A free web service sleeps when nothing calls it, so the enqueue has to be
@@ -315,16 +316,19 @@ def wake(worker_url: str, secret: str, timeout_s: float = 5.0) -> bool:
         import httpx
         headers = {"x-worker-secret": secret} if secret else {}
         with httpx.Client(timeout=timeout_s) as client:
-            r = client.post(worker_url.rstrip("/") + "/wake", headers=headers)
+            r = client.post(worker_url.rstrip("/") + "/wake", headers=headers,
+                            json=payload or None)
         return r.status_code < 400
     except Exception as e:  # noqa: BLE001 - a wake must never break a scan
         log.info("wake failed: %s", e)
         return False
 
 
-def wake_async(worker_url: str, secret: str) -> threading.Thread:
+def wake_async(worker_url: str, secret: str,
+               payload: dict | None = None) -> threading.Thread:
     """Fire the wake without holding the request."""
-    th = threading.Thread(target=wake, args=(worker_url, secret), daemon=True,
+    th = threading.Thread(target=wake, args=(worker_url, secret, 5.0, payload),
+                          daemon=True,
                           name="crawl-wake")
     th.start()
     return th
