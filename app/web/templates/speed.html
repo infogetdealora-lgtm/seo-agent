@@ -18,10 +18,8 @@
       <input id="psUrl" name="url" dir="ltr" value="{{ url }}" required>
     </label>
     <p class="muted small">{{ t('speed.strategy') }}</p>
-    <ul class="plain">
-      <li><label><input type="radio" name="strategy" value="mobile" {% if strategy == 'mobile' %}checked{% endif %}> {{ t('speed.mobile') }}</label></li>
-      <li><label><input type="radio" name="strategy" value="desktop" {% if strategy == 'desktop' %}checked{% endif %}> {{ t('speed.desktop') }}</label></li>
-    </ul>
+    <label><input type="radio" name="strategy" value="mobile" {% if strategy == 'mobile' %}checked{% endif %}> {{ t('speed.mobile') }}</label>
+    <label><input type="radio" name="strategy" value="desktop" {% if strategy == 'desktop' %}checked{% endif %}> {{ t('speed.desktop') }}</label>
     <div class="action-bar"><button type="submit" class="btn primary">{{ t('speed.run') }}</button></div>
   </form>
 </div>
