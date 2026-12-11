@@ -23,6 +23,11 @@
 {% if _volpage == 'queued' %}<p class="notice-ok">{{ t('zx.kw.vol.page.queued', n=request.query_params.get('voln', '')) }}</p>
 {% elif _volpage == 'running' %}<p class="notice-ok">{{ t('zx.kw.vol.page.running') }}</p>
 {% elif _volpage == 'no_bing' %}<p class="notice-err" role="alert">{{ t('zx.kw.vol.nobing') }}</p>{% endif %}
+{% set _kwadd = request.query_params.get('kwadd') %}
+{% if _kwadd == 'added' %}<p class="notice-ok">{{ t('zx.kw.add.added') }}</p>
+{% elif _kwadd == 'novolume' %}<p class="notice-ok">{{ t('zx.kw.add.novolume') }}</p>
+{% elif _kwadd == 'dup' %}<p class="notice-err" role="alert">{{ t('zx.kw.add.dup') }}</p>
+{% elif _kwadd == 'empty' %}<p class="notice-err" role="alert">{{ t('zx.kw.add.empty') }}</p>{% endif %}
 {% set _serp = request.query_params.get('serp') %}
 {% if _serp == 'queued' %}<p class="notice-ok">{{ t('zx.kw.serp.queued') }}</p>
 {% elif _serp == 'running' %}<p class="notice-ok">{{ t('zx.kw.serp.running') }}</p>
@@ -44,6 +49,13 @@
   <input id="vol-terms" type="number" name="terms" value="{{ vol_terms }}" min="1" max="{{ vol_terms_max }}" inputmode="numeric" style="width:6em">
   <button type="submit" class="z-btn z-btn--secondary">{{ t('zx.kw.vol.pull') }}</button>
   <span class="muted">{{ t('zx.kw.vol.note') }}</span>
+</form>
+<form method="post" action="/projects/{{ project.id }}/keywords/add" class="kw-vol-bar">
+  {{ csrf_field(request) }}
+  <label class="muted" for="kw-add-term">{{ t('zx.kw.add.label') }}</label>
+  <input id="kw-add-term" type="text" name="term" maxlength="120" required style="min-width:12em">
+  <button type="submit" class="z-btn z-btn--secondary">{{ t('zx.kw.add.button') }}</button>
+  <span class="muted">{{ t('zx.kw.add.note') }}</span>
 </form>
 <form method="post" action="/projects/{{ project.id }}/keywords/volume/page" class="kw-vol-bar">
   {{ csrf_field(request) }}

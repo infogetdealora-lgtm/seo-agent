@@ -921,6 +921,50 @@ def keywords_expand(request: Request, pid: int, db: Session = Depends(get_db)):
         status_code=303)
 
 
+@router.post("/projects/{pid}/keywords/add")
+def keywords_add(request: Request, pid: int, db: Session = Depends(get_db),
+                 term: str = Form("")):
+    """One term the user typed: tracked, then priced from Bing in one step.
+
+    Before this the only way a term entered the project was the Search Console
+    expander, so a keyword Ahmed wanted a volume for had nowhere to go and the
+    cell stayed «غير متاح» (2026-12-12). A duplicate is refused by name, not
+    silently added twice, and a Bing miss leaves the term tracked with an
+    honest «غير متاح» instead of a made-up number.
+    """
+    if not auth.current_user(request):
+        return RedirectResponse("/login", status_code=303)
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    back = f"/projects/{pid}/keywords"
+    text = (term or "").strip()[:120]
+    if not text:
+        return RedirectResponse(back + "?kwadd=empty", status_code=303)
+    from app.core.keywords.expand import normalize as _norm
+    from app.db.models import ProjectKeyword, GscQuery
+    norm = _norm(text)
+    known = {_norm(x) for (x,) in db.query(ProjectKeyword.term)
+             .filter(ProjectKeyword.project_id == pid).all()}
+    known |= {_norm(q) for (q,) in db.query(GscQuery.query)
+              .filter(GscQuery.project_id == pid).all() if q}
+    if norm in known:
+        return RedirectResponse(back + "?kwadd=dup", status_code=303)
+    db.add(ProjectKeyword(project_id=pid, term=text, source="manual"))
+    db.commit()
+    key = _bing_key(db, pid)
+    stored = 0
+    if key:
+        try:
+            stored, _failed = _kw_volume_sync(
+                db, pid, key, [text], _kw_market(db, pid),
+                (project.default_language or "ar")[:20])
+        except Exception:  # noqa: BLE001 - the term is tracked either way
+            stored = 0
+    return RedirectResponse(back + ("?kwadd=added" if stored else "?kwadd=novolume"),
+                            status_code=303)
+
+
 @router.post("/projects/{pid}/keywords/expand/volume")
 def keywords_expand_volume(request: Request, pid: int, db: Session = Depends(get_db)):
     """Ask Bing for the tracked keywords' volume, the same way the tab does.

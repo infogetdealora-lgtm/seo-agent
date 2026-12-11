@@ -1767,5 +1767,12 @@
  "dash.pages_affected_many": "pages affected",
  "dash.score_link": "How is the score calculated?",
  "dash.score_formula": "Score = 100 × 6 ÷ (6 + issue weight per page).",
- "delta.flat_short": "No change"
+ "delta.flat_short": "No change",
+ "zx.kw.add.label": "Track a keyword",
+ "zx.kw.add.button": "Add and pull its volume",
+ "zx.kw.add.note": "It is tracked, and its volume is pulled from Bing right away.",
+ "zx.kw.add.added": "Keyword added, and its volume was pulled from Bing.",
+ "zx.kw.add.novolume": "Keyword added, but Bing returned no figure - the cell stays «not available».",
+ "zx.kw.add.dup": "That keyword is already tracked.",
+ "zx.kw.add.empty": "Type a keyword first."
 }

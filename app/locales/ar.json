@@ -1767,5 +1767,12 @@
  "dash.pages_affected_many": "صفحة متأثرة",
  "dash.score_link": "كيف تُحسب الدرجة؟",
  "dash.score_formula": "الدرجة = 100 × 6 ÷ (6 + وزن العيوب لكل صفحة).",
- "delta.flat_short": "بلا تغيير"
+ "delta.flat_short": "بلا تغيير",
+ "zx.kw.add.label": "أضف كلمة للمتابعة",
+ "zx.kw.add.button": "أضف واسحب حجمها",
+ "zx.kw.add.note": "تُضاف للمتابعة، وبيتسحب حجمها من Bing فورًا.",
+ "zx.kw.add.added": "اتضافت الكلمة، وحجمها اتسحب من Bing.",
+ "zx.kw.add.novolume": "اتضافت الكلمة، بس Bing مرجّعش رقم — الخانة هتفضل «غير متاح».",
+ "zx.kw.add.dup": "الكلمة دي متابَعة عندك بالفعل.",
+ "zx.kw.add.empty": "اكتب كلمة الأول."
 }
