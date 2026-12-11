@@ -14,26 +14,23 @@
 <div class="card">
   <form method="post" action="/projects/{{ project.id }}/speed/run">
     {{ csrf_field(request) }}
-    <label for="psUrl"><b>{{ t('speed.url') }}</b></label>
-    <input id="psUrl" name="url" dir="ltr" value="{{ url }}" style="width:100%" required>
+    <label for="psUrl">{{ t('speed.url') }}
+      <input id="psUrl" name="url" dir="ltr" value="{{ url }}" required>
+    </label>
     <p class="muted small">{{ t('speed.strategy') }}</p>
-    <label class="bot-row" style="display:flex;gap:8px;align-items:center">
-      <input type="radio" name="strategy" value="mobile" {% if strategy == 'mobile' %}checked{% endif %}>
-      <span>{{ t('speed.mobile') }}</span>
-    </label>
-    <label class="bot-row" style="display:flex;gap:8px;align-items:center">
-      <input type="radio" name="strategy" value="desktop" {% if strategy == 'desktop' %}checked{% endif %}>
-      <span>{{ t('speed.desktop') }}</span>
-    </label>
-    <button type="submit" class="btn primary" style="margin-top:10px">{{ t('speed.run') }}</button>
+    <ul class="plain">
+      <li><label><input type="radio" name="strategy" value="mobile" {% if strategy == 'mobile' %}checked{% endif %}> {{ t('speed.mobile') }}</label></li>
+      <li><label><input type="radio" name="strategy" value="desktop" {% if strategy == 'desktop' %}checked{% endif %}> {{ t('speed.desktop') }}</label></li>
+    </ul>
+    <div class="action-bar"><button type="submit" class="btn primary">{{ t('speed.run') }}</button></div>
   </form>
 </div>
 
 {% if latest %}
 <div class="card">
-  <h2 style="margin-top:0">{{ t('speed.scores') }} <span class="muted small">· {{ latest.finished_at }}</span></h2>
+  <h2>{{ t('speed.scores') }} <span class="muted small">· {{ latest.finished_at }}</span></h2>
   <div class="grid">
-    {% for name, key in [('performance','performance'), ('accessibility','accessibility'), ('best_practices','best_practices'), ('seo','seo')] %}
+    {% for key in ['performance','accessibility','best_practices','seo'] %}
     <div class="card">
       <b>{{ (latest.scores or {}).get(key) if (latest.scores or {}).get(key) is not none else '—' }}</b>
       <span>{{ t('speed.score.' ~ key) }}</span>
@@ -81,12 +78,12 @@
 
 {% if runs %}
 <div class="card">
-  <h2 style="margin-top:0">{{ t('speed.history') }}</h2>
+  <h2>{{ t('speed.history') }}</h2>
   <table class="data">
-    <thead><tr><th>{{ t('speed.when') }}</th><th>{{ t('speed.device') }}</th><th>Perf</th><th>A11y</th><th>BP</th><th>SEO</th></tr></thead>
+    <thead><tr><th>{{ t('speed.when') }}</th><th>{{ t('speed.device') }}</th><th>{{ t('speed.score.performance') }}</th><th>{{ t('speed.score.accessibility') }}</th><th>{{ t('speed.score.best_practices') }}</th><th>{{ t('speed.score.seo') }}</th></tr></thead>
     <tbody>
       {% for r in runs %}
-      <tr><td>{{ r.finished_at }}</td><td>{{ r.strategy }}</td>
+      <tr><td>{{ r.finished_at }}</td><td>{{ t('speed.' ~ r.strategy) }}</td>
         {% for k in ['performance','accessibility','best_practices','seo'] %}
         <td>{{ (r.scores or {}).get(k) if (r.scores or {}).get(k) is not none else '—' }}</td>
         {% endfor %}
@@ -103,8 +100,10 @@
   <p class="small">{% if key_saved %}<span class="pill ok">{{ t('speed.key_present') }}</span>{% else %}<span class="pill">{{ t('speed.key_missing') }}</span>{% endif %}</p>
   <form method="post" action="/projects/{{ project.id }}/speed/key">
     {{ csrf_field(request) }}
-    <input name="key" dir="ltr" placeholder="AIza..." style="width:100%">
-    <button type="submit" class="btn" style="margin-top:8px">{{ t('speed.key_save') }}</button>
+    <label for="psKey">{{ t('speed.key') }}
+      <input id="psKey" name="key" dir="ltr" placeholder="AIza..." autocomplete="off">
+    </label>
+    <div class="action-bar"><button type="submit" class="btn">{{ t('speed.key_save') }}</button></div>
   </form>
 </div>
 {% endblock %}
