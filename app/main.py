@@ -101,7 +101,7 @@ def _migrate_accounts():
     if "ai_visibility" in insp.get_table_names():
         avcols = [c["name"] for c in insp.get_columns("ai_visibility")]
         for _col, _ddl in (("answer", "TEXT"), ("model", "VARCHAR(60)"),
-                           ("secs", "FLOAT")):
+                           ("secs", "FLOAT"), ("run_tag", "VARCHAR(20)")):
             if _col not in avcols:
                 with engine.begin() as conn:
                     conn.execute(text(f"ALTER TABLE ai_visibility ADD COLUMN {_col} {_ddl}"))

@@ -428,6 +428,7 @@ class AiVisibility(Base):
     excerpt = Column(String(400), default="")
     answer = Column(Text, default="")          # the model's words, shown on the page
     model = Column(String(60), default="")     # which model actually answered
+    run_tag = Column(String(20), default="")   # groups one run's rows together
     secs = Column(Float, default=0)            # how long that answer took
     provider = Column(String(20), default="")
     created_at = Column(DateTime, default=utcnow)

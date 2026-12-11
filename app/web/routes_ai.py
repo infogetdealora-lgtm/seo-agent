@@ -643,6 +643,50 @@ def admin_user_lookup(request: Request, db: Session = Depends(get_db), email: st
 VIS_MAX_QUESTIONS = 10     # per run
 VIS_KEEP_ROWS = 60         # per project; keeps the free DB footprint tiny
 
+# The engines the answers check can run on, and whether they are open yet.
+# Only providers with a real free tier are here: Groq and OpenRouter are
+# confirmed free, Gemini's account shows a PRO badge so it stays off until
+# Dr Ahmed confirms API usage is not billed, and Cloudflare waits for its
+# documented free allowance to be read (parent, 2026-12-11).
+VIS_ENGINES = ("groq", "openrouter", "gemini", "cloudflare")
+VIS_ENGINE_OPEN = {"groq": True, "openrouter": True,
+                   "gemini": False, "cloudflare": False}
+VIS_ENGINE_LABEL = {"groq": "Groq", "openrouter": "OpenRouter",
+                    "gemini": "Google Gemini", "cloudflare": "Cloudflare Workers AI"}
+
+
+def _vis_engine_keys(db, user) -> dict:
+    """provider -> UserAiKey row, for the engines this account can run."""
+    from app.db.models import UserAiKey
+    rows = (db.query(UserAiKey).filter_by(user_id=user.id)
+            .order_by(UserAiKey.id.desc()).all())
+    out = {}
+    for r in rows:
+        if r.provider in VIS_ENGINES and r.provider not in out:
+            out[r.provider] = r
+    return out
+
+
+def _vis_engine_stats(rows) -> list[dict]:
+    """One summary row per engine, plus the total, for the page."""
+    per = {}
+    for r in rows:
+        st = per.setdefault(r.provider or "—", {"engine": r.provider or "—",
+                                                "answers": 0, "mentioned": 0,
+                                                "cited": 0, "model": "",
+                                                "secs": 0.0})
+        st["answers"] += 1
+        st["mentioned"] += 1 if r.mentioned else 0
+        st["cited"] += 1 if r.cited else 0
+        st["model"] = st["model"] or (r.model or "")
+        st["secs"] += float(r.secs or 0)
+    out = []
+    for st in per.values():
+        st["rate"] = round(100 * st["mentioned"] / st["answers"]) if st["answers"] else 0
+        st["secs"] = round(st["secs"] / st["answers"], 1) if st["answers"] else 0.0
+        out.append(st)
+    return sorted(out, key=lambda x: -x["answers"])
+
 
 def _probe_fail_code(result) -> str:
     """Why every probe failed, in the page's own vocabulary.
@@ -684,14 +728,19 @@ def visibility_page(request: Request, pid: int, db: Session = Depends(get_db)):
     user, _redir = _signed_in(request, db)
     if _redir:
         return _redir
-    rows = _vis_rows(db, project.id)
+    rows = _vis_rows(db, project.id, limit=VIS_KEEP_ROWS)
+    keys = _vis_engine_keys(db, user)
     total = len(rows)
     mentioned = sum(1 for r in rows if r.mentioned)
     cited = sum(1 for r in rows if r.cited)
+    engines = [{"key": k, "label": VIS_ENGINE_LABEL[k],
+                "has_key": k in keys, "open": VIS_ENGINE_OPEN[k]}
+               for k in VIS_ENGINES]
     from app.main import templates
     return templates.TemplateResponse(request, "visibility.html", ctx(
-        request, db, project=project, has_key=bool(_active_key(db, user)),
+        request, db, project=project, has_key=bool(keys),
         rows=rows, total=total, mentioned=mentioned, cited=cited,
+        engines=engines, stats=_vis_engine_stats(rows),
         rate=round(100 * mentioned / total) if total else 0,
         done=request.query_params.get("done"),
         err=request.query_params.get("err") if request.query_params.get("err") in
@@ -701,7 +750,7 @@ def visibility_page(request: Request, pid: int, db: Session = Depends(get_db)):
 
 @router.post("/projects/{pid}/visibility/run")
 def visibility_run(request: Request, pid: int, db: Session = Depends(get_db),
-                   questions: str = Form("")):
+                   questions: str = Form(""), engines: list[str] = Form([])):
     redir = require_user(request)
     if redir:
         return redir
@@ -714,8 +763,17 @@ def visibility_run(request: Request, pid: int, db: Session = Depends(get_db),
     user, _redir = _signed_in(request, db)
     if _redir:
         return _redir
-    row = _active_key(db, user)
-    if not row:
+    keys = _vis_engine_keys(db, user)
+    if not keys:
+        return RedirectResponse(f"/projects/{pid}/visibility?err=no_key", status_code=303)
+
+    # One engine or several: the caller picks, and only engines that are open
+    # and have a key can run.
+    chosen = [e for e in (engines or []) if e in keys and VIS_ENGINE_OPEN.get(e)]
+    if not chosen:
+        chosen = [e for e in ("groq", "openrouter", "gemini", "cloudflare")
+                  if e in keys and VIS_ENGINE_OPEN.get(e)][:1]
+    if not chosen:
         return RedirectResponse(f"/projects/{pid}/visibility?err=no_key", status_code=303)
 
     seen, qs = set(), []
@@ -731,8 +789,7 @@ def visibility_run(request: Request, pid: int, db: Session = Depends(get_db),
 
     from app.core.ai.visibility_probe import probe
     from app.db.models import AiVisibility
-    api_key = decrypt_secret(row.encrypted_key)
-
+    run_tag = dt.datetime.utcnow().strftime("%Y%m%d%H%M%S")
     # A visibility probe asks the model for a real, long answer about a brand,
     # not a one-line chat reply, so it gets its own generous ceiling. The chat
     # 20s/15s timeout was cutting every probe off and the page then said only
@@ -741,41 +798,56 @@ def visibility_run(request: Request, pid: int, db: Session = Depends(get_db),
     probe_client = httpx.Client(timeout=httpx.Timeout(
         120.0, connect=10.0, read=120.0, write=20.0, pool=10.0))
 
-    def ask(prompt: str) -> str:
-        return P.chat(row.provider, api_key, row.model,
-                      "You are a helpful, neutral assistant.",
-                      [{"role": "user", "content": prompt}],
-                      client=probe_client)
+    stored, failed_all, reasons = 0, True, []
+    for engine in chosen:
+        row = keys[engine]
+        api_key = decrypt_secret(row.encrypted_key)
 
-    try:
-        result = probe(project.name, project.base_url, qs, ask, lang_of(request))
-    except LLMBalanceExhausted:
-        return RedirectResponse(f"/projects/{pid}/visibility?err=balance", status_code=303)
-    except P.LLMInvalidKey:
-        return RedirectResponse(f"/projects/{pid}/visibility?err=invalid_key", status_code=303)
-    except P.LLMRateLimit:
-        return RedirectResponse(f"/projects/{pid}/visibility?err=rate_limit", status_code=303)
-    except Exception as e:
-        safe_error(e, "ai visibility")
-        return RedirectResponse(f"/projects/{pid}/visibility?err=error", status_code=303)
+        def ask(prompt: str, _row=row, _key=api_key) -> str:
+            return P.chat(_row.provider, _key, _row.model,
+                          "You are a helpful, neutral assistant.",
+                          [{"role": "user", "content": prompt}],
+                          client=probe_client)
 
-    if result.failed == result.total:
-        code = _probe_fail_code(result)
-        log.warning("visibility probe: every question failed on project %s: %s",
-                    project.id, [r.error for r in result.results][:3])
-        return RedirectResponse(f"/projects/{pid}/visibility?err={code}", status_code=303)
-
-    for r in result.results:
-        if r.error:
+        try:
+            result = probe(project.name, project.base_url, qs, ask, lang_of(request))
+        except LLMBalanceExhausted:
+            reasons.append("balance")
             continue
-        db.add(AiVisibility(project_id=project.id, question=r.question[:300],
-                            mentioned=r.mentioned, cited=r.cited,
-                            position=r.position, excerpt=(r.excerpt or "")[:400],
-                            answer=(r.answer or "")[:1200],
-                            model=(P.LAST_MODEL.get("name") or row.model or "")[:60],
-                            secs=float((P.LAST_TIMING.get("total_ms") or 0) / 1000.0),
-                            provider=row.provider))
-    db.commit()
+        except P.LLMInvalidKey:
+            reasons.append("invalid_key")
+            continue
+        except P.LLMRateLimit:
+            reasons.append("rate_limit")
+            continue
+        except Exception as e:  # noqa: BLE001 - reported on the page, not raised
+            safe_error(e, "ai visibility")
+            reasons.append("error")
+            continue
+
+        if result.failed and not result.mentioned and result.failed == result.total:
+            reasons.append(_probe_fail_code(result))
+            log.warning("visibility probe: every question failed on project %s "
+                        "with engine %s: %s", project.id, engine,
+                        [r.error for r in result.results][:2])
+            continue
+        failed_all = False
+        for r in result.results:
+            if r.error:
+                continue
+            db.add(AiVisibility(project_id=project.id, question=r.question[:300],
+                                mentioned=r.mentioned, cited=r.cited,
+                                position=r.position, excerpt=(r.excerpt or "")[:400],
+                                answer=(r.answer or "")[:1200],
+                                model=(P.LAST_MODEL.get("name") or row.model or "")[:60],
+                                secs=float((P.LAST_TIMING.get("total_ms") or 0) / 1000.0),
+                                provider=engine, run_tag=run_tag))
+            stored += 1
+        db.commit()
+
+    if not stored:
+        code = reasons[0] if reasons else "error"
+        return RedirectResponse(f"/projects/{pid}/visibility?err={code}", status_code=303)
 
     # hard cap: keep only the newest rows for this project
     ids = [i for (i,) in (db.query(AiVisibility.id)
@@ -785,5 +857,5 @@ def visibility_run(request: Request, pid: int, db: Session = Depends(get_db),
         db.query(AiVisibility).filter(AiVisibility.id.in_(ids[:len(ids) - VIS_KEEP_ROWS])).delete(
             synchronize_session=False)
         db.commit()
-    return RedirectResponse(f"/projects/{pid}/visibility?done={result.total - result.failed}",
+    return RedirectResponse(f"/projects/{pid}/visibility?done={stored}",
                             status_code=303)

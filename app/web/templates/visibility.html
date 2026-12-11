@@ -23,6 +23,16 @@
       {{ csrf_field(request) }}
     <label for="visQ"><b>{{ t('vis.questions') }}</b></label>
     <p class="muted small">{{ t('vis.questions_hint') }}</p>
+    <fieldset class="engines" style="border:0;padding:0;margin:10px 0">
+      <legend class="small"><b>{{ t('vis.engines') }}</b></legend>
+      {% for e in engines %}
+      <label class="bot-row" style="display:flex;gap:8px;align-items:center">
+        <input type="checkbox" name="engines" value="{{ e.key }}"
+               {% if e.has_key and e.open %}checked{% else %}disabled{% endif %}>
+        <span>{{ e.label }}{% if not e.has_key %} <span class="muted small">&mdash; {{ t('vis.engine_no_key') }}</span>{% elif not e.open %} <span class="muted small">&mdash; {{ t('vis.engine_off') }}</span>{% endif %}</span>
+      </label>
+      {% endfor %}
+    </fieldset>
     <textarea id="visQ" name="questions" rows="6" maxlength="3000" required
               placeholder="{{ t('vis.questions_ph') }}"></textarea>
     <button type="submit" class="btn primary" style="margin-top:10px">{{ t('vis.run') }}</button>
@@ -34,11 +44,22 @@
   <h2 style="margin-top:0">{{ t('vis.results') }}</h2>
   {% if total %}
   <p class="muted">{{ t('vis.rate') }}: <b>{{ rate }}%</b> &mdash; {{ t('vis.col.mentioned') }}: {{ mentioned }} / {{ total }} &mdash; {{ t('vis.col.cited') }}: {{ cited }}</p>
+  {% if stats %}
+  <table class="data" style="margin-bottom:14px">
+    <thead><tr><th>{{ t('vis.col.engine') }}</th><th>{{ t('vis.col.mentioned') }}</th><th>{{ t('vis.rate') }}</th><th>{{ t('vis.col.model') }}</th><th>{{ t('vis.col.secs') }}</th></tr></thead>
+    <tbody>
+      {% for st in stats %}
+      <tr><td><b>{{ st.engine }}</b></td><td>{{ st.mentioned }} / {{ st.answers }}</td><td>{{ st.rate }}%</td><td><bdi dir="ltr">{{ st.model or '—' }}</bdi></td><td>{{ st.secs }}s</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
   <div class="table-wrap">
     <table class="data">
       <thead>
         <tr>
           <th>{{ t('vis.col.question') }}</th>
+          <th>{{ t('vis.col.engine') }}</th>
           <th>{{ t('vis.col.mentioned') }}</th>
           <th>{{ t('vis.col.cited') }}</th>
           <th>{{ t('vis.col.position') }}</th>
@@ -48,13 +69,14 @@
         {% for r in rows %}
         <tr>
           <td><bdi>{{ r.question }}</bdi></td>
+          <td><b>{{ r.provider or '—' }}</b></td>
           <td>{% if r.mentioned %}<span class="pill ok">{{ t('vis.yes') }}</span>{% else %}<span class="pill">{{ t('vis.no') }}</span>{% endif %}</td>
           <td>{% if r.cited %}<span class="pill ok">{{ t('vis.yes') }}</span>{% else %}<span class="pill">{{ t('vis.no') }}</span>{% endif %}</td>
           <td>{{ r.position if r.mentioned else '—' }}</td>
         </tr>
         {% if r.answer %}
         <tr>
-          <td colspan="4">
+          <td colspan="5">
             <details>
               <summary class="muted small">{{ t('vis.col.answer') }}{% if r.model %} &middot; <bdi dir="ltr">{{ r.model }}</bdi>{% endif %}{% if r.secs %} &middot; {{ '%.1f'|format(r.secs) }}s{% endif %}</summary>
               <p class="small" style="white-space:pre-wrap;overflow-wrap:anywhere" dir="auto">{{ r.answer }}</p>

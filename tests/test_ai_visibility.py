@@ -66,7 +66,7 @@ def test_run_stores_results_and_caps_rows(monkeypatch):
     Session, client, u, p = _setup()
     try:
         s = Session()
-        s.add(UserAiKey(user_id=u.id, provider="openai",
+        s.add(UserAiKey(user_id=u.id, provider="groq",
                         encrypted_key=encrypt_secret("sk-test-123456789"), last4="6789"))
         s.commit()
         s.close()
@@ -108,7 +108,7 @@ def test_provider_failure_shows_error_not_crash(monkeypatch):
     Session, client, u, p = _setup()
     try:
         s = Session()
-        s.add(UserAiKey(user_id=u.id, provider="openai",
+        s.add(UserAiKey(user_id=u.id, provider="groq",
                         encrypted_key=encrypt_secret("sk-test-123456789"), last4="6789"))
         s.commit()
         s.close()
