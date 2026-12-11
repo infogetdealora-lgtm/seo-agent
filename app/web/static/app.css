@@ -84,7 +84,7 @@ h3 { font-size: 1.05rem; margin: 0 0 .4rem; }
    keep the exact size and spacing the element had at its old level, so the
    fix changes structure only, never the look. */
 h2.h-keep-h3 { font-size: 1.05rem; font-weight: 700; margin: 0 0 .4rem; }
-h3.h-keep-h4 { font-size: 1rem; font-weight: 700; margin: 1.33em 0; }
+h3.h-keep-h4 { font-size: 1em; font-weight: 700; margin: 1.33em 0; }
 p { margin: .5rem 0; }
 
 /* ---------- cards ---------- */
