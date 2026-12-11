@@ -517,11 +517,21 @@ def issues_zx(request: Request, pid: int, db: Session = Depends(get_db)):
     if sel:
         chk = REGISTRY.get(sel["id"])
         urls = []
+        seen = set()
         for (d,) in (db.query(Issue.details).filter(Issue.crawl_run_id == run.id,
                                                    Issue.check_id == sel["id"]).limit(50).all()):
-            u = (d or {}).get("url") if isinstance(d, dict) else None
-            if u and u not in urls:
-                urls.append(u)
+            if not isinstance(d, dict):
+                continue
+            u = d.get("url")
+            if not u or u in seen:
+                continue
+            seen.add(u)
+            # A check that knows which field is wrong says so per page, so the
+            # fix task can name the field instead of re-reading the page
+            # (parent, 2026-12-12). Checks without fields keep a bare URL.
+            fields = d.get("fields_ar" if lang == "ar" else "fields_en") \
+                or d.get("fields") or []
+            urls.append({"url": u, "fields": [str(f) for f in fields if f]})
         facts = _issue_facts(db, run.id, sel["id"], lang)
         detail = {"g": sel, "urls": urls, "facts": facts,
                   "why": (chk.explain_ar if lang == "ar" else chk.explain_en) if chk else "",
