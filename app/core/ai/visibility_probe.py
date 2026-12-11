@@ -21,6 +21,7 @@ from urllib.parse import urlsplit
 
 MAX_QUESTIONS = 20
 EXCERPT_CHARS = 240
+ANSWER_CHARS = 1200        # what the page shows under the question
 
 
 def _host(url: str) -> str:
@@ -42,12 +43,14 @@ class ProbeResult:
     cited: bool = False
     position: int = 0          # 1-based place of the first brand mention, 0 = absent
     excerpt: str = ""
+    answer: str = ""           # the model's own words, kept for the page
     error: str = ""
 
     def as_dict(self) -> dict:
         return {"question": self.question, "mentioned": self.mentioned,
                 "cited": self.cited, "position": self.position,
-                "excerpt": self.excerpt, "error": self.error}
+                "excerpt": self.excerpt, "answer": self.answer,
+                "error": self.error}
 
 
 @dataclass
@@ -82,6 +85,36 @@ def build_prompt(question: str, lang: str = "ar") -> str:
             "Question: " + question.strip())
 
 
+def brand_variants(brand: str) -> list[str]:
+    """The ways a model might write the brand.
+
+    A project is often named with a note in brackets ("كوبوناتكم (معمل)",
+    "Kuwait Books - staging"), and a model never writes the note. Matching the
+    stored name verbatim scored every such project 0% (parent, 2026-12-11), so
+    the bracketed note is dropped and the leading words are tried too.
+    """
+    raw = (brand or "").strip()
+    if not raw:
+        return []
+    out: list[str] = []
+
+    def add(v: str) -> None:
+        v = _norm(v).strip(" -|–—:،.")
+        if len(v) >= 3 and v not in out:
+            out.append(v)
+
+    add(raw)
+    no_note = re.sub(r"[（(\[].*?[)）\]]", " ", raw)
+    add(no_note)
+    for sep in (" - ", " – ", " | ", " — "):
+        if sep in no_note:
+            add(no_note.split(sep)[0])
+    head = _norm(no_note).split()
+    if head:
+        add(" ".join(head[:2]))
+    return out
+
+
 def judge(question: str, answer: str, brand: str, domain: str) -> ProbeResult:
     """Decide whether the answer names the brand or cites the domain."""
     res = ProbeResult(question=question)
@@ -90,7 +123,7 @@ def judge(question: str, answer: str, brand: str, domain: str) -> ProbeResult:
         res.error = "empty answer"
         return res
 
-    names = [n for n in {_norm(brand), _host(domain)} if n]
+    names = [n for n in set(brand_variants(brand)) | {_host(domain)} if n]
     hit_at = 0
     for name in names:
         idx = text.find(name)
@@ -126,6 +159,7 @@ def probe(brand: str, domain: str, questions: list[str], ask,
             out.results.append(r)
             continue
         r = judge(q, answer or "", brand, domain)
+        r.answer = (answer or "")[:ANSWER_CHARS]
         if r.error:
             out.failed += 1
         else:

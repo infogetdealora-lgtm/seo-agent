@@ -1287,6 +1287,7 @@
   "verify.submit": "Confirm sign-in",
   "verify.title": "Enter your verification code",
   "vis.col.cited": "Domain cited",
+  "vis.col.answer": "The answer, as the model wrote it",
   "vis.col.mentioned": "Mentioned",
   "vis.col.position": "Position",
   "vis.col.question": "Question",

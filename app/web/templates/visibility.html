@@ -52,6 +52,16 @@
           <td>{% if r.cited %}<span class="pill ok">{{ t('vis.yes') }}</span>{% else %}<span class="pill">{{ t('vis.no') }}</span>{% endif %}</td>
           <td>{{ r.position if r.mentioned else '—' }}</td>
         </tr>
+        {% if r.answer %}
+        <tr>
+          <td colspan="4">
+            <details>
+              <summary class="muted small">{{ t('vis.col.answer') }}{% if r.model %} &middot; <bdi dir="ltr">{{ r.model }}</bdi>{% endif %}{% if r.secs %} &middot; {{ '%.1f'|format(r.secs) }}s{% endif %}</summary>
+              <p class="small" style="white-space:pre-wrap;overflow-wrap:anywhere" dir="auto">{{ r.answer }}</p>
+            </details>
+          </td>
+        </tr>
+        {% endif %}
         {% endfor %}
       </tbody>
     </table>

@@ -98,6 +98,13 @@ def _migrate_accounts():
         if _col not in crcols:
             with engine.begin() as conn:
                 conn.execute(text(f"ALTER TABLE crawl_runs ADD COLUMN {_col} {_ddl}"))
+    if "ai_visibility" in insp.get_table_names():
+        avcols = [c["name"] for c in insp.get_columns("ai_visibility")]
+        for _col, _ddl in (("answer", "TEXT"), ("model", "VARCHAR(60)"),
+                           ("secs", "FLOAT")):
+            if _col not in avcols:
+                with engine.begin() as conn:
+                    conn.execute(text(f"ALTER TABLE ai_visibility ADD COLUMN {_col} {_ddl}"))
     if "robots_text" not in crcols:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN robots_text TEXT"))

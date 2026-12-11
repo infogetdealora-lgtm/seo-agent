@@ -771,6 +771,9 @@ def visibility_run(request: Request, pid: int, db: Session = Depends(get_db),
         db.add(AiVisibility(project_id=project.id, question=r.question[:300],
                             mentioned=r.mentioned, cited=r.cited,
                             position=r.position, excerpt=(r.excerpt or "")[:400],
+                            answer=(r.answer or "")[:1200],
+                            model=(P.LAST_MODEL.get("name") or row.model or "")[:60],
+                            secs=float((P.LAST_TIMING.get("total_ms") or 0) / 1000.0),
                             provider=row.provider))
     db.commit()
 
