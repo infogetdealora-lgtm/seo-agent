@@ -4,7 +4,7 @@
 <div class="page-head">
   {# item F1: the project name owns the H1 on its own line (two lines at most,
      then an ellipsis); the page name drops to a small label under it #}
-  <h1 class="dash-h1"><bdi class="dash-project">{{ project.name }}</bdi></h1>
+  <h1 class="dash-h1"><span class="dash-project"><bdi>{{ project.name }}</bdi></span></h1>
   <p class="dash-label">{{ t('dash.title') }}</p>
   <p class="sub"><bdi>{{ project.base_url }}</bdi></p>
 </div>
