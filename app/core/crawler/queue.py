@@ -17,6 +17,7 @@ import datetime as dt
 import logging
 import os
 import threading
+import time
 
 from sqlalchemy import and_, or_
 
@@ -301,34 +302,66 @@ def stats(db) -> dict:
                                  else None)}
 
 
-def wake(worker_url: str, secret: str, timeout_s: float = 5.0,
-         payload: dict | None = None) -> bool:
+# A sleeping free service took 33.7s to answer a plain GET (measured
+# 2026-12-11 11:00 Cairo on the worker). One POST with a 5s client timeout gives
+# up long before the app can handle it, the container still boots, and the app
+# comes up with no /wake delivered - the row then sits queued with nothing
+# running it (seen on a speed run that waited 5 minutes for a second click).
+# So: a short first attempt for a warm worker, then longer ones that outlast a
+# cold start. The whole ladder runs off the request path.
+WAKE_LADDER = ((5.0, 0.0), (20.0, 2.0), (40.0, 5.0))   # (timeout_s, sleep first)
+
+
+def wake(worker_url: str, secret: str, timeout_s: float | None = None,
+         payload: dict | None = None, attempts: int | None = None) -> bool:
     """Ask the worker service to look at the queue. Never raises.
 
     A free web service sleeps when nothing calls it, so the enqueue has to be
     the thing that calls it. This runs off the request path: a failed wake
-    leaves the row queued (the next enqueue or the poll picks it up) and the
-    person who clicked never sees an error for it.
+    leaves the row queued for the watchdog (app/main.py) to retry.
     """
     if not worker_url:
         return False
-    try:
-        import httpx
-        headers = {"x-worker-secret": secret} if secret else {}
-        with httpx.Client(timeout=timeout_s) as client:
-            r = client.post(worker_url.rstrip("/") + "/wake", headers=headers,
-                            json=payload or None)
-        return r.status_code < 400
-    except Exception as e:  # noqa: BLE001 - a wake must never break a scan
-        log.info("wake failed: %s", e)
-        return False
+    import httpx
+    ladder = WAKE_LADDER
+    if timeout_s is not None:            # explicit first attempt, keep the rest
+        ladder = ((timeout_s, 0.0),) + tuple(x for x in WAKE_LADDER if x[0] > timeout_s)
+    if attempts is not None:
+        ladder = ladder[:max(1, attempts)]
+    headers = {"x-worker-secret": secret} if secret else {}
+    url = worker_url.rstrip("/") + "/wake"
+    for i, (tmo, pause) in enumerate(ladder):
+        if pause:
+            time.sleep(pause)
+        try:
+            with httpx.Client(timeout=tmo) as client:
+                r = client.post(url, headers=headers, json=payload or None)
+            if r.status_code < 400:
+                if i:
+                    log.info("wake succeeded on attempt %s (%.0fs)", i + 1, tmo)
+                return True
+            log.info("wake attempt %s answered %s", i + 1, r.status_code)
+        except Exception as e:  # noqa: BLE001 - a wake must never break a scan
+            log.info("wake attempt %s failed: %s", i + 1, e)
+    return False
 
 
 def wake_async(worker_url: str, secret: str,
                payload: dict | None = None) -> threading.Thread:
     """Fire the wake without holding the request."""
-    th = threading.Thread(target=wake, args=(worker_url, secret, 5.0, payload),
+    th = threading.Thread(target=wake, args=(worker_url, secret, None, payload),
                           daemon=True,
                           name="crawl-wake")
     th.start()
     return th
+
+
+def queued_seconds(db) -> int | None:
+    """Age of the oldest row still waiting for a worker, in seconds."""
+    from app.db.models import CrawlRun
+    oldest = (db.query(CrawlRun)
+              .filter(CrawlRun.status == "queued")
+              .order_by(CrawlRun.id).first())
+    if oldest is None or oldest.created_at is None:
+        return None
+    return int((dt.datetime.utcnow() - oldest.created_at).total_seconds())

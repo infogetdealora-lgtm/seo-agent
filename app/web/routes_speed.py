@@ -34,12 +34,48 @@ def _history(db, project_id: int, url: str, strategy: str, limit: int = 10):
 
 
 def _delta(now, before, name):
+    """Score delta: whole points, always signed ("+5", "0", "-3")."""
     a = (now or {}).get(name)
     b = (before or {}).get(name)
     if a is None or b is None:
         return ""
     d = a - b
     return ("+" if d > 0 else "") + str(d)
+
+
+# The stored numeric value of a metric is milliseconds for the timings and a
+# bare ratio for CLS, while the page shows "2.3 s", "200 ms" or "0.116". A delta
+# printed straight from the stored number said "+381.5" next to "2.3 s" (and
+# "+0.1163481794752997" for CLS) - the unit and the rounding of the value column
+# are the only correct frame for the difference (parent, 2026-12-11).
+_METRIC_UNITS = (
+    ("ms", 1.0, 0),        # displayed as whole milliseconds
+    ("s", 1000.0, 1),      # displayed as one decimal of a second
+)
+
+
+def _display_unit(display: str):
+    """(suffix, divisor from stored value, decimals) taken from what is shown."""
+    text = (display or "").strip()
+    for suffix, divisor, decimals in _METRIC_UNITS:
+        if text.endswith(suffix):
+            return suffix, divisor, decimals
+    return "", 1.0, 3      # unitless (CLS): three decimals
+
+
+def _metric_delta(now_metrics, before_metrics, name) -> str:
+    """The difference between two runs of one metric, in the unit on screen."""
+    current = (now_metrics or {}).get(name) or {}
+    previous = (before_metrics or {}).get(name) or {}
+    a, b = current.get("value"), previous.get("value")
+    if a is None or b is None:
+        return ""
+    unit, divisor, decimals = _display_unit(current.get("display"))
+    d = (a - b) / divisor
+    if abs(d) < 0.5 * (10 ** -decimals):     # same number once rounded: no change
+        return f"{0:.{decimals}f}" + (f" {unit}" if unit else "")
+    sign = "+" if d > 0 else "-"
+    return sign + f"{abs(d):.{decimals}f}" + (f" {unit}" if unit else "")
 
 
 @router.get("/projects/{pid}/speed", response_class=HTMLResponse)
@@ -75,9 +111,9 @@ def speed_page(request: Request, pid: int, db: Session = Depends(get_db)):
         key_saved=_key_saved(db),
         delta=lambda n: _delta(latest.scores if latest else None,
                                before.scores if before else None, n),
-        delta_metric=lambda n: _delta(
-            {k: (v or {}).get("value") for k, v in ((latest.metrics if latest else {}) or {}).items()},
-            {k: (v or {}).get("value") for k, v in ((before.metrics if before else {}) or {}).items()}, n),
+        delta_metric=lambda n: _metric_delta(
+            (latest.metrics if latest else {}) or {},
+            (before.metrics if before else {}) or {}, n),
         done=request.query_params.get("done"),
         err=request.query_params.get("err"),
         page_title=i18n.t("speed.title", lang_of(request))))

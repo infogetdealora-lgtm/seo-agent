@@ -601,6 +601,35 @@ def start_daily_sync():
             _fsr(_s)
         finally:
             _s.close()
+        _wake_if_stuck()
+
+    def _wake_if_stuck():
+        """No row may wait for a worker nobody called.
+
+        The enqueue sends the wake once. A free worker takes ~34s to answer a
+        cold start while that first call gives up at 5s, so the wake can be
+        lost and the row then waits for a second click. This runs every minute:
+        if anything has been queued for over a minute, call the worker again.
+        """
+        from app.db.session import SessionLocal as _SLw
+        from app.core.crawler import queue as _cq
+        from app.core import pagespeed_queue as _pq
+        from app.config import get_settings as _gsw
+        s = _SLw()
+        try:
+            ages = [a for a in (_cq.queued_seconds(s), _pq.queued_seconds(s))
+                    if a is not None]
+            if not ages or max(ages) < 60:
+                return
+            payload = _pq.key_payload(s) if _pq.queued_seconds(s) is not None else None
+            st = _gsw()
+            _cq.wake_async(getattr(st, "worker_url", "") or "",
+                           getattr(st, "worker_secret", "") or "", payload)
+            print("WATCHDOG wake: oldest queued %ss" % max(ages), flush=True)
+        except Exception as e:  # noqa: BLE001 - the watchdog must never crash
+            log.info("watchdog wake failed: %s", e)
+        finally:
+            s.close()
 
     sched.add_job(crawl_watchdog_job, "interval", minutes=1,
                   id="crawl-watchdog", replace_existing=True)

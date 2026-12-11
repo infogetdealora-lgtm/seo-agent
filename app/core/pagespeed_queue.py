@@ -62,3 +62,30 @@ def reap(db, older_than_s: int = 600) -> int:
     if rows:
         db.commit()
     return len(rows)
+
+def queued_seconds(db) -> int | None:
+    """Age of the oldest speed row still waiting for a worker, in seconds."""
+    oldest = (db.query(PageSpeedResult).filter(PageSpeedResult.status == "queued")
+              .order_by(PageSpeedResult.id).first())
+    if oldest is None or oldest.created_at is None:
+        return None
+    return int((dt.datetime.utcnow() - oldest.created_at).total_seconds())
+
+
+def key_payload(db) -> dict | None:
+    """The PageSpeed key, decrypted, to hand to the worker inside a wake call.
+
+    The web holds ENCRYPTION_KEY; the worker never does. The value only ever
+    travels in the request body and the worker keeps it in memory.
+    """
+    from app.db.models import AppSetting
+    try:
+        from app.core.crypto import decrypt_secret
+        setting = db.get(AppSetting, "pagespeed_api_key")
+        if setting is None or not setting.value:
+            return None
+        plain = decrypt_secret(setting.value)
+    except Exception:  # noqa: BLE001 - a bad key must never stop the wake
+        return None
+    return {"speed_key": plain} if plain else None
+
