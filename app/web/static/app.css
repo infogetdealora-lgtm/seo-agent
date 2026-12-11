@@ -76,6 +76,12 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .page-head .sub { color: var(--mut); font-size: .95rem; margin: 0; }
+/* dashboard header (item F1): the project name is the headline and gets two lines
+   at most before an ellipsis; the page name sits under it as a small label */
+.page-head .dash-project { display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.page-head .dash-label { margin: 0 0 4px; color: var(--mut);
+  font-size: .95rem; font-weight: 600; }
 h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
 h2 { font-size: 1.2rem; font-weight: 700; margin: 1.6rem 0 .7rem; }
 h3 { font-size: 1.05rem; margin: 0 0 .4rem; }
@@ -265,15 +271,17 @@ tr:last-child td { border-bottom: none; }
 
 /* ---------- dashboard widgets ---------- */
 .card.health { text-align: center; padding: 24px 24px; }
-.card.health .score {
+/* both dashboard cards say their title the same way and print their number at
+   the same size (items F3 and F22) */
+.card.health .score, .card.geo .score {
   font-size: 3rem; font-weight: 800;
   /* the score carries its verdict in colour: red under 50, amber under 75,
      green from 75 up. A 20/100 in brand green reads as a pass. */
   color: var(--p-success);
 }
-.card.health .score[data-band="low"] { color: var(--p-danger); }
-.card.health .score[data-band="mid"] { color: var(--p-warning); }
-.card.health .score span { font-size: 1.1rem; color: var(--mut);
+.card.health .score[data-band="low"], .card.geo .score[data-band="low"] { color: var(--p-danger); }
+.card.health .score[data-band="mid"], .card.geo .score[data-band="mid"] { color: var(--p-warning); }
+.card.health .score span, .card.geo .score span { font-size: 1.1rem; color: var(--mut);
   -webkit-text-fill-color: var(--mut); }
 .health-parts { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
                 margin-top: 12px; }
@@ -594,6 +602,15 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 .geo-pillar { display: contents; }
 .geo-name { color: var(--txt); }
 .geo-val { text-align: end; white-space: nowrap; }
+/* item F20: a thin bar under each pillar so a column of numbers can be read as a
+   shape. The number and the band word stay the source of truth; the bar is
+   decoration and is hidden from assistive tech. */
+.geo-bar { grid-column: 1 / -1; height: 4px; border-radius: 999px;
+  background: var(--stroke); overflow: hidden; margin: 0 0 6px; }
+.geo-bar-fill { display: block; height: 100%; border-radius: 999px;
+  background: var(--p-success); }
+.geo-bar-fill.band-medium { background: var(--p-warning); }
+.geo-bar-fill.band-weak, .geo-bar-fill.band-critical { background: var(--p-danger); }
 .geo-pillar.is-unmeasured .geo-name { color: var(--muted, #94a3b8); }
 /* no data, not a warning: a grey dashed chip, kept away from the severity
    colours so "not measured" never reads as a finding */
