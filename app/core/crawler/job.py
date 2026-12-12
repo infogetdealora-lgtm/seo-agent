@@ -62,6 +62,22 @@ def _public_base() -> str:
                           "https://seo-agent-yq46.onrender.com").rstrip("/")
 
 
+def _chunk_pages(cap: int) -> int:
+    """How many pages one job may fetch.
+
+    A free instance is not guaranteed to stay up for a long crawl, so the work
+    is cut into pieces that each finish in a few minutes and hand the frontier
+    to the next job (parent, 2026-12-12). The cap the plan gave the user stays
+    on the run row, so the scan still stops at its real ceiling.
+    """
+    import os
+    try:
+        chunk = int(os.environ.get("CRAWL_CHUNK_PAGES", "10") or 10)
+    except ValueError:
+        chunk = 10
+    return max(1, min(int(cap or chunk), chunk))
+
+
 def _crawl_when_free(session, proj, cap, s, rrun, wait_s: int | None = None):
     """Wait for the crawl slot (the queue), then crawl. Never raises CrawlBusy
     into the caller unless the wait itself runs out."""
@@ -72,7 +88,7 @@ def _crawl_when_free(session, proj, cap, s, rrun, wait_s: int | None = None):
     deadline = _t.monotonic() + max(0, wait_s)
     while True:
         try:
-            return run_crawl(session, proj, max_pages=cap,
+            return run_crawl(session, proj, max_pages=_chunk_pages(cap),
                              rps=s.crawl_rate_limit_rps,
                              workers=int(getattr(s, "crawl_workers", 2)),
                              time_budget_s=time_budget(session, proj, manual=True, pages=cap),
@@ -147,6 +163,16 @@ def _run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
             log.warning("run %s: re-asserted running — the crawl phase finished, "
                         "so the failed verdict came from a writer that did not "
                         "know the thread was alive", run.id)
+        # A chunk that stopped before the cap has more links to fetch: leave the
+        # run running and let the next job continue, so the audit only runs on
+        # the whole crawl (parent, 2026-12-12).
+        left = [u for u in (run.frontier or []) if u != AUDIT_MARK]
+        if run.status == "running" and left and (run.pages_count or 0) < int(cap or 0):
+            run.last_activity_at = dt.datetime.utcnow()
+            session.commit()
+            log.info("run %s: chunk finished at %s pages, %s links left — next job continues",
+                     run.id, run.pages_count, len(left))
+            return
         if run.status == "running":  # crawl phase finished without error
             session.refresh(run)
             run.frontier = [u for u in (run.frontier or []) if u != AUDIT_MARK] + [AUDIT_MARK]
@@ -187,7 +213,7 @@ def _run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
 
 
 KEEP_AWAKE_EVERY_S = 60
-AUTO_RESUME_MAX = 3
+AUTO_RESUME_MAX = 8
 
 
 @contextlib.contextmanager
@@ -207,17 +233,22 @@ def _keep_awake():
     base = (getattr(get_settings(), "worker_url", "")
             or os.environ.get("RENDER_EXTERNAL_URL", "")).rstrip("/")
     if not base:
+        log.warning("keep-awake: no worker URL, the service can sleep mid-scan")
         yield
         return
+    log.info("keep-awake: pinging %s/health every %ss", base, KEEP_AWAKE_EVERY_S)
     stop = threading.Event()
 
     def _beat():
         import httpx
+        n = 0
         while not stop.wait(KEEP_AWAKE_EVERY_S):
+            n += 1
             try:
-                httpx.get(base + "/health", timeout=10)
-            except Exception:  # noqa: BLE001 - a missed ping is not a job failure
-                pass
+                r = httpx.get(base + "/health", timeout=10)
+                log.info("keep-awake: ping %s -> %s", n, r.status_code)
+            except Exception as exc:  # noqa: BLE001 - a missed ping is not a job failure
+                log.warning("keep-awake: ping %s failed: %s", n, exc.__class__.__name__)
 
     th = threading.Thread(target=_beat, daemon=True, name="keep-awake")
     th.start()

@@ -1,16 +1,20 @@
-# Keep the free Render instance awake: a light request every 5 minutes.
-# GitHub cron is best-effort (runs can start late), so this is a backup, not a promise.
+# A Render free instance is put to sleep when it sees no traffic, which killed
+# a 40-page scan at 28 pages three times (2026-12-12). This workflow is the
+# outside nudge: every five minutes GitHub's own runner asks both services for
+# their health, which is inbound traffic, so the worker stays up long enough to
+# finish a scan. Free, and it needs no new account.
 name: keepalive
 on:
   schedule:
     - cron: "*/5 * * * *"
-  workflow_dispatch: {}
-permissions: {}
+  workflow_dispatch:
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
     steps:
-      - name: Ping /version
+      - name: ping worker
         run: |
-          curl -fsS --max-time 90 --retry 2 --retry-delay 10 https://seo-agent-yq46.onrender.com/version
+          curl -s -o /dev/null -w "worker %{http_code}\n" --max-time 60 https://seo-agent-worker-wu7m.onrender.com/health || true
+      - name: ping web
+        run: |
+          curl -s -o /dev/null -w "web %{http_code}\n" --max-time 60 https://seo-agent-yq46.onrender.com/version || true
