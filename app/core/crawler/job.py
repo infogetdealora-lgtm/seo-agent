@@ -200,7 +200,12 @@ def _keep_awake():
     request a minute to our own public health URL is inbound traffic, which is
     what the platform watches.
     """
-    base = (getattr(get_settings(), "worker_url", "") or "").rstrip("/")
+    import os
+    # WORKER_URL is not always set on the worker itself, but Render gives every
+    # service its own public URL in RENDER_EXTERNAL_URL, so the ping does not
+    # depend on a variable someone has to remember to add (2026-12-12).
+    base = (getattr(get_settings(), "worker_url", "")
+            or os.environ.get("RENDER_EXTERNAL_URL", "")).rstrip("/")
     if not base:
         yield
         return
