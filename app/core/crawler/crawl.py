@@ -247,7 +247,8 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
               use_js: bool = True, time_budget_s: int = 480,
               resume_run: CrawlRun | None = None, finalize: bool = True,
               workers: int | None = None,
-              pace_budget_s: int | None = None) -> CrawlRun:
+              pace_budget_s: int | None = None,
+              pace_pages: int | None = None) -> CrawlRun:
     """The crawl slot, then the crawl.
 
     Render Free has one instance and 512MB: six workers plus the audit phase
@@ -268,7 +269,8 @@ def run_crawl(db: Session, project, max_pages: int = 500, rps: float = 2.0,
         return _run_crawl_inner(db, project, max_pages=max_pages, rps=rps,
                                 use_js=use_js, time_budget_s=time_budget_s,
                                 resume_run=resume_run, finalize=finalize,
-                                workers=workers, pace_budget_s=pace_budget_s)
+                                workers=workers, pace_budget_s=pace_budget_s,
+                                pace_pages=pace_pages)
     finally:
         sem.release()
 
@@ -306,7 +308,8 @@ def refused_by_site(result: dict) -> bool:
 def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.0,
                      use_js: bool = True, time_budget_s: int = 480,
                      resume_run: CrawlRun | None = None, finalize: bool = True,
-                     workers: int = 2, pace_budget_s: int | None = None) -> CrawlRun:
+                     workers: int = 2, pace_budget_s: int | None = None,
+                     pace_pages: int | None = None) -> CrawlRun:
     """Concurrent crawl (threads share one httpx.Client; a global locked
     throttle keeps total request rate at rps). With resume_run, continues a
     failed/partial run: pages already stored are kept and skipped."""
@@ -318,7 +321,12 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
     # promise to anyone, and deriving the pace from it throttled the crawl to
     # one request every 20 s: robots + 20 sitemaps ate the whole budget before
     # page one and project 21 ended 0 of 6 pages twice on 2026-12-10.
-    rps, workers = apply_pace(max_pages, pace_budget_s or 0, rps, workers)
+    # The pace is the project's promise for the whole scan, so it comes from
+    # the real page cap, never from the size of one chunk: chunking a 40-page
+    # scan into tens made the pace 10/900s — one request every 90 s — and the
+    # first chunk alone burned the budget (run 78, 2026-12-12: 10 of 40 pages).
+    rps, workers = apply_pace(pace_pages or max_pages, pace_budget_s or 0,
+                              rps, workers)
     if resume_run is not None:
         run = resume_run
         run.status = "running"

@@ -92,7 +92,10 @@ def _crawl_when_free(session, proj, cap, s, rrun, wait_s: int | None = None):
                              rps=s.crawl_rate_limit_rps,
                              workers=int(getattr(s, "crawl_workers", 2)),
                              time_budget_s=time_budget(session, proj, manual=True, pages=cap),
-                             resume_run=rrun, finalize=False)
+                             resume_run=rrun, finalize=False,
+                             # the chunk is how much this job fetches; the
+                             # pace is still the whole scan's promise to the site
+                             pace_pages=cap)
         except CrawlBusy as e:
             if _t.monotonic() >= deadline:
                 log.warning("crawl slot: gave up waiting after %ss (%s)", wait_s, e)
@@ -272,11 +275,22 @@ def _auto_resume(pid: int, cap: int, run_id: int | None) -> None:
     from app.db.models import CrawlRun
     session = SessionLocal()
     left: list = []
+    queued = False
     try:
         run = session.get(CrawlRun, run_id)
-        if run is None or run.status == "done":
+        if run is None:
             return
         left = [u for u in (run.frontier or []) if u != AUDIT_MARK]
+        # A chunk that spent its own time budget before the page cap is not a
+        # finished scan. Run 78 was closed 'done' with __time_budget__ at 10 of
+        # 40 pages and the screen said «خلص», so the other three chunks never
+        # ran (2026-12-12). A run that really finished has an empty frontier or
+        # has reached the cap, and is left alone.
+        chunk_cut = (run.status == "done"
+                     and (run.error or "") == "__time_budget__"
+                     and int(run.pages_count or 0) < int(cap or 0))
+        if run.status == "done" and not chunk_cut:
+            return
         if not left or int(run.resume_count or 0) >= AUTO_RESUME_MAX:
             return
         run.resume_count = int(run.resume_count or 0) + 1
@@ -285,12 +299,23 @@ def _auto_resume(pid: int, cap: int, run_id: int | None) -> None:
         run.finished_at = None
         run.last_activity_at = dt.datetime.utcnow()
         session.commit()
+        # Production runs CRAWL_RUNNER=worker: the next chunk goes back on the
+        # queue, so it survives this process and shows up as queue_depth
+        # instead of living in a thread nobody can see.
+        if (getattr(get_settings(), "crawl_runner", "thread") or "thread").strip().lower() == "worker":
+            from app.core.crawler import queue as _cq
+            _cq.enqueue(session, pid, cap, resume_id=run_id)
+            queued = True
     except Exception:  # noqa: BLE001 - never fail a finished job over this
         session.rollback()
         return
     finally:
         session.close()
     if not left:
+        return
+    if queued:
+        log.warning("run %s: frontier still has %s links, queued the next chunk",
+                    run_id, len(left))
         return
     log.warning("run %s: frontier still has %s links, relaunching", run_id, len(left))
     threading.Timer(3.0, launch_crawl_thread, args=(pid, cap, run_id)).start()

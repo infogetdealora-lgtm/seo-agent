@@ -42,7 +42,22 @@ def test_the_crawl_resolves_the_pace_budget_itself():
     i = CRAWL.index("def _run_crawl_inner")
     body = CRAWL[i:i + 3000]
     assert "declared_budget(db, project)" in body
-    assert "apply_pace(max_pages, pace_budget_s or 0, rps, workers)" in body
+    assert "apply_pace(pace_pages or max_pages, pace_budget_s or 0," in body
+
+
+def test_a_chunk_does_not_slow_the_pace():
+    """The chunk is how many pages one job fetches, never the pace's basis.
+
+    Run 78 (2026-12-12): a 40-page scan cut into tens gave apply_pace(10, 900)
+    — one request every 90 s — so the first chunk alone spent the 900 s budget
+    and the scan closed at 10 of 40. The pace must stay 40/900 whatever the
+    chunk is.
+    """
+    rps_full, _ = apply_pace(40, 900, 2.0, 2)
+    assert "pace_pages=cap" in (ROOT / "app/core/crawler/job.py").read_text(encoding="utf-8")
+    assert abs(rps_full - 40 / 900) < 1e-9
+    assert abs(apply_pace(10, 900, 2.0, 2)[0] - 10 / 900) < 1e-9, \
+        "this is exactly the bug: the chunk size must not reach apply_pace"
 
 
 def test_discovery_is_bounded_before_page_one():
