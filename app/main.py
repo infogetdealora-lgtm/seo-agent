@@ -69,6 +69,14 @@ def _migrate_accounts():
     if "blocked_bots" not in [c["name"] for c in insp.get_columns("projects")]:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE projects ADD COLUMN blocked_bots JSON"))
+    if "connections" in insp.get_table_names():
+        ccols = [c["name"] for c in insp.get_columns("connections")]
+        if "sync_window_start" not in ccols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE connections ADD COLUMN sync_window_start DATE"))
+        if "sync_window_end" not in ccols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE connections ADD COLUMN sync_window_end DATE"))
     if "last_activity_at" not in [c["name"] for c in insp.get_columns("crawl_runs")]:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE crawl_runs ADD COLUMN last_activity_at TIMESTAMP"))

@@ -479,7 +479,7 @@
  "conn.gsc.no_properties": "This Google account has no Search Console properties. Make sure the site is verified in the same Google account you connected.",
  "conn.gsc.property": "Search Console property",
  "conn.gsc.readonly": "We only ask for read-only access. Zuhoor never changes anything in your Search Console account.",
- "conn.gsc.rows": "Rows",
+ "conn.gsc.rows": "rows in the last sync",
  "conn.gsc.sync_failed": "Sync failed",
  "conn.gsc.write_off": "This connection is read-only — auto-fix stays off until you grant write access.",
  "conn.gsc.write_on": "Write access is granted for this connection — auto-fix is available.",
@@ -1774,5 +1774,6 @@
  "zx.kw.add.added": "Keyword added, and its volume was pulled from Bing.",
  "zx.kw.add.novolume": "Keyword added, but Bing returned no figure - the cell stays «not available».",
  "zx.kw.add.dup": "That keyword is already tracked.",
- "zx.kw.add.empty": "Type a keyword first."
+ "zx.kw.add.empty": "Type a keyword first.",
+ "conn.gsc.window": "window pulled"
 }

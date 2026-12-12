@@ -1003,6 +1003,51 @@ def create_project(request: Request, db: Session = Depends(get_db),
     return RedirectResponse(f"/projects/{p.id}", status_code=303)
 
 
+@router.get("/projects/{pid}/export/gsc-windows.csv")
+def export_gsc_windows(request: Request, pid: int, db: Session = Depends(get_db)):
+    """Per-page impressions for two 28-day windows, so a drop can be read.
+
+    The stored rows are per day, so the honest comparison is one window against
+    the window before it — not one sync against the last, which the app does
+    not snapshot (parent, 2026-12-12).
+    """
+    redir = require_user(request)
+    if redir:
+        return redir
+    project = owned_project(db, pid, request)
+    if not project:
+        return RedirectResponse("/", status_code=303)
+    from app.db.models import GscQuery
+    today = dt.date.today()
+    a_start, a_end = today - dt.timedelta(days=28), today - dt.timedelta(days=1)
+    b_start, b_end = today - dt.timedelta(days=56), today - dt.timedelta(days=29)
+    rows = (db.query(GscQuery.page, GscQuery.date, GscQuery.impressions, GscQuery.clicks)
+            .filter(GscQuery.project_id == pid,
+                    GscQuery.date >= dt.datetime(b_start.year, b_start.month, b_start.day),
+                    GscQuery.date <= dt.datetime(a_end.year, a_end.month, a_end.day)).all())
+    agg: dict = {}
+    for page, date, imp, clicks in rows:
+        d = date.date() if hasattr(date, "date") else date
+        win = "last28" if d >= a_start else ("prev28" if d >= b_start else None)
+        if win is None:
+            continue
+        key = (win, page or "")
+        cur = agg.get(key, [0, 0])
+        agg[key] = [cur[0] + int(imp or 0), cur[1] + int(clicks or 0)]
+    import csv as _csv
+    import io as _io
+    from app.core.csvsafe import safe_row
+    buf = _io.StringIO()
+    w = _csv.writer(buf)
+    w.writerow(["window", "page", "impressions", "clicks"])
+    for (win, page), (imp, clicks) in sorted(agg.items()):
+        w.writerow(safe_row([win, page, imp, clicks]))
+    body = "\ufeff" + buf.getvalue()
+    fn = f"gsc-windows-project{project.id}-{a_start}_{a_end}-vs-{b_start}_{b_end}.csv"
+    return Response(content=body, media_type="text/csv; charset=utf-8",
+                 headers={"Content-Disposition": f'attachment; filename="{fn}"'})
+
+
 @router.get("/projects/{pid}/export/images.csv")
 def export_images_csv(request: Request, pid: int, db: Session = Depends(get_db)):
     """CSV prioritisation list: pages with images missing alt text."""

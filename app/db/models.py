@@ -2,7 +2,7 @@
 projects, crawl_runs, pages, issues, links, redirects. Later-phase tables
 are created now so migrations stay additive."""
 import datetime as dt
-from sqlalchemy import (Column, Integer, String, Text, DateTime, ForeignKey,
+from sqlalchemy import (Column, Integer, String, Text, DateTime, Date, ForeignKey,
                         Float, Boolean, JSON, UniqueConstraint)
 from app.db.session import Base
 
@@ -91,6 +91,11 @@ class Connection(Base):
     # never silent again (Kareem UX round: GSC sync wrote 0 rows with no trace).
     sync_attempted_at = Column(DateTime)
     sync_rows = Column(Integer, default=0)
+    # The window that last sync actually pulled. The row count alone reads like
+    # a total and a shorter window looks like lost data (measured 2026-12-12:
+    # 925 on the first 28-day sync, 631 on a four-day overlap sync).
+    sync_window_start = Column(Date)
+    sync_window_end = Column(Date)
     sync_error = Column(Text)
 
 

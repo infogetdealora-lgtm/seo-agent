@@ -69,6 +69,11 @@ def sync_project(db, project, conn, today: dt.date | None = None) -> int:
     if start > end:
         return 0
 
+    # Keep the window on the connection: the row count alone reads like a
+    # total, and a shorter window then looks like lost data.
+    conn.sync_window_start = start
+    conn.sync_window_end = end
+
     # drop overlap window rows, then re-insert (idempotent upsert)
     db.query(GscQuery).filter(GscQuery.project_id == project.id,
                               func.date(GscQuery.date) >= start.isoformat()).delete()

@@ -1621,6 +1621,8 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
         if s["type"] == "gsc" and card["connected"]:
             card["sync_attempted_at"] = c.sync_attempted_at
             card["sync_rows"] = c.sync_rows or 0
+            card["sync_window_start"] = getattr(c, "sync_window_start", None)
+            card["sync_window_end"] = getattr(c, "sync_window_end", None)
             card["sync_error"] = c.sync_error
             # which Search Console property the sync reads: an empty dashboard
             # is usually a property/account mismatch, not a broken sync

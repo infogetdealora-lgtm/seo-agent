@@ -33,7 +33,7 @@
       <p class="muted">{% if card.can_write %}{{ t('conn.gsc.write_on') }}{% else %}{{ t('conn.gsc.write_off') }}{% endif %}</p>
       {% endif %}
       {% if card.sync_attempted_at %}
-      <p class="muted">{{ t('conn.gsc.last_sync') }}: {{ card.sync_attempted_at.strftime('%Y-%m-%d %H:%M') }} UTC — {{ t('conn.gsc.rows') }}: {{ card.sync_rows }}</p>
+      <p class="muted">{{ t('conn.gsc.last_sync') }}: {{ card.sync_attempted_at.strftime('%Y-%m-%d %H:%M') }} UTC — {{ t('conn.gsc.rows') }}: {{ card.sync_rows }}{% if card.sync_window_start %} · {{ t('conn.gsc.window') }}: {{ card.sync_window_start }} → {{ card.sync_window_end }}{% endif %}</p>
       {% else %}
       <p class="muted">{{ t('conn.gsc.never_synced') }}</p>
       {% endif %}
