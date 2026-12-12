@@ -265,7 +265,12 @@ def _on_startup():
     from app.db.session import SessionLocal
     db = SessionLocal()
     try:
-        pending = cq.stats(db).get("queue_depth", 0)
+        st = cq.stats(db)
+        pending = st.get("queue_depth", 0)
+        # A row whose lease expired is work too: with queue_depth 0 and a stuck
+        # in_flight row the loop never started, so nothing ever reaped it and
+        # the project stayed «الفحص جارٍ…» for hours (measured 2026-12-12).
+        pending += st.get("expired_leases", 0)
     except Exception:  # noqa: BLE001
         pending = 0
     finally:
