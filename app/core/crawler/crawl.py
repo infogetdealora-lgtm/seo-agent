@@ -378,7 +378,11 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
     _saved = _pg.saved_from(run)
     if _saved:
         _pg.restore(run.id, _saved)
-    _pg.crawl(run.id, int((_saved or {}).get("page_done") or 0), max_pages)
+    # The counter on screen is "pages done of the scan's cap", so the
+    # denominator is the real cap, never this job's chunk (run 79 showed
+    # «10 من 10» while the scan was a 40-page one).
+    _scan_cap = int(pace_pages or max_pages)
+    _pg.crawl(run.id, int((_saved or {}).get("page_done") or 0), _scan_cap)
     base = project.base_url.rstrip("/")
     seen: set[str] = set()
     queue: list[str] = []
@@ -534,7 +538,14 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                             result["rendered_words"] = len(visible_text(rendered).split())
                 return u, result
 
-            while queue and len(seen) < max_pages:
+            # `seen` already holds every page the run stored before this job,
+            # so the chunk limit has to count the pages fetched NOW: with
+            # len(seen) the second chunk of a 10-page chunk saw ten stored pages
+            # and exited without fetching one (run 79, 2026-12-12: five jobs,
+            # still 10 of 40).
+            _new = {"n": 0}
+
+            while queue and _new["n"] < max_pages:
                 if _left() <= 0:
                     # A plain attribute here died in _finalize_run's rollback,
                     # so a budget cut was recorded as a clean 'done' with no
@@ -543,7 +554,7 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                     outcome_err = "__time_budget__"
                     break
                 batch: list[str] = []
-                while queue and len(batch) < workers * 2 and len(seen) < max_pages:
+                while queue and len(batch) < workers * 2 and _new["n"] < max_pages:
                     u = normalize_url(queue.pop(0))
                     if u in seen or not same_host(u, base) or is_excluded_path(u):
                         continue
@@ -551,6 +562,7 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                     if not rp.can_fetch(USER_AGENT, u):
                         continue
                     batch.append(u)
+                    _new["n"] += 1
                 if not batch:
                     continue
                 results = ([crawl_one(u) for u in batch] if workers <= 1
@@ -648,7 +660,7 @@ def _run_crawl_inner(db: Session, project, max_pages: int = 500, rps: float = 2.
                     except Exception:  # noqa: BLE001
                         pass
                 # live checklist: the page counter the screen polls
-                _pg.crawl(run.id, len(seen), max_pages)
+                _pg.crawl(run.id, len(seen), _scan_cap)
             pool.shutdown(wait=False)
         if finalize:
             outcome = "done"
