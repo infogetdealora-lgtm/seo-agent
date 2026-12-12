@@ -155,6 +155,6 @@ def test_the_runner_checkpoints_and_the_resume_paths_restore():
     assert "restore" in src and "saved_from" in src
 
     from app.core.crawler import crawl, job
-    assert "_pg.restore(" in inspect.getsource(job.run_crawl_job)
+    assert "_pg.restore(" in inspect.getsource(job._run_crawl_job)
     assert "_pg.restore(" in inspect.getsource(crawl._run_crawl_inner)
     assert "live_checks" in (ROOT / "app/main.py").read_text()  # additive migration

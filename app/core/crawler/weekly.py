@@ -49,6 +49,14 @@ def fail_stalled_runs(session: Session,
                .all())
     n = 0
     for run in stalled:
+        # A worker in another process renews its lease every few seconds while
+        # it works, so a live lease proves the job is alive even when the crawl
+        # heartbeat lags between batches: a slow site (403 backoff) left more
+        # than two silent minutes and the web's watchdog killed a running scan
+        # at 28 of 40 pages twice (measured 2026-12-12).
+        if run.lease_expires_at is not None and run.lease_expires_at > dt.datetime.utcnow():
+            log.warning("watchdog: run %s silent but its lease is live; left running", run.id)
+            continue
         if is_live(run.id):
             # a thread is working on this row right now: the silence is between
             # beats, not a dead worker. Failing it here would strand the crawl

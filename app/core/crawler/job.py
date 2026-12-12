@@ -3,6 +3,7 @@
 Extracted from routes.start_crawl so the startup auto-resume can relaunch an
 interrupted run with exactly the same code path (parent, 2026-12-05: a deploy
 killed a scan at 132/500 and the user had to click resume)."""
+import contextlib
 import datetime as dt
 import logging
 import threading
@@ -86,6 +87,15 @@ def _crawl_when_free(session, proj, cap, s, rrun, wait_s: int | None = None):
 
 
 def run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
+    """Crawl (+ audit) one project, keeping the service awake while it runs."""
+    with _keep_awake():
+        try:
+            _run_crawl_job(pid, cap, resume_id)
+        finally:
+            _auto_resume(pid, cap, resume_id)
+
+
+def _run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
     """Crawl (+ audit) one project in this thread. Never raises."""
     from app.db.session import SessionLocal
     from app.db.models import CrawlRun, Project
@@ -174,6 +184,80 @@ def run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
         raise
     finally:
         session.close()
+
+
+KEEP_AWAKE_EVERY_S = 60
+AUTO_RESUME_MAX = 3
+
+
+@contextlib.contextmanager
+def _keep_awake():
+    """Ping our own worker URL while a job runs, so the service stays up.
+
+    A Render free instance is put to sleep when it sees no traffic, and a crawl
+    sends none: two 40-page runs died at 28 pages, fifteen to eighteen minutes
+    in, with «أعيد تشغيل السيرفر / توقف النبضة» (measured 2026-12-12). One
+    request a minute to our own public health URL is inbound traffic, which is
+    what the platform watches.
+    """
+    base = (getattr(get_settings(), "worker_url", "") or "").rstrip("/")
+    if not base:
+        yield
+        return
+    stop = threading.Event()
+
+    def _beat():
+        import httpx
+        while not stop.wait(KEEP_AWAKE_EVERY_S):
+            try:
+                httpx.get(base + "/health", timeout=10)
+            except Exception:  # noqa: BLE001 - a missed ping is not a job failure
+                pass
+
+    th = threading.Thread(target=_beat, daemon=True, name="keep-awake")
+    th.start()
+    try:
+        yield
+    finally:
+        stop.set()
+
+
+def _auto_resume(pid: int, cap: int, run_id: int | None) -> None:
+    """Continue a run that stopped with links still on its frontier.
+
+    A time budget, a dropped connection or a killed thread leaves the frontier
+    full: relaunching is cheaper than asking the user to press resume, and the
+    attempt counter keeps a broken site from becoming a loop (parent,
+    2026-12-12).
+    """
+    if not run_id:
+        return
+    from app.db.session import SessionLocal
+    from app.db.models import CrawlRun
+    session = SessionLocal()
+    left: list = []
+    try:
+        run = session.get(CrawlRun, run_id)
+        if run is None or run.status == "done":
+            return
+        left = [u for u in (run.frontier or []) if u != AUDIT_MARK]
+        if not left or int(run.resume_count or 0) >= AUTO_RESUME_MAX:
+            return
+        run.resume_count = int(run.resume_count or 0) + 1
+        run.status = "running"
+        run.error = None
+        run.finished_at = None
+        run.last_activity_at = dt.datetime.utcnow()
+        session.commit()
+    except Exception:  # noqa: BLE001 - never fail a finished job over this
+        session.rollback()
+        return
+    finally:
+        session.close()
+    if not left:
+        return
+    log.warning("run %s: frontier still has %s links, relaunching", run_id, len(left))
+    threading.Timer(3.0, launch_crawl_thread, args=(pid, cap, run_id)).start()
 
 
 def launch_crawl_thread(pid: int, cap: int, resume_id: int | None = None) -> threading.Thread:
