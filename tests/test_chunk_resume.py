@@ -94,3 +94,18 @@ def test_worker_runner_puts_the_next_chunk_on_the_queue(monkeypatch):
     finally:
         s.close()
     assert calls == [], "no in-process thread when the queue owns the work"
+
+
+def test_a_scan_out_of_chunks_is_marked_failed(monkeypatch):
+    """«خلص» on a 10-of-40 run is the worst outcome: it reads as a real scan."""
+    sf, rid = _sf(resume_count=8)
+    calls = _prepare(monkeypatch, sf)
+    job._auto_resume(1, 40, rid)
+    s = sf()
+    try:
+        r = s.get(CrawlRun, rid)
+        assert r.status == "failed", "an incomplete scan must not read as done"
+        assert r.error == "__time_budget__"
+    finally:
+        s.close()
+    assert calls == []

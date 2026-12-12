@@ -18,7 +18,8 @@ RUNNER = (ROOT / "app/core/audit/runner.py").read_text(encoding="utf-8")
 
 def test_a_capped_crawl_is_marked_partial():
     assert "partial_crawl: bool = False" in (ROOT / "app/core/audit/base.py").read_text(encoding="utf-8")
-    assert "_partial = bool(_cap and len(all_pages) >= _cap)" in RUNNER
+    # a cap reached OR links still waiting on the frontier both mean "partial"
+    assert "_partial = bool((_cap and len(all_pages) >= _cap) or _left)" in RUNNER
     assert "partial_crawl=_partial" in RUNNER
     assert 'getattr(settings, "max_crawl_pages", 0)' in RUNNER
 

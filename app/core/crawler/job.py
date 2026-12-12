@@ -291,7 +291,21 @@ def _auto_resume(pid: int, cap: int, run_id: int | None) -> None:
                      and int(run.pages_count or 0) < int(cap or 0))
         if run.status == "done" and not chunk_cut:
             return
-        if not left or int(run.resume_count or 0) >= AUTO_RESUME_MAX:
+        if not left:
+            return
+        if int(run.resume_count or 0) >= AUTO_RESUME_MAX:
+            # Out of chunks with pages still missing: an incomplete scan is a
+            # FAILED scan, never a finished one. «خلص» on a 10-of-40 run is how
+            # a partial number reaches the client as if it were real (parent,
+            # 2026-12-12). The marker keeps the UI's incomplete wording.
+            if run.status != "failed":
+                run.status = "failed"
+                run.error = "__time_budget__"
+                run.finished_at = dt.datetime.utcnow()
+                run.last_activity_at = dt.datetime.utcnow()
+                session.commit()
+                log.warning("run %s: %s of %s pages and no resumes left — failed",
+                            run_id, run.pages_count, cap)
             return
         run.resume_count = int(run.resume_count or 0) + 1
         run.status = "running"
