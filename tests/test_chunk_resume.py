@@ -109,3 +109,30 @@ def test_a_scan_out_of_chunks_is_marked_failed(monkeypatch):
     finally:
         s.close()
     assert calls == []
+
+
+def test_a_chunk_that_fetched_nothing_is_failed_not_looped(monkeypatch):
+    """Run 79: five chunks at ~250 s, still 10 of 40, «جارٍ» and a dead button."""
+    sf, rid = _sf(status="running", error=None, finished_at=None, pages_count=10)
+    calls = _prepare(monkeypatch, sf)
+    job._auto_resume(1, 40, rid, pages_at_start=10)
+    s = sf()
+    try:
+        r = s.get(CrawlRun, rid)
+        assert r.status == "failed" and r.error == "__stalled__"
+    finally:
+        s.close()
+    assert calls == [], "a stuck scan must not be re-queued forever"
+
+
+def test_a_chunk_that_fetched_pages_keeps_going(monkeypatch):
+    sf, rid = _sf(status="running", error=None, finished_at=None, pages_count=20)
+    calls = _prepare(monkeypatch, sf)
+    job._auto_resume(1, 40, rid, pages_at_start=10)
+    s = sf()
+    try:
+        r = s.get(CrawlRun, rid)
+        assert r.status == "running" and r.resume_count == 1
+    finally:
+        s.close()
+    assert calls and calls[0][0] == "timer"

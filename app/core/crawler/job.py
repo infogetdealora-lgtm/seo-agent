@@ -105,13 +105,33 @@ def _crawl_when_free(session, proj, cap, s, rrun, wait_s: int | None = None):
             _t.sleep(5)
 
 
+def _pages_at(run_id: int | None) -> int | None:
+    """Pages this run had stored when the job started.
+
+    The number a chunk is measured against: a chunk that leaves it unchanged
+    did not crawl, whatever its log says."""
+    if not run_id:
+        return None
+    from app.db.session import SessionLocal
+    from app.db.models import CrawlRun
+    session = SessionLocal()
+    try:
+        run = session.get(CrawlRun, run_id)
+        return int(run.pages_count or 0) if run is not None else None
+    except Exception:  # noqa: BLE001 - measuring must never fail a job
+        return None
+    finally:
+        session.close()
+
+
 def run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
     """Crawl (+ audit) one project, keeping the service awake while it runs."""
     with _keep_awake():
+        started = _pages_at(resume_id)
         try:
             _run_crawl_job(pid, cap, resume_id)
         finally:
-            _auto_resume(pid, cap, resume_id)
+            _auto_resume(pid, cap, resume_id, pages_at_start=started)
 
 
 def _run_crawl_job(pid: int, cap: int, resume_id: int | None = None) -> None:
@@ -261,7 +281,8 @@ def _keep_awake():
         stop.set()
 
 
-def _auto_resume(pid: int, cap: int, run_id: int | None) -> None:
+def _auto_resume(pid: int, cap: int, run_id: int | None,
+                 pages_at_start: int | None = None) -> None:
     """Continue a run that stopped with links still on its frontier.
 
     A time budget, a dropped connection or a killed thread leaves the frontier
@@ -292,6 +313,24 @@ def _auto_resume(pid: int, cap: int, run_id: int | None) -> None:
         if run.status == "done" and not chunk_cut:
             return
         if not left:
+            return
+        if (pages_at_start is not None and left
+                and run.status in ("running", "queued")
+                and int(run.pages_count or 0) <= int(pages_at_start)):
+            # A job that fetched no new page is not a slow job, it is a stuck
+            # one: run 79 ran five chunks at ~250 s each and stayed at 10 of 40
+            # while the screen said «جارٍ» and the button stayed disabled
+            # (parent, 2026-12-12). One honest verdict instead of a loop.
+            run.status = "failed"
+            run.error = "__stalled__"
+            run.finished_at = dt.datetime.utcnow()
+            run.last_activity_at = dt.datetime.utcnow()
+            run.claimed_by = None
+            run.lease_expires_at = None
+            session.commit()
+            log.warning("run %s: no page fetched (%s pages before and after) "
+                        "with %s links left — failed __stalled__",
+                        run_id, run.pages_count, len(left))
             return
         if int(run.resume_count or 0) >= AUTO_RESUME_MAX:
             # Out of chunks with pages still missing: an incomplete scan is a
