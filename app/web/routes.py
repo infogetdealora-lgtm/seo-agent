@@ -362,6 +362,25 @@ def _sales_email() -> str:
     return os.environ.get("SALES_EMAIL", "") or "info.getdealora@gmail.com"
 
 
+def _img_facts(plans) -> dict:
+    """The image-compression limits landing.html prints.
+
+    One helper for every route that renders the landing page: `/` rendered it
+    without these numbers and answered 500 to every visitor who was not signed
+    in (2026-12-14, «ظهور شغال؟» — / was a 500, /health a 200).
+    """
+    from app.core import imaging as _imaging
+    from .routes_tools import MAX_UPLOAD as _IMG_MAX_UPLOAD
+    _free_cap = next((p["features"].get("img_compress") for p in plans
+                      if not p.get("price_cents")), None)
+    _paid_cap = next((p["features"].get("img_compress") for p in plans
+                      if p.get("price_cents")), None)
+    return {"max_mb": _IMG_MAX_UPLOAD // (1024 * 1024),
+            "max_width": _imaging.MAX_WIDTH,
+            "quality": _imaging.QUALITY,
+            "free": _free_cap, "paid": _paid_cap}
+
+
 @router.get("/landing", response_class=HTMLResponse)
 def landing_page(request: Request):
     from app.main import templates
@@ -369,16 +388,7 @@ def landing_page(request: Request):
     # The image-compression service is announced with the limits the code
     # actually enforces, read from the same two places that apply them, so the
     # page can never promise a number the tool does not honour (و-36).
-    from app.core import imaging as _imaging
-    from .routes_tools import MAX_UPLOAD as _IMG_MAX_UPLOAD
-    _free_cap = next((p["features"].get("img_compress") for p in plans
-                      if not p.get("price_cents")), None)
-    _paid_cap = next((p["features"].get("img_compress") for p in plans
-                      if p.get("price_cents")), None)
-    img_facts = {"max_mb": _IMG_MAX_UPLOAD // (1024 * 1024),
-                 "max_width": _imaging.MAX_WIDTH,
-                 "quality": _imaging.QUALITY,
-                 "free": _free_cap, "paid": _paid_cap}
+    img_facts = _img_facts(plans)
     return templates.TemplateResponse(
         request, "landing.html",
         ctx(request, plans=plans, img_facts=img_facts,
@@ -468,6 +478,10 @@ def projects_page(request: Request, db: Session = Depends(get_db)):
         return templates.TemplateResponse(
             request, "landing.html",
             ctx(request, plans=plans, feature_defs=plan_store.FEATURE_DEFS,
+                img_facts=_img_facts(plans),
+                mail_links=plan_store.plan_mailto_links(
+                    plans, lang_of(request), _sales_email()),
+                wa_number=_whatsapp_number(),
                 scan_notice=request.query_params.get("scan_notice")))
     projects = (db.query(Project).filter_by(user_id=user.id)
                 .order_by(Project.id.desc()).all())
