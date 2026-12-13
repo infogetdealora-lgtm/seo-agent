@@ -10,6 +10,7 @@ returns the claims it could read, the ones it could not find, and -- separately
 -- the reason it could not judge at all. "Cannot tell" is never reported as a
 mismatch.
 """
+import datetime as dt
 import re
 
 # Arabic-Indic and Persian digits, so a price written in Arabic numerals still
@@ -106,7 +107,8 @@ def claims(items) -> list[dict]:
             if ("date", iso) in seen:
                 continue
             seen.add(("date", iso))
-            found.append({"field": "date", "raw": raw[:32], "value": iso})
+            found.append({"field": "date", "raw": raw[:32], "value": iso,
+                          "dates": claim_dates(raw)})
     return found
 
 
@@ -121,26 +123,99 @@ def _number_in_text(value: str, text: str) -> bool:
     return flat != text and re.search(pattern, flat) is not None
 
 
-def _date_in_text(iso: str, text: str) -> bool:
-    year, month, day = iso.split("-")
-    forms = [iso]
+# Every month name the product meets on a real page: English full names and the
+# Arabic ones, with the hamza splits an Arabic CMS actually stores.
+_MONTH_LOOKUP: dict[str, int] = {}
+for _i, _name in enumerate(_MONTHS, start=1):
+    _MONTH_LOOKUP[_name] = _i
+for _i, _names in enumerate(_MONTHS_AR, start=1):
+    for _name in _names:
+        _MONTH_LOOKUP[_name] = _i
+# The month that appears in prose without a day still says which month the page
+# is talking about, and a JSON-LD datePublished inside that month does not
+# disagree with it (couponatkom writes «ديسمبر 2026» under the offer).
+_MONTH_NAMES_RE = "|".join(sorted((re.escape(n) for n in _MONTH_LOOKUP),
+                                 key=len, reverse=True))
+
+_DT_RE = re.compile(
+    r"(\d{4})-(\d{1,2})-(\d{1,2})"
+    r"(?:[T ](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?)?"
+    r"\s*(Z|[+-]\d{2}:?\d{2})?", re.I)
+
+
+def claim_dates(raw) -> list[tuple[int, int, int]]:
+    """The calendar dates a JSON-LD date string can honestly mean.
+
+    A value like 2026-12-05T02:36:36+00:00 is two days at once: the wall-clock
+    day the string states and the UTC day. Either one appearing on the page is
+    agreement — a reader in Cairo and a reader in UTC both see the same offer
+    (parent, 2026-12-13).
+    """
+    s = _ar(str(raw or "")).strip()
+    m = _DT_RE.match(s)
+    if not m:
+        return []
+    y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
     try:
-        mi = int(month) - 1
-        name = _MONTHS[mi]
-        d = str(int(day))
-        forms += [
-            f"{d} {name} {year}", f"{name} {d} {year}",
-            f"{name} {d}, {year}", f"{d} {name}, {year}",
-            f"{day}/{month}/{year}", f"{d}/{month}/{year}",
-            f"{day}.{month}.{year}", f"{d}.{month}.{year}",
-            f"{day}-{month}-{year}", f"{d}-{month}-{year}",
-        ]
-        for ar_name in _MONTHS_AR[mi]:
-            forms += [f"{d} {ar_name} {year}", f"{ar_name} {d} {year}",
-                      f"{ar_name} {d}، {year}"]
-    except (ValueError, IndexError):
-        pass
-    return any(f in text for f in forms)
+        base = dt.datetime(y, mo, d, int(m.group(4) or 0), int(m.group(5) or 0),
+                           int(m.group(6) or 0), tzinfo=dt.timezone.utc)
+    except ValueError:
+        return []
+    out = {(y, mo, d)}
+    tz = (m.group(7) or "").upper()
+    if tz and tz != "Z":
+        try:
+            sign = 1 if tz[0] == "+" else -1
+            offset = sign * (int(tz[1:3]) * 60 + int(tz[-2:]))
+            local = base + dt.timedelta(minutes=offset)
+            out.add((local.year, local.month, local.day))
+        except ValueError:
+            pass
+    return sorted(out)
+
+
+def _text_dates(text: str) -> tuple[set, set]:
+    """Every date the visible text states: (full dates, year+month pairs)."""
+    t = _ar(text or "").lower()
+    full: set[tuple[int, int, int]] = set()
+    month_only: set[tuple[int, int]] = set()
+    for m in re.finditer(r"(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)", t):
+        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            full.add((y, mo, d))
+    # 05/12/2026 and 12.05.2026: which number is the day is the page's habit,
+    # so both readings count as long as one of them is a real date.
+    for m in re.finditer(r"(?<!\d)(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})(?!\d)", t):
+        a, b, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        for d, mo in ((a, b), (b, a)):
+            if 1 <= mo <= 12 and 1 <= d <= 31:
+                full.add((y, mo, d))
+    if _MONTH_NAMES_RE:
+        # 5 ديسمبر 2026 · 5 December 2026 · 5 من ديسمبر 2026
+        for m in re.finditer(
+                rf"(?<!\d)(\d{{1,2}})\s*(?:من\s+)?({_MONTH_NAMES_RE})\s*[,،]?\s*(\d{{4}})",
+                t):
+            d, name, y = int(m.group(1)), m.group(2), int(m.group(3))
+            mo = _MONTH_LOOKUP.get(name)
+            if mo and 1 <= d <= 31:
+                full.add((y, mo, d))
+        # ديسمبر 5, 2026 · December 5, 2026
+        for m in re.finditer(
+                rf"({_MONTH_NAMES_RE})\s*(\d{{1,2}})\s*[,،]?\s*(\d{{4}})", t):
+            name, d, y = m.group(1), int(m.group(2)), int(m.group(3))
+            mo = _MONTH_LOOKUP.get(name)
+            if mo and 1 <= d <= 31:
+                full.add((y, mo, d))
+        # ديسمبر 2026 · 2026 ديسمبر — the month without a day
+        for m in re.finditer(rf"({_MONTH_NAMES_RE})\s*[,،]?\s*(\d{{4}})", t):
+            mo, y = _MONTH_LOOKUP.get(m.group(1)), int(m.group(2))
+            if mo:
+                month_only.add((y, mo))
+        for m in re.finditer(rf"(\d{{4}})\s*[,،]?\s*({_MONTH_NAMES_RE})", t):
+            y, mo = int(m.group(1)), _MONTH_LOOKUP.get(m.group(2))
+            if mo:
+                month_only.add((y, mo))
+    return full, month_only
 
 
 def compare(items, text: str) -> dict:
@@ -158,11 +233,24 @@ def compare(items, text: str) -> dict:
         # The text a crawler can read is too thin to judge (JS-heavy page, or
         # a page whose content never reached the static HTML).
         return {"claims": len(found), "unmatched": [], "unknown": "text_too_thin"}
-    lowered = body.lower()
+    full_dates, month_only = _text_dates(body)
+    no_date_text = not (full_dates or month_only)
     unmatched = []
+    unverified_dates = 0
     for claim in found:
-        hit = (_date_in_text(claim["value"], lowered) if claim["field"] == "date"
-               else _number_in_text(claim["value"], body))
+        if claim["field"] == "date":
+            cands = claim.get("dates") or claim_dates(claim.get("raw"))
+            hit = (any(c in full_dates for c in cands)
+                   or any((c[0], c[1]) in month_only for c in cands))
+            if not hit and no_date_text:
+                # The page states no date anywhere: that is «cannot tell», not
+                # a disagreement. Reporting it as a mismatch is what made 36
+                # healthy pages look broken (parent, 2026-12-13).
+                unverified_dates += 1
+                continue
+        else:
+            hit = _number_in_text(claim["value"], body)
         if not hit:
             unmatched.append(claim)
-    return {"claims": len(found), "unmatched": unmatched, "unknown": None}
+    unknown = "no_date_in_text" if (unverified_dates and not unmatched) else None
+    return {"claims": len(found), "unmatched": unmatched, "unknown": unknown}
