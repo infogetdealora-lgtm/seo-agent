@@ -60,5 +60,7 @@ def test_stale_project_ids_only_takes_active_and_old(db):
     assert sorted(stale_project_ids(db, now=now)) == [1, 3]
 
 
-def test_catchup_window_is_twenty_hours():
-    assert CATCHUP_AFTER_HOURS == 20
+def test_catchup_window_heals_before_the_card_calls_it_late():
+    # 22h: a missed 06:00 is caught before the card's 26h «متأخرة» warning, and
+    # a healthy daily sync is not repeated (2026-12-13).
+    assert CATCHUP_AFTER_HOURS == 22

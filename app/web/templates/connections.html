@@ -38,6 +38,7 @@
       <p class="muted">{{ t('conn.gsc.never_synced') }}</p>
       {% endif %}
       {% if card.sync_error %}<p class="notice-err" role="alert">{{ t('conn.gsc.sync_failed') }}: {{ card.sync_error }}</p>{% endif %}
+      {% if card.sync_stale %}<p class="notice-err" role="alert">{{ t('conn.gsc.sync_stale') }}</p>{% endif %}
       <div class="action-bar">
         <a class="btn" href="/projects/{{ project.id }}/gsc/health">{{ t('conn.gsc.health') }}</a>
         <a class="btn" href="/projects/{{ project.id }}/connections/gsc/properties">{{ t('conn.gsc.change_property') }}</a>

@@ -1775,5 +1775,6 @@
  "zx.kw.add.novolume": "Keyword added, but Bing returned no figure - the cell stays «not available».",
  "zx.kw.add.dup": "That keyword is already tracked.",
  "zx.kw.add.empty": "Type a keyword first.",
- "conn.gsc.window": "window pulled"
+ "conn.gsc.window": "window pulled",
+ "conn.gsc.sync_stale": "Sync is late: the last sync was more than 26 hours ago. The 06:00 daily sync is missed while the free instance is asleep — press “Sync now”; tell us if it happens again."
 }

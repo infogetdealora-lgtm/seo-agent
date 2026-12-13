@@ -11,7 +11,9 @@ import threading
 
 from app.db.models import Connection
 
-CATCHUP_AFTER_HOURS = 20
+# 22 hours: a daily 06:00 sync heals from a missed morning before the card
+# calls it late at 26 hours, and a healthy day is not synced twice.
+CATCHUP_AFTER_HOURS = 22
 
 # One catch-up per process: two workers booting together must not both sync.
 CATCHUP_LOCK = threading.Lock()

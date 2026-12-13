@@ -532,7 +532,7 @@ def start_daily_sync():
     def sync_all():
         from app.db.session import SessionLocal
         from app.db.models import Connection
-        from app.core.gsc.sync import sync_project
+        from app.core.gsc.sync import attempt_sync
         from app.core.opportunities.finders import collect
         from app.core.planner.weekly import generate_weekly_tasks
         from app.db.models import Project
@@ -543,11 +543,23 @@ def start_daily_sync():
                 if not project:
                     continue
                 try:
-                    sync_project(session, project, conn)
+                    # attempt_sync, not sync_project: it stamps sync_attempted_at
+                    # and sync_error on the connection, so the card shows when
+                    # the daily run happened and why it failed. The old call
+                    # synced the data and recorded nothing, so a failing 06:00
+                    # run looked exactly like a healthy one (parent, 2026-12-13:
+                    # the window had moved to 2026-12-12 while the card still
+                    # said «آخر مزامنة 2026-12-12 04:16»).
+                    res = attempt_sync(session, project.id)
+                    if not res.get("ok"):
+                        _app_log.warning("gsc daily sync failed project=%s: %s",
+                                         project.id, res.get("error"))
                     collect(session, project.id)
                     generate_weekly_tasks(session, project.id)
-                except Exception:
+                except Exception as exc:  # noqa: BLE001 - one project must not stop the rest
                     session.rollback()
+                    _app_log.warning("gsc daily sync crashed project=%s: %s",
+                                     project.id, exc)
         finally:
             session.close()
 
@@ -718,4 +730,12 @@ def start_daily_sync():
 
     import threading as _threading
     _threading.Thread(target=catch_up_sync, name="gsc-catchup", daemon=True).start()
+    # A 06:00 cron inside a free instance is missed whenever the instance is
+    # asleep at 06:00, and the startup catch-up only runs on a restart — with
+    # the keep-alive pings the instance can stay up for days and never restart.
+    # Every half hour the same guarded catch-up runs, so a missed morning heals
+    # itself within half an hour and the card stops showing a day-old sync
+    # (parent, 2026-12-13).
+    sched.add_job(catch_up_sync, "interval", minutes=30, id="gsc-catchup",
+                  replace_existing=True)
     sched.start()

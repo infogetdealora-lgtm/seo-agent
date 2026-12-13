@@ -28,6 +28,10 @@ from .routes import (ctx, require_user, owned_project, plan_limits, service_gate
                      _page_context,
                      is_free_user, lang_of)
 
+# A daily sync that has not run for this long is late enough to say so on the
+# card: the 06:00 job lives in a free instance that can be asleep at 06:00.
+STALE_SYNC_HOURS = 26
+
 router = APIRouter()
 
 
@@ -1624,6 +1628,14 @@ def connections_page(request: Request, pid: int, db: Session = Depends(get_db)):
             card["sync_window_start"] = getattr(c, "sync_window_start", None)
             card["sync_window_end"] = getattr(c, "sync_window_end", None)
             card["sync_error"] = c.sync_error
+            # A sync that never ran writes no error anywhere, so silence has to
+            # be visible too: the card says «المزامنة متأخرة» instead of showing
+            # yesterday's time as if it were current (parent, 2026-12-13).
+            import datetime as _dt
+            _beat = c.sync_attempted_at
+            card["sync_stale"] = bool(
+                _beat is None
+                or (_dt.datetime.utcnow() - _beat) > _dt.timedelta(hours=STALE_SYNC_HOURS))
             # which Search Console property the sync reads: an empty dashboard
             # is usually a property/account mismatch, not a broken sync
             try:
