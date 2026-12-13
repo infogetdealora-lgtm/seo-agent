@@ -64,3 +64,30 @@ def test_a_price_mismatch_survives_an_unreadable_date():
             "السعر 1,299 جنيه والتقييم 4.8 و127 مراجعة.")
     sig = schema_text.compare(items, text)
     assert [c["field"] for c in sig["unmatched"]] == ["price"]
+
+
+TEXT_DEC = ("عروض فوغا كلوسيت المنشورة حالياً في ديسمبر 2026، جربنا كود MX107 في "
+            "1 ديسمبر 2026 ووصل السعر 18.81 ريال، وتمت التجربة بتاريخ 25 نوفمبر 2026.")
+
+
+def test_a_modified_date_in_a_month_the_page_names_is_not_a_mismatch():
+    # couponatkom, page 19277 (2026-12-13): dateModified was the 13th and the
+    # page said «ديسمبر 2026» — the same month, so no disagreement.
+    items = [{"@type": "Article", "datePublished": "2026-11-25T15:29:19+00:00",
+              "dateModified": "2026-12-13T16:46:13+00:00"}]
+    assert schema_text.compare(items, TEXT_DEC)["unmatched"] == []
+
+
+def test_a_modified_date_the_page_never_names_is_cannot_tell():
+    # Metadata Google reads from the markup: a page is not obliged to print it,
+    # so an absent one is «cannot tell», never «the page disagrees».
+    items = [{"@type": "Article", "datePublished": "2026-11-25T15:29:19+00:00",
+              "dateModified": "2027-01-10T09:00:00+00:00"}]
+    sig = schema_text.compare(items, TEXT_DEC)
+    assert sig["unmatched"] == []
+    assert sig["unknown"] == "no_date_in_text"
+
+
+def test_a_published_date_the_page_never_names_is_still_a_mismatch():
+    items = [{"@type": "Article", "datePublished": "2027-01-10T09:00:00+00:00"}]
+    assert [c["field"] for c in schema_text.compare(items, TEXT_DEC)["unmatched"]] == ["date"]

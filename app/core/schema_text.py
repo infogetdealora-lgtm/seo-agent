@@ -107,8 +107,13 @@ def claims(items) -> list[dict]:
             if ("date", iso) in seen:
                 continue
             seen.add(("date", iso))
+            # datePublished is a fact a reader can see («نُشر في …»);
+            # dateModified and uploadDate are metadata Google reads from the
+            # markup, and a page is not obliged to print them. A missing
+            # modified date is «cannot tell», not «the page disagrees».
             found.append({"field": "date", "raw": raw[:32], "value": iso,
-                          "dates": claim_dates(raw)})
+                          "dates": claim_dates(raw),
+                          "soft": key != "datePublished"})
     return found
 
 
@@ -242,7 +247,7 @@ def compare(items, text: str) -> dict:
             cands = claim.get("dates") or claim_dates(claim.get("raw"))
             hit = (any(c in full_dates for c in cands)
                    or any((c[0], c[1]) in month_only for c in cands))
-            if not hit and no_date_text:
+            if not hit and (no_date_text or claim.get("soft")):
                 # The page states no date anywhere: that is «cannot tell», not
                 # a disagreement. Reporting it as a mismatch is what made 36
                 # healthy pages look broken (parent, 2026-12-13).
