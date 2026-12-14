@@ -1249,7 +1249,13 @@ def optimize_page(request: Request, pid: int, url: str = "",
     gaps = []
     chosen = None
     if run:
-        rows = (db.query(Page).filter_by(crawl_run_id=run.id)
+        # The gaps list reads five fields; loading whole Page rows pulled
+        # ~13 KB per page (schema_json, shingles, extras...) for 400 rows on
+        # every view. The one page that needs schema_json is fetched below.
+        rows = (db.query(Page.id, Page.url, Page.title, Page.meta_description,
+                         Page.h1_count, Page.word_count,
+                         Page.images_without_alt)
+                .filter_by(crawl_run_id=run.id)
                 .order_by(Page.id).limit(400).all())
         counts = dict(db.query(Issue.page_id, func.count(Issue.id))
                       .filter(Issue.crawl_run_id == run.id)
@@ -1262,6 +1268,9 @@ def optimize_page(request: Request, pid: int, url: str = "",
         if chosen is None and rows:
             chosen = max(rows, key=lambda r: counts.get(r.id, 0))
         if chosen is not None:
+            full = db.query(Page).filter_by(id=chosen.id).first()
+            if full is not None:
+                chosen = full
             gaps = page_gaps(title=chosen.title, meta=chosen.meta_description,
                              h1_count=chosen.h1_count, word_count=chosen.word_count,
                              images_without_alt=chosen.images_without_alt,
