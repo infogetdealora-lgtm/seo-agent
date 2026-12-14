@@ -391,6 +391,21 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
     # made every page a "near_duplicate 1.0" of every other (36k false
     # positives on couponatkom, Hossam's review of crawl 19). Prefer
     # main/article; otherwise strip chrome from body.
+    # R77 asks whether a VISITOR can see the markup's value, and a visitor sees
+    # the byline and the header, not only <main>. The duplicate/citability
+    # signals below keep the narrow content scope on purpose; the schema
+    # comparison gets the whole page text. couponatkom page 19277 (2026-12-13):
+    # datePublished 2026-11-25 sat in the byline above <main> and a healthy page
+    # was reported «مخالف».
+    _body_node = tree.css_first("body") or tree.root
+    page_text = (_body_node.text(separator=" ", strip=True)
+                 if _body_node is not None else "")
+    # Script and style text is visible to nobody, and the JSON-LD inside it must
+    # never count as something the page says.
+    for _hidden in tree.css("script, style, noscript, template"):
+        _h = _hidden.text()
+        if _h:
+            page_text = page_text.replace(_h, " ")
     scope = tree.css_first("main, article, [role='main']")
     if scope is None or len(scope.text(strip=True)) < 100:
         for sel in ("nav", "footer", "aside", "form", "select", "button",
@@ -465,7 +480,7 @@ def extract_page(html: str, url: str, base_url: str) -> dict:
         "vis": vis,
         "trust": _trust_signals(tree, links, schema_json),
         # R77: does the markup say the same numbers the page says?
-        "schema_text": schema_text.compare(schema_json, text),
+        "schema_text": schema_text.compare(schema_json, page_text),
         # R281: does this page exist to send paid clicks?
         "affiliate": _affiliate_signals(links),
         # R166: does the page show it was written from actual use?
