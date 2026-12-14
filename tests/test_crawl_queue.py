@@ -127,6 +127,7 @@ def test_a_wake_without_the_secret_is_refused(monkeypatch):
     monkeypatch.setattr(get_settings(), "worker_secret", "s3cret", raising=False)
     monkeypatch.setattr(worker, "start_loop", lambda: True)
     client = TestClient(worker.app)
+    client._csrf_off = True  # the worker is not a browser form; no CSRF token
     assert client.post("/wake").status_code == 403
     assert client.post("/wake", headers={"x-worker-secret": "nope"}).status_code == 403
     ok = client.post("/wake", headers={"x-worker-secret": "s3cret"})
@@ -140,7 +141,9 @@ def test_a_wake_with_no_secret_configured_is_refused(monkeypatch):
 
     monkeypatch.setattr(get_settings(), "worker_secret", "", raising=False)
     monkeypatch.setattr(worker, "start_loop", lambda: True)
-    assert TestClient(worker.app).post("/wake").status_code == 403
+    _c = TestClient(worker.app)
+    _c._csrf_off = True
+    assert _c.post("/wake").status_code == 403
 
 
 def test_wake_never_raises_when_the_worker_is_unreachable():

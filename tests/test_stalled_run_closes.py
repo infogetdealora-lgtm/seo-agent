@@ -34,8 +34,15 @@ def _run(db, **kw):
     p = Project(user_id=user.id, name="S", base_url="https://example.com")
     db.add(p)
     db.commit()
+    claimed = kw.pop("claimed_at")
     row = CrawlRun(project_id=p.id, status="running", pages_count=0,
-                   claimed_at=kw.pop("claimed_at"), started_at=kw.pop("started_at"))
+                   claimed_at=claimed, started_at=kw.pop("started_at"),
+                   # the heartbeat is the liveness signal the sweep reads: a row
+                   # that was claimed at T and has not been touched since must
+                   # carry T, or the sweep sees a beat from "now" and skips it
+                   # (2026-12-14: the fixture left last_activity_at empty and the
+                   # test read 0 closed runs)
+                   last_activity_at=kw.pop("last_activity_at", claimed))
     db.add(row)
     db.commit()
     return row

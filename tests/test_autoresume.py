@@ -31,6 +31,11 @@ def _sf(monkeypatch, **run_kw):
 
 def _launched(monkeypatch):
     calls = []
+    # These tests are about the relaunch path. With the auto-tick on (the live
+    # default) the row is claimed and left to the tick instead, so the launch is
+    # never called and the assertion read 0 launches (2026-12-14).
+    from app.core.crawler import autotick
+    monkeypatch.setattr(autotick, "enabled", lambda: False)
     monkeypatch.setattr("app.core.crawler.job.launch_crawl_thread",
                         lambda pid, cap, resume_id=None: calls.append((pid, cap, resume_id)))
     return calls

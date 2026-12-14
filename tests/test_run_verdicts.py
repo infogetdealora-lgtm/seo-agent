@@ -75,7 +75,9 @@ def test_status_reports_the_run_and_why_it_ended():
 
 
 def test_the_audit_gate_uses_the_crawl_outcome_not_the_row_status():
-    src = inspect.getsource(job.run_crawl_job)
+    # the gate is inside the job body; run_crawl_job only wraps it with the
+    # keep-awake and the auto-resume (2026-12-14: the test read the wrapper)
+    src = inspect.getsource(job._run_crawl_job)
     assert '_crawl_outcome' in src
     assert "re-asserted running" in src
 
