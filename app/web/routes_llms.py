@@ -26,10 +26,23 @@ def _latest_run(db: Session, pid: int):
             .order_by(CrawlRun.id.desc()).first())
 
 
+# Only the columns llms.txt actually reads (app/core/geo/llms_txt.py).
+# The full row carries schema_json, shingles, extras, internal_links and
+# redirect_chain: ~13 KB per page, so a 13k-page run pulled ~176 MB off
+# Postgres to build one text file.
+_LLMS_COLUMNS = (
+    Page.id, Page.url, Page.final_url, Page.status_code, Page.title,
+    Page.meta_description, Page.robots_meta, Page.word_count,
+    Page.content_hash, Page.from_sitemap,
+)
+
+
 def _pages_of(db: Session, run) -> list:
     if not run:
         return []
-    return db.query(Page).filter(Page.crawl_run_id == run.id).all()
+    return (db.query(*_LLMS_COLUMNS)
+            .filter(Page.crawl_run_id == run.id)
+            .all())
 
 
 def _file_lang(project) -> str:
