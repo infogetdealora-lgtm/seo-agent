@@ -29,7 +29,7 @@ def test_the_sitemap_carries_the_date():
     for block in re.findall(r"<url>.*?</url>", xml):
         if "lastmod" in block:
             assert re.search(r"<lastmod>\d{4}-\d{2}-\d{2}</lastmod>", block)
-    assert "<lastmod>2026-12-10</lastmod>" in xml
+    assert "<lastmod>2026-12-20</lastmod>" in xml
 
 
 def test_a_page_without_words_is_not_in_the_sitemap():
