@@ -11,11 +11,11 @@ import hashlib
 
 # path -> (lastmod, sha256 of the words that make the page)
 SITEMAP_PAGES: dict[str, tuple[str, str]] = {
-    # The landing changed on 2026-12-10: one description in three tags, and the
-    # copy the parent approved. /en is the same template, same words, other
-    # language block.
-    "/": ("2026-12-10", "ef55dc30f57460b91acd550eb3dfbd9a055f63c1b90b686f7215dab6a605b4ed"),
-    "/en": ("2026-12-10", "ef55dc30f57460b91acd550eb3dfbd9a055f63c1b90b686f7215dab6a605b4ed"),
+    # The landing changed on 2026-12-20: the hero slogan reads hero.slogan_en
+    # instead of a hand-typed copy, so editing the key edits the page. /en is
+    # the same template, same words, other language block.
+    "/": ("2026-12-20", "1e942bf84e73398ef575fcae1b4e1f9364f620e3f8fa7ad58b4d287c6cd1cf2c"),
+    "/en": ("2026-12-20", "1e942bf84e73398ef575fcae1b4e1f9364f620e3f8fa7ad58b4d287c6cd1cf2c"),
 }
 
 # template -> the hash recorded above, checked by tests/test_sitemap_lastmod.py
