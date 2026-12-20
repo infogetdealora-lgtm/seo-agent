@@ -423,7 +423,14 @@ def _html(data: dict, c: dict, lang: str) -> str:
     llms = data["access"]["llms"]
     vis = data.get("visibility") or {"available": False}
     if not vis.get("available"):
-        vis_html = f'<h2>{c["vis"]}</h2><p>{c["vis_none"]}</p>'
+        # The OpenAEO sections keep their place on screen with an empty state:
+        # a layer a person cannot see is a layer that does not exist for them.
+        # The sentences are the ones already on this page, not new copy.
+        vis_html = (f'<h2>{c["vis"]}</h2><p>{c["vis_none"]}</p>'
+                    f'<h2>{c["vis_nobody"]}</h2><p>{c["vis_nobody_lead"]}</p>'
+                    f'<p>{c["acc_none"]}</p>'
+                    f'<h2>{c["vis_untracked"]}</h2><p>{c["vis_untracked_lead"]}</p>'
+                    f'<p>{c["acc_none"]}</p>')
     else:
         n = vis["answers"]
         pos = vis["avg_position"]
@@ -452,20 +459,18 @@ def _html(data: dict, c: dict, lang: str) -> str:
         # an opening we can take — and the names it keeps repeating that we do
         # not track, each with the sentence it came from.
         _nb = vis.get("nobody_list") or []
-        nobody_html = ""
-        if _nb:
-            _nbi = "".join(f'<li class="s-mid"><span>{q["question"]}</span></li>'
-                           for q in _nb)
-            nobody_html = (f'<h2>{c["vis_nobody"]} ({len(_nb)})</h2>'
-                           f'<p>{c["vis_nobody_lead"]}</p><ul>{_nbi}</ul>')
+        _nbi = "".join(f'<li class="s-mid"><span>{q["question"]}</span></li>'
+                       for q in _nb)
+        nobody_html = (f'<h2>{c["vis_nobody"]} ({len(_nb)})</h2>'
+                       f'<p>{c["vis_nobody_lead"]}</p>'
+                       + (f'<ul>{_nbi}</ul>' if _nb else ""))
         _ut = vis.get("untracked") or []
-        untracked_html = ""
-        if _ut:
-            _uti = "".join(
-                f'<li><b>{u["name"]}</b> <em>({u["count"]})</em><br>'
-                f'<span>«{u["evidence"]}»</span></li>' for u in _ut)
-            untracked_html = (f'<h2>{c["vis_untracked"]} ({len(_ut)})</h2>'
-                              f'<p>{c["vis_untracked_lead"]}</p><ul>{_uti}</ul>')
+        _uti = "".join(
+            f'<li><b>{u["name"]}</b> <em>({u["count"]})</em><br>'
+            f'<span>«{u["evidence"]}»</span></li>' for u in _ut)
+        untracked_html = (f'<h2>{c["vis_untracked"]} ({len(_ut)})</h2>'
+                          f'<p>{c["vis_untracked_lead"]}</p>'
+                          + (f'<ul>{_uti}</ul>' if _ut else ""))
         vis_html = (f'<h2>{c["vis"]}</h2><p>{c["vis_lead"]}</p>'
                     f'<div class="grid">{cards}</div>{fixes_html}'
                     f'{nobody_html}{untracked_html}{ev_html}')
