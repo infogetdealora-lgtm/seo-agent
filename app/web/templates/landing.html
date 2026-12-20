@@ -326,7 +326,10 @@ details.faq p{padding:0 var(--p-space-4) var(--p-space-4);color:var(--mut);margi
   </svg>
   <h1><span class="ar">موقعك موجود<br><span class="grad">اجعل جوجل يراه</span></span>
       <span class="en">Your site is live<br><span class="grad">Make sure Google sees it</span></span></h1>
-  <p class="hero-slogan"><span class="ar">ظهور موقعك في النور</span><span class="en">Zuhoor — bring your site into the light</span></p>
+  {# Item 67 (2026-12-18): the English slogan lives in one editable key,
+     hero.slogan_en, instead of being typed into the hero by hand. The text is
+     unchanged; what changes is that editing the key now edits the page. #}
+  <p class="hero-slogan"><span class="ar">ظهور موقعك في النور</span><span class="en">{{ t('hero.slogan_en') }}</span></p>
   <p><span class="ar">ظهور يقرأ بيانات موقعك من Google، ويفحص صفحاتك، ويرتب مهام هذا الأسبوع بحسب الأولوية.</span>
      <span class="en">Zuhoor reads your site's data from Google, crawls your pages, and orders this week's tasks by priority.</span></p>
   <form method="post" action="/scan" class="hero-scan" id="scan">
