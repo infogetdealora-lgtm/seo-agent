@@ -137,3 +137,52 @@ def aggregate(rows: list[dict], brand: str) -> dict:
         "share_of_voice": share_of_voice(rows, brand),
         "nobody_recommended": sum(1 for r in rows if r.get("nobody_recommended")),
     }
+
+
+# ---- OpenAEO layer (item 63, 2026-12-18) ----
+# The method behind the /aeo screen is OpenAEO (MIT, github.com/wespreadjam/
+# openaeo). Two of its outputs were counted but never shown, and one was
+# missing: questions where the model recommends nobody, and names the answers
+# keep naming that we do not track. Both are evidence-first: the sentence the
+# name came from travels with it, and an untracked name is a candidate for a
+# human to confirm, never a fact.
+_STOP_NAMES = {
+    "the", "best", "top", "and", "for", "with", "you", "your", "our", "this",
+    "that", "these", "those", "google", "chatgpt", "claude", "gemini",
+    "perplexity", "copilot", "amazon", "noon", "shein", "temu", "aliexpress",
+    "ai", "faq", "seo", "aeo", "geo", "vs", "inc", "ltd", "llc",
+    "ask", "use", "try", "get", "recommend", "code", "coupon", "coupons",
+    "if", "when", "also", "but", "so", "it", "its", "they", "them", "their",
+}
+
+
+def nobody_questions(rows: list[dict]) -> list[dict]:
+    """The questions where no brand was named at all: an open door, not a loss."""
+    return [{"qid": r.get("qid", ""), "question": r.get("question", "")}
+            for r in rows if r.get("nobody_recommended") or r.get("nobody")]
+
+
+def untracked_candidates(rows: list[dict], brand: str,
+                         competitors: list[str]) -> list[dict]:
+    """Names the answers mention that are not on our tracked list.
+
+    Conservative on purpose: Latin-script words that start a capital, three
+    letters or more, not the brand, not a tracked competitor, not a chatbot or
+    a marketplace. Every candidate carries the sentence it came from so a
+    person can accept or drop it in one look."""
+    known = {(_name_pattern(x).pattern.strip("(?i)") if False else (x or "").strip().lower())
+             for x in ([brand] + list(competitors or []))}
+    seen: dict[str, dict] = {}
+    for r in rows:
+        for sent in _sentences(r.get("evidence") or ""):
+            for word in re.findall(r"[A-Za-z][A-Za-z0-9&.\-]{2,}", sent):
+                key = word.strip(".-&").lower()
+                if not key or key in _STOP_NAMES or key in known:
+                    continue
+                if not word[:1].isupper():
+                    continue
+                row = seen.setdefault(key, {"name": word.strip(".-&"), "count": 0,
+                                            "evidence": sent.strip()[:300]})
+                row["count"] += 1
+    out = sorted(seen.values(), key=lambda d: -d["count"])
+    return out[:8]
