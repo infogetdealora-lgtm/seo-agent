@@ -51,6 +51,11 @@ COPY = {
         "vis_of": "من",
         "vis_fixes": "إصلاحات من الإجابات",
         "vis_evidence": "الدليل",
+        # OpenAEO layer (item 63) — neutral Gulf fusha, no colloquial.
+        "vis_nobody": "أسئلة لا يُرشَّح فيها أحد",
+        "vis_nobody_lead": "المحرك جاوب على السؤال من غير ما يرشّح أي علامة. هذه أسهل مداخل الترجيح: لا منافس فيها.",
+        "vis_untracked": "أسماء تتكرر ولست تتابعها",
+        "vis_untracked_lead": "أسماء ظهرت في الإجابات وليست في قائمة المتابعة. مرشّحة للمراجعة، ومعها الجملة التي وردت فيها.",
         "acc": "دقة كلام الذكاء الاصطناعي عننا",
         "acc_lead": "كل رقم أو سعر أو «مجاني» قالته الإجابات عننا، مقارن بنص موقعنا الحقيقي.",
         "acc_none": "لسه ما اتقاسش — محتاج جولة إجابات الأول.",
@@ -90,6 +95,10 @@ COPY = {
         "vis_of": "of",
         "vis_fixes": "Fixes from the answers",
         "vis_evidence": "Evidence",
+        "vis_nobody": "Questions where nobody is recommended",
+        "vis_nobody_lead": "The model answered without recommending any brand. These are the cheapest openings: no competitor holds them.",
+        "vis_untracked": "Names repeated that you do not track",
+        "vis_untracked_lead": "Names that appear in the answers and are not on the tracked list. Candidates for a human to confirm, each with the sentence it came from.",
         "acc": "How accurate the AI is about us",
         "acc_lead": "Every price, number or \"free\" an answer said about us, checked against our own site text.",
         "acc_none": "Not measured yet — it needs one answers run first.",
@@ -296,6 +305,11 @@ def visibility_for_ui(db: Session, pid: int) -> dict:
         "nobody_recommended": agg["nobody_recommended"],
         "fixes": fixes,
         "evidence": [r for r in raw["rows"] if r["evidence"]][:10],
+        # OpenAEO layer (item 63): the two outputs the method prints and this
+        # screen did not — open questions nobody is recommended for, and names
+        # the answers keep repeating that we do not track.
+        "nobody_list": vis_score.nobody_questions(raw["rows"]),
+        "untracked": vis_score.untracked_candidates(raw["rows"], raw["brand"], []),
     }
 
 
@@ -434,8 +448,27 @@ def _html(data: dict, c: dict, lang: str) -> str:
             f'<li><span>{e["question"]}</span><br>«{e["evidence"]}»</li>'
             for e in vis["evidence"])
         ev_html = (f'<h2>{c["vis_evidence"]}</h2><ul>{ev}</ul>' if ev else "")
+        # OpenAEO layer (item 63): the questions where AI recommends nobody —
+        # an opening we can take — and the names it keeps repeating that we do
+        # not track, each with the sentence it came from.
+        _nb = vis.get("nobody_list") or []
+        nobody_html = ""
+        if _nb:
+            _nbi = "".join(f'<li class="s-mid"><span>{q["question"]}</span></li>'
+                           for q in _nb)
+            nobody_html = (f'<h2>{c["vis_nobody"]} ({len(_nb)})</h2>'
+                           f'<p>{c["vis_nobody_lead"]}</p><ul>{_nbi}</ul>')
+        _ut = vis.get("untracked") or []
+        untracked_html = ""
+        if _ut:
+            _uti = "".join(
+                f'<li><b>{u["name"]}</b> <em>({u["count"]})</em><br>'
+                f'<span>«{u["evidence"]}»</span></li>' for u in _ut)
+            untracked_html = (f'<h2>{c["vis_untracked"]} ({len(_ut)})</h2>'
+                              f'<p>{c["vis_untracked_lead"]}</p><ul>{_uti}</ul>')
         vis_html = (f'<h2>{c["vis"]}</h2><p>{c["vis_lead"]}</p>'
-                    f'<div class="grid">{cards}</div>{fixes_html}{ev_html}')
+                    f'<div class="grid">{cards}</div>{fixes_html}'
+                    f'{nobody_html}{untracked_html}{ev_html}')
     acc = data.get("accuracy") or {"available": False}
     if not acc.get("available"):
         acc_html = f'<h2>{c["acc"]}</h2><p>{c["acc_none"]}</p>'
