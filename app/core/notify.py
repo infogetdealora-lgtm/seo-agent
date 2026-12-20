@@ -68,6 +68,54 @@ def send_report(to: str, project, counts: dict, scan_label: str = "",
 FLAG = "notify_scan_email"
 
 
+# ---- Telegram (item 61, 2026-12-18) ----
+# The owner asked for scan notifications by email and/or Telegram. The email
+# half is a per-account switch; Telegram has no switch of its own because the
+# bot token and the chat id can only be put in the server environment by the
+# owner himself, so their presence is the consent. With no token the feature is
+# dormant: nothing is sent and nothing fails.
+TG_TOKEN_ENV = "TELEGRAM_BOT_TOKEN"
+TG_CHAT_ENV = "TELEGRAM_CHAT_ID"
+
+
+def telegram_configured() -> bool:
+    import os as _os
+    return bool((_os.environ.get(TG_TOKEN_ENV) or "").strip()
+                and (_os.environ.get(TG_CHAT_ENV) or "").strip())
+
+
+def telegram_send(text: str) -> bool:
+    """One message to the owner's chat. Returns whether Telegram took it.
+
+    Never raises: a chat that is down must not turn a finished scan into a
+    failed one, the same rule the mail path follows."""
+    import json as _json
+    import os as _os
+    import urllib.request as _rq
+    if not telegram_configured() or not (text or "").strip():
+        return False
+    token = (_os.environ.get(TG_TOKEN_ENV) or "").strip()
+    chat = (_os.environ.get(TG_CHAT_ENV) or "").strip()
+    body = _json.dumps({"chat_id": chat, "text": text[:4000],
+                        "disable_web_page_preview": True}).encode()
+    req = _rq.Request(f"https://api.telegram.org/bot{token}/sendMessage",
+                      data=body, headers={"Content-Type": "application/json"})
+    try:
+        with _rq.urlopen(req, timeout=10) as resp:
+            return 200 <= resp.status < 300
+    except Exception:  # noqa: BLE001 - a dead bot is not a broken scan
+        return False
+
+
+def telegram_scan_text(project, counts: dict, scan_label: str = "",
+                       base_url: str = "") -> str:
+    """The scan result as one short chat message, in the owner's language."""
+    msg = report_email(project, counts, scan_label=scan_label, base_url=base_url)
+    lines = [msg["subject"], ""]
+    lines.append(msg["body"].strip()[:1500])
+    return "\n".join(lines)
+
+
 def notify_scan_done(session, run, base_url: str = "") -> bool:
     """Mail the finished scan to the owner, only if he switched it on.
 
@@ -92,8 +140,12 @@ def notify_scan_done(session, run, base_url: str = "") -> bool:
                 .group_by(Issue.severity).all())
         counts = {sev: int(n) for sev, n in rows}
         label = run.started_at.strftime("%Y-%m-%d %H:%M") if run.started_at else ""
+        # Telegram goes first and does not need the email switch: the token in
+        # the environment is the owner's own instruction (item 61).
+        tg = telegram_send(telegram_scan_text(proj, counts, scan_label=label,
+                                             base_url=base_url))
         msg = send_report(owner.email, proj, counts, scan_label=label,
                           base_url=base_url)
-        return bool(msg.get("sent"))
+        return bool(msg.get("sent") or tg)
     except Exception:  # noqa: BLE001 - a failed mail never breaks a scan
         return False
